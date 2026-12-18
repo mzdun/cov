@@ -294,10 +294,20 @@ namespace cov {
 			}
 		}
 
-		void get_deleted(std::vector<file_stats>& result) {
+		void get_deleted(
+		    std::map<std::string, cov::commit_file_diff> const& renames,
+		    std::vector<file_stats>& result) {
 			for (auto const& [path, info] : items) {
 				auto const& [stats, prev_oid, used] = info;
 				if (used) continue;
+
+				auto const it = renames.find(path);
+				if (it != renames.end()) {
+					fmt::print(
+					    "{}: warning: both renamed (from {}) and deleted\n",
+					    path, it->second.previous_name);
+					continue;
+				}
 
 				result.push_back({
 				    .filename = path,
@@ -356,7 +366,7 @@ namespace cov {
 
 		auto pool = file_pool::from(old_files->entries());
 		pool.apply(new_files->entries(), renames, result);
-		pool.get_deleted(result);
+		pool.get_deleted(renames, result);
 
 		std::stable_sort(result.begin(), result.end(), path_sort_less);
 		return result;

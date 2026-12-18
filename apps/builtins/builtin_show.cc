@@ -188,6 +188,7 @@ namespace cov::app::builtin::show {
 			                                      .prop_names = false}));
 		};
 
+		auto new_line = true;
 		if (is_root) {
 			if (!info.range.single && info.range.from == info.range.to) {
 				info.range.single = true;
@@ -195,6 +196,7 @@ namespace cov::app::builtin::show {
 			}
 
 			p.show.print(info.repo, info.range, 1);
+			new_line = false;
 		} else if (is_standalone) {
 			fmt::print("{}file {}{}\n", env.color_for(color::yellow),
 			           entries.front().name.expanded,
@@ -214,7 +216,6 @@ namespace cov::app::builtin::show {
 			}
 
 			print_build_props();
-			fmt::print("\n");
 		} else {
 			if (!view.module.filter.empty()) {
 				fmt::print("{}module {}{}\n", env.color_for(color::yellow),
@@ -226,12 +227,13 @@ namespace cov::app::builtin::show {
 			}
 
 			print_build_props();
-			fmt::print("\n");
 		}
 
-		env.print_table(entries);
-
-		if (!is_standalone) return 0;
+		if (!is_standalone) {
+			if (new_line) fmt::print("\n");
+			env.print_table(entries);
+			return 0;
+		}
 
 		auto const files = get_files(info.range.to, info.repo);
 		if (!files) return 1;
