@@ -295,7 +295,7 @@ namespace cov::app::web::testing {
 
 				cxx_filt::Replacements replacements{};
 
-				add_file_source(ctx, repo, oid, path, replacements, ec);
+				add_file_source(ctx, repo, oid, path, replacements, ec, 0);
 				if (ec) {
 					fmt::print("add_file_source: error {}: {}\n", ec.value(),
 					           ec.message());
@@ -391,7 +391,7 @@ namespace cov::app::web::testing {
 				               {"long-long", 5ll},
 				               {"none", nullptr},
 				               {"lngs", lng_callback::create(&provider)}},
-				    replacements, true, links, ec);
+				    replacements, true, links, ec, 0);
 				ctx["is-standalone"] = is_standalone;
 
 				if (ec) {

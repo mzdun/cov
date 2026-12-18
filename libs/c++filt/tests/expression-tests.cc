@@ -177,7 +177,7 @@ namespace cxx_filt::testing {
 		auto const& [input, expected] = GetParam();
 
 		auto const actual =
-		    Parser::statement_from(input).simplified(replacements).str();
+		    Parser::statement_from(input).simplified(replacements, 0).str();
 
 		ASSERT_EQ(expected.simplified, actual);
 	}
@@ -213,7 +213,7 @@ namespace cxx_filt::testing {
 	TEST(expression, stmt_unmatched_items) {
 		Refs refs{};
 		ASSERT_FALSE(Parser::statement_from("a b()").matches(
-		    Parser::statement_from("b()"), refs));
+		    Parser::statement_from("b()"), refs, 0));
 	}
 
 	TEST(expression, bad_reference_replacement) {

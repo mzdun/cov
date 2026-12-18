@@ -301,7 +301,7 @@ namespace cov::app::builtin::show {
 					for (auto const& alias : aliases) {
 						auto const renamed =
 						    cxx_filt::Parser::statement_from(alias.label)
-						        .simplified(replacements)
+						        .simplified(replacements, 0)
 						        .str();
 						fmt::print("{}\n",
 						           cvg.to_string(

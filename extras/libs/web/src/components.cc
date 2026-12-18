@@ -842,7 +842,8 @@ namespace cov::app::web {
 	                     git::oid_view ref,
 	                     std::string_view path,
 	                     cxx_filt::Replacements const& replacements,
-	                     std::error_code& ec) {
+	                     std::error_code& ec,
+	                     int debug_level) {
 		ctx["file-is-present"] = false;
 
 		auto const files = get_files(ref, repo);
@@ -917,7 +918,7 @@ namespace cov::app::web {
 						auto fn = mstch::map{
 						    {"name",
 						     cxx_filt::Parser::statement_from(alias.label)
-						         .simplified(replacements)
+						         .simplified(replacements, debug_level)
 						         .str()},
 						    {"count", alias.count},
 						    {"class-name",
@@ -972,7 +973,8 @@ namespace cov::app::web {
 	                      cxx_filt::Replacements const& replacements,
 	                      bool with_json_context,
 	                      link_service const& links,
-	                      std::error_code& ec) {
+	                      std::error_code& ec,
+	                      int debug_level) {
 		auto const is_standalone =
 		    entries.size() == 1 &&
 		    entries.front().type == projection::entry_type::standalone_file;
@@ -1024,7 +1026,7 @@ namespace cov::app::web {
 
 		if (is_standalone) {
 			add_file_source(ctx, repo, ref, entries.front().name.expanded,
-			                replacements, ec);
+			                replacements, ec, debug_level);
 			if (ec) {
 				// GCOV_EXCL_START
 				ctx.clear();

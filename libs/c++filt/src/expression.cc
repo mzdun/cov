@@ -6,14 +6,17 @@
 
 using namespace std::literals;
 
-// #define DEBUG
-#ifndef NDEBUG
-#define dbg_print(...) fmt::print(__VA_ARGS__)
-#else
-#define dbg_print(...)
-#endif
+static constexpr auto BASIC_LEVEL = 2;
 
-#define dbg_print_2(...)
+#define dbg_print_(LEVEL, ...)                        \
+	do {                                              \
+		if (debug_level >= (BASIC_LEVEL + (LEVEL))) { \
+			fmt::print(__VA_ARGS__);                  \
+		}                                             \
+	} while (false)
+
+#define dbg_print(...) dbg_print_(0, __VA_ARGS__)
+#define dbg_print_2(...) dbg_print_(1, __VA_ARGS__)
 
 namespace cxx_filt {
 	namespace {
@@ -69,7 +72,8 @@ namespace cxx_filt {
 	}
 
 	bool ArgumentList::matches(ArgumentList const& oth,
-	                           Refs& refs) const noexcept {
+	                           Refs& refs,
+	                           int debug_level) const noexcept {
 		if (start != oth.start) {
 			dbg_print_2("   > {} != {}\n", dbg_from_token(start),
 			            dbg_from_token(oth.start));
@@ -92,7 +96,7 @@ namespace cxx_filt {
 		auto it = oth.items.begin();
 		for (auto const& left : items) {
 			auto const& right = *it++;
-			if (!left.matches(right, refs)) {
+			if (!left.matches(right, refs, debug_level)) {
 				return false;
 			}
 		}
@@ -110,11 +114,11 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	ArgumentList ArgumentList::simplified(
-	    Replacements const& replacements) const {
+	ArgumentList ArgumentList::simplified(Replacements const& replacements,
+	                                      int debug_level) const {
 		auto result = *this;
 		for (auto& item : result.items) {
-			item = item.simplified(replacements);
+			item = item.simplified(replacements, debug_level);
 		}
 
 		return result;
@@ -172,7 +176,8 @@ namespace cxx_filt {
 
 	bool Expression::matches(Expression const& oth,
 	                         Refs& refs,
-	                         cvr_eq cvr_eq_policy) const noexcept {
+	                         cvr_eq cvr_eq_policy,
+	                         int debug_level) const noexcept {
 		if (items.size() == 1 &&
 		    std::holds_alternative<Reference>(items.front())) {
 			auto const& ref_id = std::get<Reference>(items.front()).id;
@@ -185,7 +190,7 @@ namespace cxx_filt {
 			auto const matcher = it->second.with(cvrs);
 			dbg_print_2("   > [{}] {} on {}\n", ref_id, matcher.repr(),
 			            oth.repr());
-			return matcher.matches(oth, refs, cvr_eq_policy);
+			return matcher.matches(oth, refs, cvr_eq_policy, debug_level);
 		}
 
 		if (items.size() != oth.items.size()) {
@@ -228,7 +233,7 @@ namespace cxx_filt {
 
 			if (left_args) {
 				auto const& right_args = std::get<ArgumentList>(right);
-				if (!left_args->matches(right_args, refs)) {
+				if (!left_args->matches(right_args, refs, debug_level)) {
 					dbg_print_2("   > {} != {}\n", left_args->repr(),
 					            right_args.str());
 					return false;
@@ -245,26 +250,29 @@ namespace cxx_filt {
 
 	bool Expression::matches_prefix(Expression const& oth,
 	                                Refs& refs,
-	                                cvr_eq cvr_eq_policy) const noexcept {
+	                                cvr_eq cvr_eq_policy,
+	                                int debug_level) const noexcept {
 		if (items.size() >= oth.items.size()) {
 			return false;
 		}
 
 		auto const prefix = oth.prefix_with_length_from(*this);
-		return matches(prefix, refs, cvr_eq_policy);
+		return matches(prefix, refs, cvr_eq_policy, debug_level);
 	}
 
-	std::optional<Refs> Expression::matches(
-	    Expression const& oth) const noexcept {
+	std::optional<Refs> Expression::matches(Expression const& oth,
+	                                        int debug_level) const noexcept {
 		Refs result{};
-		if (!matches(oth, result, cvr_eq::unimportant)) return std::nullopt;
+		if (!matches(oth, result, cvr_eq::unimportant, debug_level))
+			return std::nullopt;
 		return {std::move(result)};
 	}
 
 	std::optional<Refs> Expression::matches_prefix(
-	    Expression const& oth) const noexcept {
+	    Expression const& oth,
+	    int debug_level) const noexcept {
 		Refs result{};
-		if (!matches_prefix(oth, result, cvr_eq::unimportant))
+		if (!matches_prefix(oth, result, cvr_eq::unimportant, debug_level))
 			return std::nullopt;
 		return {std::move(result)};
 	}
@@ -300,6 +308,7 @@ namespace cxx_filt {
 
 	void Expression::replace_expression(Expression const& replacement,
 	                                    Refs const& refs,
+	                                    int debug_level,
 	                                    std::span<Union const> suffix_items) {
 		auto next_result = replacement.replace_with(refs, cvrs, suffix_items);
 
@@ -320,28 +329,32 @@ namespace cxx_filt {
 	}
 
 	bool Expression::replaced_after_matching(Expression const& matcher,
-	                                         Expression const& replacement) {
+	                                         Expression const& replacement,
+	                                         int debug_level) {
 		auto const suffix_items = suffix(matcher.items.size());
 
-		if (auto const match = matcher.matches(*this); match) {
-			replace_expression(replacement, *match, suffix_items);
+		if (auto const match = matcher.matches(*this, debug_level); match) {
+			replace_expression(replacement, *match, debug_level, suffix_items);
 			return true;
 		}
 
-		if (auto const match = matcher.matches_prefix(*this); match) {
-			replace_expression(replacement, *match, suffix_items);
+		if (auto const match = matcher.matches_prefix(*this, debug_level);
+		    match) {
+			replace_expression(replacement, *match, debug_level, suffix_items);
 			return true;
 		}
 
 		return false;
 	}
 
-	Expression Expression::simplified(Replacements const& replacements) const {
+	Expression Expression::simplified(Replacements const& replacements,
+	                                  int debug_level) const {
 		auto result = *this;
 
 		for (auto& item : result.items) {
 			if (std::holds_alternative<ArgumentList>(item)) {
-				item = std::get<ArgumentList>(item).simplified(replacements);
+				item = std::get<ArgumentList>(item).simplified(replacements,
+				                                               debug_level);
 			}
 		}
 
@@ -353,7 +366,8 @@ namespace cxx_filt {
 				dbg_print_2("\n - trying '{}' on '{}'\n", matcher.repr(),
 				            result.repr());
 
-				if (result.replaced_after_matching(matcher, replacement)) {
+				if (result.replaced_after_matching(matcher, replacement,
+				                                   debug_level)) {
 					modified = true;
 					break;
 				}
@@ -411,7 +425,9 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	bool Statement::matches(Statement const& oth, Refs& refs) const noexcept {
+	bool Statement::matches(Statement const& oth,
+	                        Refs& refs,
+	                        int debug_level) const noexcept {
 		if (items.size() != oth.items.size()) {
 			dbg_print("   > '{}' and '{}' have mismatching lengths: {} vs {}\n",
 			          str(), oth.str(), items.size(), oth.items.size());
@@ -421,7 +437,7 @@ namespace cxx_filt {
 		auto it = oth.items.begin();
 		for (auto const& left : items) {
 			auto const& right = *it++;
-			if (!left.matches(right, refs, cvr_eq::important)) {
+			if (!left.matches(right, refs, cvr_eq::important, debug_level)) {
 				return false;
 			}
 		}
@@ -439,10 +455,11 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	Statement Statement::simplified(Replacements const& replacements) const {
+	Statement Statement::simplified(Replacements const& replacements,
+	                                int debug_level) const {
 		auto result = *this;
 		for (auto& item : result.items) {
-			item = item.simplified(replacements);
+			item = item.simplified(replacements, debug_level);
 		}
 
 		return result;
