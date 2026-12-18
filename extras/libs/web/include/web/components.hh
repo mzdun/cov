@@ -39,7 +39,8 @@ namespace cov::app::web {
 	                     git::oid_view ref,
 	                     std::string_view path,
 	                     cxx_filt::Replacements const& replacements,
-	                     std::error_code& ec);
+	                     std::error_code& ec,
+	                     int debug_level);
 
 	bool add_page_context(mstch::map& ctx,
 	                      projection::report_filter const& view,
@@ -53,5 +54,6 @@ namespace cov::app::web {
 	                      cxx_filt::Replacements const& replacements,
 	                      bool with_json_context,
 	                      link_service const& links,
-	                      std::error_code& ec);
+	                      std::error_code& ec,
+	                      int debug_level);
 }  // namespace cov::app::web

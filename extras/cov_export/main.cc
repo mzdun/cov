@@ -86,7 +86,7 @@ namespace cov::app::report_export {
 		}
 	};
 
-	void html_report(web::stage stage, parser& p) {
+	void html_report(web::stage stage, parser& p, int debug_level) {
 		std::error_code ec{};
 
 		stage.initialize(ec);
@@ -100,7 +100,7 @@ namespace cov::app::report_export {
 			auto state = stage.next_page(item, ec);
 			if (ec) logger.error(p, ec);
 
-			auto ctx = state.create_context(stage, ec);
+			auto ctx = state.create_context(stage, ec, debug_level);
 			if (ec) logger.error(p, ec);
 
 			auto page_text = stage.tmplt.render(state.template_name, ctx);
@@ -178,7 +178,7 @@ namespace cov::app::report_export {
 		             .base = info.range.from,
 		             .replacements = core::load_replacements(system, info.repo,
 		                                                     info.verbose > 0)},
-		            p);
+		            p, info.verbose);
 
 		return 0;
 	}

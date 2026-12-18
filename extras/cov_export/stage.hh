@@ -55,7 +55,9 @@ namespace cov::app::web {
 			std::filesystem::path full_path;
 			std::string template_name{};
 
-			mstch::map create_context(stage const& stg, std::error_code& ec);
+			mstch::map create_context(stage const& stg,
+			                          std::error_code& ec,
+			                          int debug_level);
 		};
 
 		page_state next_page(page const& pg, std::error_code& ec);
