@@ -1,10 +1,12 @@
 // Copyright (c) 2024 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <cov/tz.hh>
+
+#if !USE_OS_TZDB
 #include <fmt/format.h>
 #include <arch/io/file.hh>
 #include <arch/unpacker.hh>
-#include <cov/tz.hh>
 #include <mutex>
 
 namespace arch {
@@ -56,8 +58,10 @@ namespace arch {
 	// GCOV_EXCL_STOP
 
 }  // namespace arch
+#endif  // !USE_OS_TZDB
 
 namespace cov::init_magic {
+#if !USE_OS_TZDB
 	namespace {
 		std::once_flag flag{};
 
@@ -78,4 +82,8 @@ namespace cov::init_magic {
 	setup_tz_archives::setup_tz_archives() {
 		std::call_once(flag, setup_archives);
 	}
+#else   // !USE_OS_TZDB
+	// system tzdata (/usr/share/zoneinfo) is used directly, nothing to setup
+	setup_tz_archives::setup_tz_archives() = default;
+#endif  // !USE_OS_TZDB
 }  // namespace cov::init_magic
