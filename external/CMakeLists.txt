@@ -2,6 +2,18 @@ set(BUILD_TZ_LIB ON CACHE BOOL "build/install of TZ library")
 set(JSON_TESTING OFF CACHE BOOL "Compile and/or run self-tests")
 set(JSON_INSTALL OFF CACHE BOOL "Install the library")
 set(ENABLE_DATE_INSTALL OFF CACHE BOOL "Enable unit tests")
+
+# Prefer the OS timezone database, where there is one; download/unpack IANA
+# archives only on systems without it (e.g. Windows)
+if (NOT WIN32 AND (APPLE OR EXISTS "/usr/share/zoneinfo/UTC"))
+  set(COV_SYSTEM_TZ_DB_DEFAULT ON)
+else()
+  set(COV_SYSTEM_TZ_DB_DEFAULT OFF)
+endif()
+option(COV_USE_SYSTEM_TZ_DB "Use the operating system's timezone database" ${COV_SYSTEM_TZ_DB_DEFAULT})
+# normal variable, overrides date's option() (CMP0077) and any stale cache entry
+set(USE_SYSTEM_TZ_DB ${COV_USE_SYSTEM_TZ_DB})
+message(STATUS "date: USE_SYSTEM_TZ_DB ${USE_SYSTEM_TZ_DB}")
 set(WITH_INSTALLER OFF CACHE BOOL "enable installer")
 
 add_library(arch::deps INTERFACE IMPORTED)
