@@ -81,16 +81,17 @@ namespace cov::app::web {
 	}
 
 	mstch::map stage::page_state::create_context(stage const& stg,
-	                                             std::error_code& ec) {
+	                                             std::error_code& ec,
+	                                             int debug_level) {
 		auto view = projection::report_filter{stg.mods.get(), pg.module_filter,
 		                                      pg.fname_filter};
 		auto entries = view.project(stg.diff, &stg.repo);
 
 		mstch::map ctx{};
-		auto const is_standalone =
-		    add_page_context(ctx, view, entries, stg.ref, stg.marks, stg.repo,
-		                     stg.commit_ctx, stg.report_ctx, stg.octicons,
-		                     stg.replacements, true, stg.links, ec);
+		auto const is_standalone = add_page_context(
+		    ctx, view, entries, stg.ref, stg.marks, stg.repo, stg.commit_ctx,
+		    stg.report_ctx, stg.octicons, stg.replacements, true, stg.links, ec,
+		    debug_level);
 		if (ec) return {};
 
 		template_name = is_standalone ? "file.html"s : "listing.html"s;
