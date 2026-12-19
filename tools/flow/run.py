@@ -30,7 +30,7 @@ DEF_STEPS = {
 }
 cmd = os.path.splitext(os.path.basename(sys.argv[0]))[0]
 
-_ubuntu_lts = ["ubuntu-20.04", "ubuntu-22.04", "ubuntu-24.04"]
+_ubuntu_lts = ["ubuntu-22.04", "ubuntu-24.04"]
 
 
 T = TypeVar('T')
@@ -65,8 +65,6 @@ _TRUE = {"true", "on", "yes", "1", "with-sanitizer"}
 _TYPES = {"compiler": _compiler, "sanitizer": _boolean}
 
 def _exluded_ubuntu(config: dict) -> bool:
-    if config["github_os"] == "ubuntu-20.04":
-        return config.get("sanitizer") == True
     if config["github_os"] == "ubuntu-24.04":
         return config.get("sanitizer") == True or config.get("compiler", "").lower() == "clang"
     return False
