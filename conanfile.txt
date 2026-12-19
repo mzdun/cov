@@ -16,9 +16,6 @@ openssl/3.2.1
 # not ready for conan2:
 libgit2/1.5.0
 
-[tool_requires]
-sassc/3.6.2
-
 [options]
 libgit2/*:with_libssh2=False
 libgit2/*:with_https=False
