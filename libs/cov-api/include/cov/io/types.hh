@@ -3,17 +3,10 @@
 
 #pragma once
 
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wuseless-cast"
-#endif
-#include <date/date.h>
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <algorithm>
+#include <chrono>
 #include <compare>
 #include <cstddef>
 #include <cstdint>
@@ -22,10 +15,11 @@
 #include <vector>
 
 namespace cov {
-	using date::sys_seconds;
 	using std::size_t;
 	using std::uint32_t;
 	using std::chrono::seconds;
+	using std::chrono::sys_seconds;
+	using std::chrono::time_zone;
 
 	constexpr inline std::uint32_t MK_TAG(char c1, char c2, char c3, char c4) {
 		return ((static_cast<std::uint32_t>(c1) & 0xFF)) |

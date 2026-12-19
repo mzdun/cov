@@ -147,13 +147,14 @@ namespace cov::placeholder {
 #else
 		    tm
 #endif
-		    sys_to_tm(sys_seconds date, ::date::time_zone const* tz) {
+		    sys_to_tm(sys_seconds date, time_zone const* tz) {
 			auto const local_seconds = tz->to_local(date);
 			auto const faux_sys = sys_seconds{local_seconds.time_since_epoch()};
-			auto const days = std::chrono::floor<date::days>(faux_sys);
-			auto const sys_date = date::year_month_day{days};
-			auto const weekday = date::year_month_weekday{days}.weekday();
-			auto const sys_hms = date::hh_mm_ss{faux_sys - days};
+			auto const days = std::chrono::floor<std::chrono::days>(faux_sys);
+			auto const sys_date = std::chrono::year_month_day{days};
+			auto const weekday =
+			    std::chrono::year_month_weekday{days}.weekday();
+			auto const sys_hms = std::chrono::hh_mm_ss{faux_sys - days};
 
 			return {
 #ifdef HAS_TM_GMTOFF
@@ -179,7 +180,7 @@ namespace cov::placeholder {
 
 		iterator format_date(iterator out,
 		                     sys_seconds date,
-		                     ::date::time_zone const* tz,
+		                     time_zone const* tz,
 		                     std::string_view locale,
 		                     std::string_view fmt,
 		                     Z suffix = Z::none) {
@@ -785,10 +786,11 @@ namespace cov {
 		    .client = &env,
 		    .app = env.app,
 		    .tr = env.translate ? env.translate : no_translation,
-		    .tz = needs_timezones_ ? env.time_zone.empty()
-		                                 ? date::current_zone()
-		                                 : date::locate_zone(env.time_zone)
-		                           : nullptr,
+		    .tz = needs_timezones_
+		              ? env.time_zone.empty()
+		                    ? std::chrono::current_zone()
+		                    : std::chrono::locate_zone(env.time_zone)
+		              : nullptr,
 		};
 
 		ctx.format_all(std::back_inserter(result), int_ctx, format_);

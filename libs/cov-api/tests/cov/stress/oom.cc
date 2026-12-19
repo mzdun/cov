@@ -10,7 +10,6 @@
 #include <cov/io/strings.hh>
 #include <cov/repository.hh>
 #include <cov/tag.hh>
-#include <cov/tz.hh>
 #include <fstream>
 #include "../setup.hh"
 #include "new.hh"
@@ -121,7 +120,7 @@ namespace cov::testing {
 		    "%Hr%d %pC/%pR %pP (%pr) - from [%Hc] %s <%an %al %ae>%n%B"sv);
 
 		// load the time zone database
-		date::current_zone();
+		std::chrono::current_zone();
 
 		OOM_BEGIN(1024);
 		fmt.format(facade.get(), env);

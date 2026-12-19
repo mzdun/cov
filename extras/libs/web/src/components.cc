@@ -372,7 +372,7 @@ namespace cov::app::web {
 		    .client = &formatter_env,
 		    .app = nullptr,
 		    .tr = formatter::no_translation,
-		    .tz = date::locate_zone("Etc/UTC"sv),
+		    .tz = std::chrono::locate_zone("Etc/UTC"sv),
 		};
 
 		if (auto const git = facade->git(); git) {

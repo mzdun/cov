@@ -9,14 +9,10 @@ libzip/1.10.1
 bzip2/1.0.8
 lzma_sdk/9.20
 xz_utils/5.4.5
-
-libcurl/8.6.0
-openssl/3.2.1
-
-# not ready for conan2:
 libgit2/1.5.0
 
 [options]
+libzip/*:crypto=False
 libgit2/*:with_libssh2=False
 libgit2/*:with_https=False
 

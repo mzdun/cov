@@ -14,7 +14,6 @@
 #include <cctype>
 #include <charconv>
 #include <cov/format.hh>
-#include <cov/tz.hh>
 #include <ctime>
 #include <iostream>
 #include "../path-utils.hh"

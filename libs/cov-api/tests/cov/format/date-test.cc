@@ -75,12 +75,12 @@ namespace cov::testing {
 
 	constexpr days operator""_d(unsigned long long val) { return days{val}; }
 
-	using date::sys_days;
-	using date::operator""_y;
-	using date::feb;
+	using std::chrono::sys_days;
+	using std::chrono::operator""y;
+	using std::chrono::February;
 
 	static constexpr auto feb29 =
-	    sys_days{2000_y / feb / 29} + 12h + 34min + 56s;
+	    sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 	static date_test const tests[] = {
 #ifndef CUTDOWN_OS
