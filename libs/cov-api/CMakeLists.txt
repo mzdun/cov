@@ -109,7 +109,7 @@ set(COV_SOURCES
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${GIT2_SOURCES} ${COV_SOURCES})
 
 add_cov_library(cov-api ${GIT2_SOURCES} ${COV_SOURCES})
-target_link_libraries(cov-api PUBLIC libgit2::libgit2 fmt::fmt date::date-tz mbits::args json arch PRIVATE hilite openssl::openssl)
+target_link_libraries(cov-api PUBLIC libgit2::libgit2 fmt::fmt date::date-tz mbits::args json arch PRIVATE hilite)
 set_target_properties(cov-api PROPERTIES FOLDER libs)
 
 if (COV_TESTING)

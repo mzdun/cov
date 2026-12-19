@@ -21,6 +21,7 @@ sassc/3.6.2
 
 [options]
 libgit2/*:with_libssh2=False
+libgit2/*:with_https=False
 
 [generators]
 CMakeDeps
