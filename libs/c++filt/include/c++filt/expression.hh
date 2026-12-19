@@ -101,10 +101,8 @@ namespace cxx_filt {
 		Expression simplified(Replacements const& replacements,
 		                      int debug_level = 0) const;
 
-		Expression prefix_with_length_from(
-		    Expression const& length_from) const {
-			return prefix(length_from.items.size());
-		}
+		inline Expression prefix_with_length_from(
+		    Expression const& length_from) const;
 
 		Expression prefix(size_t length) const;
 		std::vector<Union> suffix(size_t offset) const;
@@ -135,5 +133,10 @@ namespace cxx_filt {
 		copy.cvrs.merge(external);
 		return copy;
 	}  // GCOV_EXCL_LINE[GCC]
+
+	inline Expression Expression::prefix_with_length_from(
+	    Expression const& length_from) const {
+		return prefix(length_from.items.size());
+	}
 
 }  // namespace cxx_filt
