@@ -16,7 +16,7 @@
     {"build_type": "Release", "preset": "release"},
     {
       "os": "ubuntu",
-      "conan_settings": ["compiler.libcxx=libstdc++11"],
+      "conan2_settings": ["compiler.libcxx=libstdc++11", "compiler.cppstd=23"],
       "build_generator": "ninja",
       "cpack_generator": ["TGZ", "DEB"],
       "ubuntu": true,
@@ -35,16 +35,6 @@
     {"compiler": "gcc", "report_compiler": "GNU", "gcc": true},
     {"compiler": "clang", "report_compiler": "Clang", "clang": true},
     {"compiler": "msvc", "report_compiler": "MSVC", "msvc": true},
-    {"os": "ubuntu", "build_type": "Release", "sanitizer": false},
-    {
-      "os": "windows",
-      "build_type": "Release",
-      "conan_settings": ["compiler.runtime=MD"]
-    },
-    {
-      "os": "windows",
-      "build_type": "Debug",
-      "conan_settings": ["compiler.runtime=MDd"]
-    }
+    {"os": "ubuntu", "build_type": "Release", "sanitizer": false}
   ]
 }

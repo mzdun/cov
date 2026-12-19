@@ -1,2 +1,3 @@
-# Python modules needed by the CMake build
+# Python tools and modules needed by the build
+conan>=2.21,<3  # see conanfile.txt
 libsass>=0.23.0  # compiles data/html/style/*.scss
