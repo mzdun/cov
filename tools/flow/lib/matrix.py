@@ -284,6 +284,7 @@ class steps:
             _conan = conan_api()
 
         if not runner.DRY_RUN:
+            os.makedirs(CONAN_DIR, exist_ok=True)
             with open(profile_gen, "w", encoding="UTF-8") as profile:
                 print(
                     textwrap.dedent(
@@ -302,7 +303,9 @@ class steps:
                     print(setting, file=profile)
 
         _conan.config(CONAN_DIR, f"./{CONAN_DIR}/{CONAN_PROFILE}", profile_gen)
-        if not runner.DRY_RUN:
+        # Conan 2 drops a CMakeUserPresets.json next to the conanfile,
+        # including presets from build/conan; the project has its own.
+        if not runner.DRY_RUN and os.path.exists("CMakeUserPresets.json"):
             os.remove("CMakeUserPresets.json")
 
     @staticmethod

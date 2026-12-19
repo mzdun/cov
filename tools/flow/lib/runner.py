@@ -129,10 +129,19 @@ def _ls(dirname):
 
 
 class conan(abc.ABC):
-    def __init__(self, version: int = 1):
+    """
+    Conan driver, base of :class:`conan_2` and the deprecated
+    :class:`conan_1`. Backported from proj-flow.
+    """
+
+    def __init__(self, version: int = 2):
         self.version = version
 
     def settings(self, cfg: dict):
+        """
+        Conan v2 uses ``conan2_settings``, falling back to ``conan_settings``,
+        if missing; the deprecated Conan v1 uses only ``conan_settings``.
+        """
         result: List[str] = []
         for threshold, name in enumerate(
             ["conan_settings", "conan2_settings"],
@@ -152,29 +161,45 @@ class conan(abc.ABC):
         ...
 
 
+#: Major version assumed, when the version of Conan cannot be read.
+DEFAULT_CONAN_VERSION = 2
+
+_CONAN_VER_REGEX = re.compile(r"[0-9]+(\.[0-9]+)*")
+
+
 def _conan_version():
     found = shutil.which("conan")
     if found is None:
-        return 1
+        return DEFAULT_CONAN_VERSION
 
-    p = subprocess.run([found, "--version"], check=False, stdout=subprocess.PIPE)
+    p = subprocess.run(
+        [found, "--version"], check=False, stdout=subprocess.PIPE, text=True
+    )
     if p.returncode != 0:
-        return 1
-    conan_ver = p.stdout.decode("UTF-8").strip().split(" ")
-    if len(conan_ver) <= 2:
-        return 1
-
-    conan_ver = conan_ver[2].split(".")
+        return DEFAULT_CONAN_VERSION
+    m = _CONAN_VER_REGEX.search(p.stdout)
+    if m is None:
+        return DEFAULT_CONAN_VERSION
     try:
-        return int(conan_ver[0])
+        return int(m.group(0).split(".")[0])
     except ValueError:
-        pass
-
-    return 1
+        return DEFAULT_CONAN_VERSION
 
 
 class conan_1(conan):
+    """
+    Conan v1 driver.
+
+    .. deprecated::
+        Conan v1 has reached its end of support at JFrog and ConanCenter no
+        longer publishes v1 recipes; use Conan v2 and :class:`conan_2`.
+    """
+
     def __init__(self):
+        print(
+            "-- warning: Conan v1 has reached its end of support; use Conan v2",
+            file=sys.stderr,
+        )
         super().__init__(1)
 
     def config(
@@ -202,7 +227,7 @@ class conan_1(conan):
             "--build",
             "missing",
             "-pr:b",
-            build_type_profile_name,
+            compiler_profile_name,
             "-pr:h",
             build_type_profile_name,
             ".",
@@ -236,7 +261,7 @@ class conan_2(conan):
             "--build",
             "missing",
             "-pr:b",
-            build_type_profile_name,
+            compiler_profile_name,
             "-pr:h",
             build_type_profile_name,
             ".",
@@ -244,10 +269,15 @@ class conan_2(conan):
 
 
 def conan_api() -> conan:
-    version = _conan_version()
-    if version == 2:
-        return conan_2()
-    return conan_1()
+    """
+    Create the driver for the Conan version found on ``PATH``. If Conan
+    cannot be found, or its version cannot be read, Conan v2 is assumed;
+    versions newer than v2 use the v2 driver, too. Only Conan v1 found on
+    ``PATH`` selects the deprecated :class:`conan_1` driver.
+    """
+    if _conan_version() == 1:
+        return conan_1()
+    return conan_2()
 
 
 @dataclass
