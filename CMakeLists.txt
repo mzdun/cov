@@ -57,8 +57,18 @@ find_package(ZLIB REQUIRED)
 find_package(BZip2 REQUIRED)
 find_package(lzma_sdk REQUIRED)
 
-find_program(SassC_EXECUTABLE sassc REQUIRED)
-message(STATUS "SassC_EXECUTABLE is: ${SassC_EXECUTABLE}")
+execute_process(
+  COMMAND "${Python3_EXECUTABLE}" -c "import sass; print(sass.libsass_version)"
+  RESULT_VARIABLE LIBSASS_RESULT
+  OUTPUT_VARIABLE LIBSASS_VERSION
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  ERROR_QUIET
+)
+if (NOT LIBSASS_RESULT EQUAL 0)
+  message(FATAL_ERROR "Python module `sass` not found; run `${Python3_EXECUTABLE} -m pip install -r requirements.txt`")
+endif()
+string(REPLACE "\"" "" LIBSASS_VERSION "${LIBSASS_VERSION}")
+message(STATUS "libsass (Python) is: ${LIBSASS_VERSION}")
 
 if (COV_TESTING)
   enable_testing()

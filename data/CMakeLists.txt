@@ -39,7 +39,7 @@ foreach(FILE ${STYLESHEETS})
     else()
         list(APPEND TGT_DEPS "${FILE}")
         list(APPEND TGT_SCRIPT
-            COMMAND ${SassC_EXECUTABLE}
+            COMMAND "${Python3_EXECUTABLE}" -m pysassc
             --style expanded
             "${FILE}"
             "${HTML_DIR}/style/${FNAME}.css"
