@@ -176,7 +176,7 @@ namespace cov::app::builtin::report {
 	bool parser::store_build(git::oid& out,
 	                         cov::repository& repo,
 	                         git::oid_view file_list_id,
-	                         date::sys_seconds add_time_utc,
+	                         std::chrono::sys_seconds add_time_utc,
 	                         io::v1::coverage_stats const& stats,
 	                         std::string_view props) {
 		auto const build =
@@ -189,7 +189,7 @@ namespace cov::app::builtin::report {
 	    git::oid_view file_list_id,
 	    git_info const& git,
 	    git_commit const& commit,
-	    date::sys_seconds add_time_utc,
+	    std::chrono::sys_seconds add_time_utc,
 	    io::v1::coverage_stats const& stats,
 	    std::vector<std::unique_ptr<cov::report::build>>&& builds) {
 		new_head result{};

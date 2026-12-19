@@ -69,7 +69,6 @@ set(COV_SOURCES
   src/cov/revparse.cc
   src/cov/streams.cc
   src/cov/tag.cc
-  src/cov/tz.cc
   src/cov/zstream.cc
   include/cov/branch.hh
   include/cov/counted.hh
@@ -103,13 +102,12 @@ set(COV_SOURCES
   include/cov/streams.hh
   include/cov/tabular.hh
   include/cov/tag.hh
-  include/cov/tz.hh
   include/cov/zstream.hh
 )
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${GIT2_SOURCES} ${COV_SOURCES})
 
 add_cov_library(cov-api ${GIT2_SOURCES} ${COV_SOURCES})
-target_link_libraries(cov-api PUBLIC libgit2::libgit2 fmt::fmt date::date-tz mbits::args json arch PRIVATE hilite)
+target_link_libraries(cov-api PUBLIC libgit2::libgit2 fmt::fmt mbits::args json arch PRIVATE hilite)
 set_target_properties(cov-api PROPERTIES FOLDER libs)
 
 if (COV_TESTING)

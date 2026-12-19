@@ -24,7 +24,6 @@ target_link_libraries(arch::deps INTERFACE
   LibLZMA::LibLZMA)
 
 add_subdirectory(libarch)
-add_subdirectory(date)
 add_subdirectory(json)
 add_subdirectory(libmstch)
 add_subdirectory(semver-workaround)
@@ -34,7 +33,6 @@ target_include_directories(mstch
   INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libmstch/include>)
 
 fix_vs_modules(arch)
-fix_vs_modules(date-tz)
 fix_vs_modules(json)
 fix_vs_modules(mstch)
 

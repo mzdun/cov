@@ -11,8 +11,8 @@
 #pragma warning(pop)
 #endif
 
+#include <chrono>
 #include <cov/format.hh>
-#include <cov/tz.hh>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -22,7 +22,7 @@ namespace cov::placeholder {
 		environment const* client;
 		void* app;
 		std::string (*tr)(long long count, translatable scale, void* app);
-		date::time_zone const* tz;
+		std::chrono::time_zone const* tz;
 		iterator formatted_output(iterator out, std::string_view view);
 		std::optional<width> current_width{};
 

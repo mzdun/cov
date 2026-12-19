@@ -195,9 +195,9 @@ namespace cov::placeholder::testing {
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
-		using namespace date;
+		using namespace std::chrono;
 		static constexpr auto feb29 =
-		    sys_days{2000_y / feb / 29} + 12h + 34min + 56s;
+		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto report = cov::report::create(
 		    report_id, parent_id, files_id, commit_id, "develop"sv,
@@ -287,9 +287,9 @@ namespace cov::placeholder::testing {
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
-		using namespace date;
+		using namespace std::chrono;
 		static constexpr auto feb29 =
-		    sys_days{2000_y / feb / 29} + 12h + 34min + 56s;
+		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto report = cov::report::create(
 		    report_id, zero, zero, zero, "develop"sv,
@@ -343,9 +343,9 @@ namespace cov::placeholder::testing {
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
-		using namespace date;
+		using namespace std::chrono;
 		static constexpr auto feb29 =
-		    sys_days{2000_y / feb / 29} + 12h + 34min + 56s;
+		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto build_obj =
 		    cov::build::create(zero, feb29, R"("has_props": true)", stats);
@@ -404,9 +404,9 @@ namespace cov::placeholder::testing {
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
-		using namespace date;
+		using namespace std::chrono;
 		static constexpr auto feb29 =
-		    sys_days{2000_y / feb / 29} + 12h + 34min + 56s;
+		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto cvg_obj = cov::line_coverage::create({});
 		ASSERT_TRUE(repo.write(line_coverage_id, cvg_obj));

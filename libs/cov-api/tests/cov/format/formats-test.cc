@@ -556,7 +556,9 @@ namespace cov::testing {
 	INSTANTIATE_TEST_SUITE_P(tests, format, ::testing::ValuesIn(tests));
 
 	static constexpr auto feb29 =
-	    date::sys_days{date::year{2000} / date::feb / 29} + 12h + 34min + 56s;
+	    std::chrono::sys_days{std::chrono::year{2000} / std::chrono::February /
+	                          29} +
+	    12h + 34min + 56s;
 
 	TEST_F(format, long_line) {
 		auto fmt = formatter::from("%w(30)%b"sv);

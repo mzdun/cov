@@ -30,12 +30,12 @@ namespace cov::testing {
 		}
 	};
 
-	using namespace date;
+	using namespace std::chrono;
 
 	static constexpr auto feb29 =
-	    sys_days{2000_y / feb / 29} + 12h + 34min + 56s;
+	    sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
-	static constexpr auto jul5 = sys_days{2000_y / jul / 5} + 12h;
+	static constexpr auto jul5 = sys_days{2000y / July / 5} + 12h;
 
 	class format_color : public TestWithParam<color_test> {
 	protected:

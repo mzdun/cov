@@ -7,9 +7,6 @@
 [submodule "external/json"]
 	path = external/json
 	url = https://github.com/mbits-libs/json.git
-[submodule "external/date"]
-	path = external/date
-	url = https://github.com/mzdun/date.git
 [submodule "external/libarch"]
 	path = external/libarch
 	url = https://github.com/mbits-libs/libarch.git
