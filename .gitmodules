@@ -16,3 +16,15 @@
 [submodule "external/libmstch"]
 	path = external/libmstch
 	url = https://github.com/mbits-libs/libmstch.git
+[submodule "external/semver-workaround/semver"]
+	path = external/semver-workaround/semver
+	url = https://github.com/mbits-libs/semver.git
+[submodule "external/semver-workaround/utfconv"]
+	path = external/semver-workaround/utfconv
+	url = https://github.com/mbits-libs/utfconv.git
+[submodule "external/semver-workaround/diags"]
+	path = external/semver-workaround/diags
+	url = https://github.com/mbits-libs/diags.git
+[submodule "external/semver-workaround/lngs"]
+	path = external/semver-workaround/lngs
+	url = https://github.com/mbits-os/lngs.git
