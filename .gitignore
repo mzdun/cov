@@ -37,3 +37,4 @@ build/
 web.log
 super-linter.log
 *.profraw
+CMakeUserPresets.json
