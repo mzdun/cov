@@ -27,6 +27,7 @@ add_subdirectory(libarch)
 add_subdirectory(date)
 add_subdirectory(json)
 add_subdirectory(libmstch)
+add_subdirectory(semver-workaround)
 
 set_target_properties(json mstch PROPERTIES FOLDER libs)
 target_include_directories(mstch

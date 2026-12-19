@@ -1,5 +1,6 @@
 cmake_minimum_required (VERSION 3.25)
-project (cov
+project(
+  cov
   DESCRIPTION "Code coverage presented locally"
   VERSION 0.26.2
   LANGUAGES CXX
@@ -48,7 +49,7 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_package(libgit2 REQUIRED)
 find_package(fmt REQUIRED)
 find_package(mbits-args REQUIRED)
-find_package(mbits-lngs REQUIRED)
+# mbits-lngs comes from external/semver-workaround
 find_package(ctre REQUIRED)
 find_package(expat REQUIRED)
 find_package(libzip REQUIRED)
