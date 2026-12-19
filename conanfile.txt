@@ -9,6 +9,7 @@ zlib/1.3.1
 libzip/1.10.1
 bzip2/1.0.8
 lzma_sdk/9.20
+xz_utils/5.4.5
 
 libcurl/8.6.0
 openssl/3.2.1
