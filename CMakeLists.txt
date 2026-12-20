@@ -238,6 +238,10 @@ if (COV_TESTING)
   set(COVERALLS_PREFIX cov_)
   
   set(cov_COVERALLS_DIRS ${LEGACY_COVERAGE})
+  set(cov_COVERALLS_TARGET cov)
+  # The upload target runs `.flow/flow.py coveralls`, which this project
+  # does not have; CI uploads coveralls.json as an artifact instead.
+  set(cov_COVERALLS_UPLOAD OFF)
   include(${PROJECT_SOURCE_DIR}/tools/coveralls/Coveralls.cmake)
 endif()
 
