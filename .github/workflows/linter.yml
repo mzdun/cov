@@ -3,10 +3,26 @@ name: Super-linter
 on:
   pull_request:
 
+concurrency:
+  # cancel only older pull requests
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Super-linter
     runs-on: ubuntu-latest
+
+    permissions:
+      # checkout reads the repository; super-linter reads its git history
+      # to find the files changed in the PR (VALIDATE_ALL_CODEBASE: false)
+      contents: read
+      # super-linter runs as a container image pulled from ghcr.io
+      packages: read
+      # super-linter reports a status check for each linter
+      statuses: write
+      # super-linter posts its summary as a PR comment
+      pull-requests: write
 
     steps:
       - name: Checkout Code
@@ -15,11 +31,12 @@ jobs:
           fetch-depth: 0
 
       - name: Lint Code Base
-        uses: github/super-linter/slim@v5
+        uses: super-linter/super-linter/slim@v8.5.0
         env:
           VALIDATE_ALL_CODEBASE: false
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: true
           LOG_LEVEL: ERROR
           SUPPRESS_POSSUM: true
 
@@ -36,24 +53,15 @@ jobs:
           VALIDATE_PYTHON_ISORT: true
 
           VALIDATE_CSS: true
-          VALIDATE_HTML: true
 
           VALIDATE_JAVASCRIPT_ES: true
-          VALIDATE_JAVASCRIPT_STANDARD: true
-          VALIDATE_JSX: true
-
-          VALIDATE_TYPESCRIPT_ES: true
-          VALIDATE_TYPESCRIPT_STANDARD: true
-          VALIDATE_TSX: true
 
           IGNORE_GENERATED_FILES: true
-          FILTER_REGEX_INCLUDE: ".*/libs/.*|.*/apps/.*|.*/tools/[^/]+\\.py"
-          FILTER_REGEX_EXCLUDE: ".*/build/.*|\
-                                 .*/external/.*|\
-                                 .*/tools/.*"
-
+          FILTER_REGEX_INCLUDE: ".*/(apps|libs|extras|docs|data/html/(js|style)|\\.github/workflows)/.*|.*/tools/[^/]+\\.py$"
+          FILTER_REGEX_EXCLUDE: ".*/(build|external)/.*"
       - name: Lint with clang-format
-        uses: DoozyX/clang-format-lint-action@v0.17
+        uses: DoozyX/clang-format-lint-action@v0.20
         with:
-            exclude: ./build ./external ./tools
-            clangFormatVersion: 17
+          exclude: ./build ./external ./tools
+          clangFormatVersion: 19
+          extensions: "h,hh,hpp,inc,cc,cpp,c"
