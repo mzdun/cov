@@ -193,8 +193,13 @@ namespace git {
 		auto const mode = for_writing ? RW_OK : R_OK;
 		if (!accessible(xdg, mode) && accessible(global, mode)) {
 			ec = result.add_file_ondisk(global, GIT_CONFIG_LEVEL_GLOBAL);
-		} else {
+		} else if (!xdg.empty()) {
 			ec = result.add_file_ondisk(xdg, GIT_CONFIG_LEVEL_XDG);
+		} else {
+			// Neither $XDG_CONFIG_HOME, nor $HOME: there is no global file.
+			// libgit2 would accept an empty path here and fail every read.
+			ec = make_error_code(errc::notfound);
+			result = nullptr;
 		}
 		return result;
 	}
@@ -311,21 +316,19 @@ namespace git {
 
 	std::optional<std::string> config::get_string(
 	    const char* name) const noexcept {
-		git_buf result = GIT_BUF_INIT;
-		auto const ret = git_config_get_string_buf(&result, get(), name);
+		// Not git_config_get_string_buf: libgit2 1.9 frees the entry on
+		// every path, including a failing backend, which leaves it unset.
+		auto const entry = get_entry(name);
+		if (!entry) return std::nullopt;
 
-		std::optional<std::string> out{};
-		if (!ret) {
-			out = std::string{};
-			if (result.ptr) {
-				try {
-					out->assign(result.ptr, result.size);
-				} catch (...) {
-					out = std::nullopt;
-				}
+		std::optional<std::string> out{std::string{}};
+		if (entry.raw()->value) {
+			try {
+				out->assign(entry.raw()->value);
+			} catch (...) {
+				out = std::nullopt;
 			}
 		}
-		git_buf_dispose(&result);
 
 		return out;
 	}
@@ -362,14 +365,11 @@ namespace git {
 	}
 
 	config_entry config::get_entry(char const* name) const noexcept {
-		config_entry out{};
-
 		git_config_entry* entry{};
-		auto const result = git_config_get_entry(&entry, get(), name);
-		out = config_entry{entry};
-		if (result) out = config_entry{};
-
-		return out;
+		// On error, libgit2 1.9 may leave the entry pointing at garbage;
+		// take ownership only on success.
+		if (git_config_get_entry(&entry, get(), name) < 0) return {};
+		return config_entry{entry};
 	}
 
 	std::error_code config::delete_entry(const char* name) const noexcept {
