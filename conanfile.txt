@@ -6,10 +6,7 @@ ctre/3.11.0
 gtest/1.18.0
 
 expat/2.11.0
-libzip/1.12.1
-xz_utils/5.8.5
 zlib/1.4
-bzip2/1.0.8
 
 libgit2/1.9.1
 

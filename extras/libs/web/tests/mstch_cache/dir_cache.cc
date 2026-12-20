@@ -6,7 +6,6 @@
 // REST OF THE CODE.
 
 #include <fmt/chrono.h>
-#include <arch/base/io/stream.hh>
 #include <cov/io/file.hh>
 #include <cstdio>
 #include <optional>
@@ -55,7 +54,7 @@ namespace cov::app::web::testing {
 			}
 
 			if (options.timestamp) {
-				auto const timestamp = arch::base::io::to_file_clock(now() + *options.timestamp);
+				auto const timestamp = std::chrono::clock_cast<std::chrono::file_clock>(now() + *options.timestamp);
 				std::filesystem::last_write_time(path, timestamp);
 			}
 		}
