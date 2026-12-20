@@ -9,7 +9,7 @@ $params = @{
     Subject = 'CN=Marcin Zdun'
     TextExtension = @(
         '2.5.29.37={text}1.3.6.1.5.5.7.3.3',
-        '2.5.29.17={text}email=mzdun@midnightbits.com' )
+        '2.5.29.17={text}email=marcin.zdun@gmail.com' )
     KeyUsage = 'DigitalSignature'
     KeyAlgorithm = 'RSA'
     KeyLength = 2048
