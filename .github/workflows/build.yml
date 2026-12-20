@@ -21,6 +21,12 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
+    - name: Python 3.14
+      id: python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"
+
     - name: Find builds
       id: flow
       run: python ./flow.py run --github --matrix >> $GITHUB_OUTPUT
@@ -55,6 +61,12 @@ jobs:
 #     ##       ##  ####  ##   ##   ##  ##   ##   ##     ## ##  #### ##     ## ##       ##  ####    ##
 #     ##       ##   ###   ## ##    ##  ##    ##  ##     ## ##   ### ##     ## ##       ##   ###    ##
 #     ######## ##    ##    ###    #### ##     ##  #######  ##    ## ##     ## ######## ##    ##    ##
+
+    - name: Python 3.14
+      id: python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"
 
     - name: Enable PIP3
       if: ${{ matrix.ubuntu }}
