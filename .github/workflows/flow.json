@@ -36,6 +36,7 @@
     {"compiler": "gcc", "report_compiler": "GNU", "gcc": true},
     {"compiler": "clang", "report_compiler": "Clang", "clang": true},
     {"compiler": "msvc", "report_compiler": "MSVC", "msvc": true},
-    {"os": "ubuntu", "build_type": "Release", "sanitizer": false}
+    {"os": "ubuntu", "build_type": "Release", "sanitizer": false},
+    {"compiler": "clang", "coverage": false}
   ]
 }
