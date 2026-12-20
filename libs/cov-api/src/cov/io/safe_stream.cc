@@ -4,6 +4,7 @@
 #include <git2/oid.h>
 #include <cov/io/safe_stream.hh>
 #include <cov/random.hh>
+#include <string>
 
 namespace cov::io {
 	namespace {

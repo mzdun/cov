@@ -4,8 +4,12 @@
 #include <git2/errors.h>
 #include <cov/app/args.hh>
 #include <cov/repository.hh>
+#include <cstdio>
 #include <regex>
 #include <span>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov::app {
 	namespace {

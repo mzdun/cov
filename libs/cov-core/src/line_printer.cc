@@ -6,6 +6,8 @@
 #include <cov/core/line_printer.hh>
 #include <hilite/hilite.hh>
 #include <hilite/none.hh>
+#include <map>
+#include <string>
 #include <variant>
 
 using namespace std::literals;

@@ -6,6 +6,7 @@
 #include <args/parser.hpp>
 #include <cstdlib>
 #include <filesystem>
+#include <string>
 
 namespace cov::app::platform {
 	std::filesystem::path exec_path() {

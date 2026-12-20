@@ -6,6 +6,7 @@
 #include <cov/app/path.hh>
 #include <cov/app/tools.hh>
 #include <cov/repository.hh>
+#include <string>
 
 namespace cov::app::config {
 	using namespace std::literals;

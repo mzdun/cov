@@ -10,7 +10,9 @@
 #include <cov/app/tools.hh>
 #include <cstdlib>
 #include <filesystem>
+#include <string>
 #include <thread>
+#include <vector>
 #include "path_env.hh"
 
 #ifdef RUNNING_GCOV

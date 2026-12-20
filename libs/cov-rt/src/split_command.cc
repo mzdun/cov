@@ -3,6 +3,8 @@
 
 #include <cctype>
 #include <cov/app/split_command.hh>
+#include <string>
+#include <vector>
 
 namespace cov::app {
 	namespace {

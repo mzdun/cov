@@ -2,6 +2,8 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/io/db_object.hh>
+#include <memory>
+#include <utility>
 
 namespace cov::io {
 	db_handler::~db_handler() = default;

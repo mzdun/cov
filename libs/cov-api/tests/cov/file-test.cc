@@ -4,6 +4,10 @@
 #include <gtest/gtest.h>
 #include <cov/git2/bytes.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
+#include <string>
+#include <utility>
+#include <vector>
 #include "setup.hh"
 
 namespace cov::testing {

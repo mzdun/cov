@@ -10,7 +10,10 @@
 #include <cov/io/types.hh>
 #include <cov/object.hh>
 #include <cov/repository.hh>
+#include <cstdio>
 #include <sstream>
+#include <string>
+#include <utility>
 #include "path-utils.hh"
 
 #ifdef _WIN32

@@ -3,6 +3,9 @@
 
 #include <cov/io/file.hh>
 #include <cov/module.hh>
+#include <cstdio>
+#include <string>
+#include <vector>
 #include "cell/ascii.hh"
 #include "cell/character.hh"
 #include "cell/context.hh"

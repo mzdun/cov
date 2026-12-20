@@ -10,6 +10,12 @@
 #include <cov/report.hh>
 #include <cov/repository.hh>
 #include <cov/tag.hh>
+#include <cstdio>
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 #include "path-utils.hh"
 
 namespace cov {
@@ -207,10 +213,14 @@ namespace cov {
 	}
 
 	static bool path_sort_less(file_stats const& left, file_stats const& right) {
-		if (auto cmp = left.filename <=> right.filename; cmp != 0) return cmp < 0;
+		if (auto cmp = left.filename <=> right.filename; cmp != 0) {
+			return cmp < 0;
+		}
 		// GCOV_EXCL_START
 		[[unlikely]];
-		if (auto cmp = left.previous_name <=> right.previous_name; cmp != 0) return cmp < 0;
+		if (auto cmp = left.previous_name <=> right.previous_name; cmp != 0) {
+			return cmp < 0;
+		}
 		// equivalent:
 		return false;
 	}  // GCOV_EXCL_STOP

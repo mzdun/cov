@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <cov/reference.hh>
 #include <variant>
+#include <vector>
 #include "path-utils.hh"
 #include "setup.hh"
 

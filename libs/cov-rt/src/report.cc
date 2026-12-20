@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cov/app/path.hh>
@@ -9,7 +10,12 @@
 #include <cov/hash/md5.hh>
 #include <cov/hash/sha1.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <json/json.hpp>
+#include <limits>
+#include <map>
+#include <string>
+#include <utility>
 
 namespace cov::app::report {
 	namespace {

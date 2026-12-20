@@ -3,6 +3,9 @@
 
 #include <cov/app/show.hh>
 #include <cov/tabular.hh>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov::app::show {
 	using namespace projection;

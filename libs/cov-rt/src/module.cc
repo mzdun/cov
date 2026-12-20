@@ -7,6 +7,9 @@
 #include <cov/app/rt_path.hh>
 #include <cov/app/tools.hh>
 #include <cov/repository.hh>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov::app::module {
 	using namespace std::literals;

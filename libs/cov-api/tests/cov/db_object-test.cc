@@ -6,6 +6,8 @@
 #include <cov/git2/bytes.hh>
 #include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
+#include <memory>
+#include <utility>
 #include "setup.hh"
 
 namespace cov::testing {

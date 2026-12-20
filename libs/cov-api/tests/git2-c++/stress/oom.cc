@@ -5,6 +5,7 @@
 #include <cov/git2/commit.hh>
 #include <cov/git2/config.hh>
 #include <fstream>
+#include <string>
 #include "../setup.hh"
 #include "new.hh"
 

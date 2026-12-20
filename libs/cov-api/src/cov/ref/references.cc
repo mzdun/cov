@@ -4,6 +4,8 @@
 #include <fmt/format.h>
 #include <cov/io/file.hh>
 #include <cov/io/safe_stream.hh>
+#include <cstdio>
+#include <string>
 #include "../path-utils.hh"
 #include "internal.hh"
 

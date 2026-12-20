@@ -9,6 +9,9 @@
 #include <cov/app/rt_path.hh>
 #include <cov/git2/repository.hh>
 #include <cov/repository.hh>
+#include <cstdio>
+#include <string>
+#include <utility>
 
 namespace cov::app::builtin::init {
 	namespace {

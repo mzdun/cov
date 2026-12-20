@@ -6,6 +6,7 @@
 #include <cov/hash/sha1.hh>
 #include <cov/io/types.hh>
 #include <cov/report.hh>
+#include <cstdio>
 #include <filesystem>
 #include <map>
 #include "db-helper.hh"

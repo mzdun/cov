@@ -5,6 +5,8 @@
 // SUCCEEDING TO FAILING, A TEST NEEDS TO BE UPDATED TO REFLECT CHANGE IN THE
 // REST OF THE CODE.
 
+#include <set>
+#include <string>
 #include "common.hh"
 
 namespace cov::app::web::testing {

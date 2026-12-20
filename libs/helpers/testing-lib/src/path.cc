@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <filesystem>
+#include <string>
 #include <string_view>
 
 namespace testing::path {

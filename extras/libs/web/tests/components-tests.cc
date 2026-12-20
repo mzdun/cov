@@ -6,8 +6,11 @@
 #include <cov/module.hh>
 #include <memory>
 #include <ranges>
+#include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
+#include <vector>
 #include <web/components.hh>
 #include "setup.hh"
 

@@ -7,7 +7,12 @@
 #include <cov/app/tools.hh>
 #include <cov/format.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <json/json.hpp>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov::app::builtin::report {
 	using namespace std::literals;

@@ -2,6 +2,8 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cctype>
+#include <string>
+#include <utility>
 #include "internal.hh"
 
 namespace cov {

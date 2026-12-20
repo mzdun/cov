@@ -6,6 +6,9 @@
 #include <cov/app/root_command.hh>
 #include <cov/app/tools.hh>
 #include <cov/git2/global.hh>
+#include <cstdio>
+#include <string>
+#include <utility>
 #include "../path-utils.hh"
 #include "new.hh"
 

@@ -4,6 +4,8 @@
 #include "platform.hh"
 #include <fmt/format.h>
 #include <cov/app/dirs.hh>
+#include <cstdio>
+#include <vector>
 
 using namespace std::literals;
 

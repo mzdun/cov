@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include "print-view.hh"
+#include <cstdio>
 
 namespace cov::testing {
 	std::ostream& single_char(std::ostream& out, char c) {

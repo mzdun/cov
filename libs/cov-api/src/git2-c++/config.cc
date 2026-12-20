@@ -5,7 +5,10 @@
 #include <git2/sys/config.h>
 #include <cov/git2/config.hh>
 #include <cov/git2/error.hh>
+#include <limits>
 #include <numeric>
+#include <string>
+#include <utility>
 
 #if __has_include(<unistd.h>)
 #include <unistd.h>

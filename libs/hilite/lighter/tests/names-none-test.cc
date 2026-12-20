@@ -6,6 +6,7 @@
 
 #include <fmt/format.h>
 #include <gtest/gtest.h>
+#include <string>
 
 #undef HILITE_TOKENS
 #define TESTED_TOKENS(X) \

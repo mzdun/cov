@@ -8,6 +8,7 @@
 #include <fmt/chrono.h>
 #include <arch/base/io/stream.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <optional>
 #include "../setup.hh"
 #include "common.hh"

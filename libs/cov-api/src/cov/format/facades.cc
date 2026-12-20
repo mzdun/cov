@@ -3,6 +3,7 @@
 
 #include <charconv>
 #include <cov/repository.hh>
+#include <memory>
 #include "internal_environment.hh"
 
 using namespace std::literals;

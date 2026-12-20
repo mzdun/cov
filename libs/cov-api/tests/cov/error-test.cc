@@ -13,9 +13,11 @@ namespace cov::testing {
 	X(wrong_object_type) \
 	X(uninitialized_worktree) X(not_a_worktree) X(not_a_branch)
 
-	TEST(error, same_error){
+	// clang-format off
+	// ON_ERRC() takes no trailing semicolon, which clang-format cannot settle on
+	TEST(error, same_error) {
 #define X_ASSERT_EQ(ERR) ASSERT_EQ(errc::ERR, cov::make_error_code(errc::ERR));
-	    ON_ERRC(X_ASSERT_EQ)
+		ON_ERRC(X_ASSERT_EQ)
 #undef X_ASSERT_EQ
 	}
 
@@ -24,6 +26,8 @@ namespace cov::testing {
 		ON_ERRC(X_HAS_MESSAGE)
 #undef X_HAS_MESSAGE
 	}
+
+	// clang-format on
 
 	TEST(error, unknown_has_message) {
 		ASSERT_EQ("cov::errc{100}", cov::make_error_code(static_cast<errc>(100)).message());

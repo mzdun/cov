@@ -4,6 +4,7 @@
 #include <fmt/chrono.h>
 #include <gtest/gtest.h>
 #include <cov/format.hh>
+#include <string>
 #include "../path-utils.hh"
 #include "../print-view.hh"
 

@@ -7,6 +7,7 @@
 #include <cov/io/db_object.hh>
 #include <cov/io/function_coverage.hh>
 #include <cov/io/read_stream.hh>
+#include <vector>
 #include "print-view.hh"
 #include "setup.hh"
 #include "test_stream.hh"

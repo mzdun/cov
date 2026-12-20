@@ -5,6 +5,7 @@
 
 #include <fmt/format.h>
 #include <gtest/gtest.h>
+#include <string>
 
 #ifdef __has_include
 #if __has_include("hilite/syntax/cxx.hh")

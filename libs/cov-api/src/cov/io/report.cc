@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <charconv>
 #include <cov/git2/blob.hh>
 #include <cov/io/report.hh>
@@ -8,6 +9,11 @@
 #include <cov/io/types.hh>
 #include <cov/repository.hh>
 #include <json/json.hpp>
+#include <limits>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov::io::handlers {
 	namespace {

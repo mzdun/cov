@@ -5,12 +5,16 @@
 
 #include <Windows.h>
 #include <errno.h>
+#include <algorithm>
 #include <args/parser.hpp>
 #include <cov/app/dirs.hh>
 #include <cov/app/tools.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <memory>
+#include <string>
 #include <string_view>
 #include <thread>
 #include <vector>

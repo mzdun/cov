@@ -6,8 +6,12 @@
 #include <Windows.h>
 #endif
 
+#include <algorithm>
 #include <args/parser.hpp>
 #include <cov/git2/global.hh>
+#include <memory>
+#include <string>
+#include <vector>
 
 extern int tool(::args::args_view const&);
 

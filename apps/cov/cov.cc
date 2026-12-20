@@ -5,6 +5,7 @@
 #include <cov/app/root_command.hh>
 #include <cov/app/rt_path.hh>
 #include <cov/builtins.hh>
+#include <string>
 
 int tool(args::args_view const& arguments) {
 	using namespace cov::app;

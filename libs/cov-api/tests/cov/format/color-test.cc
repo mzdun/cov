@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 #include <cov/format.hh>
+#include <cstdio>
 #include "../path-utils.hh"
 #include "../print-view.hh"
 

@@ -1,10 +1,14 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <concepts>
 #include <cov/app/show_range.hh>
 #include <cov/format.hh>
 #include <cov/repository.hh>
+#include <cstdio>
+#include <string>
+#include <vector>
 
 namespace cov::app {
 

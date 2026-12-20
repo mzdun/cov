@@ -2,8 +2,12 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <cov/core/cvg_info.hh>
 #include <cov/core/line_printer.hh>
+#include <limits>
+#include <string>
+#include <vector>
 
 using namespace std::literals;
 

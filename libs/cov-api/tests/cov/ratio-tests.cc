@@ -4,6 +4,7 @@
 #include <fmt/format.h>
 #include <gtest/gtest.h>
 #include <cov/io/types.hh>
+#include <limits>
 
 using namespace std::literals;
 

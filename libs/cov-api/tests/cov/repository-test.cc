@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <cov/branch.hh>
 #include <cov/git2/blob.hh>
 #include <cov/git2/config.hh>
@@ -9,6 +10,8 @@
 #include <cov/io/file.hh>
 #include <cov/repository.hh>
 #include <cov/tag.hh>
+#include <cstdio>
+#include <vector>
 #include "db-helper.hh"
 #include "path-utils.hh"
 #include "setup.hh"

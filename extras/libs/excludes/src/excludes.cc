@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <ctre.hpp>
 #include <native/str.hh>
+#include <string>
 
 using namespace std::literals;
 

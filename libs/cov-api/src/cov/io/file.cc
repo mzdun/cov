@@ -3,6 +3,10 @@
 
 #include <algorithm>
 #include <cov/io/file.hh>
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace cov::io {
 	using std::filesystem::path;

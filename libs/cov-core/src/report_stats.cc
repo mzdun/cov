@@ -2,6 +2,8 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/core/report_stats.hh>
+#include <utility>
+#include <vector>
 #include "column_selectors.hh"
 
 namespace cov::core {

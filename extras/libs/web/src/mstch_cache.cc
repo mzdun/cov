@@ -2,13 +2,21 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <json/json.hpp>
+#include <limits>
+#include <map>
 #include <native/path.hh>
 #include <set>
+#include <string>
+#include <tuple>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 #include <web/mstch_cache.hh>
 
 // #define DEBUG_TEMPLATES 1

@@ -2,10 +2,13 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <cov/git2/config.hh>
 #include <cov/git2/global.hh>
 #include <cov/init.hh>
 #include <cov/io/file.hh>
+#include <string>
+#include <vector>
 #include "path-utils.hh"
 #include "setup.hh"
 

@@ -4,6 +4,8 @@
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
 #include <cov/streams.hh>
+#include <string>
+#include <utility>
 
 namespace cov::io {
 	strings_view::strings_view(strings_view const& other)

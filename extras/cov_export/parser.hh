@@ -12,6 +12,7 @@
 #include <cov/revparse.hh>
 #include <native/open_here.hh>
 #include <native/platform.hh>
+#include <string>
 
 namespace cov::app {
 	using covlng = str::root::lng;

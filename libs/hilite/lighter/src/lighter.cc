@@ -5,10 +5,13 @@
 
 #include <algorithm>
 #include <cell/tokens.hh>
+#include <cstdio>
 #include <hilite/hilite.hh>
 #include <hilite/none.hh>
 #include <stack>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #define HAS_ANY_HILITE 0
 
@@ -66,8 +69,8 @@ namespace lighter {
 #ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4307)  // C4307: '*': integral constant overflow
-		                         // The overflow is inside cell::fnv::ce_1a_hash and is expected there
-		                         // but the warning is reported on every constexpr token_set or token_map
+                                 // The overflow is inside cell::fnv::ce_1a_hash and is expected there
+                                 // but the warning is reported on every constexpr token_set or token_map
 #endif
 #if HAS_ANY_HILITE
 		constexpr cell::token_map extensions{

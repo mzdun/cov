@@ -2,13 +2,17 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <c++filt/json.hh>
 #include <c++filt/parser.hh>
 #include <cov/app/dirs.hh>
 #include <cov/app/path.hh>
 #include <cov/core/c++filt.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <iterator>
+#include <utility>
+#include <vector>
 
 using namespace std::literals;
 

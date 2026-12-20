@@ -197,7 +197,9 @@ namespace cov::io {
 					using intmax = IntMax<Int>;
 					using ordering = std::common_type_t<Ordering<Int>, Ordering<intmax>>;
 
-					if (auto const cmp = static_cast<ordering>(whole <=> rhs.whole); cmp != 0) return cmp;
+					if (auto const cmp = static_cast<ordering>(whole <=> rhs.whole); cmp != 0) {
+						return cmp;
+					}
 
 					if constexpr (std::is_signed_v<Int>) {
 						if ((fraction < 0) != (rhs.fraction < 0))

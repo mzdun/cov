@@ -13,6 +13,7 @@
 #include <cov/git2/repository.hh>
 #include <cov/repository.hh>
 #include <cov/revparse.hh>
+#include <string>
 
 namespace cov::app::builtin::log {
 	struct parser : base_parser<loglng, errlng> {

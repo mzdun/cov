@@ -4,6 +4,8 @@
 #include <gtest/gtest.h>
 #include <cov/hash/md5.hh>
 #include <cov/hash/sha1.hh>
+#include <memory>
+#include <string>
 
 namespace hash::testing {
 	using namespace ::std::literals;

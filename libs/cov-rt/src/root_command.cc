@@ -8,6 +8,9 @@
 #include <cov/app/rt_path.hh>
 #include <cov/app/tr.hh>
 #include <cov/version.hh>
+#include <cstdio>
+#include <string>
+#include <utility>
 
 using namespace std::literals;
 

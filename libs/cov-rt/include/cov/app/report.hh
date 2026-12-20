@@ -36,9 +36,15 @@ namespace cov::app::report {
 				// 2. by demangled
 				// 3. by name
 
-				if (auto const cmp = start.line <=> rhs.start.line; cmp != 0) return cmp;
-				if (auto const cmp = end.line <=> rhs.end.line; cmp != 0) return cmp;
-				if (auto const cmp = demangled_name <=> rhs.demangled_name; cmp != 0) return cmp;
+				if (auto const cmp = start.line <=> rhs.start.line; cmp != 0) {
+					return cmp;
+				}
+				if (auto const cmp = end.line <=> rhs.end.line; cmp != 0) {
+					return cmp;
+				}
+				if (auto const cmp = demangled_name <=> rhs.demangled_name; cmp != 0) {
+					return cmp;
+				}
 				return name <=> rhs.name;
 			}
 		};

@@ -9,7 +9,13 @@
 #include <cov/io/file.hh>
 #include <cov/report.hh>
 #include <cov/repository.hh>
+#include <cstdio>
+#include <iostream>
+#include <memory>
 #include <span>
+#include <string>
+#include <utility>
+#include <vector>
 #include "setup.hh"
 
 namespace cov {

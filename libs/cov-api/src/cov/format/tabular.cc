@@ -10,7 +10,12 @@
 #pragma warning(pop)
 #endif
 
+#include <algorithm>
 #include <cov/tabular.hh>
+#include <cstdio>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov {
 	namespace {

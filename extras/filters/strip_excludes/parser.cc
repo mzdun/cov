@@ -3,6 +3,7 @@
 
 #include "parser.hh"
 #include <concepts>
+#include <string>
 
 namespace cov::app::strip {
 	template <typename E>

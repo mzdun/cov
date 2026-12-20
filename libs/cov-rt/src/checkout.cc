@@ -10,6 +10,8 @@
 #include <cov/format.hh>
 #include <cov/repository.hh>
 #include <cov/revparse.hh>
+#include <string>
+#include <utility>
 
 namespace fs = std::filesystem;
 using namespace std::literals;
