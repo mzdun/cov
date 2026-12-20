@@ -21,8 +21,7 @@ namespace cov::testing {
 		std::vector<path_info> steps{};
 		REF type{REF::neither};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                references_dwim_test const& param) {
+		friend std::ostream& operator<<(std::ostream& out, references_dwim_test const& param) {
 			return out << param.name;
 		}
 	};
@@ -35,12 +34,10 @@ namespace cov::testing {
 		{
 			std::error_code ec{};
 			path_info::op(steps, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto refs =
-		    cov::references::make_refs(setup::test_dir() / steps.front().name);
+		auto refs = cov::references::make_refs(setup::test_dir() / steps.front().name);
 		ASSERT_TRUE(refs);
 
 		auto ref = refs->dwim(shorthand);
@@ -57,10 +54,8 @@ namespace cov::testing {
 		ASSERT_EQ(expected, ref->name());
 	}
 
-	[[maybe_unused]] static constexpr auto ID =
-	    "112233445566778899aabbccddeeff0012345678"sv;
-	[[maybe_unused]] static constexpr auto ID_ =
-	    "112233445566778899aabbccddeeff0012345678\n"sv;
+	[[maybe_unused]] static constexpr auto ID = "112233445566778899aabbccddeeff0012345678"sv;
+	[[maybe_unused]] static constexpr auto ID_ = "112233445566778899aabbccddeeff0012345678\n"sv;
 
 	static references_dwim_test const tests[] = {
 	    {

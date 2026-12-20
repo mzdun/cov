@@ -6,9 +6,7 @@
 
 namespace cov::app {
 	namespace {
-		bool isspace(char c) {
-			return std::isspace(static_cast<unsigned char>(c));
-		}
+		bool isspace(char c) { return std::isspace(static_cast<unsigned char>(c)); }
 	}  // namespace
 
 	std::vector<std::string> split_command(std::string_view command) {

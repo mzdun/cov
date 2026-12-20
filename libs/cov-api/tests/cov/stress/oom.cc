@@ -23,18 +23,13 @@ namespace cov::testing {
 	                                 sys_seconds commit,
 	                                 sys_seconds add) {
 		git::oid zero{};
-		auto const parent_id =
-		    git::oid::from("8765432100ffeeddccbbaa998877665544332211"sv);
-		auto const commit_id =
-		    git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"sv);
+		auto const parent_id = git::oid::from("8765432100ffeeddccbbaa998877665544332211"sv);
+		auto const commit_id = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"sv);
 
-		io::v1::coverage_stats const default_stats{
-		    1250, {300, 299}, {0, 0}, {0, 0}};
+		io::v1::coverage_stats const default_stats{1250, {300, 299}, {0, 0}, {0, 0}};
 		return report::create(
-		    id, parent_id, zero, commit_id, "develop"sv,
-		    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, message,
-		    commit, add, default_stats, {});
+		    id, parent_id, zero, commit_id, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, message, commit, add, default_stats, {});
 	}
 
 	static constexpr auto message =
@@ -61,8 +56,7 @@ namespace cov::testing {
 	    "nisi\nsed, sollicitudin bibendum ligula.\n"sv;
 
 	TEST(oom, digest) {
-		static constexpr auto msg =
-		    "The quick brown fox jumps over the lazy dog"sv;
+		static constexpr auto msg = "The quick brown fox jumps over the lazy dog"sv;
 		auto const md5 = hash::md5::once({msg.data(), msg.size()});
 
 		OOM_BEGIN(OOM_STR_THRESHOLD);
@@ -84,8 +78,7 @@ namespace cov::testing {
 
 	TEST(oom, format) {
 		ph::environment env = {
-		    .now =
-		        std::chrono::floor<seconds>(std::chrono::system_clock::now()),
+		    .now = std::chrono::floor<seconds>(std::chrono::system_clock::now()),
 		    .hash_length = 9,
 		    .names =
 		        {
@@ -110,14 +103,11 @@ namespace cov::testing {
 		        },
 		};
 
-		auto const id =
-		    git::oid::from("112233445566778899aabbccddeeff0012345678"sv);
-		auto const report =
-		    make_report(id, {message.data(), message.size()}, env.now, env.now);
+		auto const id = git::oid::from("112233445566778899aabbccddeeff0012345678"sv);
+		auto const report = make_report(id, {message.data(), message.size()}, env.now, env.now);
 
 		auto facade = ph::object_facade::present_report(report, nullptr);
-		auto fmt = formatter::from(
-		    "%Hr%d %pC/%pR %pP (%pr) - from [%Hc] %s <%an %al %ae>%n%B"sv);
+		auto fmt = formatter::from("%Hr%d %pC/%pR %pP (%pr) - from [%Hc] %s <%an %al %ae>%n%B"sv);
 
 		// load the time zone database
 		static_cast<void>(std::chrono::current_zone());
@@ -230,9 +220,7 @@ namespace cov::testing {
 		_putenv(var.c_str());
 	}
 #else
-	void setpath(char const* name, std::filesystem::path const& value) {
-		setenv(name, value.c_str(), 1);
-	}
+	void setpath(char const* name, std::filesystem::path const& value) { setenv(name, value.c_str(), 1); }
 #endif
 
 	TEST(oom, open_config) {
@@ -247,21 +235,17 @@ namespace cov::testing {
 
 		std::error_code ignore{};
 		{
-			static constexpr auto from_home_xdg_config =
-			    "[test]\nvalue=from home/.config config"sv;
+			static constexpr auto from_home_xdg_config = "[test]\nvalue=from home/.config config"sv;
 			create_directories(home / ".config/dot"sv);
 			std::ofstream out{home / ".config/dot/config"sv};
-			out.write(
-			    from_home_xdg_config.data(),
-			    static_cast<std::streamsize>(from_home_xdg_config.size()));
+			out.write(from_home_xdg_config.data(), static_cast<std::streamsize>(from_home_xdg_config.size()));
 			remove_all(repo_dir);
 			create_directories(repo_dir);
 			init_repository(repo_dir, {}, ignore);
 		}
 
 		OOM_LIMIT(450)
-		auto const cfg = cov::repository::open(setup::test_dir() / "sysroot"sv,
-		                                       repo_dir, ignore);
+		auto const cfg = cov::repository::open(setup::test_dir() / "sysroot"sv, repo_dir, ignore);
 		OOM_END
 	}
 }  // namespace cov::testing

@@ -16,8 +16,7 @@
 
 namespace cov::app::show {
 	struct parser : base_parser<covlng, loglng, errlng, showlng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		struct response {
 			revs range{};
@@ -29,9 +28,7 @@ namespace cov::app::show {
 		using colorizer_t = std::string (*)(placeholder::color clr, void*);
 		colorizer_t colorizer() const noexcept;
 
-		cov::repository open_here() const {
-			return cov::app::open_here(*this, tr_);
-		}
+		cov::repository open_here() const { return cov::app::open_here(*this, tr_); }
 
 		std::optional<std::string> rev{};
 		std::optional<std::string> module{};
@@ -47,8 +44,7 @@ namespace cov::app::show {
 	};
 
 	inline with operator|(with lhs, with rhs) noexcept {
-		return static_cast<with>(std::to_underlying(lhs) |
-		                         std::to_underlying(rhs));
+		return static_cast<with>(std::to_underlying(lhs) | std::to_underlying(rhs));
 	}
 
 	inline with& operator|=(with& lhs, with rhs) noexcept {
@@ -56,13 +52,10 @@ namespace cov::app::show {
 		return lhs;
 	}
 
-	inline with operator~(with lhs) noexcept {
-		return static_cast<with>(~std::to_underlying(lhs));
-	}
+	inline with operator~(with lhs) noexcept { return static_cast<with>(~std::to_underlying(lhs)); }
 
 	inline with operator&(with lhs, with rhs) noexcept {
-		return static_cast<with>(std::to_underlying(lhs) &
-		                         std::to_underlying(rhs));
+		return static_cast<with>(std::to_underlying(lhs) & std::to_underlying(rhs));
 	}
 
 	struct environment {
@@ -80,8 +73,7 @@ namespace cov::app::show {
 			std::span<core::column_info const> columns{};
 		};
 
-		std::vector<std::string> add_table_row(
-		    add_table_row_options const& options) const;
+		std::vector<std::string> add_table_row(add_table_row_options const& options) const;
 
 		void print_table(std::vector<projection::entry> const& entries) const;
 	};

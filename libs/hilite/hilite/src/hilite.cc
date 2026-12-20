@@ -65,8 +65,7 @@ namespace hl {
 		sort_uniq(endlines_);
 		sort_uniq(tokens_);
 
-		auto broken = break_lines(std::begin(endlines_), std::end(endlines_),
-		                          std::begin(tokens_), std::end(tokens_));
+		auto broken = break_lines(std::begin(endlines_), std::end(endlines_), std::begin(tokens_), std::end(tokens_));
 		std::stable_sort(std::begin(broken), std::end(broken));
 		tokens_.clear();
 		for (size_t i = 1; i < endlines_.size(); ++i) {
@@ -77,9 +76,7 @@ namespace hl {
 
 		{
 			auto& back = endlines_.back();
-			back.size = contents_length < back.offset
-			                ? 0
-			                : contents_length - back.offset;
+			back.size = contents_length < back.offset ? 0 : contents_length - back.offset;
 		}
 
 		auto it = std::begin(broken);

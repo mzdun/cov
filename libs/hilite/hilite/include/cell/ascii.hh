@@ -174,8 +174,7 @@ namespace cell {
 
 		static constexpr bool isalnum(int ch) {
 			assert(0 == (ch & ~UCHAR_MAX));
-			return (ascii_char_types[ch] & BOOST_CC_ALPHA) ||
-			       (ascii_char_types[ch] & BOOST_CC_DIGIT);
+			return (ascii_char_types[ch] & BOOST_CC_ALPHA) || (ascii_char_types[ch] & BOOST_CC_DIGIT);
 		}
 
 		static constexpr bool isalpha(int ch) {
@@ -205,18 +204,14 @@ namespace cell {
 			return (ascii_char_types[ch] & BOOST_CC_CTRL) ? true : false;
 		}
 
-		static constexpr bool isgraph(int ch) {
-			return ('\x21' <= ch && ch <= '\x7e');
-		}
+		static constexpr bool isgraph(int ch) { return ('\x21' <= ch && ch <= '\x7e'); }
 
 		static constexpr bool islower(int ch) {
 			assert(0 == (ch & ~UCHAR_MAX));
 			return (ascii_char_types[ch] & BOOST_CC_LOWER) ? true : false;
 		}
 
-		static constexpr bool isprint(int ch) {
-			return ('\x20' <= ch && ch <= '\x7e');
-		}
+		static constexpr bool isprint(int ch) { return ('\x20' <= ch && ch <= '\x7e'); }
 
 		static constexpr bool ispunct(int ch) {
 			assert(0 == (ch & ~UCHAR_MAX));
@@ -234,9 +229,7 @@ namespace cell {
 		}
 
 #define PREVENT_MACRO_SUBSTITUTION
-		static constexpr bool isblank PREVENT_MACRO_SUBSTITUTION(int ch) {
-			return ('\x09' == ch || '\x20' == ch);
-		}
+		static constexpr bool isblank PREVENT_MACRO_SUBSTITUTION(int ch) { return ('\x09' == ch || '\x20' == ch); }
 
 		static constexpr bool isupper(int ch) {
 			assert(0 == (ch & ~UCHAR_MAX));
@@ -247,12 +240,8 @@ namespace cell {
 	template <typename Derived>
 	struct basic_is_a : character_parser<Derived> {
 		constexpr basic_is_a() = default;
-		/*overridable*/ constexpr bool is_a(int) const noexcept {
-			return false;
-		}
-		constexpr bool is(int c) const noexcept {
-			return this->derived().is_a(c);
-		}
+		/*overridable*/ constexpr bool is_a(int) const noexcept { return false; }
+		constexpr bool is(int c) const noexcept { return this->derived().is_a(c); }
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -265,22 +254,18 @@ namespace cell {
 		}
 	};
 
-#define IS_AN(klass)                                   \
-	struct is_an_##klass : basic_is_a<is_an_##klass> { \
-		constexpr is_an_##klass() = default;           \
-		constexpr bool is_a(int c) const noexcept {    \
-			return ascii::is##klass(c);                \
-		}                                              \
-	};                                                 \
+#define IS_AN(klass)                                                              \
+	struct is_an_##klass : basic_is_a<is_an_##klass> {                            \
+		constexpr is_an_##klass() = default;                                      \
+		constexpr bool is_a(int c) const noexcept { return ascii::is##klass(c); } \
+	};                                                                            \
 	constexpr auto klass = is_an_##klass {}
 
-#define IS_A(klass)                                  \
-	struct is_a_##klass : basic_is_a<is_a_##klass> { \
-		constexpr is_a_##klass() = default;          \
-		constexpr bool is_a(int c) const noexcept {  \
-			return ascii::is##klass(c);              \
-		}                                            \
-	};                                               \
+#define IS_A(klass)                                                               \
+	struct is_a_##klass : basic_is_a<is_a_##klass> {                              \
+		constexpr is_a_##klass() = default;                                       \
+		constexpr bool is_a(int c) const noexcept { return ascii::is##klass(c); } \
+	};                                                                            \
 	constexpr auto klass = is_a_##klass {}
 
 	IS_AN(inlspace);

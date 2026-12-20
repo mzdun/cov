@@ -41,11 +41,9 @@ namespace cov {
 				case '/':
 					if (seen_slash) return false;
 					{
-						auto const chunk = name.substr(
-						    prev_component, position - prev_component - 1);
+						auto const chunk = name.substr(prev_component, position - prev_component - 1);
 						prev_component = position;
-						if (chunk.front() == '.' || chunk.ends_with(".lock"sv))
-							return false;
+						if (chunk.front() == '.' || chunk.ends_with(".lock"sv)) return false;
 					}
 					break;
 			}
@@ -72,72 +70,44 @@ namespace cov {
 	class reference_base : public counted_impl<reference> {
 	public:
 		reference_base(reference_name&& name) : name_{std::move(name)} {}
-		bool references_branch() const noexcept override {
-			return name_.tgt_kind == ref_tgt::branch;
-		}
-		bool references_tag() const noexcept override {
-			return name_.tgt_kind == ref_tgt::tag;
-		}
+		bool references_branch() const noexcept override { return name_.tgt_kind == ref_tgt::branch; }
+		bool references_tag() const noexcept override { return name_.tgt_kind == ref_tgt::tag; }
 		std::string_view name() const noexcept override { return name_.name; };
 		std::string_view shorthand() const noexcept override {
 			return std::string_view{name_.name}.substr(name_.shorthand_prefix);
 		}
-		std::string_view symbolic_target() const noexcept override {
-			return {};
-		}
-		git::oid const* direct_target() const noexcept override {
-			return nullptr;
-		}
+		std::string_view symbolic_target() const noexcept override { return {}; }
+		git::oid const* direct_target() const noexcept override { return nullptr; }
 
 	private:
 		reference_name name_;
 	};
 
-	class direct_reference
-	    : public reference_base,
-	      public enable_ref_from_this<reference, direct_reference> {
+	class direct_reference : public reference_base, public enable_ref_from_this<reference, direct_reference> {
 	public:
 		direct_reference(reference_name&& name, git::oid_view target)
 		    : reference_base{std::move(name)}, target_{target.oid()} {}
-		cov::reference_type reference_type() const noexcept override {
-			return cov::reference_type::direct;
-		}
-		git::oid const* direct_target() const noexcept override {
-			return &target_;
-		}
-		ref_ptr<reference> peel_target() noexcept override {
-			return ref_from_this();
-		}
+		cov::reference_type reference_type() const noexcept override { return cov::reference_type::direct; }
+		git::oid const* direct_target() const noexcept override { return &target_; }
+		ref_ptr<reference> peel_target() noexcept override { return ref_from_this(); }
 
 	private:
 		git::oid target_;
 	};
 
-	ref_ptr<reference> reference::direct(reference_name&& name,
-	                                     git::oid_view target) {
+	ref_ptr<reference> reference::direct(reference_name&& name, git::oid_view target) {
 		return make_ref<direct_reference>(std::move(name), target);
 	}
 
-	class symbolic_reference
-	    : public reference_base,
-	      public enable_ref_from_this<reference, symbolic_reference> {
+	class symbolic_reference : public reference_base, public enable_ref_from_this<reference, symbolic_reference> {
 	public:
-		symbolic_reference(reference_name&& name,
-		                   std::string const& target,
-		                   ref_ptr<references> const& peel_source)
-		    : reference_base{std::move(name)}
-		    , target_{target}
-		    , peel_source_{peel_source} {}
-		cov::reference_type reference_type() const noexcept override {
-			return cov::reference_type::symbolic;
-		}
-		std::string_view symbolic_target() const noexcept override {
-			return target_;
-		}
+		symbolic_reference(reference_name&& name, std::string const& target, ref_ptr<references> const& peel_source)
+		    : reference_base{std::move(name)}, target_{target}, peel_source_{peel_source} {}
+		cov::reference_type reference_type() const noexcept override { return cov::reference_type::symbolic; }
+		std::string_view symbolic_target() const noexcept override { return target_; }
 		ref_ptr<reference> peel_target() noexcept override {
 			auto bead = ref_from_this();
-			while (bead &&
-			       bead->reference_type() == cov::reference_type::symbolic) {
+			while (bead && bead->reference_type() == cov::reference_type::symbolic) {
 				auto name = bead->symbolic_target();
 				auto next = peel_source_->lookup(name);
 				if (!next) {
@@ -154,30 +124,20 @@ namespace cov {
 		ref_ptr<references> peel_source_;
 	};
 
-	ref_ptr<reference> reference::symbolic(
-	    reference_name&& name,
-	    std::string const& target,
-	    ref_ptr<references> const& peel_source) {
-		return make_ref<symbolic_reference>(std::move(name), target,
-		                                    peel_source);
+	ref_ptr<reference> reference::symbolic(reference_name&& name,
+	                                       std::string const& target,
+	                                       ref_ptr<references> const& peel_source) {
+		return make_ref<symbolic_reference>(std::move(name), target, peel_source);
 	}
 
-	class null_reference
-	    : public reference_base,
-	      public enable_ref_from_this<reference, null_reference> {
+	class null_reference : public reference_base, public enable_ref_from_this<reference, null_reference> {
 	public:
 		using reference_base::reference_base;
 
-		cov::reference_type reference_type() const noexcept override {
-			return cov::reference_type::undetermined;
-		}
-		ref_ptr<reference> peel_target() noexcept override {
-			return ref_from_this();
-		}
+		cov::reference_type reference_type() const noexcept override { return cov::reference_type::undetermined; }
+		ref_ptr<reference> peel_target() noexcept override { return ref_from_this(); }
 	};
 
-	ref_ptr<reference> reference::null(reference_name&& name) {
-		return make_ref<null_reference>(std::move(name));
-	}
+	ref_ptr<reference> reference::null(reference_name&& name) { return make_ref<null_reference>(std::move(name)); }
 
 }  // namespace cov

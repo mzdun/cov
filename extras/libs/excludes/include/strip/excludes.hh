@@ -19,8 +19,7 @@ namespace cov::app::strip {
 		auto operator<=>(excl_block const&) const noexcept = default;
 	};
 
-	using exclude_result =
-	    std::pair<std::vector<excl_block>, std::set<unsigned>>;
+	using exclude_result = std::pair<std::vector<excl_block>, std::set<unsigned>>;
 
 	struct exclude_report_line {
 		unsigned line;
@@ -50,12 +49,8 @@ namespace cov::app::strip {
 		void include_back(unsigned line);
 		void warn(unsigned line, unsigned column, std::string_view msg);
 		void note(unsigned line, unsigned column, std::string_view msg);
-		void message(unsigned line,
-		             unsigned column,
-		             std::string_view tag,
-		             std::string_view msg);
-		static std::string stop_for(std::string_view start,
-		                            std::string_view suffix);
+		void message(unsigned line, unsigned column, std::string_view tag, std::string_view msg);
+		static std::string stop_for(std::string_view start, std::string_view suffix);
 	};
 
 }  // namespace cov::app::strip

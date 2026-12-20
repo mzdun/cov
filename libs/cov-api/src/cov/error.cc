@@ -8,9 +8,7 @@ namespace cov {
 	namespace {
 		class cov_category : public std::error_category {
 		public:
-			const char* name() const noexcept override {
-				return "cov::category";
-			}
+			const char* name() const noexcept override { return "cov::category"; }
 
 			std::string message(int value) const override {
 				using enum errc;
@@ -32,10 +30,8 @@ namespace cov {
 				return "cov::errc{" + std::to_string(value) + "}";
 			}
 
-			bool equivalent(int err, const std::error_condition& cond)
-			    const noexcept override {
-				return cond ==
-				       cov::make_error_condition(static_cast<errc>(err));
+			bool equivalent(int err, const std::error_condition& cond) const noexcept override {
+				return cond == cov::make_error_condition(static_cast<errc>(err));
 			}
 		};
 	}  // namespace

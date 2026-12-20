@@ -12,10 +12,7 @@ namespace cov::app::web::testing {
 		std::string_view key;
 		std::string_view expected;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                lng_test const& test) {
-			return out << test.key;
-		}
+		friend std::ostream& operator<<(std::ostream& out, lng_test const& test) { return out << test.key; }
 	};
 
 	static constexpr lng_test lng_tests[] = {
@@ -25,9 +22,7 @@ namespace cov::app::web::testing {
 	};
 
 	class lng_callback : public ::testing::TestWithParam<lng_test> {};
-	INSTANTIATE_TEST_SUITE_P(string,
-	                         lng_callback,
-	                         ::testing::ValuesIn(lng_tests));
+	INSTANTIATE_TEST_SUITE_P(string, lng_callback, ::testing::ValuesIn(lng_tests));
 
 	TEST(lng_callback, keys) {
 		std::set<std::string_view> expected{};

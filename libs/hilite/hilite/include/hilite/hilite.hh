@@ -64,8 +64,7 @@ namespace hl {
 		}
 
 		bool operator==(const token_t& rhs) const {
-			return (start == rhs.start) && (stop == rhs.stop) &&
-			       (kind == rhs.kind);
+			return (start == rhs.start) && (stop == rhs.stop) && (kind == rhs.kind);
 		}
 	};
 	using tokens = std::vector<token_t>;
@@ -83,8 +82,6 @@ namespace hl {
 		callback& operator=(callback&&) = delete;
 
 		virtual ~callback();
-		virtual void on_line(std::size_t start,
-		                     std::size_t length,
-		                     const tokens& highlights) = 0;
+		virtual void on_line(std::size_t start, std::size_t length, const tokens& highlights) = 0;
 	};
 }  // namespace hl

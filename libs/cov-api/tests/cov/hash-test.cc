@@ -26,8 +26,7 @@ namespace hash::testing {
 		std::string_view content{};
 		hash_functions (*hash_fn)();
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                hash_info const& param) {
+		friend std::ostream& operator<<(std::ostream& out, hash_info const& param) {
 			return out << '"' << param.expected << '"';
 		}
 	};
@@ -47,8 +46,7 @@ namespace hash::testing {
 		auto data = content;
 
 		while (!data.empty()) {
-			auto const chunk =
-			    data.length() <= chunk_size ? data : data.substr(0, chunk_size);
+			auto const chunk = data.length() <= chunk_size ? data : data.substr(0, chunk_size);
 			data = data.substr(chunk.length());
 			engine->update(chunk);
 		}
@@ -65,13 +63,9 @@ namespace hash::testing {
 	template <typename Hash>
 	struct hash_impl : hash_iface {
 		Hash engine{};
-		void update(std::string_view content) override {
-			engine.update({content.data(), content.size()});
-		}
+		void update(std::string_view content) override { engine.update({content.data(), content.size()}); }
 		std::string finalize() override { return engine.finalize().str(); }
-		static std::unique_ptr<hash_iface> ctor() {
-			return std::make_unique<hash_impl>();
-		}
+		static std::unique_ptr<hash_iface> ctor() { return std::make_unique<hash_impl>(); }
 	};
 
 	template <typename Hash>
@@ -88,10 +82,8 @@ namespace hash::testing {
 	    },
 	    {"0cc175b9c0f1b6a831c399e269772661"sv, "a"sv, hash_fn<md5>},
 	    {"900150983cd24fb0d6963f7d28e17f72"sv, "abc"sv, hash_fn<md5>},
-	    {"f96b697d7cb7938d525a2f31aaf161d0"sv, "message digest"sv,
-	     hash_fn<md5>},
-	    {"c3fcd3d76192e4007dfb496cca67e13b"sv, "abcdefghijklmnopqrstuvwxyz"sv,
-	     hash_fn<md5>},
+	    {"f96b697d7cb7938d525a2f31aaf161d0"sv, "message digest"sv, hash_fn<md5>},
+	    {"c3fcd3d76192e4007dfb496cca67e13b"sv, "abcdefghijklmnopqrstuvwxyz"sv, hash_fn<md5>},
 	    {
 	        "d174ab98d277d9f5a5611c2c9f419d9f"sv,
 	        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"sv,
@@ -114,10 +106,8 @@ namespace hash::testing {
 	    },
 	    {"86f7e437faa5a7fce15d1ddcb9eaeaea377667b8"sv, "a"sv, hash_fn<sha1>},
 	    {"a9993e364706816aba3e25717850c26c9cd0d89d"sv, "abc"sv, hash_fn<sha1>},
-	    {"c12252ceda8be8994d5fa0290a47231c1d16aae3"sv, "message digest"sv,
-	     hash_fn<sha1>},
-	    {"32d10c7b8cf96570ca04ce37f2a19d84240d3a89"sv,
-	     "abcdefghijklmnopqrstuvwxyz"sv, hash_fn<sha1>},
+	    {"c12252ceda8be8994d5fa0290a47231c1d16aae3"sv, "message digest"sv, hash_fn<sha1>},
+	    {"32d10c7b8cf96570ca04ce37f2a19d84240d3a89"sv, "abcdefghijklmnopqrstuvwxyz"sv, hash_fn<sha1>},
 	    {
 	        "761c457bf73b14d27e9e9265c46f4b4dda11f940"sv,
 	        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"sv,

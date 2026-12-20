@@ -17,9 +17,7 @@ namespace cov {
 		using list_type_impl = branch_list_impl;
 		static auto prefix() noexcept { return names::heads_dir_prefix; }
 		static auto subdir() noexcept { return names::heads_dir; }
-		static bool right_reference(ref_ptr<reference> const& ref) noexcept {
-			return ref->references_branch();
-		}
+		static bool right_reference(ref_ptr<reference> const& ref) noexcept { return ref->references_branch(); }
 	};
 
 	struct branch_impl : detail::link<branch_policy> {
@@ -30,25 +28,15 @@ namespace cov {
 		using detail::link_list<branch_policy>::link_list;
 	};
 
-	bool branch::is_valid_name(std::string_view name) {
-		return branch_impl::is_valid_name(name);
-	}
+	bool branch::is_valid_name(std::string_view name) { return branch_impl::is_valid_name(name); }
 
-	ref_ptr<branch> branch::create(std::string_view name,
-	                               git::oid_view id,
-	                               references& refs) {
+	ref_ptr<branch> branch::create(std::string_view name, git::oid_view id, references& refs) {
 		return branch_impl::create(name, id, refs);
 	}
 
-	ref_ptr<branch> branch::lookup(std::string_view name, references& refs) {
-		return branch_impl::lookup(name, refs);
-	}
+	ref_ptr<branch> branch::lookup(std::string_view name, references& refs) { return branch_impl::lookup(name, refs); }
 
-	ref_ptr<branch> branch::from(ref_ptr<reference>&& ref) {
-		return branch_impl::from(std::move(ref));
-	}
+	ref_ptr<branch> branch::from(ref_ptr<reference>&& ref) { return branch_impl::from(std::move(ref)); }
 
-	ref_ptr<branch_list> branch::iterator(references& refs) {
-		return branch_impl::iterator(refs);
-	}
+	ref_ptr<branch_list> branch::iterator(references& refs) { return branch_impl::iterator(refs); }
 }  // namespace cov

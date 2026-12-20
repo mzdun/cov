@@ -15,20 +15,10 @@
 namespace cov::app::config {
 	enum class scope { unspecified, local, global, system, file };
 	enum class mode { read, write };
-	enum class command {
-		unspecified,
-		set_or_get,
-		add,
-		get,
-		get_all,
-		unset,
-		unset_all,
-		list
-	};
+	enum class command { unspecified, set_or_get, add, get, get_all, unset, unset_all, list };
 
 	struct parser : base_parser<errlng, cfglng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		void parse();
 
@@ -38,8 +28,7 @@ namespace cov::app::config {
 
 		template <command Arg>
 		auto set_command() {
-			return
-			    [this](std::string const& name) { handle_command(Arg, name); };
+			return [this](std::string const& name) { handle_command(Arg, name); };
 		}
 
 		scope which{scope::unspecified};

@@ -35,8 +35,7 @@ namespace hl::none {
 		const auto end = contents.end();
 		auto value = grammar_result{};
 
-		parse_with_restart<grammar_value>(begin, end, *(eol[on_newline] | ch),
-		                                  empty, value);
+		parse_with_restart<grammar_value>(begin, end, *(eol[on_newline] | ch), empty, value);
 		value.produce_lines(result, contents.size());
 	}
 }  // namespace hl::none

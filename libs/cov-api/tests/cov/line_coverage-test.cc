@@ -22,17 +22,13 @@ namespace cov::testing {
 			return data.size() - size;
 		}
 
-		std::string_view view() const noexcept {
-			return {reinterpret_cast<char const*>(data.data()), data.size()};
-		}
+		std::string_view view() const noexcept { return {reinterpret_cast<char const*>(data.data()), data.size()}; }
 	};
 
 	struct line_coverage_impl : counted_impl<cov::line_coverage> {
 		std::vector<io::v1::coverage> lines{};
 
-		std::span<io::v1::coverage const> coverage() const noexcept override {
-			return lines;
-		}
+		std::span<io::v1::coverage const> coverage() const noexcept override { return lines; }
 	};
 
 	TEST(line_coverage, load) {
@@ -46,8 +42,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -69,8 +64,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());

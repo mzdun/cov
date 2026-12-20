@@ -69,8 +69,7 @@ namespace lighter::testing {
 		token value;
 		std::string_view expected;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                cxx_test const& test) {
+		friend std::ostream& operator<<(std::ostream& out, cxx_test const& test) {
 			return print_view(out, test.expected);
 		}
 	};

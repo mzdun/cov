@@ -36,8 +36,7 @@ namespace cov {
 			ptr += z_.avail_in;
 			size -= z_.avail_in;
 
-			auto const output_size =
-			    std::min(std::max(z_.avail_in, buffer_min_extra), buffer_size);
+			auto const output_size = std::min(std::max(z_.avail_in, buffer_min_extra), buffer_size);
 			while (z_.avail_in && ret == Z_OK) {
 				z_.avail_out = output_size;
 				z_.next_out = output;

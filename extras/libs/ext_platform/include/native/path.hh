@@ -8,8 +8,7 @@
 
 namespace cov::app {
 	inline std::filesystem::path make_u8path(std::string_view u8) {
-		return std::u8string_view{reinterpret_cast<char8_t const*>(u8.data()),
-		                          u8.size()};
+		return std::u8string_view{reinterpret_cast<char8_t const*>(u8.data()), u8.size()};
 	}
 
 	inline std::string get_u8path(std::filesystem::path copy) {

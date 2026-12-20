@@ -11,6 +11,5 @@ namespace cov::app {
 	using CheckoutStrings = str::cov_checkout::Strings;
 
 	template <>
-	struct lngs_traits<co_lng>
-	    : base_lngs_traits<co_lng, "cov_checkout", CheckoutStrings> {};
+	struct lngs_traits<co_lng> : base_lngs_traits<co_lng, "cov_checkout", CheckoutStrings> {};
 }  // namespace cov::app

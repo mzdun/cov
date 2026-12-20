@@ -15,9 +15,7 @@ namespace git {
 		using Holder::Holder;
 		using Holder::operator bool;
 
-		std::string_view path() const {
-			return git_submodule_path(this->get());
-		}
+		std::string_view path() const { return git_submodule_path(this->get()); }
 
 	private:
 	};

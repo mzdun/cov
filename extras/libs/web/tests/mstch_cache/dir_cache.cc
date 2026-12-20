@@ -48,15 +48,13 @@ namespace cov::app::web::testing {
 
 			if (options.contents) {
 				auto f = io::fopen(path, "wb");
-				if (f)
-					f.store(options.contents->data(), options.contents->size());
+				if (f) f.store(options.contents->data(), options.contents->size());
 			} else if (!options.timestamp) {
 				if (!io::fopen(path, "w")) return;
 			}
 
 			if (options.timestamp) {
-				auto const timestamp =
-				    arch::base::io::to_file_clock(now() + *options.timestamp);
+				auto const timestamp = arch::base::io::to_file_clock(now() + *options.timestamp);
 				std::filesystem::last_write_time(path, timestamp);
 			}
 		}
@@ -72,44 +70,33 @@ namespace cov::app::web::testing {
 	};
 
 	TEST_F(dir_cache, base) {
-		web::dir_cache cache(
-		    {cache_root() / "pool1"sv, cache_root() / "pool2"sv,
-		     cache_root() / "pool3"sv},
-		    "templates"sv);
+		web::dir_cache cache({cache_root() / "pool1"sv, cache_root() / "pool2"sv, cache_root() / "pool3"sv},
+		                     "templates"sv);
 		auto const actual = cache.render("template1", mstch::map{});
 		ASSERT_EQ("template 2.A"sv, actual);
 	}
 
 	TEST_F(dir_cache, updated_file) {
-		web::dir_cache cache(
-		    {cache_root() / "pool1"sv, cache_root() / "pool2"sv,
-		     cache_root() / "pool3"sv},
-		    "templates"sv);
-		touch(
-		    {.path = "pool2/templates/template1.mustache", .timestamp = -24h});
+		web::dir_cache cache({cache_root() / "pool1"sv, cache_root() / "pool2"sv, cache_root() / "pool3"sv},
+		                     "templates"sv);
+		touch({.path = "pool2/templates/template1.mustache", .timestamp = -24h});
 		auto const actual = cache.render("template1", mstch::map{});
 		ASSERT_EQ("(template 2.A)"sv, actual);
 	}
 
 	TEST_F(dir_cache, missing_partial) {
-		web::dir_cache cache(
-		    {cache_root() / "pool1"sv, cache_root() / "pool2"sv,
-		     cache_root() / "pool3"sv},
-		    "templates"sv);
-		touch(
-		    {.path = "pool3/templates/template1.mustache", .timestamp = -24h});
+		web::dir_cache cache({cache_root() / "pool1"sv, cache_root() / "pool2"sv, cache_root() / "pool3"sv},
+		                     "templates"sv);
+		touch({.path = "pool3/templates/template1.mustache", .timestamp = -24h});
 		auto const actual = cache.render("template1", mstch::map{});
 		ASSERT_EQ("()"sv, actual);
 	}
 
 	TEST_F(dir_cache, switch_at_runtime) {
-		web::dir_cache cache(
-		    {cache_root() / "pool1"sv, cache_root() / "pool2"sv,
-		     cache_root() / "pool3"sv},
-		    "templates"sv);
+		web::dir_cache cache({cache_root() / "pool1"sv, cache_root() / "pool2"sv, cache_root() / "pool3"sv},
+		                     "templates"sv);
 		ASSERT_EQ("template 2.A"sv, cache.render("template1", mstch::map{}));
-		touch(
-		    {.path = "pool3/templates/template1.mustache", .timestamp = -24h});
+		touch({.path = "pool3/templates/template1.mustache", .timestamp = -24h});
 		auto const actual = cache.render("template1", mstch::map{});
 		ASSERT_EQ("()"sv, actual);
 	}

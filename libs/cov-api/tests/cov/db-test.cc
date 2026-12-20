@@ -19,15 +19,11 @@ namespace cov::testing {
 
 		{
 			std::error_code ec{};
-			path_info::op(make_setup(remove_all("full_report"sv),
-			                         create_directories("full_report"sv)),
-			              ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			path_info::op(make_setup(remove_all("full_report"sv), create_directories("full_report"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto backend =
-		    backend::loose_backend(setup::test_dir() / "full_report"sv);
+		auto backend = backend::loose_backend(setup::test_dir() / "full_report"sv);
 		ASSERT_TRUE(backend);
 
 		report rprt = {
@@ -39,14 +35,7 @@ namespace cov::testing {
 		             .committer_email = "johnny@appleseed.com"s,
 		             .message = "Initial commit"s,
 		             .commit_time_utc = sys_seconds{0x11223344556677s}},
-		    .files = {{.name = "main.cpp"sv,
-		               .lines = {{10, 1},
-		                         {11, 1},
-		                         {12, 1},
-		                         {15, 0},
-		                         {16, 0},
-		                         {18, 0},
-		                         {19, 0}}},
+		    .files = {{.name = "main.cpp"sv, .lines = {{10, 1}, {11, 1}, {12, 1}, {15, 0}, {16, 0}, {18, 0}, {19, 0}}},
 		              {.name = "module.cpp"sv,
 		               .lines = {{10, 15},
 		                         {11, 15},
@@ -87,25 +76,20 @@ namespace cov::testing {
 
 			cov::report::builder builds{};
 
-			auto cvg_build =
-			    cov::build::create(files_id, rprt.add_time_utc, props, total);
+			auto cvg_build = cov::build::create(files_id, rprt.add_time_utc, props, total);
 			ASSERT_TRUE(cvg_build);
 			git::oid build_id{};
 			ASSERT_TRUE(backend->write(build_id, cvg_build));
-			builds.add_nfo(
-			    {.build_id = build_id, .props = props, .stats = total});
+			builds.add_nfo({.build_id = build_id, .props = props, .stats = total});
 
 			auto cvg_report = cov::report::create(
 			    rprt.parent, files_id, rprt.head.commit, rprt.head.branch,
-			    {rprt.head.author_name, rprt.head.author_email},
-			    {rprt.head.committer_name, rprt.head.committer_email},
-			    rprt.head.message, rprt.head.commit_time_utc, rprt.add_time_utc,
-			    total, builds.release());
+			    {rprt.head.author_name, rprt.head.author_email}, {rprt.head.committer_name, rprt.head.committer_email},
+			    rprt.head.message, rprt.head.commit_time_utc, rprt.add_time_utc, total, builds.release());
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}
-		ASSERT_EQ("696ea44aaf1babdcd2cd3c81eafeadbb3f19ce30"sv,
-		          report_id.str());
+		ASSERT_EQ("696ea44aaf1babdcd2cd3c81eafeadbb3f19ce30"sv, report_id.str());
 
 		// read
 		{
@@ -133,8 +117,7 @@ namespace cov::testing {
 			ASSERT_EQ(expected_props, cvg_build->props_json());
 			ASSERT_EQ(cvg_report->file_list_id(), cvg_build->file_list_id());
 
-			auto cvg_files =
-			    backend->lookup<cov::files>(cvg_report->file_list_id());
+			auto cvg_files = backend->lookup<cov::files>(cvg_report->file_list_id());
 			ASSERT_TRUE(cvg_files);
 			auto entries = cvg_files->entries();
 			ASSERT_EQ(rprt.files.size(), entries.size());
@@ -145,8 +128,7 @@ namespace cov::testing {
 				auto& file = rprt.files[index];
 				ASSERT_EQ(file.name, entry->path());
 
-				auto cvg_lines =
-				    backend->lookup<cov::line_coverage>(entry->line_coverage());
+				auto cvg_lines = backend->lookup<cov::line_coverage>(entry->line_coverage());
 				ASSERT_TRUE(cvg_lines);
 				unsigned finish{0};
 				auto const cvg = from_coverage(cvg_lines->coverage(), finish);
@@ -161,19 +143,13 @@ namespace cov::testing {
 
 		{
 			std::error_code ec{};
-			path_info::op(make_setup(remove_all("read_nonexisting"sv),
-			                         create_directories("read_nonexisting"sv)),
-			              ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			path_info::op(make_setup(remove_all("read_nonexisting"sv), create_directories("read_nonexisting"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 
-			ASSERT_EQ(
-			    0, git_oid_fromstr(&report_id.id,
-			                       "2b875786ee42e4141e8004ff9a91fc212b00f1f5"));
+			ASSERT_EQ(0, git_oid_fromstr(&report_id.id, "2b875786ee42e4141e8004ff9a91fc212b00f1f5"));
 		}
 
-		auto backend =
-		    backend::loose_backend(setup::test_dir() / "read_nonexisting"sv);
+		auto backend = backend::loose_backend(setup::test_dir() / "read_nonexisting"sv);
 		ASSERT_TRUE(backend);
 
 		auto cvg_report = backend->lookup<cov::report>(report_id);
@@ -191,8 +167,7 @@ namespace cov::testing {
 //
 // Which is kinda the point...
 #endif
-			return static_cast<obj_type>(
-			    std::numeric_limits<std::underlying_type_t<obj_type>>::max());
+			return static_cast<obj_type>(std::numeric_limits<std::underlying_type_t<obj_type>>::max());
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
@@ -214,21 +189,16 @@ namespace cov::testing {
 
 		{
 			std::error_code ec{};
-			path_info::op(make_setup(remove_all("read_unknown"sv),
-			                         create_directories("read_unknown"sv)),
-			              ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			path_info::op(make_setup(remove_all("read_unknown"sv), create_directories("read_unknown"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto backend =
-		    backend::loose_backend(setup::test_dir() / "read_unknown"sv);
+		auto backend = backend::loose_backend(setup::test_dir() / "read_unknown"sv);
 		ASSERT_TRUE(backend);
 
 		{
 			git::oid z{};
-			auto cvg_report =
-			    cov::report::create(z, z, z, {}, {}, {}, {}, {}, {}, {}, {});
+			auto cvg_report = cov::report::create(z, z, z, {}, {}, {}, {}, {}, {}, {}, {});
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}
@@ -242,15 +212,11 @@ namespace cov::testing {
 
 		{
 			std::error_code ec{};
-			path_info::op(make_setup(remove_all("write_unknown"sv),
-			                         create_directories("write_unknown"sv)),
-			              ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			path_info::op(make_setup(remove_all("write_unknown"sv), create_directories("write_unknown"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto backend =
-		    backend::loose_backend(setup::test_dir() / "write_unknown"sv);
+		auto backend = backend::loose_backend(setup::test_dir() / "write_unknown"sv);
 		ASSERT_TRUE(backend);
 
 		auto none_ref = make_ref<none>();
@@ -269,11 +235,8 @@ namespace cov::testing {
 
 		{
 			std::error_code ec{};
-			path_info::op(make_setup(remove_all("failed_z_stream"sv),
-			                         create_directories("failed_z_stream"sv)),
-			              ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			path_info::op(make_setup(remove_all("failed_z_stream"sv), create_directories("failed_z_stream"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 
 			auto const path = setup::test_dir() / ("failed_z_stream/" + sha);
 			create_directories(path.parent_path());
@@ -281,8 +244,7 @@ namespace cov::testing {
 			f.store(text.data(), text.size());
 		}
 
-		auto backend =
-		    backend::loose_backend(setup::test_dir() / "failed_z_stream"sv);
+		auto backend = backend::loose_backend(setup::test_dir() / "failed_z_stream"sv);
 		ASSERT_TRUE(backend);
 
 		auto obj = backend->lookup<none>(oid);

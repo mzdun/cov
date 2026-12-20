@@ -14,8 +14,7 @@
 namespace cov::app::platform {
 	std::filesystem::path exec_path() {
 		wchar_t modpath[2048];
-		GetModuleFileNameW(nullptr, modpath,
-		                   sizeof(modpath) / sizeof(modpath[0]));
+		GetModuleFileNameW(nullptr, modpath, sizeof(modpath) / sizeof(modpath[0]));
 		return modpath;
 	}
 
@@ -23,16 +22,12 @@ namespace cov::app::platform {
 		auto const msg = ec.message();
 
 		auto const oem_length = static_cast<int>(msg.size());
-		auto const wide_size =
-		    MultiByteToWideChar(cp, 0, msg.data(), oem_length, nullptr, 0);
+		auto const wide_size = MultiByteToWideChar(cp, 0, msg.data(), oem_length, nullptr, 0);
 		std::unique_ptr<wchar_t[]> wide{new wchar_t[wide_size]};
-		MultiByteToWideChar(cp, 0, msg.data(), oem_length, wide.get(),
-		                    wide_size);
-		auto u8_size = WideCharToMultiByte(CP_UTF8, 0, wide.get(), wide_size,
-		                                   nullptr, 0, nullptr, nullptr);
+		MultiByteToWideChar(cp, 0, msg.data(), oem_length, wide.get(), wide_size);
+		auto u8_size = WideCharToMultiByte(CP_UTF8, 0, wide.get(), wide_size, nullptr, 0, nullptr, nullptr);
 		std::unique_ptr<char[]> u8{new char[u8_size + 1]};
-		WideCharToMultiByte(CP_UTF8, 0, wide.get(), wide_size, u8.get(),
-		                    u8_size + 1, nullptr, nullptr);
+		WideCharToMultiByte(CP_UTF8, 0, wide.get(), wide_size, u8.get(), u8_size + 1, nullptr, nullptr);
 		u8[u8_size] = 0;
 		return u8.get();
 	}

@@ -12,16 +12,13 @@
 #include "test_stream.hh"
 
 namespace cov {
-	static std::ostream& operator<<(
-	    std::ostream& out,
-	    function_coverage::function_name const& name) {
+	static std::ostream& operator<<(std::ostream& out, function_coverage::function_name const& name) {
 		out << '{';
 		if (!name.link.empty()) {
 			testing::print_view(out << " .link = ", name.link) << 's';
 			if (!name.demangled.empty()) out << ',';
 		}
-		if (!name.demangled.empty())
-			testing::print_view(out << " .demangled = ", name.demangled) << 's';
+		if (!name.demangled.empty()) testing::print_view(out << " .demangled = ", name.demangled) << 's';
 		if (name.count) {
 			if (!name.link.empty() || !name.demangled.empty()) out << ',';
 			out << " .count = " << name.count;
@@ -36,11 +33,9 @@ namespace cov::testing {
 		using namespace git::literals;
 
 		struct function_coverage_impl : counted_impl<cov::function_coverage> {
-			std::vector<std::unique_ptr<cov::function_coverage::entry>>
-			    functions{};
+			std::vector<std::unique_ptr<cov::function_coverage::entry>> functions{};
 
-			std::span<std::unique_ptr<cov::function_coverage::entry> const>
-			entries() const noexcept override {
+			std::span<std::unique_ptr<cov::function_coverage::entry> const> entries() const noexcept override {
 				return functions;
 			}
 		};
@@ -61,13 +56,11 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -110,13 +103,11 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -148,8 +139,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -172,13 +162,11 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_TRUE(ec) << sizeof(io::v1::function_coverage::entry) /
-		                       sizeof(uint32_t);
+		ASSERT_TRUE(ec) << sizeof(io::v1::function_coverage::entry) / sizeof(uint32_t);
 		ASSERT_FALSE(result);
 	}
 
@@ -197,8 +185,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -221,8 +208,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -247,8 +233,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -275,8 +260,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -299,8 +283,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -327,8 +310,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -369,8 +351,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -411,8 +392,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -453,8 +433,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -495,8 +474,7 @@ namespace cov::testing {
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -537,8 +515,7 @@ namespace cov::testing {
 		test_stream stream{};
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		auto const obj = make_ref<function_coverage_impl>();
 		cov::function_coverage::builder builder{};
@@ -587,8 +564,7 @@ namespace cov::testing {
 		    ""sv;
 
 		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 
 		auto const obj = make_ref<function_coverage_impl>();
 		cov::function_coverage::builder builder{};
@@ -601,8 +577,7 @@ namespace cov::testing {
 		});
 		obj->functions = builder.release();
 
-		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size();
-		     limit += sizeof(uint32_t)) {
+		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size(); limit += sizeof(uint32_t)) {
 			test_stream stream{};
 			stream.free_size = limit;
 
@@ -639,17 +614,13 @@ namespace cov::testing {
 		auto const actual = obj->merge_aliases();
 		decltype(actual) expected = {
 		    {
-		        .pos = {.start = {.line = 0, .column = 0},
-		                .end = {.line = 2, .column = 0}},
+		        .pos = {.start = {.line = 0, .column = 0}, .end = {.line = 2, .column = 0}},
 		        .names = {{.link = "name_v1"s, .count = 100}},
 		        .count = 100,
 		    },
 		    {
-		        .pos = {.start = {.line = 5, .column = 0},
-		                .end = {.line = 15, .column = 0}},
-		        .names = {{.link = "name_v2"s,
-		                   .demangled = "name()"s,
-		                   .count = 50},
+		        .pos = {.start = {.line = 5, .column = 0}, .end = {.line = 15, .column = 0}},
+		        .names = {{.link = "name_v2"s, .demangled = "name()"s, .count = 50},
 		                  {.link = "name_vA"s, .demangled = "name()"s}},
 		        .count = 50,
 		    },
@@ -661,13 +632,10 @@ namespace cov::testing {
 			auto const& act = actual[index];
 			ASSERT_EQ(exp.count, act.count) << "Index: " << index;
 			ASSERT_EQ(exp.names, act.names) << "Index: " << index;
-			ASSERT_EQ(exp.pos.start.line, act.pos.start.line)
-			    << "Index: " << index;
-			ASSERT_EQ(exp.pos.start.column, act.pos.start.column)
-			    << "Index: " << index;
+			ASSERT_EQ(exp.pos.start.line, act.pos.start.line) << "Index: " << index;
+			ASSERT_EQ(exp.pos.start.column, act.pos.start.column) << "Index: " << index;
 			ASSERT_EQ(exp.pos.end.line, act.pos.end.line) << "Index: " << index;
-			ASSERT_EQ(exp.pos.end.column, act.pos.end.column)
-			    << "Index: " << index;
+			ASSERT_EQ(exp.pos.end.column, act.pos.end.column) << "Index: " << index;
 		}
 	}
 	TEST(function_coverage, aliases_iterator) {
@@ -695,15 +663,14 @@ namespace cov::testing {
 		                     })
 		                     .extract();
 		auto const merged = obj->merge_aliases();
-		auto const check_iterator =
-		    [](cov::function_coverage::function_iterator fn, unsigned line1,
-		       unsigned line2 = 0) {
-			    unsigned before{}, at{}, after{};
-			    fn.before(line1, [&before](auto const&) { ++before; });
-			    fn.at(line2 ? line2 : line1, [&at](auto const&) { ++at; });
-			    fn.rest([&after](auto const&) { ++after; });
-			    return std::tuple{before, at, after};
-		    };
+		auto const check_iterator = [](cov::function_coverage::function_iterator fn, unsigned line1,
+		                               unsigned line2 = 0) {
+			unsigned before{}, at{}, after{};
+			fn.before(line1, [&before](auto const&) { ++before; });
+			fn.at(line2 ? line2 : line1, [&at](auto const&) { ++at; });
+			fn.rest([&after](auto const&) { ++after; });
+			return std::tuple{before, at, after};
+		};
 
 		{
 			auto const [before, at, after] = check_iterator(merged, 2);

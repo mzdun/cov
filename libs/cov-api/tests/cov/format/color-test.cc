@@ -24,36 +24,28 @@ namespace cov::testing {
 			std::optional<io::v1::coverage_stats> stats{};
 		} tweaks{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                color_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, color_test const& param) { return out << param.name; }
 	};
 
 	using namespace std::chrono;
 
-	static constexpr auto feb29 =
-	    sys_days{2000y / February / 29} + 12h + 34min + 56s;
+	static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 	static constexpr auto jul5 = sys_days{2000y / July / 5} + 12h;
 
 	class format_color : public TestWithParam<color_test> {
 	protected:
-		ref_ptr<cov::report> make_report(
-		    git::oid_view id,
-		    std::optional<io::v1::coverage_stats> const& stats) const {
+		ref_ptr<cov::report> make_report(git::oid_view id, std::optional<io::v1::coverage_stats> const& stats) const {
 			auto parent_id = "8765432100ffeeddccbbaa998877665544332211"_oid,
 			     commit_id = "36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid;
 			git::oid zero{};
 
-			io::v1::coverage_stats const default_stats{
-			    1250, {300, 299}, io::v1::stats::init(), io::v1::stats::init()};
-			return report::create(
-			    id, parent_id, zero, commit_id, "develop"sv,
-			    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-			    {"Johnny Committer"sv, "committer@appleseed.com"sv},
-			    "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29,
-			    feb29, stats.value_or(default_stats), {});
+			io::v1::coverage_stats const default_stats{1250, {300, 299}, io::v1::stats::init(), io::v1::stats::init()};
+			return report::create(id, parent_id, zero, commit_id, "develop"sv,
+			                      {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+			                      {"Johnny Committer"sv, "committer@appleseed.com"sv},
+			                      "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29, feb29,
+			                      stats.value_or(default_stats), {});
 		}
 	};
 
@@ -68,15 +60,13 @@ namespace cov::testing {
 		              .tags = {},
 		              .heads =
 		                  {
-		                      {"main"s,
-		                       "112233445566778899aabbccddeeff0012345678"s},
+		                      {"main"s, "112233445566778899aabbccddeeff0012345678"s},
 		                  },
 		              .HEAD_ref = "112233445566778899aabbccddeeff0012345678"s},
 		    .decorate = true,
 		};
 
-		auto const id =
-		    git::oid::from("112233445566778899aabbccddeeff0012345678"sv);
+		auto const id = git::oid::from("112233445566778899aabbccddeeff0012345678"sv);
 		auto report = make_report(id, tweaks.stats);
 		ASSERT_TRUE(report);
 
@@ -98,15 +88,13 @@ namespace cov::testing {
 		              .tags = {},
 		              .heads =
 		                  {
-		                      {"main"s,
-		                       "112233445566778899aabbccddeeff0012345678"s},
+		                      {"main"s, "112233445566778899aabbccddeeff0012345678"s},
 		                  },
 		              .HEAD_ref = "112233445566778899aabbccddeeff0012345678"s},
 		    .colorize = formatter::shell_colorize,
 		};
 
-		auto const id =
-		    git::oid::from("112233445566778899aabbccddeeff0012345678"sv);
+		auto const id = git::oid::from("112233445566778899aabbccddeeff0012345678"sv);
 		auto report = make_report(id, tweaks.stats);
 		ASSERT_TRUE(report);
 
@@ -119,114 +107,106 @@ namespace cov::testing {
 
 	TEST(format_color, apply_mark) {
 		using placeholder::color;
-		static constexpr placeholder::base_rating def_rating{
-		    .incomplete{75, 100}, .passing{9, 10}};
-		placeholder::rating rating{.lines = def_rating,
-		                           .functions = def_rating,
-		                           .branches = def_rating};
+		static constexpr placeholder::base_rating def_rating{.incomplete{75, 100}, .passing{9, 10}};
+		placeholder::rating rating{.lines = def_rating, .functions = def_rating, .branches = def_rating};
 		struct mark_info {
 			color clr, expected;
 			io::v1::coverage_stats stats;
 		};
 
-		static constexpr mark_info marks[] = {
-		    {
-		        .clr = color::rating_lines,
-		        .expected = color::green,
-		        .stats{.lines_total{},
-		               .lines{.relevant{100}, .visited{100}},
-		               .functions = io::v1::stats::init(),
-		               .branches = io::v1::stats::init()},
-		    },
-		    {
-		        .clr = color::bg_rating_lines,
-		        .expected = color::bg_yellow,
-		        .stats{.lines_total{},
-		               .lines{.relevant{100}, .visited{89}},
-		               .functions = io::v1::stats::init(),
-		               .branches = io::v1::stats::init()},
-		    },
-		    {
-		        .clr = color::faint_rating_lines,
-		        .expected = color::faint_red,
-		        .stats{.lines_total{},
-		               .lines{.relevant{100}, .visited{70}},
-		               .functions = io::v1::stats::init(),
-		               .branches = io::v1::stats::init()},
-		    },
-		    {
-		        .clr = color::rating_functions,
-		        .expected = color::green,
-		        .stats{.lines_total{},
-		               .lines = io::v1::stats::init(),
-		               .functions{.relevant{100}, .visited{100}},
-		               .branches = io::v1::stats::init()},
-		    },
-		    {
-		        .clr = color::bg_rating_functions,
-		        .expected = color::bg_yellow,
-		        .stats{.lines_total{},
-		               .lines = io::v1::stats::init(),
-		               .functions{.relevant{100}, .visited{89}},
-		               .branches = io::v1::stats::init()},
-		    },
-		    {
-		        .clr = color::faint_rating_functions,
-		        .expected = color::faint_red,
-		        .stats{.lines_total{},
-		               .lines = io::v1::stats::init(),
-		               .functions{.relevant{100}, .visited{70}},
-		               .branches = io::v1::stats::init()},
-		    },
-		    {
-		        .clr = color::rating_branches,
-		        .expected = color::green,
-		        .stats{.lines_total{},
-		               .lines = io::v1::stats::init(),
-		               .functions = io::v1::stats::init(),
-		               .branches{.relevant{100}, .visited{100}}},
-		    },
-		    {
-		        .clr = color::bg_rating_branches,
-		        .expected = color::bg_yellow,
-		        .stats{.lines_total{},
-		               .lines = io::v1::stats::init(),
-		               .functions = io::v1::stats::init(),
-		               .branches{.relevant{100}, .visited{89}}},
-		    },
-		    {
-		        .clr = color::faint_rating_branches,
-		        .expected = color::faint_red,
-		        .stats{.lines_total{},
-		               .lines = io::v1::stats::init(),
-		               .functions = io::v1::stats::init(),
-		               .branches{.relevant{100}, .visited{70}}},
-		    },
-		    {
-		        .clr = color::blue,
-		        .expected = color::blue,
-		        .stats{.lines_total{},
-		               .lines{.relevant{100}, .visited{70}},
-		               .functions = io::v1::stats::init(),
-		               .branches = io::v1::stats::init()},
-		    }};
+		static constexpr mark_info marks[] = {{
+		                                          .clr = color::rating_lines,
+		                                          .expected = color::green,
+		                                          .stats{.lines_total{},
+		                                                 .lines{.relevant{100}, .visited{100}},
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
+		                                          .clr = color::bg_rating_lines,
+		                                          .expected = color::bg_yellow,
+		                                          .stats{.lines_total{},
+		                                                 .lines{.relevant{100}, .visited{89}},
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
+		                                          .clr = color::faint_rating_lines,
+		                                          .expected = color::faint_red,
+		                                          .stats{.lines_total{},
+		                                                 .lines{.relevant{100}, .visited{70}},
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
+		                                          .clr = color::rating_functions,
+		                                          .expected = color::green,
+		                                          .stats{.lines_total{},
+		                                                 .lines = io::v1::stats::init(),
+		                                                 .functions{.relevant{100}, .visited{100}},
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
+		                                          .clr = color::bg_rating_functions,
+		                                          .expected = color::bg_yellow,
+		                                          .stats{.lines_total{},
+		                                                 .lines = io::v1::stats::init(),
+		                                                 .functions{.relevant{100}, .visited{89}},
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
+		                                          .clr = color::faint_rating_functions,
+		                                          .expected = color::faint_red,
+		                                          .stats{.lines_total{},
+		                                                 .lines = io::v1::stats::init(),
+		                                                 .functions{.relevant{100}, .visited{70}},
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
+		                                          .clr = color::rating_branches,
+		                                          .expected = color::green,
+		                                          .stats{.lines_total{},
+		                                                 .lines = io::v1::stats::init(),
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches{.relevant{100}, .visited{100}}},
+		                                      },
+		                                      {
+		                                          .clr = color::bg_rating_branches,
+		                                          .expected = color::bg_yellow,
+		                                          .stats{.lines_total{},
+		                                                 .lines = io::v1::stats::init(),
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches{.relevant{100}, .visited{89}}},
+		                                      },
+		                                      {
+		                                          .clr = color::faint_rating_branches,
+		                                          .expected = color::faint_red,
+		                                          .stats{.lines_total{},
+		                                                 .lines = io::v1::stats::init(),
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches{.relevant{100}, .visited{70}}},
+		                                      },
+		                                      {
+		                                          .clr = color::blue,
+		                                          .expected = color::blue,
+		                                          .stats{.lines_total{},
+		                                                 .lines{.relevant{100}, .visited{70}},
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches = io::v1::stats::init()},
+		                                      }};
 
 		size_t index{};
 		for (auto const [clr, expected, stats] : marks) {
-			auto const actual =
-			    stats.lines.relevant
-			        ? formatter::apply_mark(clr, stats.lines, rating)
-			    : stats.functions.relevant
-			        ? formatter::apply_mark(clr, stats.functions, rating)
-			        : formatter::apply_mark(clr, stats.branches, rating);
+			auto const actual = stats.lines.relevant       ? formatter::apply_mark(clr, stats.lines, rating)
+			                    : stats.functions.relevant ? formatter::apply_mark(clr, stats.functions, rating)
+			                                               : formatter::apply_mark(clr, stats.branches, rating);
 			EXPECT_EQ(expected, actual) << "index: " << index;
 			++index;
 		}
 	}
 
-	using days = std::chrono::duration<
-	    std::chrono::hours::rep,
-	    std::ratio_multiply<std::chrono::hours::period, std::ratio<24>>>;
+	using days =
+	    std::chrono::duration<std::chrono::hours::rep, std::ratio_multiply<std::chrono::hours::period, std::ratio<24>>>;
 
 	static constexpr auto rating_tmplt =
 	    "%C(red)%hR%Creset%C(yellow)%d%Creset %C(bg rating) %pPL %Creset "
@@ -267,10 +247,7 @@ namespace cov::testing {
 	            "\x1B[34m<Johnny Appleseed>\x1B[m \x1B[32m(committed 4 months "
 	            "ago, added 4 months ago)\x1B[m"sv,
 	        },
-	        {.stats = io::v1::coverage_stats{1250,
-	                                         {1000, 790},
-	                                         io::v1::stats::init(),
-	                                         io::v1::stats::init()}},
+	        {.stats = io::v1::coverage_stats{1250, {1000, 790}, io::v1::stats::init(), io::v1::stats::init()}},
 	    },
 	    {
 	        "Rating: bad"sv,
@@ -285,10 +262,7 @@ namespace cov::testing {
 	            "\x1B[34m<Johnny Appleseed>\x1B[m \x1B[32m(committed 4 months "
 	            "ago, added 4 months ago)\x1B[m"sv,
 	        },
-	        {.stats = io::v1::coverage_stats{1250,
-	                                         {600, 300},
-	                                         io::v1::stats::init(),
-	                                         io::v1::stats::init()}},
+	        {.stats = io::v1::coverage_stats{1250, {600, 300}, io::v1::stats::init(), io::v1::stats::init()}},
 	    },
 	};
 

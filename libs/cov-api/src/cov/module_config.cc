@@ -12,16 +12,15 @@
 
 using namespace std::literals;
 
-#define RULE_MAP(name)                                                       \
-	struct on_##name##_handler {                                             \
-		constexpr on_##name##_handler() = default;                           \
-		template <class Context>                                             \
-		void operator()(Context& context) const;                             \
-	};                                                                       \
-	static constexpr auto on_##name = on_##name##_handler{};                 \
-	template <class Context>                                                 \
-	void on_##name##_handler::operator()([[maybe_unused]] Context & context) \
-	    const
+#define RULE_MAP(name)                                       \
+	struct on_##name##_handler {                             \
+		constexpr on_##name##_handler() = default;           \
+		template <class Context>                             \
+		void operator()(Context& context) const;             \
+	};                                                       \
+	static constexpr auto on_##name = on_##name##_handler{}; \
+	template <class Context>                                 \
+	void on_##name##_handler::operator()([[maybe_unused]] Context & context) const
 
 #define RULE_APPEND(name) \
 	RULE_MAP(name) { _append(context, token::name); }
@@ -66,13 +65,11 @@ namespace cov::parser {
 	static constexpr auto namechar = alnum | '-';
 	static constexpr auto header_char = namechar | '.';
 	static constexpr auto name = (alnum >> *namechar)[dbg("IDENT"sv)];
-	static constexpr auto header_ident =
-	    (alnum >> *header_char)[dbg("IDENT"sv)];
+	static constexpr auto header_ident = (alnum >> *header_char)[dbg("IDENT"sv)];
 
 	static constexpr auto unescaped = ch - ch("\"\\");
 	static constexpr auto escaped = '\\' >> ch;
-	static constexpr auto string =
-	    ('"' >> *(unescaped | escaped) >> '"')[dbg("STR"sv)];
+	static constexpr auto string = ('"' >> *(unescaped | escaped) >> '"')[dbg("STR"sv)];
 
 	static constexpr auto unspaced = ch - ch(" \t\r\n\";#");
 	static constexpr auto value_token = (SP >> (+unspaced | string));
@@ -80,18 +77,12 @@ namespace cov::parser {
 	static constexpr auto comment = (SP >> -(ch(";#") >> *non_eol))[on_comment];
 
 	static constexpr auto header =
-	    (SP >> '[' >> SP >> header_ident >> -(SP >> string) >> SP >>
-	     ']')[dbg("HDR"sv)] >>
-	    comment;
-	static constexpr auto value =
-	    (SP >> name >> SP >> '=' >> SP >> *value_token)[dbg("VAR"sv)] >>
-	    comment;
+	    (SP >> '[' >> SP >> header_ident >> -(SP >> string) >> SP >> ']')[dbg("HDR"sv)] >> comment;
+	static constexpr auto value = (SP >> name >> SP >> '=' >> SP >> *value_token)[dbg("VAR"sv)] >> comment;
 
-	static constexpr auto line =
-	    header[on_header] | value[on_value] | comment[on_other];
+	static constexpr auto line = header[on_header] | value[on_value] | comment[on_other];
 
-	static constexpr auto config =
-	    *(ahead(line >> eol) >> line >> eol[on_eol]) | -line;
+	static constexpr auto config = *(ahead(line >> eol) >> line >> eol[on_eol]) | -line;
 
 	struct range_t {
 		size_t start;
@@ -143,30 +134,24 @@ namespace cov::parser {
 		Iterator begin_{};
 
 		grammar_value() = default;
-		grammar_value(lines_type* ref, Iterator begin)
-		    : ref_{ref}, begin_{begin} {}
+		grammar_value(lines_type* ref, Iterator begin) : ref_{ref}, begin_{begin} {}
 
 		template <typename Context>
 		void append(Context& context, token kind) {
-			auto const start =
-			    static_cast<size_t>(std::distance(begin_, context.range.first));
-			auto const stop = static_cast<size_t>(
-			    std::distance(begin_, context.range.second));
+			auto const start = static_cast<size_t>(std::distance(begin_, context.range.first));
+			auto const stop = static_cast<size_t>(std::distance(begin_, context.range.second));
 			ref_->append(start, stop, kind);
 		}
 		template <typename Context>
 		void eol(Context& context) {
-			auto const stop = static_cast<size_t>(
-			    std::distance(begin_, context.range.second));
+			auto const stop = static_cast<size_t>(std::distance(begin_, context.range.second));
 			ref_->eol(stop);
 		}
 
 		template <typename Context>
 		void comment(Context& context) {
-			auto const start =
-			    static_cast<size_t>(std::distance(begin_, context.range.first));
-			auto const stop = static_cast<size_t>(
-			    std::distance(begin_, context.range.second));
+			auto const start = static_cast<size_t>(std::distance(begin_, context.range.first));
+			auto const stop = static_cast<size_t>(std::distance(begin_, context.range.second));
 			ref_->comment(start, stop);
 		}
 	};
@@ -190,8 +175,7 @@ namespace cov {
 		if (!file) return;
 
 		auto bytes = file.read();
-		auto view = std::string_view{
-		    reinterpret_cast<char const*>(bytes.data()), bytes.size()};
+		auto view = std::string_view{reinterpret_cast<char const*>(bytes.data()), bytes.size()};
 
 		file = io::fopen(filename, "w");
 		if (!file) return;

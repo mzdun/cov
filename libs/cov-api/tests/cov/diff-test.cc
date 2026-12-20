@@ -32,12 +32,9 @@ namespace cov {
 	}
 
 	void PrintTo(file_stats const& file, std::ostream* out) {
-		*out << "{\"" << file.filename << "\"s, {" << file.current.lines_total
-		     << ", " << file.current.lines.relevant << ", "
-		     << file.current.lines.visited << "}, {"
-		     << file.previous.lines_total << ", "
-		     << file.previous.lines.relevant << ", "
-		     << file.previous.lines.visited << "},";
+		*out << "{\"" << file.filename << "\"s, {" << file.current.lines_total << ", " << file.current.lines.relevant
+		     << ", " << file.current.lines.visited << "}, {" << file.previous.lines_total << ", "
+		     << file.previous.lines.relevant << ", " << file.previous.lines.visited << "},";
 		if (file.previous_name.empty())
 			*out << "{}";
 		else
@@ -75,8 +72,7 @@ namespace cov::testing {
 	                           std::span<quick_stat const> files,
 	                           git::oid const* parent = nullptr) {
 		std::error_code ec{};
-		auto const now = std::chrono::floor<std::chrono::seconds>(
-		    std::chrono::system_clock::now());
+		auto const now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
 
 		std::cout << "commit " << commit_id << '\n';
 		if (parent) std::cout << "parent " << *parent << '\n';
@@ -116,10 +112,9 @@ namespace cov::testing {
 		auto committer = commit.committer();
 
 		git::oid zero{};
-		auto result = cov::report::create(
-		    parent ? *parent : zero, peeled_id, commit.oid(), "main"sv,
-		    {author.name, author.email}, {committer.name, committer.email},
-		    commit.message_raw(), committer.when, now, stats, builds.release());
+		auto result = cov::report::create(parent ? *parent : zero, peeled_id, commit.oid(), "main"sv,
+		                                  {author.name, author.email}, {committer.name, committer.email},
+		                                  commit.message_raw(), committer.when, now, stats, builds.release());
 
 		if (!repo.write(report, result)) {
 			return git::make_error_code(git::errc::error);
@@ -132,13 +127,11 @@ namespace cov::testing {
 		git::init app{};
 		std::error_code ec{};
 		remove_all(setup::test_dir() / "diffs/.git/.covdata"sv, ec);
-		auto repo = cov::repository::init(
-		    setup::test_dir(), setup::test_dir() / "diffs/.git/.covdata"sv,
-		    setup::test_dir() / "diffs/.git"sv, ec);
+		auto repo = cov::repository::init(setup::test_dir(), setup::test_dir() / "diffs/.git/.covdata"sv,
+		                                  setup::test_dir() / "diffs/.git"sv, ec);
 		ASSERT_FALSE(ec) << ec.message();
 
-		auto git_repo =
-		    git::repository::open(setup::test_dir() / "diffs/.git"sv, ec);
+		auto git_repo = git::repository::open(setup::test_dir() / "diffs/.git"sv, ec);
 		ASSERT_FALSE(ec) << ec.message();
 
 		static constexpr quick_stat initial_files[] = {
@@ -156,23 +149,16 @@ namespace cov::testing {
 		};
 
 		git::oid initial{}, middle{}, current{};
-		ec = add_report(repo, git_repo, initial,
-		                "c86a87d7b7ac836d4686f4f2a4e251ac4c6e1366"sv,
-		                initial_files);
+		ec = add_report(repo, git_repo, initial, "c86a87d7b7ac836d4686f4f2a4e251ac4c6e1366"sv, initial_files);
 		ASSERT_FALSE(ec) << ec.message();
 		std::cout << '\n';
-		ec = add_report(repo, git_repo, middle,
-		                "d925136ac6bb564818b6e6b9869ebf871ea07e67"sv,
-		                middle_files, &initial);
+		ec = add_report(repo, git_repo, middle, "d925136ac6bb564818b6e6b9869ebf871ea07e67"sv, middle_files, &initial);
 		ASSERT_FALSE(ec) << ec.message();
 		std::cout << '\n';
-		ec = add_report(repo, git_repo, current,
-		                "9eebbdd12ec79e1cf43731d778d055b248375fda"sv,
-		                current_files, &middle);
+		ec = add_report(repo, git_repo, current, "9eebbdd12ec79e1cf43731d778d055b248375fda"sv, current_files, &middle);
 		ASSERT_FALSE(ec) << ec.message();
 
-		auto main = io::fopen(
-		    setup::test_dir() / "diffs/.git/.covdata/refs/heads/main"sv, "wb");
+		auto main = io::fopen(setup::test_dir() / "diffs/.git/.covdata/refs/heads/main"sv, "wb");
 		main.store(fmt::format("{}\n", current).c_str(), 41);
 	}
 #endif
@@ -198,14 +184,11 @@ namespace cov::testing {
 		return fmt::format("{}", value);
 	}
 
-	std::string format(io::v1::stats::ratio<> value,
-	                   io::v1::stats::ratio<int> diff) {
+	std::string format(io::v1::stats::ratio<> value, io::v1::stats::ratio<int> diff) {
 		if (diff.whole || diff.fraction)
-			return fmt::format("{}.{:0{}}% [{:+}.{:0{}}%]", value.whole,
-			                   value.fraction, value.digits, diff.whole,
+			return fmt::format("{}.{:0{}}% [{:+}.{:0{}}%]", value.whole, value.fraction, value.digits, diff.whole,
 			                   diff.fraction, diff.digits);
-		return fmt::format("{}.{:0{}}%", value.whole, value.fraction,
-		                   value.digits);
+		return fmt::format("{}.{:0{}}%", value.whole, value.fraction, value.digits);
 	}
 
 	enum {
@@ -217,15 +200,12 @@ namespace cov::testing {
 		row_size,
 	};
 
-	void print(ref_ptr<cov::report> report,
-	           std::vector<file_stats> const& files) {
+	void print(ref_ptr<cov::report> report, std::vector<file_stats> const& files) {
 		std::cout << "report " << report->oid() << '\n';
-		if (!report->parent_id().is_zero())
-			std::cout << "parent " << report->parent_id() << '\n';
+		if (!report->parent_id().is_zero()) std::cout << "parent " << report->parent_id() << '\n';
 		std::cout << "commit " << report->commit_id() << '\n';
 		for (auto const& build : report->entries()) {
-			std::cout << "build  " << build->build_id() << " '"
-			          << build->props_json() << "'\n";
+			std::cout << "build  " << build->build_id() << " '" << build->props_json() << "'\n";
 		}
 
 		if (!files.empty()) std::cout << '\n';
@@ -237,24 +217,18 @@ namespace cov::testing {
 			auto const diff = file.diff(2);
 			std::vector<std::string> row(row_size + 2);
 			row[id_letter] = fmt::format("{}", letter_for(file.diff_kind));
-			row[id_percent] =
-			    format(diff.coverage.current.lines, diff.coverage.diff.lines);
-			row[id_covered] = format(diff.stats.current.lines.visited,
-			                         diff.stats.diff.lines.visited);
-			row[id_relevant] = format(diff.stats.current.lines.relevant,
-			                          diff.stats.diff.lines.relevant);
-			row[id_total] = format(diff.stats.current.lines_total,
-			                       diff.stats.diff.lines_total);
+			row[id_percent] = format(diff.coverage.current.lines, diff.coverage.diff.lines);
+			row[id_covered] = format(diff.stats.current.lines.visited, diff.stats.diff.lines.visited);
+			row[id_relevant] = format(diff.stats.current.lines.relevant, diff.stats.diff.lines.relevant);
+			row[id_total] = format(diff.stats.current.lines_total, diff.stats.diff.lines_total);
 			row[id_total + 1] = file.filename;
 
-			if (file.diff_kind == file_diff::renamed ||
-			    file.diff_kind == file_diff::copied) {
+			if (file.diff_kind == file_diff::renamed || file.diff_kind == file_diff::copied) {
 				row[id_total + 2] = file.previous_name;
 			}
 
 			for (size_t index = 0; index < row_size; ++index) {
-				if (sizes[index] < row[index].size())
-					sizes[index] = row[index].size();
+				if (sizes[index] < row[index].size()) sizes[index] = row[index].size();
 			}
 
 			rows.push_back(std::move(row));
@@ -268,12 +242,9 @@ namespace cov::testing {
 		}();
 		for (auto const& row : rows) {
 #define PRINT(ID) row[ID], sizes[ID]
-			fmt::print("{} | {:>{}} | {:>{}} / {:>{}} | {:>{}} | {}\n",
-			           row[id_letter], PRINT(id_percent), PRINT(id_covered),
-			           PRINT(id_relevant), PRINT(id_total), row[id_total + 1]);
-			if (!row[id_total + 2].empty())
-				fmt::print("{:>{}}was: {}\n", " | "sv, rename_offset,
-				           row[id_total + 2]);
+			fmt::print("{} | {:>{}} | {:>{}} / {:>{}} | {:>{}} | {}\n", row[id_letter], PRINT(id_percent),
+			           PRINT(id_covered), PRINT(id_relevant), PRINT(id_total), row[id_total + 1]);
+			if (!row[id_total + 2].empty()) fmt::print("{:>{}}was: {}\n", " | "sv, rename_offset, row[id_total + 2]);
 		}
 	}
 
@@ -281,20 +252,15 @@ namespace cov::testing {
 		auto HEAD = as_a<cov::reference>(repo.dwim("HEAD"sv));
 		if (!HEAD) return {};
 		HEAD = HEAD->peel_target();
-		if (!HEAD || HEAD->reference_type() != reference_type::direct)
-			return {};
+		if (!HEAD || HEAD->reference_type() != reference_type::direct) return {};
 		return repo.lookup<cov::report>(*HEAD->direct_target(), ec);
 	}
 
-	ref_ptr<cov::report> from_parent(repository& repo,
-	                                 ref_ptr<cov::report> const& report,
-	                                 std::error_code& ec) {
+	ref_ptr<cov::report> from_parent(repository& repo, ref_ptr<cov::report> const& report, std::error_code& ec) {
 		return repo.lookup<cov::report>(report->parent_id(), ec);
 	}
 
-	ref_ptr<cov::report> from_head(repository& repo,
-	                               size_t depth,
-	                               std::error_code& ec) {
+	ref_ptr<cov::report> from_head(repository& repo, size_t depth, std::error_code& ec) {
 		auto report = from_head(repo, ec);
 		if (ec) return {};
 
@@ -319,10 +285,7 @@ namespace cov::testing {
 			file_diff::initial initial{file_diff::initial_with_self};
 		} tweaks{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                diff_test const& test) {
-			return out << test.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, diff_test const& test) { return out << test.name; }
 	};
 
 	class diff : public ::testing::TestWithParam<diff_test> {};
@@ -333,9 +296,8 @@ namespace cov::testing {
 
 		git::init app{};
 		std::error_code ec{};
-		auto repo = cov::repository::open(
-		    setup::test_dir() / "sysroot"sv,
-		    setup::test_dir() / "diffs/.git/.covdata"sv, ec);
+		auto repo =
+		    cov::repository::open(setup::test_dir() / "sysroot"sv, setup::test_dir() / "diffs/.git/.covdata"sv, ec);
 		ASSERT_FALSE(ec) << ec.message();
 
 		auto report = from_head(repo, depth_below_head, ec);
@@ -367,32 +329,16 @@ namespace cov::testing {
 	             {6, {1, 0}, {0, 0}, {0, 0}},
 	             "src/old-name.cc",
 	             file_diff::renamed},
-	            {"src/main.cc",
-	             {5, {1, 1}, {0, 0}, {0, 0}},
-	             {5, {1, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::normal},
+	            {"src/main.cc", {5, {1, 1}, {0, 0}, {0, 0}}, {5, {1, 0}, {0, 0}, {0, 0}}, {}, file_diff::normal},
 	        },
 	    },
 	    {
 	        "current_break_exactly"sv,
 	        0,
 	        {
-	            {"src/greetings.cc",
-	             {8, {3, 3}, {0, 0}, {0, 0}},
-	             {0, {0, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::added},
-	            {"src/main.cc",
-	             {5, {1, 1}, {0, 0}, {0, 0}},
-	             {5, {1, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::normal},
-	            {"src/old-name.cc",
-	             {0, {0, 0}, {0, 0}, {0, 0}},
-	             {6, {1, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::deleted},
+	            {"src/greetings.cc", {8, {3, 3}, {0, 0}, {0, 0}}, {0, {0, 0}, {0, 0}, {0, 0}}, {}, file_diff::added},
+	            {"src/main.cc", {5, {1, 1}, {0, 0}, {0, 0}}, {5, {1, 0}, {0, 0}, {0, 0}}, {}, file_diff::normal},
+	            {"src/old-name.cc", {0, {0, 0}, {0, 0}, {0, 0}}, {6, {1, 0}, {0, 0}, {0, 0}}, {}, file_diff::deleted},
 	        },
 	        {.break_exactly = true},
 	    },
@@ -400,11 +346,7 @@ namespace cov::testing {
 	        "middle"sv,
 	        1,
 	        {
-	            {"src/main.cc",
-	             {5, {1, 0}, {0, 0}, {0, 0}},
-	             {0, {0, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::added},
+	            {"src/main.cc", {5, {1, 0}, {0, 0}, {0, 0}}, {0, {0, 0}, {0, 0}, {0, 0}}, {}, file_diff::added},
 	            {"src/old-name.cc",
 	             {6, {1, 0}, {0, 0}, {0, 0}},
 	             {5, {1, 0}, {0, 0}, {0, 0}},
@@ -416,22 +358,14 @@ namespace cov::testing {
 	        "bottom_to_self"sv,
 	        2,
 	        {
-	            {"main.cc",
-	             {5, {1, 0}, {0, 0}, {0, 0}},
-	             {5, {1, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::normal},
+	            {"main.cc", {5, {1, 0}, {0, 0}, {0, 0}}, {5, {1, 0}, {0, 0}, {0, 0}}, {}, file_diff::normal},
 	        },
 	    },
 	    {
 	        "bottom_to_empty"sv,
 	        2,
 	        {
-	            {"main.cc",
-	             {5, {1, 0}, {0, 0}, {0, 0}},
-	             {0, {0, 0}, {0, 0}, {0, 0}},
-	             {},
-	             file_diff::added},
+	            {"main.cc", {5, {1, 0}, {0, 0}, {0, 0}}, {0, {0, 0}, {0, 0}, {0, 0}}, {}, file_diff::added},
 	        },
 	        {.initial = file_diff::initial_add_all},
 	    },

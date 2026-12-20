@@ -8,16 +8,15 @@
 #include "cell/parser.hh"
 #include "cell/special.hh"
 
-#define RULE_MAP(name)                                                       \
-	struct on_##name##_handler {                                             \
-		constexpr on_##name##_handler() = default;                           \
-		template <class Context>                                             \
-		void operator()(Context& context) const;                             \
-	};                                                                       \
-	[[maybe_unused]] constexpr auto on_##name = on_##name##_handler{};       \
-	template <class Context>                                                 \
-	void on_##name##_handler::operator()([[maybe_unused]] Context & context) \
-	    const
+#define RULE_MAP(name)                                                 \
+	struct on_##name##_handler {                                       \
+		constexpr on_##name##_handler() = default;                     \
+		template <class Context>                                       \
+		void operator()(Context& context) const;                       \
+	};                                                                 \
+	[[maybe_unused]] constexpr auto on_##name = on_##name##_handler{}; \
+	template <class Context>                                           \
+	void on_##name##_handler::operator()([[maybe_unused]] Context & context) const
 
 #define RULE_EMIT(name, tok) \
 	RULE_MAP(name) { _emit(context, tok); }
@@ -26,12 +25,8 @@ namespace hl {
 	struct endline_t {
 		size_t offset;
 		size_t size;
-		bool operator<(const endline_t& rhs) const {
-			return offset < rhs.offset;
-		}
-		bool operator==(const endline_t& rhs) const {
-			return offset == rhs.offset;
-		}
+		bool operator<(const endline_t& rhs) const { return offset < rhs.offset; }
+		bool operator==(const endline_t& rhs) const { return offset == rhs.offset; }
 	};
 	using endlines = std::vector<endline_t>;
 
@@ -61,15 +56,12 @@ namespace hl {
 
 	public:
 		grammar_value() = default;
-		grammar_value(grammar_result* ref, Iterator begin)
-		    : ref_{ref}, begin_{begin} {}
+		grammar_value(grammar_result* ref, Iterator begin) : ref_{ref}, begin_{begin} {}
 
 		template <typename Context>
 		void emit(Context& context, token kind) {
-			auto const start =
-			    static_cast<size_t>(std::distance(begin_, context.range.first));
-			auto const end = static_cast<size_t>(
-			    std::distance(begin_, context.range.second));
+			auto const start = static_cast<size_t>(std::distance(begin_, context.range.first));
+			auto const end = static_cast<size_t>(std::distance(begin_, context.range.second));
 			ref_->emit(start, end, kind);
 		}
 	};
@@ -79,10 +71,7 @@ namespace hl {
 		_val(context).emit(context, static_cast<token>(kind));
 	}
 
-	template <template <class> class Value,
-	          typename Iterator,
-	          typename Parser,
-	          typename Filter>
+	template <template <class> class Value, typename Iterator, typename Parser, typename Filter>
 	void parse_with_restart(Iterator begin,
 	                        const Iterator& end,
 	                        const Parser& code_parser,
@@ -97,8 +86,7 @@ namespace hl {
 
 		while (begin != end) {
 			(void)as_parser(code_parser).parse(begin, end, ctx);
-			while (begin != end &&
-			       !cell::ahead(cell::eol).parse(begin, end, ctx))
+			while (begin != end && !cell::ahead(cell::eol).parse(begin, end, ctx))
 				++begin;
 		}
 	}

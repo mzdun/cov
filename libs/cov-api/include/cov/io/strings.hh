@@ -21,8 +21,7 @@ namespace cov::io {
 		constexpr strings_view_base() = default;
 		constexpr strings_view_base(strings_view_base const&) = default;
 		constexpr strings_view_base(strings_view_base&&) = default;
-		constexpr strings_view_base& operator=(strings_view_base const&) =
-		    default;
+		constexpr strings_view_base& operator=(strings_view_base const&) = default;
 		constexpr strings_view_base& operator=(strings_view_base&&) = default;
 
 		class const_iterator {
@@ -34,27 +33,19 @@ namespace cov::io {
 			constexpr const_iterator() = default;
 			constexpr const_iterator(const_iterator const&) = default;
 			constexpr const_iterator(const_iterator&&) = default;
-			constexpr const_iterator& operator=(const_iterator const&) =
-			    default;
+			constexpr const_iterator& operator=(const_iterator const&) = default;
 			constexpr const_iterator& operator=(const_iterator&&) = default;
 
-			constexpr bool operator==(
-			    const_iterator const& rhs) const noexcept {
-				return ptr_ == rhs.ptr_;
-			}
+			constexpr bool operator==(const_iterator const& rhs) const noexcept { return ptr_ == rhs.ptr_; }
 
 			constexpr const_iterator& operator++() noexcept {
-				auto const off =
-				    ptr_ ? std::string::traits_type::length(ptr_) + 1 : 0;
+				auto const off = ptr_ ? std::string::traits_type::length(ptr_) + 1 : 0;
 				ptr_ += off;
 				return *this;
 			}
 
 			constexpr std::string_view operator*() const noexcept {
-				return ptr_ ? std::string_view{ptr_,
-				                               std::string::traits_type::length(
-				                                   ptr_)}
-				            : std::string_view{};
+				return ptr_ ? std::string_view{ptr_, std::string::traits_type::length(ptr_)} : std::string_view{};
 			}
 		};
 
@@ -67,22 +58,17 @@ namespace cov::io {
 		constexpr std::string_view at(size_t offset) const noexcept {
 			return offset >= size_ ? std::string_view{} : block_ + offset;
 		}
-		constexpr std::string_view at(io::str offset) const noexcept {
-			return at(std::to_underlying(offset));
-		}
+		constexpr std::string_view at(io::str offset) const noexcept { return at(std::to_underlying(offset)); }
 
 		constexpr bool is_valid(size_t offset) const noexcept {
 			return (offset < size_) && (!offset || !block_[offset - 1]);
 		}
 
-		constexpr bool is_valid(io::str offset) const noexcept {
-			return is_valid(std::to_underlying(offset));
-		}
+		constexpr bool is_valid(io::str offset) const noexcept { return is_valid(std::to_underlying(offset)); }
 
 		template <typename Header>
 		constexpr block after() const noexcept {
-			return {.offset = static_cast<uint32_t>(sizeof(Header) /
-			                                        sizeof(uint32_t)),
+			return {.offset = static_cast<uint32_t>(sizeof(Header) / sizeof(uint32_t)),
 			        .size = static_cast<uint32_t>(size() / sizeof(uint32_t))};
 		}
 		template <typename Header, typename Entry>
@@ -132,8 +118,7 @@ namespace cov::io {
 		bool fill32() noexcept;
 		bool is_valid() const noexcept;
 		size_t locate(std::string_view str) const noexcept;
-		size_t locate_or(std::string_view str,
-		                 size_t value_if_invalid) const noexcept;
+		size_t locate_or(std::string_view str, size_t value_if_invalid) const noexcept;
 	};
 
 	class strings_builder {

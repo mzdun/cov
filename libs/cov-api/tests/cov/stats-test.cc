@@ -15,16 +15,13 @@ namespace cov::io::v1 {
 			*out << fmt::format("{}%", ratio.whole);
 			return;
 		}
-		*out << fmt::format("{}.{:0{}}%", ratio.whole, ratio.fraction,
-		                    ratio.digits - 1);
+		*out << fmt::format("{}.{:0{}}%", ratio.whole, ratio.fraction, ratio.digits - 1);
 	}
 	void PrintTo(coverage_stats const& stats, std::ostream* out) {
-		*out << fmt::format("[{}/{} {}]", stats.lines.visited,
-		                    stats.lines.relevant, stats.lines_total);
+		*out << fmt::format("[{}/{} {}]", stats.lines.visited, stats.lines.relevant, stats.lines_total);
 	}
 	void PrintTo(coverage_diff const& diff, std::ostream* out) {
-		*out << fmt::format("[{}/{} {}]", diff.lines.visited,
-		                    diff.lines.relevant, diff.lines_total);
+		*out << fmt::format("[{}/{} {}]", diff.lines.visited, diff.lines.relevant, diff.lines_total);
 	}
 }  // namespace cov::io::v1
 
@@ -55,8 +52,7 @@ namespace cov::testing::setup {
 		Unsigned newer;
 		add_sign_t<Unsigned> expected;
 
-		friend void PrintTo(diff_test<Unsigned> const& ratio,
-		                    std::ostream* out) {
+		friend void PrintTo(diff_test<Unsigned> const& ratio, std::ostream* out) {
 			PrintTo(ratio.newer, out);
 			*out << " - ";
 			PrintTo(ratio.older, out);
@@ -73,8 +69,7 @@ namespace cov::testing::setup {
 			auto const actual = io::v1::diff(newer, older);
 			if constexpr (std::same_as<Unsigned, io::v1::stats::ratio<>>) {
 				ASSERT_EQ(expected, actual)
-				    << "Value: {" << actual.whole << ", " << actual.fraction
-				    << "u, " << actual.digits << "u}";
+				    << "Value: {" << actual.whole << ", " << actual.fraction << "u, " << actual.digits << "u}";
 			} else {
 				ASSERT_EQ(expected, actual);
 			}
@@ -88,9 +83,7 @@ namespace cov::testing::setup {
 	TEST_P(diff_ratio, diff) { run_test(); }
 
 	static constexpr diff_test<io::v1::coverage_stats> stats[] = {
-	    {{1000, {300, 299}, {0, 0}, {0, 0}},
-	     {1001, {300, 300}, {0, 0}, {0, 0}},
-	     {+1, {0, +1}, {0, 0}, {0, 0}}},
+	    {{1000, {300, 299}, {0, 0}, {0, 0}}, {1001, {300, 300}, {0, 0}, {0, 0}}, {+1, {0, +1}, {0, 0}, {0, 0}}},
 	    {{9876, {5432, 4321}, {0, 0}, {0, 0}},
 	     {1234, {2345, 6789}, {0, 0}, {0, 0}},
 	     {-8642, {-3087, +2468}, {0, 0}, {0, 0}}},

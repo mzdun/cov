@@ -23,10 +23,7 @@ namespace cov::testing {
 				return data.size() - size;
 			}
 
-			std::string_view view() const noexcept {
-				return {reinterpret_cast<char const*>(data.data()),
-				        data.size()};
-			}
+			std::string_view view() const noexcept { return {reinterpret_cast<char const*>(data.data()), data.size()}; }
 		};
 	}  // namespace
 
@@ -40,18 +37,10 @@ namespace cov::testing {
 		} info;
 
 		git::oid const& oid() const noexcept override { return info.oid; }
-		git::oid const& file_list_id() const noexcept override {
-			return info.file_list_id;
-		}
-		sys_seconds add_time_utc() const noexcept override {
-			return info.add_time_utc;
-		}
-		std::string_view props_json() const noexcept override {
-			return info.props_json;
-		}
-		io::v1::coverage_stats const& stats() const noexcept override {
-			return info.stats;
-		}
+		git::oid const& file_list_id() const noexcept override { return info.file_list_id; }
+		sys_seconds add_time_utc() const noexcept override { return info.add_time_utc; }
+		std::string_view props_json() const noexcept override { return info.props_json; }
+		io::v1::coverage_stats const& stats() const noexcept override { return info.stats; }
 	};
 
 	TEST(build, load) {
@@ -91,8 +80,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());

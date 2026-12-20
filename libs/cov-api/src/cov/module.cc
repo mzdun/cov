@@ -14,7 +14,7 @@
 		if (ec = (EXPR); ec) {                 \
 			[[unlikely]]; /* GCOV_EXCL_LINE */ \
 			return ec;    /* GCOV_EXCL_LINE */ \
-		}                 /* GCOV_EXCL_LINE */ \
+		} /* GCOV_EXCL_LINE */                 \
 	} while (0)
 
 #define UNLIKELY(TEST)                         \
@@ -22,7 +22,7 @@
 		if (TEST) {                            \
 			[[unlikely]]; /* GCOV_EXCL_LINE */ \
 			return {};    /* GCOV_EXCL_LINE */ \
-		}                 /* GCOV_EXCL_LINE */ \
+		} /* GCOV_EXCL_LINE */                 \
 	} while (0)
 
 #define CHECK_OBJ(OBJ, EXPR) \
@@ -41,21 +41,15 @@ namespace cov {
 
 		class modules_impl final : public counted_impl<modules> {
 		public:
-			modules_impl(std::string const& separator,
-			             std::vector<module_info> const& mods)
+			modules_impl(std::string const& separator, std::vector<module_info> const& mods)
 			    : separator_{separator}, entries_{mods} {}
 
-			std::string_view separator() const noexcept override {
-				return separator_;
-			}
+			std::string_view separator() const noexcept override { return separator_; }
 
-			std::vector<module_info> const& entries() const noexcept override {
-				return entries_;
-			}
+			std::vector<module_info> const& entries() const noexcept override { return entries_; }
 
 			template <typename Span, typename Conv>
-			std::vector<module_view> filter_impl(Span const& files,
-			                                     Conv conv) const {
+			std::vector<module_view> filter_impl(Span const& files, Conv conv) const {
 				std::vector<module_view> result{};
 				result.resize(entries_.size() + 1);
 
@@ -76,26 +70,18 @@ namespace cov {
 					if (!found) result.back().items.push_back(ptr);
 				}
 
-				std::erase_if(result, [](auto const& view) {
-					return view.items.empty();
-				});
+				std::erase_if(result, [](auto const& view) { return view.items.empty(); });
 
 				return result;
 			}  // GCOV_EXCL_LINE[GCC]
 
-			std::vector<module_view> filter(
-			    std::span<files::entry const*> const& files) const override {
-				return filter_impl(files,
-				                   [](files::entry const* ptr) { return ptr; });
+			std::vector<module_view> filter(std::span<files::entry const*> const& files) const override {
+				return filter_impl(files, [](files::entry const* ptr) { return ptr; });
 			}
 
 			std::vector<module_view> filter(
-			    std::span<std::unique_ptr<files::entry> const> const& files)
-			    const override {
-				return filter_impl(
-				    files, [](std::unique_ptr<files::entry> const& ptr) {
-					    return ptr.get();
-				    });
+			    std::span<std::unique_ptr<files::entry> const> const& files) const override {
+				return filter_impl(files, [](std::unique_ptr<files::entry> const& ptr) { return ptr.get(); });
 			}
 
 			mod_errc set_separator(std::string const& sep) override {
@@ -104,8 +90,7 @@ namespace cov {
 				return mod_errc::needs_update;
 			}
 
-			mod_errc add(std::string const& mod,
-			             std::string const& path) override {
+			mod_errc add(std::string const& mod, std::string const& path) override {
 				for (auto& entry : entries_) {
 					if (entry.name != mod) continue;
 					for (auto const& prefix : entry.prefixes) {
@@ -118,16 +103,13 @@ namespace cov {
 				return mod_errc::needs_update;
 			}
 
-			mod_errc remove(std::string const& mod,
-			                std::string const& path) override {
-				auto mod_it = std::find_if(
-				    entries_.begin(), entries_.end(),
-				    [&](auto const& entry) { return entry.name == mod; });
+			mod_errc remove(std::string const& mod, std::string const& path) override {
+				auto mod_it = std::find_if(entries_.begin(), entries_.end(),
+				                           [&](auto const& entry) { return entry.name == mod; });
 				if (mod_it == entries_.end()) return mod_errc::no_module;
 
 				auto result = mod_errc::unmodified;
-				auto path_id = std::find(mod_it->prefixes.begin(),
-				                         mod_it->prefixes.end(), path);
+				auto path_id = std::find(mod_it->prefixes.begin(), mod_it->prefixes.end(), path);
 				if (path_id != mod_it->prefixes.end()) {
 					mod_it->prefixes.erase(path_id);
 					result = mod_errc::needs_update;
@@ -141,16 +123,14 @@ namespace cov {
 			}
 
 			mod_errc remove_all(std::string const& mod) override {
-				auto it = std::find_if(
-				    entries_.begin(), entries_.end(),
-				    [&](auto const& entry) { return entry.name == mod; });
+				auto it = std::find_if(entries_.begin(), entries_.end(),
+				                       [&](auto const& entry) { return entry.name == mod; });
 				if (it == entries_.end()) return mod_errc::unmodified;
 				entries_.erase(it);
 				return mod_errc::needs_update;
 			}
 
-			std::error_code dump(
-			    git::config const& cfg) const noexcept override {
+			std::error_code dump(git::config const& cfg) const noexcept override {
 				std::error_code ec{};
 
 				// Before lock, because most likely the config already contains
@@ -166,15 +146,14 @@ namespace cov {
 				if (ec) {
 					[[unlikely]];  // GCOV_EXCL_LINE
 					return ec;     // GCOV_EXCL_LINE
-				}                  // GCOV_EXCL_LINE
+				}  // GCOV_EXCL_LINE
 
 				std::unordered_set<std::string> to_remove{};
 				CHECK(cfg.foreach_entry([&](git_config_entry const* entry) {
 					auto view = std::string_view{entry->name};
 					if (view.starts_with(names::prefix)) {
 						auto key = view.substr(names::prefix.size());
-						if (key.contains('.'))
-							to_remove.insert({view.data(), view.size()});
+						if (key.contains('.')) to_remove.insert({view.data(), view.size()});
 					}
 					return 0;
 				}));
@@ -183,40 +162,34 @@ namespace cov {
 					CHECK(cfg.delete_multivar(key.c_str(), ".*"));
 				}
 
-				if (!separator_.empty())
-					CHECK(cfg.set_string(names::module_sep, separator_));
+				if (!separator_.empty()) CHECK(cfg.set_string(names::module_sep, separator_));
 
 				for (auto const& mod : entries_) {
 					std::string key{};
-					key.reserve(names::prefix.size() + names::path.size() +
-					            mod.name.size());
+					key.reserve(names::prefix.size() + names::path.size() + mod.name.size());
 					key.append(names::prefix);
 					key.append(mod.name);
 					key.append(names::path);
 					for (auto const& prefix : mod.prefixes)
-						CHECK(cfg.set_multivar(key.c_str(), "^$",
-						                       prefix.c_str()));
+						CHECK(cfg.set_multivar(key.c_str(), "^$", prefix.c_str()));
 				}
 
 				return tx.commit();
 			}
 
 		private:
-			static bool contains(std::vector<std::string> const& prefixes,
-			                     std::string_view path) {
+			static bool contains(std::vector<std::string> const& prefixes, std::string_view path) {
 				for (auto const& pre : prefixes) {
 					if (contains(pre, path)) return true;
 				}
 				return false;
 			}
 
-			static bool contains(std::string_view prefix,
-			                     std::string_view path) {
+			static bool contains(std::string_view prefix, std::string_view path) {
 				if (prefix.size() > path.size()) return false;
 				if (prefix.size() == path.size()) return prefix == path;
 				if (!path.starts_with(prefix)) return false;
-				return (!prefix.empty() && prefix.back() == '/') ||
-				       (path[prefix.size()] == '/');
+				return (!prefix.empty() && prefix.back() == '/') || (path[prefix.size()] == '/');
 			}
 
 			std::string separator_;
@@ -224,14 +197,11 @@ namespace cov {
 		};
 	}  // namespace
 
-	ref_ptr<modules> modules::make_modules(
-	    std::string const& separator,
-	    std::vector<module_info> const& mods) {
+	ref_ptr<modules> modules::make_modules(std::string const& separator, std::vector<module_info> const& mods) {
 		return make_ref<modules_impl>(separator, mods);
 	}
 
-	ref_ptr<modules> modules::from_config(git::config const& cfg,
-	                                      std::error_code& ec) {
+	ref_ptr<modules> modules::from_config(git::config const& cfg, std::error_code& ec) {
 		std::vector<module_info> result{};
 		std::map<std::string, size_t, std::less<>> positions{};
 
@@ -245,13 +215,11 @@ namespace cov {
 			if (view.starts_with(names::prefix)) {
 				auto key = view.substr(names::prefix.size());
 				if (key.ends_with(names::path)) {
-					auto mod_name =
-					    key.substr(0, key.size() - names::path.size());
+					auto mod_name = key.substr(0, key.size() - names::path.size());
 					if (!mod_name.empty()) {
 						auto it = positions.lower_bound(mod_name);
 						if (it == positions.end() || it->first != mod_name) {
-							auto key_str =
-							    std::string{mod_name.data(), mod_name.size()};
+							auto key_str = std::string{mod_name.data(), mod_name.size()};
 							it = positions.insert(it, {key_str, result.size()});
 							result.push_back({key_str, {}});
 						}
@@ -266,9 +234,7 @@ namespace cov {
 		return make_modules(sep, result);
 	}
 
-	ref_ptr<modules> modules::from_commit(git::oid_view ref,
-	                                      git::repository_handle const& repo,
-	                                      std::error_code& ec) {
+	ref_ptr<modules> modules::from_commit(git::oid_view ref, git::repository_handle const& repo, std::error_code& ec) {
 		CHECK_OBJ(commit, repo.lookup<git::commit>(ref, ec));
 		CHECK_OBJ(tree, commit.tree(ec));
 		CHECK_OBJ(entry, tree.entry_bypath(".covmodules", ec));
@@ -278,16 +244,13 @@ namespace cov {
 
 		CHECK_OBJ(cfg, git::config::create(ec));
 
-		ec = cfg.add_memory(
-		    {reinterpret_cast<char const*>(bytes.data()), bytes.size()},
-		    GIT_CONFIG_LEVEL_APP);
+		ec = cfg.add_memory({reinterpret_cast<char const*>(bytes.data()), bytes.size()}, GIT_CONFIG_LEVEL_APP);
 		UNLIKELY(ec);
 
 		return from_config(cfg, ec);
 	}
 
-	static inline bool HEAD_reported(git::repository_handle handle,
-	                                 git::oid_view ref) {
+	static inline bool HEAD_reported(git::repository_handle handle, git::oid_view ref) {
 		std::error_code ec{};
 		CHECK_OBJ(head_ref, handle.head(ec));
 		CHECK_OBJ(resolved, head_ref.resolve(ec));
@@ -295,14 +258,12 @@ namespace cov {
 		return oid && oid == ref;
 	}
 
-	static inline ref_ptr<modules> modules_from_workdir(
-	    git::repository_handle handle) {
+	static inline ref_ptr<modules> modules_from_workdir(git::repository_handle handle) {
 		auto const work_dir = handle.work_dir();
 		if (!work_dir) return {};
 
 		auto cfg = git::config::create();
-		auto const ec =
-		    cfg.add_file_ondisk(make_path(*work_dir) / ".covmodules"sv);
+		auto const ec = cfg.add_file_ondisk(make_path(*work_dir) / ".covmodules"sv);
 		UNLIKELY(ec);
 
 		std::error_code secondary{};
@@ -312,9 +273,7 @@ namespace cov {
 		return mods;
 	}
 
-	ref_ptr<modules> modules::from_report(git::oid_view ref,
-	                                      repository const& repo,
-	                                      std::error_code& ec) {
+	ref_ptr<modules> modules::from_report(git::oid_view ref, repository const& repo, std::error_code& ec) {
 		auto handle = repo.git();
 		CHECK_OBJ(report, repo.lookup<cov::report>(ref, ec));
 		if (HEAD_reported(handle, report->commit_id())) {

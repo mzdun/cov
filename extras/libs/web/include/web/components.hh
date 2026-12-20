@@ -15,10 +15,9 @@
 #include <web/mstch_cache.hh>
 
 namespace cov::app::web {
-	std::vector<std::pair<std::string, std::string>> make_breadcrumbs(
-	    std::string_view crumbs,
-	    projection::entry_type type,
-	    link_service const& links);
+	std::vector<std::pair<std::string, std::string>> make_breadcrumbs(std::string_view crumbs,
+	                                                                  projection::entry_type type,
+	                                                                  link_service const& links);
 
 	std::pair<mstch::node, mstch::node> add_build_info(cov::repository& repo,
 	                                                   git::oid_view oid,
@@ -31,9 +30,7 @@ namespace cov::app::web {
 	                    bool is_file,
 	                    std::string_view path,
 	                    link_service const& links);
-	void add_table(mstch::map& ctx,
-	               core::projected_entries const& projection,
-	               link_service const& links);
+	void add_table(mstch::map& ctx, core::projected_entries const& projection, link_service const& links);
 	void add_file_source(mstch::map& ctx,
 	                     cov::repository& repo,
 	                     git::oid_view ref,

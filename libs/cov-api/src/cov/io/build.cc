@@ -20,18 +20,10 @@ namespace cov::io::handlers {
 			    , stats_{stats} {}
 
 			git::oid const& oid() const noexcept override { return oid_; }
-			git::oid const& file_list_id() const noexcept override {
-				return file_list_;
-			}
-			sys_seconds add_time_utc() const noexcept override {
-				return add_time_utc_;
-			}
-			std::string_view props_json() const noexcept override {
-				return props_json_;
-			}
-			io::v1::coverage_stats const& stats() const noexcept override {
-				return stats_;
-			}
+			git::oid const& file_list_id() const noexcept override { return file_list_; }
+			sys_seconds add_time_utc() const noexcept override { return add_time_utc_; }
+			std::string_view props_json() const noexcept override { return props_json_; }
+			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
 
 		private:
 			git::oid oid_;
@@ -42,11 +34,7 @@ namespace cov::io::handlers {
 		};
 	}  // namespace
 
-	ref_ptr<counted> build::load(uint32_t,
-	                             uint32_t,
-	                             git::oid_view id,
-	                             read_stream& in,
-	                             std::error_code& ec) const {
+	ref_ptr<counted> build::load(uint32_t, uint32_t, git::oid_view id, read_stream& in, std::error_code& ec) const {
 		ec = make_error_code(errc::bad_syntax);
 		v1::build build{};
 		if (!in.load(build)) {
@@ -56,8 +44,7 @@ namespace cov::io::handlers {
 			return {};
 		}
 
-		if (!in.skip((build.strings.offset * sizeof(uint32_t)) -
-		             sizeof(build))) {
+		if (!in.skip((build.strings.offset * sizeof(uint32_t)) - sizeof(build))) {
 			return {};
 		}
 		strings_view strings{};
@@ -71,13 +58,11 @@ namespace cov::io::handlers {
 		auto propset = strings.at(build.propset);
 
 		ec.clear();
-		return cov::build::create(id, build.file_list, build.added.to_seconds(),
-		                          propset, build.stats);
+		return cov::build::create(id, build.file_list, build.added.to_seconds(), propset, build.stats);
 	}
 
 	bool build::store(ref_ptr<counted> const& value, write_stream& out) const {
-		auto const obj =
-		    as_a<cov::build>(static_cast<object const*>(value.get()));
+		auto const obj = as_a<cov::build>(static_cast<object const*>(value.get()));
 		if (!obj) return false;
 		auto stg = [obj] {
 			strings_builder strings{};
@@ -119,7 +104,6 @@ namespace cov {
 	                             sys_seconds add_time_utc,
 	                             std::string_view props_json,
 	                             io::v1::coverage_stats const& stats) {
-		return make_ref<io::handlers::impl>(oid, file_list, add_time_utc,
-		                                    props_json, stats);
+		return make_ref<io::handlers::impl>(oid, file_list, add_time_utc, props_json, stats);
 	}
 }  // namespace cov

@@ -20,13 +20,9 @@ namespace cov::testing {
 			std::vector<std::unique_ptr<cov::files::entry>> files{};
 
 			git::oid const& oid() const noexcept override { return id; }
-			std::span<std::unique_ptr<cov::files::entry> const> entries()
-			    const noexcept override {
-				return files;
-			}
+			std::span<std::unique_ptr<cov::files::entry> const> entries() const noexcept override { return files; }
 
-			cov::files::entry const* by_path(
-			    std::string_view path) const noexcept override {
+			cov::files::entry const* by_path(std::string_view path) const noexcept override {
 				for (auto const& entry : files) {
 					if (entry->path() == path) return entry.get();
 				}
@@ -54,8 +50,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -102,8 +97,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -161,8 +155,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -483,10 +476,9 @@ namespace cov::testing {
 
 		auto const obj = make_ref<files_impl>();
 		files::builder builder{};
-		builder.add_nfo(
-		    {.path = "file path"sv,
-		     .stats = {1250, {300, 299}, {0, 0}, {0, 0}},
-		     .line_coverage = "1234567890123456789012345678901234567890"_oid});
+		builder.add_nfo({.path = "file path"sv,
+		                 .stats = {1250, {300, 299}, {0, 0}, {0, 0}},
+		                 .line_coverage = "1234567890123456789012345678901234567890"_oid});
 		obj->files = builder.release();
 		auto const result = dbo.store(obj, stream);
 		ASSERT_TRUE(result);
@@ -541,8 +533,7 @@ namespace cov::testing {
 		files::builder builder{};
 		builder.add_nfo({.path = "file path"sv,
 		                 .stats = {1250, {300, 299}, {15, 10}, {230, 222}},
-		                 .function_coverage =
-		                     "1234567890123456789012345678901234567890"_oid});
+		                 .function_coverage = "1234567890123456789012345678901234567890"_oid});
 		obj->files = builder.release();
 		auto const result = dbo.store(obj, stream);
 		ASSERT_TRUE(result);
@@ -581,13 +572,11 @@ namespace cov::testing {
 		dbo.add_handler<io::OBJECT::FILES, io::handlers::files>();
 
 		files::builder builder{};
-		builder.add_nfo({.path = "file path"sv,
-		                 .stats = {1250, {300, 299}, {0, 0}, {0, 0}}});
+		builder.add_nfo({.path = "file path"sv, .stats = {1250, {300, 299}, {0, 0}, {0, 0}}});
 		auto const obj = make_ref<files_impl>();
 		obj->files = builder.release();
 
-		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size();
-		     limit += sizeof(uint32_t)) {
+		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size(); limit += sizeof(uint32_t)) {
 			test_stream stream{};
 			stream.free_size = limit;
 
@@ -643,13 +632,11 @@ namespace cov::testing {
 		files::builder builder{};
 		builder.add_nfo({.path = "file path"sv,
 		                 .stats = {1250, {300, 299}, {15, 10}, {230, 222}},
-		                 .function_coverage =
-		                     "1234567890123456789012345678901234567890"_oid});
+		                 .function_coverage = "1234567890123456789012345678901234567890"_oid});
 		auto const obj = make_ref<files_impl>();
 		obj->files = builder.release();
 
-		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size();
-		     limit += sizeof(uint32_t)) {
+		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size(); limit += sizeof(uint32_t)) {
 			test_stream stream{};
 			stream.free_size = limit;
 

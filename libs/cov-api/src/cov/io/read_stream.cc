@@ -7,9 +7,7 @@
 namespace cov::io {
 	bool direct_read_stream::skip(size_t length) { return in_.skip(length); }
 
-	size_t direct_read_stream::read(void* ptr, size_t length) {
-		return in_ ? in_.load(ptr, length) : 0;
-	}
+	size_t direct_read_stream::read(void* ptr, size_t length) { return in_ ? in_.load(ptr, length) : 0; }
 
 	bool bytes_read_stream::skip(size_t length) {
 		auto const chunk = std::min(length, in_.size());

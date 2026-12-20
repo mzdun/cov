@@ -47,17 +47,10 @@ namespace cov::testing {
 	public:
 		MOCK_METHOD(ref_ptr<counted>,
 		            load,
-		            (uint32_t magic,
-		             uint32_t version,
-		             git::oid_view,
-		             read_stream& in,
-		             std::error_code& ec),
+		            (uint32_t magic, uint32_t version, git::oid_view, read_stream& in, std::error_code& ec),
 		            (const, override));
 		MOCK_METHOD(bool, recognized, (ref_ptr<counted> const& obj), (const));
-		MOCK_METHOD(bool,
-		            store,
-		            (ref_ptr<counted> const& obj, write_stream& in),
-		            (const, override));
+		MOCK_METHOD(bool, store, (ref_ptr<counted> const& obj, write_stream& in), (const, override));
 	};
 
 	class mock_counted : public counted_impl<> {};
@@ -120,8 +113,7 @@ namespace cov::testing {
 		auto const result = dbo.load(git::oid{}, stream, ec);
 		dbo.remove_handler("abcd"_tag);
 		ASSERT_FALSE(result);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 	}
 
 	TEST(dbo, register_null) {
@@ -154,8 +146,7 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_EQ(raw, result.get());
 		ASSERT_FALSE(result->is_object());
 		ASSERT_EQ(result, result.duplicate());
@@ -171,15 +162,13 @@ namespace cov::testing {
 		auto raw = obj.get();
 
 		auto handler = std::make_unique<mock_handler>();
-		EXPECT_CALL(*handler, load("bld "_tag, io::VERSION_v1_1, _, _, _))
-		    .WillRepeatedly(Return(obj));
+		EXPECT_CALL(*handler, load("bld "_tag, io::VERSION_v1_1, _, _, _)).WillRepeatedly(Return(obj));
 
 		dbo.add_handler(io::OBJECT::BUILD, std::move(handler));
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_EQ(raw, result.get());
 		ASSERT_FALSE(result->is_object());
 		ASSERT_EQ(result, result.duplicate());

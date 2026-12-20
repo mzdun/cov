@@ -10,8 +10,7 @@
 
 namespace cov {
 	namespace detail {
-		static std::string full_name(std::string_view prefix,
-		                             std::string_view name) {
+		static std::string full_name(std::string_view prefix, std::string_view name) {
 			std::string result;
 			result.reserve(prefix.size() + name.size());
 			result.append(prefix);
@@ -22,30 +21,20 @@ namespace cov {
 		template <typename Policy>
 		struct link : counted_impl<typename Policy::type> {
 			using type = typename Policy::type;
-			link(std::string const& name, git::oid_view id)
-			    : name_{name}, id_{id.oid()}, null_{!!id.is_zero()} {}
+			link(std::string const& name, git::oid_view id) : name_{name}, id_{id.oid()}, null_{!!id.is_zero()} {}
 			link(std::string const& name) : name_{name}, id_{}, null_{true} {}
 			std::string_view name() const noexcept override { return name_; }
-			git::oid const* id() const noexcept override {
-				return null_ ? nullptr : &id_;
-			}
+			git::oid const* id() const noexcept override { return null_ ? nullptr : &id_; }
 
-			static std::string full_name(std::string_view name) {
-				return detail::full_name(Policy::prefix(), name);
-			}
+			static std::string full_name(std::string_view name) { return detail::full_name(Policy::prefix(), name); }
 
-			static bool is_valid_name(std::string_view name) {
-				return reference::is_valid_name(full_name(name));
-			}
+			static bool is_valid_name(std::string_view name) { return reference::is_valid_name(full_name(name)); }
 
-			static ref_ptr<type> create(std::string_view name,
-			                            git::oid_view id,
-			                            references& refs) {
+			static ref_ptr<type> create(std::string_view name, git::oid_view id, references& refs) {
 				return from(refs.create(full_name(name), id));
 			}
 
-			static ref_ptr<type> lookup(std::string_view name,
-			                            references& refs) {
+			static ref_ptr<type> lookup(std::string_view name, references& refs) {
 				return from(refs.lookup(full_name(name)));
 			}
 
@@ -55,15 +44,12 @@ namespace cov {
 				std::string name{};
 				name.assign(ref->shorthand());
 				ref = ref->peel_target();
-				if (ref->direct_target())
-					return make_ref<typename Policy::type_impl>(
-					    name, *ref->direct_target());
+				if (ref->direct_target()) return make_ref<typename Policy::type_impl>(name, *ref->direct_target());
 
 				return make_ref<typename Policy::type_impl>(name);
 			}
 
-			static ref_ptr<typename Policy::list_type> iterator(
-			    references& refs) {
+			static ref_ptr<typename Policy::list_type> iterator(references& refs) {
 				return make_ref<typename Policy::list_type_impl>(refs);
 			}
 
@@ -76,8 +62,7 @@ namespace cov {
 		template <typename Policy>
 		struct link_list : counted_impl<typename Policy::list_type> {
 			using type = typename Policy::type;
-			link_list(references& refs)
-			    : list_{refs.iterator(Policy::subdir())} {}
+			link_list(references& refs) : list_{refs.iterator(Policy::subdir())} {}
 			ref_ptr<type> next() override {
 				while (true) {
 					auto ref = list_->next();

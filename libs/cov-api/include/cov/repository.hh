@@ -43,8 +43,7 @@ namespace cov {
 		io::v1::stats::ratio<Int> functions{};
 		io::v1::stats::ratio<Int> branches{};
 
-		static multi_ratio<Int> calc(io::v1::coverage_stats const& stats,
-		                             unsigned char digits) {
+		static multi_ratio<Int> calc(io::v1::coverage_stats const& stats, unsigned char digits) {
 			return {
 			    .lines = stats.lines.calc(digits),
 			    .functions = stats.functions.calc(digits),
@@ -52,8 +51,7 @@ namespace cov {
 			};
 		}
 
-		static multi_ratio<int> diff(multi_ratio<> const& newer,
-		                             multi_ratio<> const& older) {
+		static multi_ratio<int> diff(multi_ratio<> const& newer, multi_ratio<> const& older) {
 			return {
 			    .lines = io::v1::diff(newer.lines, older.lines),
 			    .functions = io::v1::diff(newer.functions, older.functions),
@@ -91,10 +89,8 @@ namespace cov {
 			auto const curr = multi_ratio<>::calc(current, digits);
 			auto const prev = multi_ratio<>::calc(previous, digits);
 			return {
-			    .coverage = {.current = curr,
-			                 .diff = multi_ratio<>::diff(curr, prev)},
-			    .stats = {.current = current,
-			              .diff = io::v1::diff(current, previous)},
+			    .coverage = {.current = curr, .diff = multi_ratio<>::diff(curr, prev)},
+			    .stats = {.current = current, .diff = io::v1::diff(current, previous)},
 			};
 		}
 	};
@@ -110,8 +106,7 @@ namespace cov {
 		ref_ptr<cov::reference> ref{};
 
 		bool operator==(current_head_type const& other) const noexcept {
-			return branch == other.branch &&
-			       tip.has_value() == other.tip.has_value() &&
+			return branch == other.branch && tip.has_value() == other.tip.has_value() &&
 			       (!tip.has_value() || *tip == *other.tip);
 		}
 	};
@@ -122,16 +117,13 @@ namespace cov {
 		repository& operator=(repository&&);
 		~repository();
 
-		static std::filesystem::path discover(
-		    std::filesystem::path const& current_dir,
-		    discover across_fs,
-		    std::error_code& ec) {
+		static std::filesystem::path discover(std::filesystem::path const& current_dir,
+		                                      discover across_fs,
+		                                      std::error_code& ec) {
 			return discover_repository(current_dir, across_fs, ec);
 		}
 
-		static std::filesystem::path discover(
-		    std::filesystem::path const& current_dir,
-		    std::error_code& ec) {
+		static std::filesystem::path discover(std::filesystem::path const& current_dir, std::error_code& ec) {
 			return discover(current_dir, discover::within_fs, ec);
 		}
 
@@ -151,65 +143,48 @@ namespace cov {
 			return repository{sysroot, cov_dir, ec};
 		}
 
-		std::filesystem::path const& cov_dir() const noexcept {
-			return cov_dir_;
-		}
+		std::filesystem::path const& cov_dir() const noexcept { return cov_dir_; }
 
-		std::filesystem::path const& common_dir() const noexcept {
-			return common_dir_;
-		}
+		std::filesystem::path const& common_dir() const noexcept { return common_dir_; }
 
-		std::string_view git_dir() const noexcept {
-			return git_.repo().git_dir();
-		}
+		std::string_view git_dir() const noexcept { return git_.repo().git_dir(); }
 
-		std::optional<std::string_view> git_work_dir() const noexcept {
-			return git_.repo().work_dir();
-		}
+		std::optional<std::string_view> git_work_dir() const noexcept { return git_.repo().work_dir(); }
 
-		std::string_view git_common_dir() const noexcept {
-			return git_.repo().common_dir();
-		}
+		std::string_view git_common_dir() const noexcept { return git_.repo().common_dir(); }
 
 		git::repository_handle git() const noexcept { return git_.repo(); }
 
 		git::config const& config() const noexcept { return cfg_; }
 		ref_ptr<references> const& refs() const noexcept { return refs_; }
 		current_head_type current_head() const;
-		bool update_current_head(git::oid_view ref,
-		                         current_head_type const& known) const;
+		bool update_current_head(git::oid_view ref, current_head_type const& known) const;
 		ref_ptr<object> dwim(std::string_view) const;
 		ref_ptr<object> find_partial(std::string_view partial) const;
-		ref_ptr<object> find_partial(git::oid_view in,
-		                             size_t character_count) const;
+		ref_ptr<object> find_partial(git::oid_view in, size_t character_count) const;
 		template <typename Object>
 		ref_ptr<Object> lookup(git::oid_view id, std::error_code& ec) const {
 			auto object = lookup_object(id, ec);
 			return as_a<Object>(std::move(object), ec);
 		}
 		bool write(git::oid&, ref_ptr<object> const&);
-		bool write(git::oid& out, git::bytes const& bytes) {
-			return git_.write(out, bytes);
-		}
+		bool write(git::oid& out, git::bytes const& bytes) { return git_.write(out, bytes); }
 
-		std::map<std::string, commit_file_diff> diff_betwen_commits(
-		    git::oid_view newer,
-		    git::oid_view older,
-		    std::error_code& ec,
-		    git_diff_find_options const* opts = nullptr) const;
+		std::map<std::string, commit_file_diff> diff_betwen_commits(git::oid_view newer,
+		                                                            git::oid_view older,
+		                                                            std::error_code& ec,
+		                                                            git_diff_find_options const* opts = nullptr) const;
 
-		std::vector<file_stats> diff_betwen_reports(
-		    ref_ptr<report> const& newer,
-		    ref_ptr<report> const& older,
-		    std::error_code& ec,
-		    git_diff_find_options const* opts = nullptr) const;
+		std::vector<file_stats> diff_betwen_reports(ref_ptr<report> const& newer,
+		                                            ref_ptr<report> const& older,
+		                                            std::error_code& ec,
+		                                            git_diff_find_options const* opts = nullptr) const;
 
 		std::vector<file_stats> diff_with_parent(
 		    ref_ptr<report> const& current,
 		    std::error_code& ec,
 		    git_diff_find_options const* opts = nullptr,
-		    file_diff::initial initial_policy =
-		        file_diff::initial_with_self) const;
+		    file_diff::initial initial_policy = file_diff::initial_with_self) const;
 
 	protected:
 		explicit repository(std::filesystem::path const& sysroot,

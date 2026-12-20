@@ -22,14 +22,11 @@ namespace cov {
 	using std::chrono::time_zone;
 
 	constexpr inline std::uint32_t MK_TAG(char c1, char c2, char c3, char c4) {
-		return ((static_cast<std::uint32_t>(c1) & 0xFF)) |
-		       ((static_cast<std::uint32_t>(c2) & 0xFF) << 8) |
-		       ((static_cast<std::uint32_t>(c3) & 0xFF) << 16) |
-		       ((static_cast<std::uint32_t>(c4) & 0xFF) << 24);
+		return ((static_cast<std::uint32_t>(c1) & 0xFF)) | ((static_cast<std::uint32_t>(c2) & 0xFF) << 8) |
+		       ((static_cast<std::uint32_t>(c3) & 0xFF) << 16) | ((static_cast<std::uint32_t>(c4) & 0xFF) << 24);
 	}
 	consteval inline std::uint32_t operator""_tag(const char* s, size_t len) {
-		return MK_TAG(len > 0 ? s[0] : ' ', len > 1 ? s[1] : ' ',
-		              len > 2 ? s[2] : ' ', len > 3 ? s[3] : ' ');
+		return MK_TAG(len > 0 ? s[0] : ' ', len > 1 ? s[1] : ' ', len > 2 ? s[2] : ' ', len > 3 ? s[3] : ' ');
 	}
 }  // namespace cov
 
@@ -59,30 +56,25 @@ namespace cov::io {
 		std::uint32_t hi;
 		std::uint32_t lo;
 		// GCOV_EXCL_START[Clang]
-		[[deprecated("use operator=(sys_seconds)")]] timestamp& operator=(
-		    std::uint64_t time) noexcept {
+		[[deprecated("use operator=(sys_seconds)")]] timestamp& operator=(std::uint64_t time) noexcept {
 			hi = static_cast<std::uint32_t>((time >> 32) & 0xFFFF'FFFF);
 			lo = static_cast<std::uint32_t>((time) & 0xFFFF'FFFF);
 			return *this;
 		}
 		// GCOV_EXCL_STOP
 		timestamp& operator=(sys_seconds seconds) noexcept {
-			auto const time =
-			    static_cast<std::uint64_t>(seconds.time_since_epoch().count());
+			auto const time = static_cast<std::uint64_t>(seconds.time_since_epoch().count());
 			hi = static_cast<std::uint32_t>((time >> 32) & 0xFFFF'FFFF);
 			lo = static_cast<std::uint32_t>((time) & 0xFFFF'FFFF);
 			return *this;
 		}
 		// GCOV_EXCL_START[Clang]
-		[[deprecated("use to_seconds()")]] std::uint64_t to_time_t()
-		    const noexcept {
-			return (static_cast<std::uint64_t>(hi) << 32) |
-			       static_cast<std::uint64_t>(lo);
+		[[deprecated("use to_seconds()")]] std::uint64_t to_time_t() const noexcept {
+			return (static_cast<std::uint64_t>(hi) << 32) | static_cast<std::uint64_t>(lo);
 		}
 		// GCOV_EXCL_STOP
 		sys_seconds to_seconds() const noexcept {
-			return sys_seconds{seconds{(static_cast<std::uint64_t>(hi) << 32) |
-			                           static_cast<std::uint64_t>(lo)}};
+			return sys_seconds{seconds{(static_cast<std::uint64_t>(hi) << 32) | static_cast<std::uint64_t>(lo)}};
 		}
 	};
 
@@ -91,8 +83,7 @@ namespace cov::io {
 		return static_cast<std::uint32_t>(std::min(raw, max_u32));
 	}
 
-	inline constexpr std::uint32_t add_u32(std::uint32_t lhs,
-	                                       std::uint32_t rhs) {
+	inline constexpr std::uint32_t add_u32(std::uint32_t lhs, std::uint32_t rhs) {
 		constexpr auto max_u32 = std::numeric_limits<std::uint32_t>::max();
 		auto const rest = max_u32 - lhs;
 		if (rest < rhs) return max_u32;
@@ -147,19 +138,15 @@ namespace cov::io {
 		template <typename Entry>
 		static array_ref from(size_t byte_offset, size_t count) noexcept {
 			static const auto u32s = [](size_t bytes) {
-				return static_cast<std::uint32_t>(bytes /
-				                                  sizeof(std::uint32_t));
+				return static_cast<std::uint32_t>(bytes / sizeof(std::uint32_t));
 			};
-			return {.offset = u32s(byte_offset),
-			        .size = u32s(sizeof(Entry)),
-			        .count = clip_u32(count)};
+			return {.offset = u32s(byte_offset), .size = u32s(sizeof(Entry)), .count = clip_u32(count)};
 		}
 	};
 
 	template <typename Header>
 	inline bool header_valid(Header const& header) noexcept {
-		return header.strings.template valid<Header>() &&
-		       header.entries.template valid<Header>(header.strings);
+		return header.strings.template valid<Header>() && header.entries.template valid<Header>(header.strings);
 	}
 
 	namespace v1 {
@@ -196,12 +183,9 @@ namespace cov::io {
 			}
 
 			template <typename Int>
-			using Ordering =
-			    decltype(std::declval<Int>() <=> std::declval<Int>());
+			using Ordering = decltype(std::declval<Int>() <=> std::declval<Int>());
 			template <typename Int>
-			using IntMax = std::conditional_t<std::is_signed_v<Int>,
-			                                  std::intmax_t,
-			                                  std::uintmax_t>;
+			using IntMax = std::conditional_t<std::is_signed_v<Int>, std::intmax_t, std::uintmax_t>;
 
 			template <typename Int = unsigned>
 			struct ratio {
@@ -211,25 +195,19 @@ namespace cov::io {
 
 				auto operator<=>(ratio const& rhs) const noexcept {
 					using intmax = IntMax<Int>;
-					using ordering =
-					    std::common_type_t<Ordering<Int>, Ordering<intmax>>;
+					using ordering = std::common_type_t<Ordering<Int>, Ordering<intmax>>;
 
-					if (auto const cmp =
-					        static_cast<ordering>(whole <=> rhs.whole);
-					    cmp != 0)
-						return cmp;
+					if (auto const cmp = static_cast<ordering>(whole <=> rhs.whole); cmp != 0) return cmp;
 
 					if constexpr (std::is_signed_v<Int>) {
 						if ((fraction < 0) != (rhs.fraction < 0))
-							return static_cast<ordering>(fraction <=>
-							                             rhs.fraction);
+							return static_cast<ordering>(fraction <=> rhs.fraction);
 					}
 
 					auto lhs_fraction = static_cast<intmax>(fraction);
 					auto rhs_fraction = static_cast<intmax>(rhs.fraction);
 					if (digits < rhs.digits) {
-						auto const level_diff =
-						    static_cast<intmax>(pow10(1, rhs.digits - digits));
+						auto const level_diff = static_cast<intmax>(pow10(1, rhs.digits - digits));
 						lhs_fraction *= level_diff;
 					} else if (rhs.digits < digits) {
 						auto const level_diff =  // GCOV_EXCL_LINE[GCC]
@@ -251,8 +229,7 @@ namespace cov::io {
 					auto lhs_fraction = static_cast<intmax>(fraction);
 					auto rhs_fraction = static_cast<intmax>(rhs.fraction);
 					if (digits < rhs.digits) {
-						auto const level_diff =
-						    static_cast<intmax>(pow10(1, rhs.digits - digits));
+						auto const level_diff = static_cast<intmax>(pow10(1, rhs.digits - digits));
 						lhs_fraction *= level_diff;
 					} else if (rhs.digits < digits) {
 						auto const level_diff =  // GCOV_EXCL_LINE[GCC]
@@ -264,8 +241,7 @@ namespace cov::io {
 				}
 			};
 
-			static constexpr std::uintmax_t pow10(std::uintmax_t value,
-			                                      unsigned digits) noexcept {
+			static constexpr std::uintmax_t pow10(std::uintmax_t value, unsigned digits) noexcept {
 				if (!value) return value;
 				while (digits) {
 					value *= 10;
@@ -287,8 +263,7 @@ namespace cov::io {
 				// GCOV_EXCL_START[GCC]
 				// The "/divider" would love to explode, but the pow10(1, 255)
 				// would not overflow an uintmax...
-				return {static_cast<unsigned>(out / divider),
-				        static_cast<unsigned>(out % divider), digits};
+				return {static_cast<unsigned>(out / divider), static_cast<unsigned>(out % divider), digits};
 				// GCOV_EXCL_STOP
 			}
 		};
@@ -308,9 +283,7 @@ namespace cov::io {
 			stats functions;
 			stats branches;
 
-			static constexpr coverage_stats init() noexcept {
-				return {0, stats::init(), stats::init(), stats::init()};
-			}
+			static constexpr coverage_stats init() noexcept { return {0, stats::init(), stats::init(), stats::init()}; }
 
 			bool operator==(coverage_stats const&) const noexcept = default;
 
@@ -335,20 +308,15 @@ namespace cov::io {
 				return tmp;
 			}
 
-			inline static coverage_stats from(
-			    std::vector<coverage> const& lines) noexcept;
+			inline static coverage_stats from(std::vector<coverage> const& lines) noexcept;
 		};
 
-		inline auto diff(std::unsigned_integral auto newer,
-		                 std::unsigned_integral auto older) {
-			using Unsigned =
-			    std::common_type_t<decltype(newer), decltype(older)>;
+		inline auto diff(std::unsigned_integral auto newer, std::unsigned_integral auto older) {
+			using Unsigned = std::common_type_t<decltype(newer), decltype(older)>;
 			using Signed = std::make_signed_t<Unsigned>;
-			static constexpr auto ceil =
-			    static_cast<Unsigned>(std::numeric_limits<Signed>::max());
+			static constexpr auto ceil = static_cast<Unsigned>(std::numeric_limits<Signed>::max());
 			auto const neg = newer < older;
-			auto const abs = static_cast<Signed>(
-			    std::min(neg ? older - newer : newer - older, ceil));
+			auto const abs = static_cast<Signed>(std::min(neg ? older - newer : newer - older, ceil));
 			return neg ? -abs : abs;
 		}
 
@@ -359,8 +327,7 @@ namespace cov::io {
 			};
 		}
 
-		inline coverage_diff diff(coverage_stats const& newer,
-		                          coverage_stats const& older) {
+		inline coverage_diff diff(coverage_stats const& newer, coverage_stats const& older) {
 			return {
 			    .lines_total = diff(newer.lines_total, older.lines_total),
 			    .lines = diff(newer.lines, older.lines),
@@ -369,30 +336,22 @@ namespace cov::io {
 			};
 		}
 
-		inline stats::ratio<int> diff(stats::ratio<> const& newer,
-		                              stats::ratio<> const& older) {
+		inline stats::ratio<int> diff(stats::ratio<> const& newer, stats::ratio<> const& older) {
 			auto const digits = std::max(newer.digits, older.digits);
 			auto const multiplier = stats::pow10(1, digits);
 
-			auto const newer_back =
-			    stats::pow10(newer.whole, newer.digits) + newer.fraction;
-			auto const newer_val =
-			    stats::pow10(newer_back, digits - newer.digits);
-			auto const older_back =
-			    stats::pow10(older.whole, older.digits) + older.fraction;
-			auto const older_val =
-			    stats::pow10(older_back, digits - older.digits);
+			auto const newer_back = stats::pow10(newer.whole, newer.digits) + newer.fraction;
+			auto const newer_val = stats::pow10(newer_back, digits - newer.digits);
+			auto const older_back = stats::pow10(older.whole, older.digits) + older.fraction;
+			auto const older_val = stats::pow10(older_back, digits - older.digits);
 
-			static constexpr auto ceil = static_cast<std::uintmax_t>(
-			    std::numeric_limits<std::intmax_t>::max());
+			static constexpr auto ceil = static_cast<std::uintmax_t>(std::numeric_limits<std::intmax_t>::max());
 			auto const neg = newer_val < older_val;
-			auto const abs = std::min(
-			    neg ? older_val - newer_val : newer_val - older_val, ceil);
+			auto const abs = std::min(neg ? older_val - newer_val : newer_val - older_val, ceil);
 
 			auto const ret = static_cast<int>(abs / multiplier);
 			auto const fraction = static_cast<int>(abs % multiplier);
-			return {neg ? -ret : ret, neg && !ret ? -fraction : fraction,
-			        digits};
+			return {neg ? -ret : ret, neg && !ret ? -fraction : fraction, digits};
 		}
 
 		struct email_ref {
@@ -425,14 +384,11 @@ namespace cov::io {
 			coverage_stats stats;
 		};
 
-		static_assert(sizeof(report) == sizeof(std::uint32_t[37]),
-		              "report does not pack well here");
+		static_assert(sizeof(report) == sizeof(std::uint32_t[37]), "report does not pack well here");
 
-		static_assert(sizeof(report::commit) == sizeof(std::uint32_t[13]),
-		              "report::commit does not pack well here");
+		static_assert(sizeof(report::commit) == sizeof(std::uint32_t[13]), "report::commit does not pack well here");
 
-		static_assert(sizeof(report::entry) == sizeof(std::uint32_t[13]),
-		              "report::entry does not pack well here");
+		static_assert(sizeof(report::entry) == sizeof(std::uint32_t[13]), "report::entry does not pack well here");
 
 		struct build {
 			block strings;
@@ -442,8 +398,7 @@ namespace cov::io {
 			coverage_stats stats;
 		};
 
-		static_assert(sizeof(build) == sizeof(std::uint32_t[17]),
-		              "build does not pack well here");
+		static_assert(sizeof(build) == sizeof(std::uint32_t[17]), "build does not pack well here");
 
 		struct report_entry_stats {
 			stats summary;
@@ -470,14 +425,11 @@ namespace cov::io {
 			array_ref entries;
 		};
 
-		static_assert(sizeof(files) == sizeof(std::uint32_t[5]),
-		              "files does not pack well here");
+		static_assert(sizeof(files) == sizeof(std::uint32_t[5]), "files does not pack well here");
 
-		static_assert(sizeof(files::basic) == sizeof(std::uint32_t[14]),
-		              "files::basic does not pack well here");
+		static_assert(sizeof(files::basic) == sizeof(std::uint32_t[14]), "files::basic does not pack well here");
 
-		static_assert(sizeof(files::ext) == sizeof(std::uint32_t[28]),
-		              "files::ext does not pack well here");
+		static_assert(sizeof(files::ext) == sizeof(std::uint32_t[28]), "files::ext does not pack well here");
 
 		struct line_coverage {
 			std::uint32_t line_count;
@@ -489,8 +441,7 @@ namespace cov::io {
 			bool operator==(coverage const&) const noexcept = default;
 		};
 
-		inline coverage_stats& coverage_stats::operator+=(
-		    coverage const& rhs) noexcept {
+		inline coverage_stats& coverage_stats::operator+=(coverage const& rhs) noexcept {
 			if (rhs.is_null) {
 				lines_total = add_u32(lines_total, rhs.value);
 				return *this;
@@ -501,10 +452,8 @@ namespace cov::io {
 			return *this;
 		}
 
-		inline coverage_stats coverage_stats::from(
-		    std::vector<coverage> const& lines) noexcept {
-			return std::accumulate(lines.begin(), lines.end(),
-			                       coverage_stats::init());
+		inline coverage_stats coverage_stats::from(std::vector<coverage> const& lines) noexcept {
+			return std::accumulate(lines.begin(), lines.end(), coverage_stats::init());
 		}
 
 		struct text_pos {
@@ -526,8 +475,7 @@ namespace cov::io {
 			};
 		};
 		static_assert(sizeof(function_coverage) == sizeof(std::uint32_t[5]));
-		static_assert(sizeof(function_coverage::entry) ==
-		              sizeof(std::uint32_t[7]));
+		static_assert(sizeof(function_coverage::entry) == sizeof(std::uint32_t[7]));
 	};  // namespace v1
 
 	ENTRY_TYPE(v1::files, v1::files::basic);
@@ -538,8 +486,7 @@ namespace fmt {
 	struct formatter<cov::io::v1::stats::ratio<Int>> {
 		bool with_sign{false};
 
-		FMT_CONSTEXPR auto parse(format_parse_context& ctx)
-		    -> decltype(ctx.begin()) {
+		FMT_CONSTEXPR auto parse(format_parse_context& ctx) -> decltype(ctx.begin()) {
 			auto it = ctx.begin(), end = ctx.end();
 			if (it != end && (*it == '+' || *it == '-')) {
 				with_sign = *it++ == '+';
@@ -551,27 +498,21 @@ namespace fmt {
 		}
 
 		template <typename FormatContext>
-		FMT_CONSTEXPR auto format(cov::io::v1::stats::ratio<Int> const& ratio,
-		                          FormatContext& ctx) const
+		FMT_CONSTEXPR auto format(cov::io::v1::stats::ratio<Int> const& ratio, FormatContext& ctx) const
 		    -> decltype(ctx.out()) {
 			if constexpr (std::signed_integral<Int>) {
 				if (!ratio.whole && ratio.fraction < 0)
-					return fmt::format_to(ctx.out(), "-0.{:0{}}",
-					                      -ratio.fraction, ratio.digits);
+					return fmt::format_to(ctx.out(), "-0.{:0{}}", -ratio.fraction, ratio.digits);
 				if (with_sign) {
-					return fmt::format_to(
-					    ctx.out(), "{}{}.{:0{}}", ratio.whole < 0 ? '-' : '+',
-					    ratio.whole < 0 ? -ratio.whole : ratio.whole,
-					    ratio.fraction, ratio.digits);
+					return fmt::format_to(ctx.out(), "{}{}.{:0{}}", ratio.whole < 0 ? '-' : '+',
+					                      ratio.whole < 0 ? -ratio.whole : ratio.whole, ratio.fraction, ratio.digits);
 				}
 			} else {
 				if (with_sign) {
-					return fmt::format_to(ctx.out(), "+{}.{:0{}}", ratio.whole,
-					                      ratio.fraction, ratio.digits);
+					return fmt::format_to(ctx.out(), "+{}.{:0{}}", ratio.whole, ratio.fraction, ratio.digits);
 				}
 			}
-			return fmt::format_to(ctx.out(), "{}.{:0{}}", ratio.whole,
-			                      ratio.fraction, ratio.digits);
+			return fmt::format_to(ctx.out(), "{}.{:0{}}", ratio.whole, ratio.fraction, ratio.digits);
 		}
 	};
 }  // namespace fmt

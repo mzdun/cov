@@ -16,29 +16,23 @@ namespace git {
 		bytes& operator=(bytes const&) = default;
 		bytes& operator=(bytes&&) = default;
 
-		constexpr bytes(std::byte const* data, size_type length) noexcept
-		    : data_{data}, length_{length} {}
+		constexpr bytes(std::byte const* data, size_type length) noexcept : data_{data}, length_{length} {}
 
 		template <typename Byte>
 		    requires(!std::same_as<std::byte, Byte> && (sizeof(Byte) == 1))
 		bytes(Byte const* data, size_type length) noexcept
-		    : data_{reinterpret_cast<std::byte const*>(data)}
-		    , length_{length} {}
+		    : data_{reinterpret_cast<std::byte const*>(data)}, length_{length} {}
 
-		explicit bytes(git_buf const& buf) noexcept
-		    : bytes(buf.ptr, static_cast<size_type>(buf.size)) {}
+		explicit bytes(git_buf const& buf) noexcept : bytes(buf.ptr, static_cast<size_type>(buf.size)) {}
 
 		template <typename Byte>
 		    requires(sizeof(Byte) == 1)
-		explicit bytes(std::basic_string_view<Byte> const& view) noexcept
-		    : bytes(view.data(), view.size()) {}
+		explicit bytes(std::basic_string_view<Byte> const& view) noexcept : bytes(view.data(), view.size()) {}
 
 		constexpr bool empty() const noexcept { return !data_ || !length_; }
 		constexpr std::byte const* data() const noexcept { return data_; }
 		constexpr std::byte const* begin() const noexcept { return data_; }
-		constexpr std::byte const* end() const noexcept {
-			return data_ + length_;
-		}
+		constexpr std::byte const* end() const noexcept { return data_ + length_; }
 		constexpr size_type size() const noexcept { return length_; }
 
 		bytes subview(size_t offset = 0) const noexcept {

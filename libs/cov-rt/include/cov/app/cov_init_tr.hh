@@ -11,6 +11,5 @@ namespace cov::app {
 	using InitStrings = str::cov_init::Strings;
 
 	template <>
-	struct lngs_traits<initlng>
-	    : base_lngs_traits<initlng, "cov_init", InitStrings> {};
+	struct lngs_traits<initlng> : base_lngs_traits<initlng, "cov_init", InitStrings> {};
 }  // namespace cov::app

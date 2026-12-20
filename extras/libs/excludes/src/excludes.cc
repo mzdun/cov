@@ -10,14 +10,10 @@
 using namespace std::literals;
 
 namespace cov::app::strip {
-	static constexpr auto matches_tags =
-	    ctre::search<"(?:G|L|GR)COV_EXCL_(?:START|LINE)\\[([^\\]]+)\\]">;
-	static constexpr auto matches_line =
-	    ctre::search<"(?:G|L|GR)COV_EXCL_LINE">;
-	static constexpr auto matches_start =
-	    ctre::search<"(?:G|L|GR)COV_EXCL_START">;
-	static constexpr auto matches_stop =
-	    ctre::search<"(?:G|L|GR)COV_EXCL_STOP">;
+	static constexpr auto matches_tags = ctre::search<"(?:G|L|GR)COV_EXCL_(?:START|LINE)\\[([^\\]]+)\\]">;
+	static constexpr auto matches_line = ctre::search<"(?:G|L|GR)COV_EXCL_LINE">;
+	static constexpr auto matches_start = ctre::search<"(?:G|L|GR)COV_EXCL_START">;
+	static constexpr auto matches_stop = ctre::search<"(?:G|L|GR)COV_EXCL_STOP">;
 	static constexpr auto matches_end = ctre::search<"(?:G|L|GR)COV_EXCL_END">;
 
 	bool excludes::has_any_marker(std::string_view markers) {
@@ -63,20 +59,16 @@ namespace cov::app::strip {
 			if (inside_exclude) {
 				auto const end = end_match.get<0>().to_view();
 				warn(line_no, column_from(text, end_match),
-				     fmt::format("found {}; did you mean {}?"sv, end,
-				                 stop_for(end, "_END"sv)));
+				     fmt::format("found {}; did you mean {}?"sv, end, stop_for(end, "_END"sv)));
 			}
 		} else if (auto start_match = matches_start(text); start_match) {
 			if (inside_exclude) {
 				warn(line_no, column_from(text, start_match),
-				     fmt::format("double start: found {}"sv,
-				                 start_match.get<0>().to_view()));
-				note(std::get<0>(last_start), std::get<1>(last_start),
-				     "see previous start");
+				     fmt::format("double start: found {}"sv, start_match.get<0>().to_view()));
+				note(std::get<0>(last_start), std::get<1>(last_start), "see previous start");
 				include_back(std::get<0>(last_start));
 			}
-			last_start = {line_no, column_from(text, start_match),
-			              start_match.get<0>().to_string()};
+			last_start = {line_no, column_from(text, start_match), start_match.get<0>().to_string()};
 			inside_exclude = true;
 		} else if (matches_line(text)) {
 			is_matching_line = true;
@@ -96,8 +88,7 @@ namespace cov::app::strip {
 		if (inside_exclude) {
 			std::string_view start = std::get<2>(last_start);
 			warn(std::get<0>(last_start), std::get<1>(last_start),
-			     fmt::format("{} not matched with {}"sv, start,
-			                 stop_for(start, "_START"sv)));
+			     fmt::format("{} not matched with {}"sv, start, stop_for(start, "_START"sv)));
 			include_back(std::get<0>(last_start));
 		}
 	}
@@ -126,18 +117,12 @@ namespace cov::app::strip {
 		message(line, column, "\033[1;36mnote"sv, msg);
 	}
 
-	void excludes::message(unsigned line,
-	                       unsigned column,
-	                       std::string_view tag,
-	                       std::string_view msg) {
-		fmt::print(stderr, "\033[1;37m{}:{}:{}:\033[m {}:\033[m {}\n", path,
-		           line, column, tag, msg);
+	void excludes::message(unsigned line, unsigned column, std::string_view tag, std::string_view msg) {
+		fmt::print(stderr, "\033[1;37m{}:{}:{}:\033[m {}:\033[m {}\n", path, line, column, tag, msg);
 	}
 
-	std::string excludes::stop_for(std::string_view start,
-	                               std::string_view suffix) {
-		return fmt::format("{}_STOP",
-		                   start.substr(0, start.length() - suffix.length()));
+	std::string excludes::stop_for(std::string_view start, std::string_view suffix) {
+		return fmt::format("{}_STOP", start.substr(0, start.length() - suffix.length()));
 	}
 
 }  // namespace cov::app::strip

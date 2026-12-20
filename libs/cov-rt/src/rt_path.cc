@@ -27,7 +27,5 @@ namespace cov::app::platform {
 		return root;
 	}
 
-	std::filesystem::path locale_dir() {
-		return sys_root() / directory_info::share / "locale"sv;
-	}  // GCOV_EXCL_LINE
+	std::filesystem::path locale_dir() { return sys_root() / directory_info::share / "locale"sv; }
 }  // namespace cov::app::platform

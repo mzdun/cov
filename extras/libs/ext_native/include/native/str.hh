@@ -31,8 +31,7 @@ namespace cov::app {
 	}
 
 	inline std::string_view trim(std::string_view s) {
-		while (!s.empty() &&
-		       std::isspace(static_cast<unsigned char>(s.front())))
+		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front())))
 			s = s.substr(1);
 		while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
 			s = s.substr(0, s.size() - 1);
@@ -67,14 +66,12 @@ namespace cov::app {
 	}
 
 	// GCOV_EXCL_START[CLANG]
-	inline std::vector<std::string_view> split(std::string_view text,
-	                                           char sep) {
+	inline std::vector<std::string_view> split(std::string_view text, char sep) {
 		size_t length{};
 		split(text, sep, [&length](auto, auto const&) { ++length; });
 		std::vector<std::string_view> result{};
 		result.reserve(length);
-		split(text, sep,
-		      [&result](auto, auto view) { result.push_back(view); });
+		split(text, sep, [&result](auto, auto view) { result.push_back(view); });
 		return result;
 		// GCOV_EXCL_STOP
 	}  // GCOV_EXCL_LINE[GCC, CLANG]

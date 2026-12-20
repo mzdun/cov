@@ -20,8 +20,7 @@ namespace lighter {
 			return instance;
 		}
 
-		static void setup(std::string_view hl_macro,
-		                  std::string_view span_prefix) {
+		static void setup(std::string_view hl_macro, std::string_view span_prefix) {
 			auto& inst = get();
 			inst.hl_macro = hl_macro;
 			inst.span_prefix = span_prefix;
@@ -75,8 +74,7 @@ namespace lighter {
 				if (it != dict->end()) name = it->second;
 			}
 			if (!name.empty()) {
-				out << "tok_" << span_prefix << '_' << name << '{'
-				    << print_to{s.contents} << '}';
+				out << "tok_" << span_prefix << '_' << name << '{' << print_to{s.contents} << '}';
 				return;
 			}
 			name = hl_enum(s.kind);
@@ -90,17 +88,12 @@ namespace lighter {
 		out << ", {" << print_to{s.contents} << "}}";
 	}
 
-	inline void PrintTo(highlighted_line const& line, std::ostream* os) {
-		*os << print_to{line};
-	}
+	inline void PrintTo(highlighted_line const& line, std::ostream* os) { *os << print_to{line}; }
 
-	inline void PrintTo(span_node const& node, std::ostream* os) {
-		std::visit(visitor{*os}, node.base());
-	}
+	inline void PrintTo(span_node const& node, std::ostream* os) { std::visit(visitor{*os}, node.base()); }
 
 	inline void PrintTo(highlights::line const& line, std::ostream* os) {
-		*os << "hl_line{" << line.start << "u, {" << print_to{line.contents}
-		    << '}';
+		*os << "hl_line{" << line.start << "u, {" << print_to{line.contents} << '}';
 		if (line.contents.size() > 1) *os << ',';
 		*os << '}';
 	}
@@ -193,9 +186,7 @@ namespace lighter::testing {
 #define TOKEN_NAME(x) \
 	case hl::x:       \
 		return #x##sv;
-				switch (static_cast<hl::token>(tok)) {
-					HILITE_TOKENS(TOKEN_NAME)
-				}
+				switch (static_cast<hl::token>(tok)) { HILITE_TOKENS(TOKEN_NAME) }
 				return {};
 #undef TOKEN_NAME
 			}
@@ -227,8 +218,7 @@ namespace lighter::testing {
 					default: {
 						auto const it = dict.find(tok);
 						if (it != dict.end()) {
-							if (it->second == "local_header_name"sv ||
-							    it->second == "system_header_name"sv) {
+							if (it->second == "local_header_name"sv || it->second == "system_header_name"sv) {
 								return "\033[2;49;91m"sv;
 							}
 							if (it->second == "macro_name"sv) {
@@ -243,9 +233,7 @@ namespace lighter::testing {
 				return {};
 			}
 
-			void operator()(text_span const& text) {
-				out << view.substr(text.begin, text.end - text.begin);
-			}
+			void operator()(text_span const& text) { out << view.substr(text.begin, text.end - text.begin); }
 			void operator()(span const& s) {
 				static constexpr auto reset = "\033[m"sv;
 				auto shell_color = color(s.kind);

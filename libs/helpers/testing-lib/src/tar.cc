@@ -10,8 +10,7 @@ namespace testing::tar {
 	namespace {
 		path make_path(std::string_view utf8) {
 #ifdef __cpp_lib_char8_t
-			return std::u8string_view{
-			    reinterpret_cast<char8_t const*>(utf8.data()), utf8.length()};
+			return std::u8string_view{reinterpret_cast<char8_t const*>(utf8.data()), utf8.length()};
 #else
 			return std::filesystem::u8path(utf8);
 #endif
@@ -33,8 +32,7 @@ namespace testing::tar {
 			auto const p = root / make_path(filename);
 			create_directories(p.parent_path(), ignore);
 			std::ofstream out{p, std::ios::binary};
-			out.write(contents.data(),
-			          static_cast<std::streamsize>(contents.size()));
+			out.write(contents.data(), static_cast<std::streamsize>(contents.size()));
 		}
 
 		for (auto const nfo : binary_files) {

@@ -12,6 +12,5 @@ namespace cov::app {
 	using ExcludesStrings = str::excludes::Strings;
 
 	template <>
-	struct lngs_traits<ExcludesLng>
-	    : base_lngs_traits<ExcludesLng, "strip_excludes", ExcludesStrings> {};
+	struct lngs_traits<ExcludesLng> : base_lngs_traits<ExcludesLng, "strip_excludes", ExcludesStrings> {};
 }  // namespace cov::app

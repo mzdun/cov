@@ -21,14 +21,12 @@ namespace git {
 		static constexpr git_object_t OBJECT_TYPE = ObjectType;
 
 		inline repository_handle owner() const noexcept {
-			return repository_handle{
-			    git_object_owner(git::cast<git_object*>(this->get()))};
+			return repository_handle{git_object_owner(git::cast<git_object*>(this->get()))};
 		}
 
 		template <class Peeled>
 		Peeled peel(std::error_code& ec) const noexcept {
-			return git::create_object<Peeled>(ec, git_object_peel, get_object(),
-			                                  Peeled::OBJECT_TYPE);
+			return git::create_object<Peeled>(ec, git_object_peel, get_object(), Peeled::OBJECT_TYPE);
 		}
 
 		oid_view oid() const noexcept { return *git_object_id(get_object()); }
@@ -44,9 +42,7 @@ namespace git {
 		}
 
 	protected:
-		constexpr auto get_object() const noexcept {
-			return git::cast<git_object*>(this->get());
-		}
+		constexpr auto get_object() const noexcept { return git::cast<git_object*>(this->get()); }
 	};
 
 	template <class GitClass, git_object_t ObjectType>

@@ -43,8 +43,7 @@ namespace cov::app::web {
 		    "templates",
 		};
 		std::shared_ptr<octicon_callback> octicons = octicon_callback::create(
-		    platform::core_extensions::sys_root() / directory_info::site_res /
-		    "octicons.json"sv);
+		    platform::core_extensions::sys_root() / directory_info::site_res / "octicons.json"sv);
 		mstch::node commit_ctx{}, report_ctx{};
 
 		void initialize(std::error_code& ec);
@@ -55,9 +54,7 @@ namespace cov::app::web {
 			std::filesystem::path full_path;
 			std::string template_name{};
 
-			mstch::map create_context(stage const& stg,
-			                          std::error_code& ec,
-			                          int debug_level);
+			mstch::map create_context(stage const& stg, std::error_code& ec, int debug_level);
 		};
 
 		page_state next_page(page const& pg, std::error_code& ec);

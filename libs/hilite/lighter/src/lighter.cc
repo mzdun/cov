@@ -40,9 +40,7 @@ namespace lighter {
 		struct key_t {
 			const std::string_view value;
 			template <typename Value>
-			friend constexpr cell::map_entry<Value> operator+(
-			    key_t const& key,
-			    Value const& value) noexcept {
+			friend constexpr cell::map_entry<Value> operator+(key_t const& key, Value const& value) noexcept {
 				// GCOV_EXCL_START[Clang] -- ran at compile-time
 				return cell::map_entry<Value>(key.value, value);
 			}  // GCOV_EXCL_STOP
@@ -68,8 +66,8 @@ namespace lighter {
 #ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4307)  // C4307: '*': integral constant overflow
-		// The overflow is inside cell::fnv::ce_1a_hash and is expected there
-		// but the warning is reported on every constexpr token_set or token_map
+		                         // The overflow is inside cell::fnv::ce_1a_hash and is expected there
+		                         // but the warning is reported on every constexpr token_set or token_map
 #endif
 #if HAS_ANY_HILITE
 		constexpr cell::token_map extensions{
@@ -122,8 +120,7 @@ namespace lighter {
 #pragma warning(pop)
 #endif
 
-		hl_iface const& locate_lighter(
-		    [[maybe_unused]] std::string_view as_filename) {
+		hl_iface const& locate_lighter([[maybe_unused]] std::string_view as_filename) {
 #if HAS_ANY_HILITE
 			auto slash = as_filename.rfind('/');
 			if (slash != std::string_view::npos)
@@ -210,8 +207,7 @@ namespace lighter {
 				while (!nodes.empty()) {
 					result = nodes.top();
 					nodes.pop();
-					if (!nodes.empty())
-						nodes.top().children.push_back(std::move(result));
+					if (!nodes.empty()) nodes.top().children.push_back(std::move(result));
 				}
 
 				return result;
@@ -223,9 +219,7 @@ namespace lighter {
 				highlights& result;
 				std::unordered_set<unsigned> dict{};
 				callback(highlights& result) : result{result} {}
-				void on_line(std::size_t start,
-				             std::size_t length,
-				             hl::tokens const& tokens) final {
+				void on_line(std::size_t start, std::size_t length, hl::tokens const& tokens) final {
 					result.lines.push_back({
 					    .start = start,
 					    .contents = node::from(tokens, length).spans(),
@@ -250,8 +244,7 @@ namespace lighter {
 		}
 	}  // namespace
 
-	highlights highlights::from(std::string_view contents,
-	                            std::string_view as_filename) {
+	highlights highlights::from(std::string_view contents, std::string_view as_filename) {
 		return tokenize(contents, locate_lighter(as_filename));
 	}
 }  // namespace lighter

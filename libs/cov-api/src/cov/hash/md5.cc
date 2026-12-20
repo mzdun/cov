@@ -7,30 +7,12 @@
 namespace hash {
 	namespace {
 
-		inline std::uint32_t F(std::uint32_t b,
-		                       std::uint32_t c,
-		                       std::uint32_t d) {
-			return ((c ^ d) & b) ^ d;
-		}
-		inline std::uint32_t G(std::uint32_t b,
-		                       std::uint32_t c,
-		                       std::uint32_t d) {
-			return ((b ^ c) & d) ^ c;
-		}
-		inline std::uint32_t H(std::uint32_t b,
-		                       std::uint32_t c,
-		                       std::uint32_t d) {
-			return b ^ c ^ d;
-		}
-		inline std::uint32_t I(std::uint32_t b,
-		                       std::uint32_t c,
-		                       std::uint32_t d) {
-			return ((~d) | b) ^ c;
-		}
+		inline std::uint32_t F(std::uint32_t b, std::uint32_t c, std::uint32_t d) { return ((c ^ d) & b) ^ d; }
+		inline std::uint32_t G(std::uint32_t b, std::uint32_t c, std::uint32_t d) { return ((b ^ c) & d) ^ c; }
+		inline std::uint32_t H(std::uint32_t b, std::uint32_t c, std::uint32_t d) { return b ^ c ^ d; }
+		inline std::uint32_t I(std::uint32_t b, std::uint32_t c, std::uint32_t d) { return ((~d) | b) ^ c; }
 
-		inline std::uint32_t ROTATE(std::uint32_t x, int n) {
-			return (x << n) | (x >> (32 - n));
-		}
+		inline std::uint32_t ROTATE(std::uint32_t x, int n) { return (x << n) | (x >> (32 - n)); }
 
 		template <class OP>
 		inline void R_(std::uint32_t& a,

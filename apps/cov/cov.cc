@@ -9,15 +9,12 @@
 int tool(args::args_view const& arguments) {
 	using namespace cov::app;
 
-	root::parser parser{arguments,
-	                    builtin::tools,
-	                    {platform::locale_dir(), ::lngs::system_locales()}};
+	root::parser parser{arguments, builtin::tools, {platform::locale_dir(), ::lngs::system_locales()}};
 	auto [tool, args] = parser.parse();
 
 	std::string aliased_tool{};
-	auto const ret = root::setup_tools(builtin::tools)
-	                     .handle(tool, aliased_tool, args, tools::get_sysroot(),
-	                             parser.tr());
+	auto const ret =
+	    root::setup_tools(builtin::tools).handle(tool, aliased_tool, args, tools::get_sysroot(), parser.tr());
 	if (ret == -ENOENT) {
 		parser.noent(aliased_tool.empty() ? tool : aliased_tool);
 		return 1;

@@ -22,8 +22,7 @@ namespace cov::app::builtin::report {
 	};
 
 	struct parser : base_parser<errlng, replng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		struct parse_results {
 			cov::repository repo{};
@@ -32,13 +31,10 @@ namespace cov::app::builtin::report {
 		};
 		parse_results parse();
 
-		std::string report_contents(git::repository_handle repo,
-		                            ::args::arglist args) const;
+		std::string report_contents(git::repository_handle repo, ::args::arglist args) const;
 
 		std::string_view report_path() const noexcept { return report_; }
-		std::string_view report_filter() const noexcept {
-			return filter_ ? *filter_ : std::string_view{};
-		}
+		std::string_view report_filter() const noexcept { return filter_ ? *filter_ : std::string_view{}; }
 
 		bool store_build(git::oid& out,
 		                 cov::repository& repo,
@@ -47,14 +43,13 @@ namespace cov::app::builtin::report {
 		                 io::v1::coverage_stats const& stats,
 		                 std::string_view props);
 
-		new_head update_current_branch(
-		    cov::repository& repo,
-		    git::oid_view file_list_id,
-		    git_info const& git,
-		    git_commit const& commit,
-		    std::chrono::sys_seconds add_time_utc,
-		    io::v1::coverage_stats const& stats,
-		    std::vector<std::unique_ptr<cov::report::build>>&& builds);
+		new_head update_current_branch(cov::repository& repo,
+		                               git::oid_view file_list_id,
+		                               git_info const& git,
+		                               git_commit const& commit,
+		                               std::chrono::sys_seconds add_time_utc,
+		                               io::v1::coverage_stats const& stats,
+		                               std::vector<std::unique_ptr<cov::report::build>>&& builds);
 
 		void print_report(std::string_view local_branch,
 		                  size_t files,
@@ -73,8 +68,7 @@ namespace cov::app::builtin::report {
 		[[noreturn]] void data_error(Enum id, Args&&... args) const
 		    requires std::is_enum_v<Enum>
 		{
-			data_msg(str::args::lng::ERROR_MSG, id,
-			         std::forward<Args>(args)...);
+			data_msg(str::args::lng::ERROR_MSG, id, std::forward<Args>(args)...);
 			std::exit(1);
 		}  // GCOV_EXCL_LINE[WIN32]
 
@@ -82,8 +76,7 @@ namespace cov::app::builtin::report {
 		void data_warning(Enum id, Args&&... args) const
 		    requires std::is_enum_v<Enum>
 		{
-			data_msg(str::args::lng::WARNING_MSG, id,
-			         std::forward<Args>(args)...);
+			data_msg(str::args::lng::WARNING_MSG, id, std::forward<Args>(args)...);
 		}
 
 	private:
@@ -102,13 +95,11 @@ namespace cov::app::builtin::report {
 			auto const vargs2 = fmt::make_format_args(args...);
 			auto const message = fmt::vformat(tr_(id), vargs2);
 
-			auto const vargs1 =
-			    fmt::make_format_args(parser_.program(), message);
+			auto const vargs1 = fmt::make_format_args(parser_.program(), message);
 			auto const format = tr_(type);
 
-			fmt::detail::is_utf8()
-			    ? fmt::vprint(stderr, format, vargs1)
-			    : fmt::detail::vprint_mojibake(stderr, format, vargs1);
+			fmt::detail::is_utf8() ? fmt::vprint(stderr, format, vargs1)
+			                       : fmt::detail::vprint_mojibake(stderr, format, vargs1);
 			std::fputc('\n', stderr);
 		}  // GCOV_EXCL_LINE[GCC]
 
@@ -128,8 +119,7 @@ namespace cov::app::builtin::report {
 		git::oid functions_id{};
 		git::oid branches_id{};
 
-		static stored_file from(git_commit const& commit,
-		                        file_info const& info) {
+		static stored_file from(git_commit const& commit, file_info const& info) {
 			stored_file result{
 			    .stg = commit.verify(info),
 			};
@@ -140,9 +130,7 @@ namespace cov::app::builtin::report {
 		static std::vector<stored_file> from(git_commit const& commit,
 		                                     std::vector<file_info> const& info,
 		                                     parser const& p);
-		void store(cov::repository& repo,
-		           file_info const& info,
-		           parser const& p);
+		void store(cov::repository& repo, file_info const& info, parser const& p);
 
 		static bool store_tree(git::oid& id,
 		                       cov::repository& repo,

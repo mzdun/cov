@@ -36,19 +36,14 @@ namespace cov::testing::setup {
 			int counter{};
 		};
 		std::filesystem::path get_test_dir() {
-			static constexpr auto playground =
-			    "libcov-tests-c1e671e2b66e37396b593fa98488c1656813af29"sv;
+			static constexpr auto playground = "libcov-tests-c1e671e2b66e37396b593fa98488c1656813af29"sv;
 			std::error_code ec{};
-			auto const temp = std::filesystem::canonical(
-			    std::filesystem::temp_directory_path(ec), ec);
+			auto const temp = std::filesystem::canonical(std::filesystem::temp_directory_path(ec), ec);
 			if (ec) {
-				printf("Running tests from %.*s\n",
-				       static_cast<int>(playground.length()),
-				       playground.data());
+				printf("Running tests from %.*s\n", static_cast<int>(playground.length()), playground.data());
 				return playground;
 			}
-			printf("Running tests from %s\n",
-			       get_path(temp / playground).c_str());
+			printf("Running tests from %s\n", get_path(temp / playground).c_str());
 			return temp / playground;
 		}
 	};  // namespace

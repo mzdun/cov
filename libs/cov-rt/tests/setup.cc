@@ -35,19 +35,14 @@ namespace cov::app::testing::setup {
 			int counter{};
 		};
 		std::filesystem::path get_test_dir() {
-			static constexpr auto playground =
-			    "runtime-tests-9e85987a06593f1112893578b2c8bc701b9d0ad6"sv;
+			static constexpr auto playground = "runtime-tests-9e85987a06593f1112893578b2c8bc701b9d0ad6"sv;
 			std::error_code ec{};
-			auto const temp = std::filesystem::canonical(
-			    std::filesystem::temp_directory_path(ec), ec);
+			auto const temp = std::filesystem::canonical(std::filesystem::temp_directory_path(ec), ec);
 			if (ec) {
-				printf("Running tests from %.*s\n",
-				       static_cast<int>(playground.length()),
-				       playground.data());
+				printf("Running tests from %.*s\n", static_cast<int>(playground.length()), playground.data());
 				return playground;
 			}
-			printf("Running tests from %s\n",
-			       get_path(temp / playground).c_str());
+			printf("Running tests from %s\n", get_path(temp / playground).c_str());
 			return temp / playground;
 		}
 	};  // namespace

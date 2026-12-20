@@ -40,10 +40,9 @@ namespace cov {
 		ref_ptr<references> source_;
 	};
 
-	ref_ptr<reference_list> reference_list::create(
-	    std::filesystem::path const& path,
-	    std::string const& prefix,
-	    ref_ptr<references> const& source) {
+	ref_ptr<reference_list> reference_list::create(std::filesystem::path const& path,
+	                                               std::string const& prefix,
+	                                               ref_ptr<references> const& source) {
 		return make_ref<reference_list_impl>(path, prefix, source);
 	}
 }  // namespace cov

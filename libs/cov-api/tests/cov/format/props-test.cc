@@ -23,30 +23,25 @@ namespace cov::testing {
 		} expected{};
 		std::source_location loc{std::source_location::current()};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                props_test const& test) {
+		friend std::ostream& operator<<(std::ostream& out, props_test const& test) {
 			return print_view(out << std::boolalpha, test.props)
-			       << " labels:" << test.flags.labels
-			       << " decorate:" << test.flags.decorate;
+			       << " labels:" << test.flags.labels << " decorate:" << test.flags.decorate;
 		}
 	};
 
 	class props : public ::testing::TestWithParam<props_test> {
 	public:
-		void colorize(
-		    std::string_view props,
-		    std::string_view format,
-		    std::string_view expected,
-		    bool use_color,
-		    decltype(props_test::flags) const& flags,
-		    std::source_location const& loc,
-		    std::source_location caller = std::source_location::current()) {
+		void colorize(std::string_view props,
+		              std::string_view format,
+		              std::string_view expected,
+		              bool use_color,
+		              decltype(props_test::flags) const& flags,
+		              std::source_location const& loc,
+		              std::source_location caller = std::source_location::current()) {
 			auto const formatter = cov::formatter::from(format);
-			auto const builds =
-			    cov::report::builder{}.add_nfo({.props = props}).release();
+			auto const builds = cov::report::builder{}.add_nfo({.props = props}).release();
 
-			auto facade = cov::placeholder::object_facade::present_build(
-			    builds.front().get(), nullptr);
+			auto facade = cov::placeholder::object_facade::present_build(builds.front().get(), nullptr);
 			cov::placeholder::environment env{
 			    .colorize{use_color ? formatter::shell_colorize : nullptr},
 			    .decorate{flags.decorate},
@@ -54,17 +49,15 @@ namespace cov::testing {
 			};
 			auto const actual = formatter.format(facade.get(), env);
 
-			EXPECT_EQ(expected, actual)
-			    << actual << "\n"
-			    << caller.file_name() << ':' << caller.line() << "\n"
-			    << loc.file_name() << ':' << loc.line();
+			EXPECT_EQ(expected, actual) << actual << "\n"
+			                            << caller.file_name() << ':' << caller.line() << "\n"
+			                            << loc.file_name() << ':' << loc.line();
 		}
 	};
 
 	TEST_P(props, normalize) {
 		auto const& [props, flags, expected, loc] = GetParam();
-		EXPECT_EQ(expected.props, cov::report::builder::normalize(props))
-		    << loc.file_name() << ':' << loc.line();
+		EXPECT_EQ(expected.props, cov::report::builder::normalize(props)) << loc.file_name() << ':' << loc.line();
 	}
 
 	TEST_P(props, format) {
@@ -108,10 +101,9 @@ namespace cov::testing {
 	                             "name2: \x1B[m\x1B[34moff\x1B[m\x1B[2;33m, "
 	                             "name3: \x1B[m\x1B[32m314\x1B[m"sv,
 	            .wrapped = " (value, name2: off, name3: 314)"sv,
-	            .wrapped_colors =
-	                "\x1B[2;33m (\x1B[m\x1B[33mvalue\x1B[m\x1B[2;33m, "
-	                "name2: \x1B[m\x1B[34moff\x1B[m\x1B[2;33m, "
-	                "name3: \x1B[m\x1B[32m314\x1B[m\x1B[2;33m)\x1B[m"sv,
+	            .wrapped_colors = "\x1B[2;33m (\x1B[m\x1B[33mvalue\x1B[m\x1B[2;33m, "
+	                              "name2: \x1B[m\x1B[34moff\x1B[m\x1B[2;33m, "
+	                              "name3: \x1B[m\x1B[32m314\x1B[m\x1B[2;33m)\x1B[m"sv,
 	        },
 	    },
 	};  // namespace cov::testing

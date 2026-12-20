@@ -36,8 +36,7 @@ namespace cell {
 
 	public:
 		constexpr one_of_characters() = default;
-		constexpr one_of_characters(std::string_view sv) noexcept
-		    : value_{std::move(sv)} {}
+		constexpr one_of_characters(std::string_view sv) noexcept : value_{std::move(sv)} {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -59,18 +58,12 @@ namespace cell {
 	public:
 		constexpr any_character() = default;
 
-		constexpr literal_character operator()(char c) const noexcept {
-			return c;
-		}
+		constexpr literal_character operator()(char c) const noexcept { return c; }
 
-		constexpr literal_character operator()(
-		    const char (&c)[2]) const noexcept {
-			return c[0];
-		}
+		constexpr literal_character operator()(const char (&c)[2]) const noexcept { return c[0]; }
 
 		template <size_t Length>
-		constexpr one_of_characters operator()(
-		    const char (&view)[Length]) const noexcept {
+		constexpr one_of_characters operator()(const char (&view)[Length]) const noexcept {
 			return std::string_view(view, Length - 1);
 		}
 

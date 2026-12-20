@@ -31,10 +31,7 @@ namespace cov::testing {
 		} expected{};
 		std::vector<path_info> steps;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                references_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, references_test const& param) { return out << param.name; }
 	};
 
 	class references : public TestWithParam<references_test> {};
@@ -45,12 +42,10 @@ namespace cov::testing {
 		{
 			std::error_code ec{};
 			path_info::op(steps, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto refs =
-		    cov::references::make_refs(setup::test_dir() / steps.front().name);
+		auto refs = cov::references::make_refs(setup::test_dir() / steps.front().name);
 		ASSERT_TRUE(refs);
 		ASSERT_EQ(obj_references, refs->type());
 		ASSERT_TRUE(is_a<cov::references>(static_cast<object*>(refs.get())));
@@ -66,11 +61,9 @@ namespace cov::testing {
 		ASSERT_TRUE(primary);
 		ASSERT_EQ(obj_reference, primary->type());
 		ASSERT_TRUE(is_a<cov::reference>(static_cast<object*>(primary.get())));
-		ASSERT_FALSE(
-		    is_a<cov::references>(static_cast<object*>(primary.get())));
+		ASSERT_FALSE(is_a<cov::references>(static_cast<object*>(primary.get())));
 
-		ASSERT_EQ(expected.primary_type == REF::branch,
-		          primary->references_branch());
+		ASSERT_EQ(expected.primary_type == REF::branch, primary->references_branch());
 		ASSERT_EQ(expected.primary_type == REF::tag, primary->references_tag());
 
 		if (primary->reference_type() == reference_type::direct) {
@@ -92,10 +85,8 @@ namespace cov::testing {
 
 		ASSERT_TRUE(secondary);
 
-		ASSERT_EQ(expected.secondary_type == REF::branch,
-		          secondary->references_branch());
-		ASSERT_EQ(expected.secondary_type == REF::tag,
-		          secondary->references_tag());
+		ASSERT_EQ(expected.secondary_type == REF::branch, secondary->references_branch());
+		ASSERT_EQ(expected.secondary_type == REF::tag, secondary->references_tag());
 
 		if (secondary->reference_type() == reference_type::direct) {
 			auto const id = secondary->direct_target();
@@ -125,8 +116,7 @@ namespace cov::testing {
 	        "missing"sv,
 	        "refs/heads/missing"sv,
 	        {.ref_exists = false},
-	        make_setup(remove_all("missing"sv),
-	                   create_directories("missing"sv)),
+	        make_setup(remove_all("missing"sv), create_directories("missing"sv)),
 	    },
 	    {
 	        "HEAD-nonhex"sv,
@@ -134,8 +124,7 @@ namespace cov::testing {
 	        {.ref_exists = false},
 	        make_setup(remove_all("HEAD-nonhex"sv),
 	                   create_directories("HEAD-nonhex"sv),
-	                   touch("HEAD-nonhex/HEAD"sv,
-	                         "112233445566778899aabbccddeeff00gg345678\n"sv)),
+	                   touch("HEAD-nonhex/HEAD"sv, "112233445566778899aabbccddeeff00gg345678\n"sv)),
 	    },
 	    {
 	        "HEAD-direct"sv,
@@ -175,10 +164,8 @@ namespace cov::testing {
 	        make_setup(remove_all("ref-multi"sv),
 	                   create_directories("ref-multi"sv),
 	                   touch("ref-multi/refs/heads/main"sv, ID_),
-	                   touch("ref-multi/refs/tags/intermediate"sv,
-	                         "ref: refs/heads/main\n"),
-	                   touch("ref-multi/refs/tags/first"sv,
-	                         "ref: refs/tags/intermediate\n")),
+	                   touch("ref-multi/refs/tags/intermediate"sv, "ref: refs/heads/main\n"),
+	                   touch("ref-multi/refs/tags/first"sv, "ref: refs/tags/intermediate\n")),
 	    },
 	    {
 	        "ref-direct"sv,
@@ -223,8 +210,7 @@ namespace cov::testing {
 	        },
 	        make_setup(remove_all("refs-direct"sv),
 	                   create_directories("refs-direct"sv),
-	                   touch("refs-direct/refs/tags/ref-name"sv,
-	                         "ref: refs/in:out\n")),
+	                   touch("refs-direct/refs/tags/ref-name"sv, "ref: refs/in:out\n")),
 	    },
 	};
 
@@ -234,10 +220,8 @@ namespace cov::testing {
 		std::string_view name;
 		bool valid{true};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                refnames_test const& param) {
-			return out << param.name << " (" << (param.valid ? "good" : "bad")
-			           << ')';
+		friend std::ostream& operator<<(std::ostream& out, refnames_test const& param) {
+			return out << param.name << " (" << (param.valid ? "good" : "bad") << ')';
 		}
 	};
 
@@ -292,8 +276,7 @@ namespace cov::testing {
 	struct ctrl_refnames_test {
 		char name;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                ctrl_refnames_test const& param) {
+		friend std::ostream& operator<<(std::ostream& out, ctrl_refnames_test const& param) {
 			return out << static_cast<int>(param.name);
 		}
 	};
@@ -305,16 +288,13 @@ namespace cov::testing {
 		char buffer[] = "refs/in-out";
 		buffer[7] = name;
 
-		ASSERT_FALSE(
-		    cov::reference::is_valid_name({buffer, std::size(buffer) - 1}));
+		ASSERT_FALSE(cov::reference::is_valid_name({buffer, std::size(buffer) - 1}));
 	}
 
 	static ctrl_refnames_test const ctrls[] = {
-	    {'\x00'}, {'\x01'}, {'\x02'}, {'\x03'}, {'\x04'}, {'\x05'}, {'\x06'},
-	    {'\x07'}, {'\x08'}, {'\x0a'}, {'\x0b'}, {'\x0c'}, {'\x0d'}, {'\x0e'},
-	    {'\x0f'}, {'\x10'}, {'\x11'}, {'\x12'}, {'\x13'}, {'\x14'}, {'\x15'},
-	    {'\x16'}, {'\x17'}, {'\x18'}, {'\x1a'}, {'\x1b'}, {'\x1c'}, {'\x1d'},
-	    {'\x1e'}, {'\x1f'}, {'\x7f'},
+	    {'\x00'}, {'\x01'}, {'\x02'}, {'\x03'}, {'\x04'}, {'\x05'}, {'\x06'}, {'\x07'}, {'\x08'}, {'\x0a'}, {'\x0b'},
+	    {'\x0c'}, {'\x0d'}, {'\x0e'}, {'\x0f'}, {'\x10'}, {'\x11'}, {'\x12'}, {'\x13'}, {'\x14'}, {'\x15'}, {'\x16'},
+	    {'\x17'}, {'\x18'}, {'\x1a'}, {'\x1b'}, {'\x1c'}, {'\x1d'}, {'\x1e'}, {'\x1f'}, {'\x7f'},
 	};
 
 	INSTANTIATE_TEST_SUITE_P(ctrls, ctrl_refnames, ::testing::ValuesIn(ctrls));
@@ -332,16 +312,12 @@ namespace cov::testing {
 		std::string_view name;
 		std::string_view ref;
 
-		ref_ptr<reference> create_with(
-		    ref_ptr<cov::references> const& peel_source) const {
+		ref_ptr<reference> create_with(ref_ptr<cov::references> const& peel_source) const {
 			git_oid oid{};
-			if (ref.size() == 40 && onlyhex(ref) &&
-			    !git_oid_fromstr(&oid, ref.data())) {
-				return reference::direct(cov::references::prefix_info(name),
-				                         oid);
+			if (ref.size() == 40 && onlyhex(ref) && !git_oid_fromstr(&oid, ref.data())) {
+				return reference::direct(cov::references::prefix_info(name), oid);
 			}
-			return reference::symbolic(cov::references::prefix_info(name),
-			                           {ref.data(), ref.size()}, peel_source);
+			return reference::symbolic(cov::references::prefix_info(name), {ref.data(), ref.size()}, peel_source);
 		}
 	};
 
@@ -351,10 +327,7 @@ namespace cov::testing {
 		std::error_code expected;
 		std::vector<path_info> steps;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                remove_refs_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, remove_refs_test const& param) { return out << param.name; }
 	};
 
 	class remove_refs : public TestWithParam<remove_refs_test> {};
@@ -365,12 +338,10 @@ namespace cov::testing {
 		{
 			std::error_code ec{};
 			path_info::op(steps, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto refs =
-		    cov::references::make_refs(setup::test_dir() / steps.front().name);
+		auto refs = cov::references::make_refs(setup::test_dir() / steps.front().name);
 		ASSERT_TRUE(refs);
 
 		auto const ref = ref_info.create_with(refs);
@@ -388,8 +359,7 @@ namespace cov::testing {
 	        git::make_error_code(git::errc::error),
 	        make_setup(remove_all("never-HEAD"sv),
 	                   create_directories("never-HEAD"sv),
-	                   touch("never-HEAD/HEAD"sv,
-	                         "112233445566778899aabbccddeeff00gg345678\n"sv)),
+	                   touch("never-HEAD/HEAD"sv, "112233445566778899aabbccddeeff00gg345678\n"sv)),
 	    },
 	    {
 	        "mismatched types"sv,
@@ -405,8 +375,7 @@ namespace cov::testing {
 	        git::make_error_code(git::errc::modified),
 	        make_setup(remove_all("mismatched-oids"sv),
 	                   create_directories("mismatched-oids"sv),
-	                   touch("mismatched-oids/refs/heads/main"sv,
-	                         "112233445566778899aabbccddeeff0087654321\n"sv)),
+	                   touch("mismatched-oids/refs/heads/main"sv, "112233445566778899aabbccddeeff0087654321\n"sv)),
 	    },
 	    {
 	        "mismatched symlinks"sv,
@@ -414,8 +383,7 @@ namespace cov::testing {
 	        git::make_error_code(git::errc::modified),
 	        make_setup(remove_all("mismatched-symlinks"sv),
 	                   create_directories("mismatched-symlinks"sv),
-	                   touch("mismatched-symlinks/refs/tags/tag"sv,
-	                         "ref: new value\n"sv)),
+	                   touch("mismatched-symlinks/refs/tags/tag"sv, "ref: new value\n"sv)),
 	    },
 	    {
 	        "bad ref"sv,
@@ -423,8 +391,7 @@ namespace cov::testing {
 	        git::make_error_code(git::errc::notfound),
 	        make_setup(remove_all("bad-ref"sv),
 	                   create_directories("bad-ref"sv),
-	                   touch("bad-ref/refs/tags/faulty"sv,
-	                         "112233445566778899aabbccddeeff00gg345678\n"sv)),
+	                   touch("bad-ref/refs/tags/faulty"sv, "112233445566778899aabbccddeeff00gg345678\n"sv)),
 	    },
 	    {
 	        "invalid ref"sv,
@@ -440,8 +407,7 @@ namespace cov::testing {
 	        git::make_error_code(git::errc::notfound),
 	        make_setup(remove_all("bad-ref"sv),
 	                   create_directories("bad-ref"sv),
-	                   touch("bad-ref/refs/tags/bad"sv,
-	                         "112233445566778899aabbccddeeff00gg345678\n"sv)),
+	                   touch("bad-ref/refs/tags/bad"sv, "112233445566778899aabbccddeeff00gg345678\n"sv)),
 	    },
 	    {
 	        "nothing found"sv,
@@ -482,10 +448,7 @@ namespace cov::testing {
 		std::error_code expected;
 		std::vector<path_info> steps;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                copy_refs_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, copy_refs_test const& param) { return out << param.name; }
 	};
 
 	class copy_refs : public TestWithParam<copy_refs_test> {};
@@ -496,21 +459,17 @@ namespace cov::testing {
 		{
 			std::error_code ec{};
 			path_info::op(steps, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto refs =
-		    cov::references::make_refs(setup::test_dir() / steps.front().name);
+		auto refs = cov::references::make_refs(setup::test_dir() / steps.front().name);
 		ASSERT_TRUE(refs);
 
 		auto const ref = ref_info.create_with(refs);
 		ASSERT_TRUE(ref);
 
 		std::error_code actual{};
-		auto const new_ref =
-		    refs->copy_ref(ref, copy_info.new_name, copy_info.as_branch,
-		                   copy_info.force, actual);
+		auto const new_ref = refs->copy_ref(ref, copy_info.new_name, copy_info.as_branch, copy_info.force, actual);
 
 		ASSERT_EQ(expected, actual) << "  exp. message: " << expected.message()
 		                            << "\n  act. message: " << actual.message();
@@ -532,11 +491,10 @@ namespace cov::testing {
 	        {"HEAD"sv, ID},
 	        {"main"sv},
 	        git::make_error_code(git::errc::exists),
-	        make_setup(
-	            remove_all("duplicate-branch"sv),
-	            create_directories("duplicate-branch"sv),
-	            touch("duplicate-branch/HEAD"sv, "ref: refs/heads/main\n"),
-	            touch("duplicate-branch/refs/heads/main"sv, ID_)),
+	        make_setup(remove_all("duplicate-branch"sv),
+	                   create_directories("duplicate-branch"sv),
+	                   touch("duplicate-branch/HEAD"sv, "ref: refs/heads/main\n"),
+	                   touch("duplicate-branch/refs/heads/main"sv, ID_)),
 	    },
 	    {
 	        "duplicate-branch (force)"sv,
@@ -545,8 +503,7 @@ namespace cov::testing {
 	        {},
 	        make_setup(remove_all("duplicate-branch-force"sv),
 	                   create_directories("duplicate-branch-force"sv),
-	                   touch("duplicate-branch-force/HEAD"sv,
-	                         "ref: refs/heads/main\n"),
+	                   touch("duplicate-branch-force/HEAD"sv, "ref: refs/heads/main\n"),
 	                   touch("duplicate-branch-force/refs/heads/main"sv, ID_)),
 	    },
 	    {

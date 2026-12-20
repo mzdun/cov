@@ -9,12 +9,9 @@ using namespace std::literals;
 
 namespace cov::testing {
 	using placeholder::color;
-	inline std::string colorize(color clr) {
-		return formatter::shell_colorize(clr, nullptr);
-	}
+	inline std::string colorize(color clr) { return formatter::shell_colorize(clr, nullptr); }
 	inline std::string esc_color(color clr, std::string_view label) {
-		return fmt::format("{}{}{}", colorize(clr), label,
-		                   colorize(color::reset));
+		return fmt::format("{}{}{}", colorize(clr), label, colorize(color::reset));
 	}
 
 	TEST(tabular, empty) {
@@ -28,9 +25,7 @@ namespace cov::testing {
 
 	TEST(tabular, colors) {
 		data_table table{
-		    .header = {{"1"s, col_span<1>{}, '<'},
-		               {"2"s, col_span<1>{}},
-		               {"3"s, col_span<1>{}, '>'}},
+		    .header = {{"1"s, col_span<1>{}, '<'}, {"2"s, col_span<1>{}}, {"3"s, col_span<1>{}, '>'}},
 		};
 		table.emplace({"ABC"s, "123"s, "xyz"s});
 		table.emplace({

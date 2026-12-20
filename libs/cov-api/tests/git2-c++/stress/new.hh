@@ -10,9 +10,7 @@ void set_oom_as_limit(size_t limit);
 void reset_oom();
 
 struct emulate_oom_as_threshold {
-	emulate_oom_as_threshold(size_t threshold) {
-		set_oom_as_threshold(threshold);
-	}
+	emulate_oom_as_threshold(size_t threshold) { set_oom_as_threshold(threshold); }
 	~emulate_oom_as_threshold() { reset_oom(); }
 };
 

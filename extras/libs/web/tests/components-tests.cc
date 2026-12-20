@@ -20,14 +20,11 @@ namespace cov::app::web::testing {
 
 	using namespace projection;
 
-	inline std::string str(std::string_view view) {
-		return {view.data(), view.size()};
-	}
+	inline std::string str(std::string_view view) { return {view.data(), view.size()}; }
 
 	struct template_context {
 		virtual ~template_context() = default;
-		virtual bool apply_to(mstch::map& ctx,
-		                      link_service const& links) const = 0;
+		virtual bool apply_to(mstch::map& ctx, link_service const& links) const = 0;
 		virtual std::unique_ptr<template_context> clone() const = 0;
 	};
 
@@ -38,9 +35,7 @@ namespace cov::app::web::testing {
 
 		component_test() = default;
 		component_test(component_test const& oth)
-		    : tmplt{oth.tmplt}
-		    , expected{oth.expected}
-		    , context{oth.context->clone()} {}
+		    : tmplt{oth.tmplt}, expected{oth.expected}, context{oth.context->clone()} {}
 		component_test(component_test&& oth) = default;
 		component_test& operator=(component_test const& oth) {
 			tmplt = oth.tmplt;
@@ -49,9 +44,7 @@ namespace cov::app::web::testing {
 			return *this;
 		}
 		component_test& operator=(component_test&& oth) = default;
-		component_test(std::string_view tmplt,
-		               std::string_view expected,
-		               std::unique_ptr<template_context> context)
+		component_test(std::string_view tmplt, std::string_view expected, std::unique_ptr<template_context> context)
 		    : tmplt{tmplt}, expected{expected}, context{std::move(context)} {}
 	};
 
@@ -61,12 +54,8 @@ namespace cov::app::web::testing {
 		public:
 			explicit mustache(std::string_view tmplt) : template_{tmplt} {}
 
-			std::string load(std::string const&) override {
-				return {template_.data(), template_.size()};
-			}
-			bool need_update(std::string const&) const override {
-				return false;
-			}
+			std::string load(std::string const&) override { return {template_.data(), template_.size()}; }
+			bool need_update(std::string const&) const override { return false; }
 			bool is_valid(std::string const&) const override { return true; }
 
 		private:
@@ -91,21 +80,17 @@ namespace cov::app::web::testing {
 	}
 
 	namespace wrapper {
-		std::string str(std::string_view view) {
-			return {view.data(), view.size()};
-		}
+		std::string str(std::string_view view) { return {view.data(), view.size()}; }
 
 		template <typename T>
-		concept ReturnsBool =
-		    requires(T fn, mstch::map& ctx, link_service const& links) {
-			    { fn(ctx, links) } -> std::same_as<bool>;
-		    };
+		concept ReturnsBool = requires(T fn, mstch::map& ctx, link_service const& links) {
+			{ fn(ctx, links) } -> std::same_as<bool>;
+		};
 
 		template <typename T>
-		concept ReturnsVoid =
-		    requires(T fn, mstch::map& ctx, link_service const& links) {
-			    { fn(ctx, links) } -> std::same_as<void>;
-		    };
+		concept ReturnsVoid = requires(T fn, mstch::map& ctx, link_service const& links) {
+			{ fn(ctx, links) } -> std::same_as<void>;
+		};
 
 		template <typename Impl>
 		struct template_context_impl;
@@ -116,23 +101,16 @@ namespace cov::app::web::testing {
 			template_context_impl_base() = default;
 			template_context_impl_base(Impl const& impl) : impl{impl} {}
 			template_context_impl_base(Impl&& impl) : impl{std::move(impl)} {}
-			template_context_impl_base(template_context_impl_base const& impl) =
-			    default;
-			template_context_impl_base(template_context_impl_base&& impl) =
-			    default;
-			template_context_impl_base& operator=(
-			    template_context_impl_base const& impl) = default;
-			template_context_impl_base& operator=(
-			    template_context_impl_base&& impl) = default;
+			template_context_impl_base(template_context_impl_base const& impl) = default;
+			template_context_impl_base(template_context_impl_base&& impl) = default;
+			template_context_impl_base& operator=(template_context_impl_base const& impl) = default;
+			template_context_impl_base& operator=(template_context_impl_base&& impl) = default;
 		};
 
 		template <ReturnsBool Impl>
 		struct template_context_impl<Impl> : template_context_impl_base<Impl> {
 			using template_context_impl_base<Impl>::template_context_impl_base;
-			bool apply_to(mstch::map& ctx,
-			              link_service const& links) const override {
-				return this->impl(ctx, links);
-			}
+			bool apply_to(mstch::map& ctx, link_service const& links) const override { return this->impl(ctx, links); }
 
 			std::unique_ptr<template_context> clone() const override {
 				return std::make_unique<template_context_impl<Impl>>(*this);
@@ -142,8 +120,7 @@ namespace cov::app::web::testing {
 		template <ReturnsVoid Impl>
 		struct template_context_impl<Impl> : template_context_impl_base<Impl> {
 			using template_context_impl_base<Impl>::template_context_impl_base;
-			bool apply_to(mstch::map& ctx,
-			              link_service const& links) const override {
+			bool apply_to(mstch::map& ctx, link_service const& links) const override {
 				this->impl(ctx, links);
 				return true;
 			}
@@ -162,9 +139,7 @@ namespace cov::app::web::testing {
 		}
 
 		std::unique_ptr<template_context> wrap_payload(translatable mark) {
-			return wrap([mark](mstch::map& ctx, link_service const&) {
-				add_mark(ctx, mark);
-			});
+			return wrap([mark](mstch::map& ctx, link_service const&) { add_mark(ctx, mark); });
 		}
 
 		struct navigation {
@@ -178,8 +153,7 @@ namespace cov::app::web::testing {
 			std::string path{};
 			path.assign(nav.path);
 			return wrap([=](mstch::map& ctx, link_service const& links) {
-				add_navigation(ctx, nav.is_root, nav.is_module, nav.is_file,
-				               path, links);
+				add_navigation(ctx, nav.is_root, nav.is_module, nav.is_file, path, links);
 			});
 		}
 
@@ -191,30 +165,24 @@ namespace cov::app::web::testing {
 			io::v1::coverage_stats prev{coverage_stats::init()};
 		};
 
-		std::unique_ptr<template_context> wrap_payload(
-		    std::span<entry_info const> report) {
-			static constexpr placeholder::rating marks{
-			    .lines{.incomplete{75, 100}, .passing{9, 10}},
-			    .functions{.incomplete{75, 100}, .passing{9, 10}},
-			    .branches{.incomplete{75, 100}, .passing{9, 10}}};
+		std::unique_ptr<template_context> wrap_payload(std::span<entry_info const> report) {
+			static constexpr placeholder::rating marks{.lines{.incomplete{75, 100}, .passing{9, 10}},
+			                                           .functions{.incomplete{75, 100}, .passing{9, 10}},
+			                                           .branches{.incomplete{75, 100}, .passing{9, 10}}};
 
 			std::vector<entry> entries{};
 			entries.reserve(report.size());
 			for (auto const& item : report) {
 				entries.push_back({
 				    .type = item.type,
-				    .name = {.display = str(item.label),
-				             .expanded = str(item.expanded)},
+				    .name = {.display = str(item.label), .expanded = str(item.expanded)},
 				    .stats = {.current = item.stats, .previous = item.prev},
 				});
 			}
 			auto const [total, flags] = core::stats::calc_stats(entries);
-			auto const table =
-			    core::stats::project(marks, entries, total, flags);
+			auto const table = core::stats::project(marks, entries, total, flags);
 
-			return wrap([=](mstch::map& ctx, link_service const& links) {
-				add_table(ctx, table, links);
-			});
+			return wrap([=](mstch::map& ctx, link_service const& links) { add_table(ctx, table, links); });
 		}
 
 		struct build_info {
@@ -222,38 +190,30 @@ namespace cov::app::web::testing {
 			std::string_view from{};
 		};
 
-		std::unique_ptr<template_context> wrap_payload(
-		    build_info const& build) {
+		std::unique_ptr<template_context> wrap_payload(build_info const& build) {
 			return wrap([=](mstch::map& ctx, link_service const&) -> bool {
 				git::init init{};
 
 				auto const [oid_str, from_str] = build;
 				auto const oid = git::oid::from(oid_str);
-				auto const from =
-				    from_str.empty() ? git::oid{} : git::oid::from(from_str);
+				auto const from = from_str.empty() ? git::oid{} : git::oid::from(from_str);
 
 				std::error_code ec{};
-				auto const covdir =
-				    cov::repository::discover(setup::test_dir(), ec);
+				auto const covdir = cov::repository::discover(setup::test_dir(), ec);
 				if (ec) {
-					fmt::print("cov::repository::discover: error {}: {}\n",
-					           ec.value(), ec.message());
+					fmt::print("cov::repository::discover: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
-				auto repo = cov::repository::open(
-				    setup::test_dir() / "sysroot"sv, covdir, ec);
+				auto repo = cov::repository::open(setup::test_dir() / "sysroot"sv, covdir, ec);
 				if (ec) {
-					fmt::print("cov::repository::open: error {}: {}\n",
-					           ec.value(), ec.message());
+					fmt::print("cov::repository::open: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
-				auto [commit_ctx, report_ctx] =
-				    add_build_info(repo, oid, from, ec);
+				auto [commit_ctx, report_ctx] = add_build_info(repo, oid, from, ec);
 				if (ec) {
-					fmt::print("add_build_info: error {}: {}\n", ec.value(),
-					           ec.message());
+					fmt::print("add_build_info: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
@@ -268,8 +228,7 @@ namespace cov::app::web::testing {
 			std::string_view path;
 		};
 
-		std::unique_ptr<template_context> wrap_payload(
-		    file_source const& file) {
+		std::unique_ptr<template_context> wrap_payload(file_source const& file) {
 			return wrap([=](mstch::map& ctx, link_service const&) -> bool {
 				git::init init{};
 
@@ -277,19 +236,15 @@ namespace cov::app::web::testing {
 				auto const oid = git::oid::from(oid_str);
 
 				std::error_code ec{};
-				auto const covdir =
-				    cov::repository::discover(setup::test_dir(), ec);
+				auto const covdir = cov::repository::discover(setup::test_dir(), ec);
 				if (ec) {
-					fmt::print("cov::repository::discover: error {}: {}\n",
-					           ec.value(), ec.message());
+					fmt::print("cov::repository::discover: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
-				auto repo = cov::repository::open(
-				    setup::test_dir() / "sysroot"sv, covdir, ec);
+				auto repo = cov::repository::open(setup::test_dir() / "sysroot"sv, covdir, ec);
 				if (ec) {
-					fmt::print("cov::repository::open: error {}: {}\n",
-					           ec.value(), ec.message());
+					fmt::print("cov::repository::open: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
@@ -297,8 +252,7 @@ namespace cov::app::web::testing {
 
 				add_file_source(ctx, repo, oid, path, replacements, ec, 0);
 				if (ec) {
-					fmt::print("add_file_source: error {}: {}\n", ec.value(),
-					           ec.message());
+					fmt::print("add_file_source: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 				return true;
@@ -343,33 +297,26 @@ namespace cov::app::web::testing {
 		}
 
 		std::unique_ptr<template_context> wrap_payload(page_info const& page) {
-			return wrap([=](mstch::map& ctx,
-			                link_service const& links) -> bool {
+			return wrap([=](mstch::map& ctx, link_service const& links) -> bool {
 				git::init init{};
 
 				auto const oid = git::oid::from(page.ref);
 
 				std::error_code ec{};
-				auto const covdir =
-				    cov::repository::discover(setup::test_dir(), ec);
+				auto const covdir = cov::repository::discover(setup::test_dir(), ec);
 				if (ec) {
-					fmt::print("cov::repository::discover: error {}: {}\n",
-					           ec.value(), ec.message());
+					fmt::print("cov::repository::discover: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
-				auto repo = cov::repository::open(
-				    setup::test_dir() / "sysroot"sv, covdir, ec);
+				auto repo = cov::repository::open(setup::test_dir() / "sysroot"sv, covdir, ec);
 				if (ec) {
-					fmt::print("cov::repository::open: error {}: {}\n",
-					           ec.value(), ec.message());
+					fmt::print("cov::repository::open: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 
 				auto mods = modules_from(page.modules);
-				auto view = projection::report_filter{mods.get(),
-				                                      str(page.module_filter),
-				                                      str(page.fname_filter)};
+				auto view = projection::report_filter{mods.get(), str(page.module_filter), str(page.fname_filter)};
 				std::vector<file_stats> diff{};
 				diff.reserve(page.files.size());
 				for (auto const file : page.files) {
@@ -377,26 +324,23 @@ namespace cov::app::web::testing {
 				}
 
 				auto entries = view.project(diff);
-				static constexpr placeholder::rating marks{
-				    .lines{.incomplete{75, 100}, .passing{9, 10}},
-				    .functions{.incomplete{75, 100}, .passing{9, 10}},
-				    .branches{.incomplete{75, 100}, .passing{9, 10}}};
+				static constexpr placeholder::rating marks{.lines{.incomplete{75, 100}, .passing{9, 10}},
+				                                           .functions{.incomplete{75, 100}, .passing{9, 10}},
+				                                           .branches{.incomplete{75, 100}, .passing{9, 10}}};
 
 				cxx_filt::Replacements replacements{};
 
-				auto const is_standalone = add_page_context(
-				    ctx, view, entries, oid, marks, repo, mstch::array{},
-				    mstch::array{},
-				    mstch::map{{"number", 3.14},
-				               {"long-long", 5ll},
-				               {"none", nullptr},
-				               {"lngs", lng_callback::create(&provider)}},
-				    replacements, true, links, ec, 0);
+				auto const is_standalone =
+				    add_page_context(ctx, view, entries, oid, marks, repo, mstch::array{}, mstch::array{},
+				                     mstch::map{{"number", 3.14},
+				                                {"long-long", 5ll},
+				                                {"none", nullptr},
+				                                {"lngs", lng_callback::create(&provider)}},
+				                     replacements, true, links, ec, 0);
 				ctx["is-standalone"] = is_standalone;
 
 				if (ec) {
-					fmt::print("is_standalone: error {}: {}\n", ec.value(),
-					           ec.message());
+					fmt::print("is_standalone: error {}: {}\n", ec.value(), ec.message());
 					return false;
 				}
 				return true;
@@ -409,9 +353,7 @@ namespace cov::app::web::testing {
 			std::string_view expected;
 			Payload context;
 
-			testing::component_test wrap() const {
-				return {tmplt, expected, wrap_payload(context)};
-			}
+			testing::component_test wrap() const { return {tmplt, expected, wrap_payload(context)}; }
 
 			operator testing::component_test() const { return wrap(); }
 		};
@@ -434,21 +376,16 @@ namespace cov::app::web::testing {
 #define LINK(VAR) "(" PRINT(VAR "display") ")[" PRINT(VAR "href") "]"
 
 	static constexpr auto mark_template =
-	    OPEN("is-passing", "OK") OPEN("is-incomplete", "??")
-	        OPEN("is-failing", "!!") " -- " PRINT("mark") ""sv;
+	    OPEN("is-passing", "OK") OPEN("is-incomplete", "??") OPEN("is-failing", "!!") " -- " PRINT("mark") ""sv;
 
 	static constexpr auto nav_template =
 	    OPEN("breadcrumbs",
-	         OPEN("is-root", "[R] " PRINT("heading.display")) OPEN_NOT(
-	             "is-root",
-	             ICON " " LINK("heading.")
-	                 OPEN("nav", " :: " LINK("")) " :: " PRINT("leaf"))) ""sv;
+	         OPEN("is-root", "[R] " PRINT("heading.display"))
+	             OPEN_NOT("is-root", ICON " " LINK("heading.") OPEN("nav", " :: " LINK("")) " :: " PRINT("leaf"))) ""sv;
 
-#define ROW_LABEL                                                        \
-	ICON OPEN("is-total", "[T]") " " OPEN(                               \
-	    "has-href", OPEN("has-prefix", PRINT("prefix") " :: ") LINK("")) \
-	    OPEN_NOT("has-href",                                             \
-	             OPEN("has-prefix", PRINT("prefix") " :: ") PRINT("display"))
+#define ROW_LABEL                                                                                          \
+	ICON OPEN("is-total", "[T]") " " OPEN("has-href", OPEN("has-prefix", PRINT("prefix") " :: ") LINK("")) \
+	    OPEN_NOT("has-href", OPEN("has-prefix", PRINT("prefix") " :: ") PRINT("display"))
 #define ROW ROW_LABEL OPEN("cells", " | " PRINT("value") " " PRINT("change"))
 #define PERSON PRINT("name") " <" PRINT("email") "> (" PRINT("hash") ")"
 #define EQ_PRINT(name) name ": " PRINT(name)
@@ -456,9 +393,7 @@ namespace cov::app::web::testing {
 	static constexpr auto table_template = OPEN(
 	    "stats",
 	    OPEN("columns",
-	         OPEN("is-name", PRINT("display"))
-	             OPEN_NOT("is-name",
-	                      " | " PRINT("display"))) "\n" OPEN("rows", ROW "\n")
+	         OPEN("is-name", PRINT("display")) OPEN_NOT("is-name", " | " PRINT("display"))) "\n" OPEN("rows", ROW "\n")
 	        OPEN("total", ROW)) ""sv;
 
 	static constexpr auto build_info_template =
@@ -494,33 +429,31 @@ namespace cov::app::web::testing {
 		)  //
 		""sv;
 
-	static constexpr auto file_source_template =
-	    "- " EQ_PRINT("file-is-present")  //
+	static constexpr auto file_source_template = "- " EQ_PRINT("file-is-present")  //
 	    OPEN("file-is-present",
 	         "\n- " EQ_PRINT("last-line")      //
 	         "\n- " EQ_PRINT("file-is-empty")  //
 	         OPEN_NOT("file-is-empty",
-	                  "\n- file-chunks:" OPEN(
-	                      "file-chunks",
-	                      "\n  - " EQ_PRINT("missing-before")  //
-	                      "\n  - " EQ_PRINT("missing-after")   //
-	                      "\n  - lines:"                       //
-	                      OPEN("lines",
-	                           "\n    - " PRINT("line-no") " | "    //
-	                           OPEN_NOT("is-null", PRINT("count"))  //
-	                           OPEN("is-null", " ") " | "           //
-	                           PRINT("class-name") " | "            //
-	                           PRINT_RAW("text")                    //
-	                           OPEN("functions",
-	                                "\n      - "               //
-	                                PRINT("count") " | "       //
-	                                PRINT("class-name") " | "  //
-	                                PRINT_RAW("name")          //
-	                                )                          //
-	                           )                               //
-	                      )                                    //
-	                  )                                        //
-	         )                                                 //
+	                  "\n- file-chunks:" OPEN("file-chunks",
+	                                          "\n  - " EQ_PRINT("missing-before")  //
+	                                          "\n  - " EQ_PRINT("missing-after")   //
+	                                          "\n  - lines:"                       //
+	                                          OPEN("lines",
+	                                               "\n    - " PRINT("line-no") " | "    //
+	                                               OPEN_NOT("is-null", PRINT("count"))  //
+	                                               OPEN("is-null", " ") " | "           //
+	                                               PRINT("class-name") " | "            //
+	                                               PRINT_RAW("text")                    //
+	                                               OPEN("functions",
+	                                                    "\n      - "               //
+	                                                    PRINT("count") " | "       //
+	                                                    PRINT("class-name") " | "  //
+	                                                    PRINT_RAW("name")          //
+	                                                    )                          //
+	                                               )                               //
+	                                          )                                    //
+	                  )                                                            //
+	         )                                                                     //
 	    ""sv;
 
 	static constexpr auto page_info_template =  //
@@ -529,66 +462,40 @@ namespace cov::app::web::testing {
 	    ""sv;
 
 	static constexpr wrapper::component_test<cov::translatable> mark_tests[] = {
-	    {.tmplt = mark_template,
-	     .expected = "OK -- passing"sv,
-	     .context = cov::translatable::mark_passing},
-	    {.tmplt = mark_template,
-	     .expected = "?? -- incomplete"sv,
-	     .context = cov::translatable::mark_incomplete},
-	    {.tmplt = mark_template,
-	     .expected = "!! -- failing"sv,
-	     .context = cov::translatable::mark_failing},
-	    {.tmplt = mark_template,
-	     .expected = " -- "sv,
-	     .context = cov::translatable::in_the_future},
+	    {.tmplt = mark_template, .expected = "OK -- passing"sv, .context = cov::translatable::mark_passing},
+	    {.tmplt = mark_template, .expected = "?? -- incomplete"sv, .context = cov::translatable::mark_incomplete},
+	    {.tmplt = mark_template, .expected = "!! -- failing"sv, .context = cov::translatable::mark_failing},
+	    {.tmplt = mark_template, .expected = " -- "sv, .context = cov::translatable::in_the_future},
 	};
 
-	INSTANTIATE_TEST_SUITE_P(mark,
-	                         components,
-	                         ConvertGenerator(ValuesIn(mark_tests)));
+	INSTANTIATE_TEST_SUITE_P(mark, components, ConvertGenerator(ValuesIn(mark_tests)));
 
 	static constexpr wrapper::component_test<wrapper::navigation> nav_tests[] = {
 	    {
 	        .tmplt = nav_template,
 	        .expected = "[R] repository"sv,
-	        .context =
-	            {.is_root{true}, .is_module{true}, .is_file{true}, .path{}},
+	        .context = {.is_root{true}, .is_module{true}, .is_file{true}, .path{}},
 	    },
 	    {
 	        .tmplt = nav_template,
-	        .expected =
-	            "[M] (repository)[../../../index.html] :: (mod)[../../../mods/mod.html] :: name"sv,
-	        .context = {.is_root{false},
-	                    .is_module{true},
-	                    .is_file{true},
-	                    .path{"mod/name"}},
+	        .expected = "[M] (repository)[../../../index.html] :: (mod)[../../../mods/mod.html] :: name"sv,
+	        .context = {.is_root{false}, .is_module{true}, .is_file{true}, .path{"mod/name"}},
 	    },
 	    {
 	        .tmplt = nav_template,
 	        .expected = "[D] (repository)[../../../index.html] :: src"sv,
-	        .context = {.is_root{false},
-	                    .is_module{false},
-	                    .is_file{false},
-	                    .path{"src"}},
+	        .context = {.is_root{false}, .is_module{false}, .is_file{false}, .path{"src"}},
 	    },
 	    {
 	        .tmplt = nav_template,
-	        .expected =
-	            "[F] (repository)[../../../index.html] :: (src)[../../../dirs/src.html] :: file.cc"sv,
-	        .context = {.is_root{false},
-	                    .is_module{false},
-	                    .is_file{true},
-	                    .path{"src/file.cc"}},
+	        .expected = "[F] (repository)[../../../index.html] :: (src)[../../../dirs/src.html] :: file.cc"sv,
+	        .context = {.is_root{false}, .is_module{false}, .is_file{true}, .path{"src/file.cc"}},
 	    },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(nav,
-	                         components,
-	                         ConvertGenerator(ValuesIn(nav_tests)));
+	INSTANTIATE_TEST_SUITE_P(nav, components, ConvertGenerator(ValuesIn(nav_tests)));
 
-	consteval coverage_stats stats(uint32_t total,
-	                               uint32_t relevant,
-	                               uint32_t covered) {
+	consteval coverage_stats stats(uint32_t total, uint32_t relevant, uint32_t covered) {
 		return {total, {relevant, covered}, {0, 0}, {0, 0}};
 	}
 
@@ -612,96 +519,74 @@ namespace cov::app::web::testing {
 		return {v, Length};
 	}
 
-	static wrapper::component_test<std::vector<wrapper::entry_info>> const
-	    table_tests[] = {
-	        {
-	            .tmplt = table_template,
-	            .expected =
-	                // clang-format off
+	static wrapper::component_test<std::vector<wrapper::entry_info>> const table_tests[] = {
+	    {
+	        .tmplt = table_template,
+	        .expected =
+	            // clang-format off
 					"Name | Lines | Visited | Relevant | Missing | Line count\n"
 					"[D] (apps)[../../../dirs/apps.html] | 75.41% +75.41% | 911 +911 | 1208 +1208 | 297 +297 | 1740 +1740\n"
 					"[D] (libs)[../../../dirs/libs.html] | 60.94% +60.94% | 21642 +21642 | 35511 +35511 | 13869 +13869 | 46146 +46146\n"
 					"[T] Total | 61.42% +61.42% | 22553 +22553 | 36719 +36719 | 14166 +14166 | 47886 +47886"
 					""sv,
-	            // clang-format on
-	            .context =
-	                {
-	                    {entry_type::directory, "apps"sv, "apps"sv,
-	                     stats(1740, 1208, 911)},
-	                    {entry_type::directory, "libs"sv, "libs"sv,
-	                     stats(46146, 35511, 21642)},
-	                },
-	        },
-	        {
-	            .tmplt = table_template,
-	            .expected =
-	                // clang-format off
+	        // clang-format on
+	        .context =
+	            {
+	                {entry_type::directory, "apps"sv, "apps"sv, stats(1740, 1208, 911)},
+	                {entry_type::directory, "libs"sv, "libs"sv, stats(46146, 35511, 21642)},
+	            },
+	    },
+	    {
+	        .tmplt = table_template,
+	        .expected =
+	            // clang-format off
 					"Name | Functions | Relevant | Missing | Lines | Visited | Relevant | Missing | Line count\n"
 					"[F] dir/subdir/ :: (file.ext)[../../../files/current/filter/dir/subdir/file.ext.html] | 0.00% -84.91% | 53 \xC2\xA0 | 53 +45 | 75.41% \xC2\xA0 | 911 \xC2\xA0 | 1208 \xC2\xA0 | 297 \xC2\xA0 | 1740 \xC2\xA0\n"
 					""sv,
-	            // clang-format on
-	            .context =
-	                {
-	                    {entry_type::file, "dir/subdir/file.ext"sv,
-	                     "current/filter/dir/subdir/file.ext"sv,
-	                     stats(1740, 1208, 911, 53, 0),
-	                     stats(1740, 1208, 911, 53, 45)},
-	                },
-	        },
-	        {
-	            .tmplt = table_template,
-	            .expected =
-	                // clang-format off
+	        // clang-format on
+	        .context =
+	            {
+	                {entry_type::file, "dir/subdir/file.ext"sv, "current/filter/dir/subdir/file.ext"sv,
+	                 stats(1740, 1208, 911, 53, 0), stats(1740, 1208, 911, 53, 45)},
+	            },
+	    },
+	    {
+	        .tmplt = table_template,
+	        .expected =
+	            // clang-format off
 					"Name | Branches | Relevant | Missing | Lines | Visited | Relevant | Line count\n"
 					"[M] (mod1)[../../../mods/mod1.html] | 80.00% +80.00% | 1000 +1000 | 200 +200 | 100.00% \xC2\xA0 | 0 \xC2\xA0 | 0 \xC2\xA0 | 0 \xC2\xA0\n"
 					"[M] (mod2)[../../../mods/mod2.html] | 100.00% \xC2\xA0 | 0 \xC2\xA0 |   | 100.00% \xC2\xA0 | 0 \xC2\xA0 | 0 \xC2\xA0 | 0 \xC2\xA0\n"
 					"[T] Total | 80.00% +80.00% | 1000 +1000 | 200 +200 | 100.00% \xC2\xA0 | 0 \xC2\xA0 | 0 \xC2\xA0 | 0 \xC2\xA0"
 					""sv,
-	            // clang-format on
-	            .context =
-	                {
-	                    {entry_type::module,
-	                     "mod1"sv,
-	                     "mod1"sv,
-	                     {0, {0, 0}, {0, 0}, {1000, 800}}},
-	                    {entry_type::module,
-	                     "mod2"sv,
-	                     "mod2"sv,
-	                     {0, {0, 0}, {0, 0}, {0, 0}}},
-	                },
-	        },
-	        {
-	            .tmplt = table_template,
-	            .expected =
-	                // clang-format off
+	        // clang-format on
+	        .context =
+	            {
+	                {entry_type::module, "mod1"sv, "mod1"sv, {0, {0, 0}, {0, 0}, {1000, 800}}},
+	                {entry_type::module, "mod2"sv, "mod2"sv, {0, {0, 0}, {0, 0}, {0, 0}}},
+	            },
+	    },
+	    {
+	        .tmplt = table_template,
+	        .expected =
+	            // clang-format off
 					"Name | Branches | Relevant | Missing | Lines | Visited | Relevant | Missing | Line count\n"
 					"[M] (mod1)[../../../mods/mod1.html] | 80.00% \xC2\xA0 | 5 \xC2\xA0 | 1 \xC2\xA0 | 0.00% \xC2\xA0 | 0 \xC2\xA0 | 1 \xC2\xA0 | 1 \xC2\xA0 | 0 \xC2\xA0\n"
 					"[M] (mod2)[../../../mods/mod2.html] | 100.00% +100.00% | 1 \xC2\xA0 | 0 -1 | 100.00% +100.00% | 1 +1 | 1 \xC2\xA0 | 0 -1 | 0 \xC2\xA0\n"
 					"[T] Total | 83.33% +16.66% | 6 \xC2\xA0 | 1 -1 | 50.00% +50.00% | 1 +1 | 2 \xC2\xA0 | 1 -1 | 0 \xC2\xA0"
 					""sv,
-	            // clang-format on
-	            .context =
-	                {
-	                    {entry_type::module,
-	                     "mod1"sv,
-	                     "mod1"sv,
-	                     {0, {1, 0}, {0, 0}, {5, 4}},
-	                     {0, {1, 0}, {0, 0}, {5, 4}}},
-	                    {entry_type::module,
-	                     "mod2"sv,
-	                     "mod2"sv,
-	                     {0, {1, 1}, {0, 0}, {1, 1}},
-	                     {0, {1, 0}, {0, 0}, {1, 0}}},
-	                },
-	        },
+	        // clang-format on
+	        .context =
+	            {
+	                {entry_type::module, "mod1"sv, "mod1"sv, {0, {1, 0}, {0, 0}, {5, 4}}, {0, {1, 0}, {0, 0}, {5, 4}}},
+	                {entry_type::module, "mod2"sv, "mod2"sv, {0, {1, 1}, {0, 0}, {1, 1}}, {0, {1, 0}, {0, 0}, {1, 0}}},
+	            },
+	    },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(table,
-	                         components,
-	                         ConvertGenerator(ValuesIn(table_tests)));
+	INSTANTIATE_TEST_SUITE_P(table, components, ConvertGenerator(ValuesIn(table_tests)));
 
-	static constexpr wrapper::component_test<
-	    wrapper::build_info> const build_info_tests[] = {
+	static constexpr wrapper::component_test<wrapper::build_info> const build_info_tests[] = {
 	    {
 	        .tmplt = build_info_template,
 	        .expected =
@@ -833,12 +718,9 @@ namespace cov::app::web::testing {
 	    },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(build_info,
-	                         components,
-	                         ConvertGenerator(ValuesIn(build_info_tests)));
+	INSTANTIATE_TEST_SUITE_P(build_info, components, ConvertGenerator(ValuesIn(build_info_tests)));
 
-	static constexpr wrapper::component_test<
-	    wrapper::file_source> const file_source_tests[] = {
+	static constexpr wrapper::component_test<wrapper::file_source> const file_source_tests[] = {
 	    {
 	        .tmplt = file_source_template,
 	        .expected =
@@ -1040,17 +922,13 @@ namespace cov::app::web::testing {
 	    },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(file_source,
-	                         components,
-	                         ConvertGenerator(ValuesIn(file_source_tests)));
+	INSTANTIATE_TEST_SUITE_P(file_source, components, ConvertGenerator(ValuesIn(file_source_tests)));
 
 	static constexpr std::string_view files[] = {
-	    "src/component1/file1.cc"sv, "src/component1/file2.cc"sv,
-	    "src/component1/file3.cc"sv, "src/component1/file4.cc"sv,
-	    "src/component2/file1.cc"sv, "src/component2/file2.cc"sv,
-	    "src/component2/file3.cc"sv, "src/component2/file4.cc"sv,
-	    "src/component3/file1.cc"sv, "src/component3/file2.cc"sv,
-	    "src/component3/file3.cc"sv, "src/component3/file4.cc"sv,
+	    "src/component1/file1.cc"sv, "src/component1/file2.cc"sv, "src/component1/file3.cc"sv,
+	    "src/component1/file4.cc"sv, "src/component2/file1.cc"sv, "src/component2/file2.cc"sv,
+	    "src/component2/file3.cc"sv, "src/component2/file4.cc"sv, "src/component3/file1.cc"sv,
+	    "src/component3/file2.cc"sv, "src/component3/file3.cc"sv, "src/component3/file4.cc"sv,
 	};
 
 	static constexpr auto dot_cov_modules = R"([module "src"]
@@ -1061,8 +939,7 @@ namespace cov::app::web::testing {
 	path = src/component2
 )"sv;
 
-	static constexpr wrapper::component_test<
-	    wrapper::page_info> const page_info_tests[] = {
+	static constexpr wrapper::component_test<wrapper::page_info> const page_info_tests[] = {
 	    {
 	        .tmplt = page_info_template,
 	        .expected =
@@ -1581,7 +1458,5 @@ namespace cov::app::web::testing {
 	    },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(page_info,
-	                         components,
-	                         ConvertGenerator(ValuesIn(page_info_tests)));
+	INSTANTIATE_TEST_SUITE_P(page_info, components, ConvertGenerator(ValuesIn(page_info_tests)));
 }  // namespace cov::app::web::testing

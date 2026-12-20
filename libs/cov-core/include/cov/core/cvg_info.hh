@@ -32,12 +32,9 @@ namespace cov::core {
 		std::string_view file_text{};
 		lighter::highlights syntax{};
 
-		function_coverage::function_iterator funcs() const noexcept {
-			return {functions};
-		}
+		function_coverage::function_iterator funcs() const noexcept { return {functions}; }
 
-		static cvg_info from_coverage(
-		    std::span<io::v1::coverage const> const& lines);
+		static cvg_info from_coverage(std::span<io::v1::coverage const> const& lines);
 		void add_functions(cov::function_coverage const& functions);
 		void find_chunks();
 		void load_syntax(std::string_view text, std::string_view filename);
@@ -46,18 +43,13 @@ namespace cov::core {
 		std::optional<unsigned> max_count() const noexcept;
 		std::optional<unsigned> count_for(unsigned line_no) const noexcept;
 
-		bool has_line(size_t line_no) const noexcept {
-			return syntax.lines.size() > line_no;
-		}
-		static std::vector<aliased_name> soft_alias(
-		    cov::function_coverage::function const& fn);
+		bool has_line(size_t line_no) const noexcept { return syntax.lines.size() > line_no; }
+		static std::vector<aliased_name> soft_alias(cov::function_coverage::function const& fn);
 		std::string to_string(aliased_name const& fn,
 		                      view_columns const& widths,
 		                      bool use_color,
 		                      size_t max_width,
 		                      unsigned total_count) const;
-		std::string to_string(size_t line_no,
-		                      view_columns const& widths,
-		                      bool use_color) const;
+		std::string to_string(size_t line_no, view_columns const& widths, bool use_color) const;
 	};
 }  // namespace cov::core

@@ -14,14 +14,7 @@ namespace cov::app::testing {
 	using namespace ::std::literals;
 	using namespace ::std::filesystem;
 
-	enum class path_kind {
-		remove_all,
-		create_directories,
-		touch,
-		init_repo,
-		init_git_workspace,
-		init_bare_git
-	};
+	enum class path_kind { remove_all, create_directories, touch, init_repo, init_git_workspace, init_bare_git };
 
 	struct path_info {
 		std::string_view name;
@@ -37,8 +30,7 @@ namespace cov::app::testing {
 					create_directories(setup::test_dir() / name, ec);
 					return;
 				case path_kind::init_repo:
-					init_repository(setup::test_dir() / name,
-					                setup::test_dir() / second, ec);
+					init_repository(setup::test_dir() / name, setup::test_dir() / second, ec);
 					return;
 				case path_kind::init_git_workspace:
 					git::repository::init(setup::test_dir() / name, false, ec);
@@ -60,8 +52,7 @@ namespace cov::app::testing {
 			}
 		}
 
-		static void op(std::vector<path_info> const& items,
-		               std::error_code& ec) {
+		static void op(std::vector<path_info> const& items, std::error_code& ec) {
 			for (auto const& item : items) {
 				item.op(ec);
 				if (ec) return;
@@ -74,31 +65,21 @@ namespace cov::app::testing {
 		return {items...};
 	}
 
-	consteval path_info remove_all(std::string_view name) {
-		return {name, path_kind::remove_all};
-	}
+	consteval path_info remove_all(std::string_view name) { return {name, path_kind::remove_all}; }
 
-	consteval path_info create_directories(std::string_view name) {
-		return {name, path_kind::create_directories};
-	}
+	consteval path_info create_directories(std::string_view name) { return {name, path_kind::create_directories}; }
 
-	consteval path_info touch(std::string_view name,
-	                          std::string_view text = {}) {
+	consteval path_info touch(std::string_view name, std::string_view text = {}) {
 		return {name, path_kind::touch, text};
 	}
 
-	consteval path_info init_repo(std::string_view name,
-	                              std::string_view git = {}) {
+	consteval path_info init_repo(std::string_view name, std::string_view git = {}) {
 		return {name, path_kind::init_repo, git};
 	}
 
-	consteval path_info init_bare_git(std::string_view name) {
-		return {name, path_kind::init_bare_git};
-	}
+	consteval path_info init_bare_git(std::string_view name) { return {name, path_kind::init_bare_git}; }
 
-	consteval path_info init_git_workspace(std::string_view name) {
-		return {name, path_kind::init_git_workspace};
-	}
+	consteval path_info init_git_workspace(std::string_view name) { return {name, path_kind::init_git_workspace}; }
 
 	struct entry_t {
 		std::string filename;
@@ -113,10 +94,8 @@ namespace cov::app::testing {
 			return filename < other.filename;
 		}
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                entry_t const& entry) {
-			return out << "{\"" << entry.filename << "\", "
-			           << static_cast<int>(entry.type) << '}';
+		friend std::ostream& operator<<(std::ostream& out, entry_t const& entry) {
+			return out << "{\"" << entry.filename << "\", " << static_cast<int>(entry.type) << '}';
 		}
 	};
 }  // namespace cov::app::testing

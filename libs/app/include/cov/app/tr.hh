@@ -22,18 +22,12 @@ namespace cov::app::str {
 			_data[n] = static_cast<char>(0);
 		}
 
-		friend constexpr auto operator<=>(fixed_string const&,
-		                                  fixed_string const&) = default;
-		friend constexpr auto operator==(fixed_string const&,
-		                                 fixed_string const&) -> bool = default;
+		friend constexpr auto operator<=>(fixed_string const&, fixed_string const&) = default;
+		friend constexpr auto operator==(fixed_string const&, fixed_string const&) -> bool = default;
 
-		[[nodiscard]] static constexpr auto size() noexcept -> std::size_t {
-			return n;
-		}
+		[[nodiscard]] static constexpr auto size() noexcept -> std::size_t { return n; }
 
-		[[nodiscard]] static constexpr auto empty() noexcept -> bool {
-			return n == 0;
-		}
+		[[nodiscard]] static constexpr auto empty() noexcept -> bool { return n == 0; }
 
 		constexpr auto data() const& noexcept -> char const* { return _data; }
 
@@ -41,17 +35,13 @@ namespace cov::app::str {
 
 		constexpr auto begin() const& noexcept -> char const* { return _data; }
 
-		constexpr auto end() const& noexcept -> char const* {
-			return _data + n;
-		}
+		constexpr auto end() const& noexcept -> char const* { return _data + n; }
 
 		constexpr auto begin() & noexcept -> char* { return _data; }
 
 		constexpr auto end() & noexcept -> char* { return _data + n; }
 
-		constexpr auto operator[](std::size_t index) noexcept {
-			return _data[index];
-		}
+		constexpr auto operator[](std::size_t index) noexcept { return _data[index]; }
 
 		char _data[n + 1];
 	};
@@ -61,9 +51,7 @@ namespace cov::app::str {
 	fixed_string(char const (&)[n]) -> fixed_string<n - 1>;
 
 	struct args_strings : public str::args::Strings {
-		std::string args(::args::lng id,
-		                 std::string_view arg1,
-		                 std::string_view arg2) const;
+		std::string args(::args::lng id, std::string_view arg1, std::string_view arg2) const;
 	};
 
 }  // namespace cov::app::str
@@ -76,14 +64,11 @@ namespace cov::app {
 	struct base_lngs_traits {
 		using type = Enum;
 		using strings = Strings;
-		static constexpr std::string_view file_name() noexcept {
-			return {FileName.data(), FileName.size()};
-		}
+		static constexpr std::string_view file_name() noexcept { return {FileName.data(), FileName.size()}; }
 	};
 
 	template <>
-	struct lngs_traits<str::args::lng>
-	    : base_lngs_traits<str::args::lng, "args", str::args_strings> {};
+	struct lngs_traits<str::args::lng> : base_lngs_traits<str::args::lng, "args", str::args_strings> {};
 }  // namespace cov::app
 
 namespace cov::app::str {
@@ -96,8 +81,8 @@ namespace cov::app::str {
 		void setup_path_manager(std::filesystem::path const& base) {
 			auto const file_name = lngs_traits<Enum>::file_name();
 			base::init_builtin();
-			base::template path_manager<lngs::manager::SubdirPath>(
-			    base, std::string{file_name.data(), file_name.size()});
+			base::template path_manager<lngs::manager::SubdirPath>(base,
+			                                                       std::string{file_name.data(), file_name.size()});
 		}
 	};
 
@@ -106,13 +91,9 @@ namespace cov::app::str {
 	struct with : strings<Enum>... {
 		using strings<Enum>::operator()...;
 
-		void setup_path_manager(std::filesystem::path const& base) {
-			(strings<Enum>::setup_path_manager(base), ...);
-		}
+		void setup_path_manager(std::filesystem::path const& base) { (strings<Enum>::setup_path_manager(base), ...); }
 
-		void open_first_of(std::span<std::string const> const& langs) {
-			(strings<Enum>::open_first_of(langs), ...);
-		}
+		void open_first_of(std::span<std::string const> const& langs) { (strings<Enum>::open_first_of(langs), ...); }
 	};
 
 	struct translator_open_info {
@@ -131,8 +112,7 @@ namespace cov::app::str {
 		using Strings::operator();
 		::args::base_translator const* args() const noexcept { return this; }
 
-		static translator const& from(
-		    ::args::base_translator const& args_transaltor) noexcept {
+		static translator const& from(::args::base_translator const& args_transaltor) noexcept {
 			return static_cast<translator const&>(args_transaltor);
 		}
 
@@ -158,9 +138,7 @@ namespace cov::app::str {
 		}
 
 	private:
-		std::string operator()(::args::lng id,
-		                       std::string_view arg1,
-		                       std::string_view arg2) const override {
+		std::string operator()(::args::lng id, std::string_view arg1, std::string_view arg2) const override {
 			return Strings::args(id, arg1, arg2);
 		}
 	};

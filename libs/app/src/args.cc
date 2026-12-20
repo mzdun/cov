@@ -37,8 +37,7 @@ namespace cov::app {
 		};
 
 		static constexpr error_code_lookup<git::errc> git_general_regex[] = {
-		    {errlng::SHOW_INVALID_PATTERN, git::errc::invalidspec,
-		     "Invalid pattern '(.*)'"sv},
+		    {errlng::SHOW_INVALID_PATTERN, git::errc::invalidspec, "Invalid pattern '(.*)'"sv},
 		};
 
 		static constexpr error_code_lookup<cov::errc> cov_general_direct[] = {
@@ -46,15 +45,12 @@ namespace cov::app {
 		};
 
 		static constexpr error_lookup config_direct[] = {
-		    {errlng::CONFIG_NON_UNIQUE_MULTIVAR,
-		     "entry is not unique due to being a multivar"sv},
-		    {errlng::CONFIG_NON_UNIQUE_INCLUDED,
-		     "entry is not unique due to being included"sv},
+		    {errlng::CONFIG_NON_UNIQUE_MULTIVAR, "entry is not unique due to being a multivar"sv},
+		    {errlng::CONFIG_NON_UNIQUE_INCLUDED, "entry is not unique due to being included"sv},
 		};
 
 		static constexpr error_lookup config_regex[] = {
-		    {errlng::CONFIG_CANNOT_DELETE,
-		     "could not find key '(.*)' to delete"sv},
+		    {errlng::CONFIG_CANNOT_DELETE, "could not find key '(.*)' to delete"sv},
 		    {errlng::CONFIG_INVALID_NAME, "invalid config item name '(.*)'"sv},
 		};
 
@@ -70,9 +66,7 @@ namespace cov::app {
 		}
 	}  // namespace
 
-	[[noreturn]] void simple_error(str::args::Strings const& tr,
-	                               std::string_view tool,
-	                               std::string_view message) {
+	[[noreturn]] void simple_error(str::args::Strings const& tr, std::string_view tool, std::string_view message) {
 		auto const fmt = tr(str::args::lng::ERROR_MSG);
 		auto const msg = fmt::format(fmt::runtime(fmt), tool, message);
 		std::fputs(msg.c_str(), stderr);
@@ -80,10 +74,9 @@ namespace cov::app {
 		std::exit(2);
 	}  // GCOV_EXCL_LINE
 
-	[[noreturn]] void parser_holder::error(
-	    std::error_code const& ec,
-	    str::errors::Strings const& tr,
-	    str::args::Strings const& args) const {
+	[[noreturn]] void parser_holder::error(std::error_code const& ec,
+	                                       str::errors::Strings const& tr,
+	                                       str::args::Strings const& args) const {
 		auto const msg = message(ec, tr, args);
 		std::fputs(msg.c_str(), stderr);
 		std::fputc('\n', stderr);
@@ -94,34 +87,28 @@ namespace cov::app {
 	                                   str::errors::Strings const& tr,
 	                                   str::args::Strings const& args) const {
 		if (ec.category() == git::category()) {
-			auto [domain, message] =
-			    message_from_libgit(tr, static_cast<git::errc>(ec.value()));
+			auto [domain, message] = message_from_libgit(tr, static_cast<git::errc>(ec.value()));
 			if (!message.empty()) {
 				if (domain && *domain) {
 					auto fmt = tr(str::errors::lng::DOMAIN_ERROR_MSG);
-					return fmt::format(fmt::runtime(fmt), parser_.program(),
-					                   domain, message);
+					return fmt::format(fmt::runtime(fmt), parser_.program(), domain, message);
 				}
 				auto fmt = args(str::args::lng::ERROR_MSG);
-				return fmt::format(fmt::runtime(fmt), parser_.program(),
-				                   message);
+				return fmt::format(fmt::runtime(fmt), parser_.program(), message);
 			}
 		}  // GCOV_EXCL_LINE[WIN32]
 
 		if (ec.category() == cov::category()) {
-			auto message =
-			    message_from_cov_api(tr, static_cast<cov::errc>(ec.value()));
+			auto message = message_from_cov_api(tr, static_cast<cov::errc>(ec.value()));
 			if (!message.empty()) {
 				auto fmt = args(str::args::lng::ERROR_MSG);
-				return fmt::format(fmt::runtime(fmt), parser_.program(),
-				                   message);
+				return fmt::format(fmt::runtime(fmt), parser_.program(), message);
 			}
 		}  // GCOV_EXCL_LINE[WIN32]
 
 		auto cat_name = ec.category().name();
 		auto fmt = tr(str::errors::lng::DOMAIN_ERROR_MSG);
-		return fmt::format(fmt::runtime(fmt), parser_.program(), cat_name,
-		                   platform::con_to_u8(ec));
+		return fmt::format(fmt::runtime(fmt), parser_.program(), cat_name, platform::con_to_u8(ec));
 	}
 
 	static std::string from_regex(str::errors::Strings const& tr,
@@ -143,21 +130,17 @@ namespace cov::app {
 
 		std::vector<fmt::basic_format_arg<fmt::format_context>> vargs{};
 		vargs.reserve(match_copies.size());
-		std::transform(match_copies.begin(), match_copies.end(),
-		               std::back_inserter(vargs),
-		               [](std::string_view volatile_view) {
-			               return fmt::detail::make_arg<fmt::format_context>(
-			                   volatile_view);
-		               });
+		std::transform(
+		    match_copies.begin(), match_copies.end(), std::back_inserter(vargs),
+		    [](std::string_view volatile_view) { return fmt::detail::make_arg<fmt::format_context>(volatile_view); });
 		fmt::format_args args{vargs.data(), static_cast<int>(vargs.size())};
 		return fmt::vformat(fmt, args);
 	}
 
 	template <typename Enum, size_t Length>
-	std::string message_from_errc(
-	    str::errors::Strings const& tr,
-	    Enum ec,
-	    error_code_lookup<Enum> const (&map)[Length]) {
+	std::string message_from_errc(str::errors::Strings const& tr,
+	                              Enum ec,
+	                              error_code_lookup<Enum> const (&map)[Length]) {
 		for (auto const& [id, err, _] : map) {
 			if (err != ec) continue;
 			auto const view = tr(id);
@@ -167,9 +150,8 @@ namespace cov::app {
 		return {};
 	}
 
-	std::pair<char const*, std::string> parser_holder::message_from_libgit(
-	    str::errors::Strings const& tr,
-	    git::errc ec) {
+	std::pair<char const*, std::string> parser_holder::message_from_libgit(str::errors::Strings const& tr,
+	                                                                       git::errc ec) {
 		auto const error = git_error_last();
 
 		// git_error_last v1.8.0: This function will never return NULL
@@ -214,15 +196,12 @@ namespace cov::app {
 		return {nullptr, std::move(message)};
 	}
 
-	std::string parser_holder::message_from_cov_api(
-	    str::errors::Strings const& tr,
-	    cov::errc ec) {
+	std::string parser_holder::message_from_cov_api(str::errors::Strings const& tr, cov::errc ec) {
 		return message_from_errc(tr, ec, cov_general_direct);
 	}
 
-	std::filesystem::path parser_holder::locate_repo_here(
-	    str::errors::Strings const& err_str,
-	    str::args::Strings const& arg_str) const {
+	std::filesystem::path parser_holder::locate_repo_here(str::errors::Strings const& err_str,
+	                                                      str::args::Strings const& arg_str) const {
 		std::error_code ec{};
 		auto const current_directory = std::filesystem::current_path(ec);
 		// GCOV_EXCL_START
@@ -240,9 +219,8 @@ namespace cov::app {
 				std::exit(1);
 			}
 
-			this->error(fmt::format(
-			    fmt::runtime(arg_str(str::args::lng::CANNOT_FIND_COV)),
-			    get_u8path(current_directory)));
+			this->error(
+			    fmt::format(fmt::runtime(arg_str(str::args::lng::CANNOT_FIND_COV)), get_u8path(current_directory)));
 		}
 
 		return repo_path;

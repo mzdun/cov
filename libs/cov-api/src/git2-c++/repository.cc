@@ -16,15 +16,11 @@ namespace git {
 #endif
 	}  // namespace
 
-	repository repository::init(path const& p,
-	                            bool is_bare,
-	                            std::error_code& ec) {
+	repository repository::init(path const& p, bool is_bare, std::error_code& ec) {
 		return git::create_handle<repository>(
 		    ec,
-		    [](git_repository** out, path const& forwarded,
-		       bool forwarded_is_bare) {
-			    return git_repository_init(out, get_path(forwarded).c_str(),
-			                               forwarded_is_bare ? 1 : 0);
+		    [](git_repository** out, path const& forwarded, bool forwarded_is_bare) {
+			    return git_repository_init(out, get_path(forwarded).c_str(), forwarded_is_bare ? 1 : 0);
 		    },
 		    p, is_bare);
 	}
@@ -39,8 +35,7 @@ namespace git {
 	}
 
 	repository repository::wrap(const git::odb& odb, std::error_code& ec) {
-		return git::create_handle<repository>(ec, git_repository_wrap_odb,
-		                                      odb.get());
+		return git::create_handle<repository>(ec, git_repository_wrap_odb, odb.get());
 	}
 
 	std::filesystem::path repository::discover(path const& start_path,
@@ -50,9 +45,8 @@ namespace git {
 
 		git_buf buf{};
 		try {
-			ec = as_error(git_repository_discover(
-			    &buf, get_path(start_path).c_str(),
-			    accross_fs == Discover::AcrossFs ? 1 : 0, NULL));
+			ec = as_error(git_repository_discover(&buf, get_path(start_path).c_str(),
+			                                      accross_fs == Discover::AcrossFs ? 1 : 0, NULL));
 			if (!ec) out = buf.ptr;
 		} catch (std::bad_alloc&) {
 			ec = make_error_code(std::errc::not_enough_memory);

@@ -16,8 +16,7 @@ namespace cov {
 	namespace {
 		enum class state { raw, esc, csi };
 
-		void vformat_to(fmt::detail::buffer<char>& buf,
-		                data_table const& table) {
+		void vformat_to(fmt::detail::buffer<char>& buf, data_table const& table) {
 			using fmt::detail::buffer_appender;
 			using fmt::detail::default_arg_formatter;
 			auto out = buffer_appender<char>(buf);
@@ -35,8 +34,7 @@ namespace cov {
 			switch (st) {
 				case state::raw:
 					if (c == 0x1B) st = state::esc;
-					if ((static_cast<unsigned char>(c) & MASK) == CONT)
-						++utf8_tail;
+					if ((static_cast<unsigned char>(c) & MASK) == CONT) ++utf8_tail;
 					break;
 				case state::esc:
 					if (c == '[') {
@@ -66,8 +64,7 @@ namespace cov {
 			auto& prev = *it++;
 			auto& dst = *dst_row++;
 			dst = std::move(data);
-			prev = std::max(prev, dst.value.size() - (dst.invisible.escape_seq +
-			                                          dst.invisible.utf8_tail));
+			prev = std::max(prev, dst.value.size() - (dst.invisible.escape_seq + dst.invisible.utf8_tail));
 		}
 
 		(is_data ? rows : footer).emplace_back(std::move(cells));
@@ -116,10 +113,8 @@ namespace cov {
 			auto const col_width_ = std::max(col_width, vis);
 
 			first_width += col_width_ - col_width;
-			col_widths.push_back({.start_col = min_col,
-			                      .first_width = first_width,
-			                      .col_widths = col_width_,
-			                      .header_inv = inv});
+			col_widths.push_back(
+			    {.start_col = min_col, .first_width = first_width, .col_widths = col_width_, .header_inv = inv});
 			min_col += item.span;
 		}
 

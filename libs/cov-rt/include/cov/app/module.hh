@@ -12,14 +12,7 @@
 #include <vector>
 
 namespace cov::app::module {
-	enum class command {
-		show,
-		add_path,
-		remove_path,
-		remove_module,
-		show_separator,
-		set_separator
-	};
+	enum class command { show, add_path, remove_path, remove_module, show_separator, set_separator };
 
 	struct operation {
 		command cmd;
@@ -27,8 +20,7 @@ namespace cov::app::module {
 	};
 
 	struct parser : base_parser<errlng, modlng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		void parse();
 
@@ -37,18 +29,14 @@ namespace cov::app::module {
 		void handle_arg(std::string const& val);
 
 		git::repository open_repo() const;
-		ref_ptr<modules> open_modules(
-		    git::repository_handle repo,
-		    std::vector<std::string> const& args) const;
+		ref_ptr<modules> open_modules(git::repository_handle repo, std::vector<std::string> const& args) const;
 		ref_ptr<modules> open_from_workdir(git::repository_handle repo) const;
-		ref_ptr<modules> open_from_ref(git::repository_handle repo,
-		                               std::string const& reference) const;
+		ref_ptr<modules> open_from_ref(git::repository_handle repo, std::string const& reference) const;
 		std::filesystem::path workdir_path(git::repository_handle repo) const;
 
 		template <command Arg>
 		auto set_command() {
-			return
-			    [this](std::string const& name) { handle_command(Arg, name); };
+			return [this](std::string const& name) { handle_command(Arg, name); };
 		}
 
 		std::vector<operation> ops{};

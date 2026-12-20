@@ -21,10 +21,8 @@ namespace git {
 	struct ptr : protected std::unique_ptr<Object, ptr_closer<Object>> {
 		using std::unique_ptr<Object, ptr_closer<Object>>::unique_ptr;
 		using std::unique_ptr<Object, ptr_closer<Object>>::operator bool;
-		using pointer =
-		    typename std::unique_ptr<Object, ptr_closer<Object>>::pointer;
-		using element_type =
-		    typename std::unique_ptr<Object, ptr_closer<Object>>::element_type;
+		using pointer = typename std::unique_ptr<Object, ptr_closer<Object>>::pointer;
+		using element_type = typename std::unique_ptr<Object, ptr_closer<Object>>::element_type;
 
 		pointer raw() const noexcept { return this->get(); }
 	};
@@ -73,25 +71,17 @@ namespace git {
 	struct is_git_object<git_tree_entry*> : std::true_type {};
 
 	template <class A, class B>
-	struct can_cast
-	    : std::conjunction<std::is_same<A, git_object*>, is_git_object<B>> {};
+	struct can_cast : std::conjunction<std::is_same<A, git_object*>, is_git_object<B>> {};
 	template <class A, class B>
-	struct cast_allowed
-	    : std::disjunction<std::is_same<A, B>, can_cast<A, B>, can_cast<B, A>> {
-	};
+	struct cast_allowed : std::disjunction<std::is_same<A, B>, can_cast<A, B>, can_cast<B, A>> {};
 
 	template <class To, class From>
 	inline std::enable_if_t<cast_allowed<To, From>::value, To> cast(From ptr) {
 		return reinterpret_cast<To>(ptr);
 	}
 
-	template <typename GitObject,
-	          typename GitStructPtr,
-	          typename OpenFunction,
-	          typename... Args>
-	inline GitObject create_handle_lowlevel(std::error_code& ec,
-	                                        OpenFunction&& open_function,
-	                                        Args&&... args) {
+	template <typename GitObject, typename GitStructPtr, typename OpenFunction, typename... Args>
+	inline GitObject create_handle_lowlevel(std::error_code& ec, OpenFunction&& open_function, Args&&... args) {
 		using pointer = typename GitObject::pointer;
 
 		GitStructPtr out{nullptr};
@@ -106,22 +96,15 @@ namespace git {
 	}
 
 	template <typename GitObject, typename OpenFunction, typename... Args>
-	inline GitObject create_object(std::error_code& ec,
-	                               OpenFunction&& open_function,
-	                               Args&&... args) {
-		return git::create_handle_lowlevel<GitObject, git_object*>(
-		    ec, std::forward<OpenFunction>(open_function),
-		    std::forward<Args>(args)...);
+	inline GitObject create_object(std::error_code& ec, OpenFunction&& open_function, Args&&... args) {
+		return git::create_handle_lowlevel<GitObject, git_object*>(ec, std::forward<OpenFunction>(open_function),
+		                                                           std::forward<Args>(args)...);
 	}
 
 	template <typename GitObject, typename OpenFunction, typename... Args>
-	inline GitObject create_handle(std::error_code& ec,
-	                               OpenFunction&& open_function,
-	                               Args&&... args) {
-		return git::create_handle_lowlevel<GitObject,
-		                                   typename GitObject::pointer>(
-		    ec, std::forward<OpenFunction>(open_function),
-		    std::forward<Args>(args)...);
+	inline GitObject create_handle(std::error_code& ec, OpenFunction&& open_function, Args&&... args) {
+		return git::create_handle_lowlevel<GitObject, typename GitObject::pointer>(
+		    ec, std::forward<OpenFunction>(open_function), std::forward<Args>(args)...);
 	}
 }  // namespace git
 

@@ -17,13 +17,11 @@ namespace cov::app::strip {
 	                           std::span<std::string_view const> valid_markers,
 	                           std::string_view text);
 
-	bool is_line_excluded(unsigned line_no,
-	                      std::span<excl_block const> const& excludes);
+	bool is_line_excluded(unsigned line_no, std::span<excl_block const> const& excludes);
 
-	std::vector<exclude_report_line> find_lines(
-	    json::map& line_coverage,
-	    std::span<excl_block const> const& excludes,
-	    std::string_view text);
+	std::vector<exclude_report_line> find_lines(json::map& line_coverage,
+	                                            std::span<excl_block const> const& excludes,
+	                                            std::string_view text);
 
 	enum which_lines { soft = false, hard = true };
 
@@ -31,7 +29,5 @@ namespace cov::app::strip {
 	                     std::span<excl_block const> excludes,
 	                     std::set<unsigned> const& empties);
 
-	size_t filter_blocks(json::array* array,
-	                     std::span<excl_block const> excludes,
-	                     std::set<unsigned> const& empties);
+	size_t filter_blocks(json::array* array, std::span<excl_block const> excludes, std::set<unsigned> const& empties);
 }  // namespace cov::app::strip

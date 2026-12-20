@@ -9,8 +9,7 @@
 namespace cov::app::builtin::checkout {
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
-		app::checkout::parser p{
-		    {tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
+		app::checkout::parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		p.parse();
 		auto const repo = p.open_here();
 		auto const ec = p.run(repo);

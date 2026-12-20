@@ -10,10 +10,9 @@ namespace cov::testing {
 	namespace {
 		using namespace ::std::literals;
 
-		static constexpr unsigned char readme_z[] = {
-		    0x78, 0x01, 0x4b, 0xca, 0xc9, 0x4f, 0x52, 0x30, 0x34, 0x63, 0x50,
-		    0x56, 0x08, 0x49, 0x2d, 0x2e, 0xc9, 0xcc, 0x4b, 0x57, 0x28, 0x4a,
-		    0x2d, 0xc8, 0x2f, 0xe6, 0x02, 0x00, 0x5b, 0x5a, 0x07, 0x9b};
+		static constexpr unsigned char readme_z[] = {0x78, 0x01, 0x4b, 0xca, 0xc9, 0x4f, 0x52, 0x30, 0x34, 0x63, 0x50,
+		                                             0x56, 0x08, 0x49, 0x2d, 0x2e, 0xc9, 0xcc, 0x4b, 0x57, 0x28, 0x4a,
+		                                             0x2d, 0xc8, 0x2f, 0xe6, 0x02, 0x00, 0x5b, 0x5a, 0x07, 0x9b};
 
 		template <size_t Length>
 		inline git::bytes wrap(unsigned char const (&data)[Length]) {
@@ -34,8 +33,7 @@ namespace cov::testing {
 		template <>
 		struct storage<io::bytes_read_stream> {
 			static io::bytes_read_stream open(std::error_code&) {
-				return io::bytes_read_stream{
-				    git::bytes{readme_z, std::size(readme_z)}};
+				return io::bytes_read_stream{git::bytes{readme_z, std::size(readme_z)}};
 			}
 		};
 	}  // namespace
@@ -57,15 +55,13 @@ namespace cov::testing {
 		std::vector<unsigned char> buffer{};
 
 		ASSERT_TRUE(in.load(buffer, pre_read));
-		ASSERT_EQ((std::basic_string_view{readme_z, std::size(readme_z)}.substr(
-		              0, pre_read)),
+		ASSERT_EQ((std::basic_string_view{readme_z, std::size(readme_z)}.substr(0, pre_read)),
 		          (std::basic_string_view{buffer.data(), buffer.size()}));
 
 		ASSERT_TRUE(in.skip(skip));
 
 		ASSERT_TRUE(in.load(buffer, read));
-		ASSERT_EQ((std::basic_string_view{readme_z, std::size(readme_z)}.substr(
-		              pre_read + skip, read)),
+		ASSERT_EQ((std::basic_string_view{readme_z, std::size(readme_z)}.substr(pre_read + skip, read)),
 		          (std::basic_string_view{buffer.data(), buffer.size()}));
 	}
 
@@ -77,8 +73,7 @@ namespace cov::testing {
 		ASSERT_TRUE(in);
 		std::vector<uint32_t> buffer{};
 
-		ASSERT_FALSE(
-		    in.load(buffer, std::size(readme_z) / sizeof(uint32_t) + 3));
+		ASSERT_FALSE(in.load(buffer, std::size(readme_z) / sizeof(uint32_t) + 3));
 		ASSERT_TRUE(buffer.empty());
 	}
 
@@ -96,8 +91,7 @@ namespace cov::testing {
 
 	REGISTER_TYPED_TEST_SUITE_P(read_stream, io, overshoot, uint32);
 
-	using types =
-	    ::testing::Types<io::direct_read_stream, io::bytes_read_stream>;
+	using types = ::testing::Types<io::direct_read_stream, io::bytes_read_stream>;
 	INSTANTIATE_TYPED_TEST_SUITE_P(std, read_stream, types);
 
 	struct header {

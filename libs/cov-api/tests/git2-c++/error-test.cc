@@ -14,10 +14,8 @@ namespace git::testing {
 		git_error_code git2;
 		errc cxx;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                error_param const& param) {
-			return out << '(' << param.git2 << ") "
-			           << git::category().message(param.git2);
+		friend std::ostream& operator<<(std::ostream& out, error_param const& param) {
+			return out << '(' << param.git2 << ") " << git::category().message(param.git2);
 		}
 	};
 
@@ -38,16 +36,12 @@ namespace git::testing {
 		ASSERT_FALSE(git::make_error_code(git2).message().empty());
 	}
 
-	TEST(error, unknown_has_message) {
-		ASSERT_EQ("git::errc{100}", git::make_error_code(100).message());
-	}
+	TEST(error, unknown_has_message) { ASSERT_EQ("git::errc{100}", git::make_error_code(100).message()); }
 
 	TEST(error, category_has_name) {
-		ASSERT_STREQ(git::category().name(),
-		             git::make_error_code(GIT_ERROR).category().name());
+		ASSERT_STREQ(git::category().name(), git::make_error_code(GIT_ERROR).category().name());
 		// same pointer:
-		ASSERT_EQ(git::category().name(),
-		          git::make_error_code(GIT_ERROR).category().name());
+		ASSERT_EQ(git::category().name(), git::make_error_code(GIT_ERROR).category().name());
 	}
 
 	static constexpr error_param errors[] = {

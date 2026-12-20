@@ -15,16 +15,14 @@
 using namespace std::literals;
 
 namespace cov::app::report_export {
-	std::vector<file_stats> report_diff(parser::response const& info,
-	                                    std::error_code& ec) {
+	std::vector<file_stats> report_diff(parser::response const& info, std::error_code& ec) {
 		if (info.range.single) {
 			std::error_code ec1{}, ec2{};
 			auto const build = info.repo.lookup<cov::build>(info.range.to, ec1);
 			auto files = info.repo.lookup<cov::files>(info.range.to, ec2);
 			if (!ec1 && build) {
 				ec2.clear();
-				files =
-				    info.repo.lookup<cov::files>(build->file_list_id(), ec2);
+				files = info.repo.lookup<cov::files>(build->file_list_id(), ec2);
 			}
 			if (!ec2 && files) {
 				std::vector<file_stats> result{};
@@ -109,8 +107,7 @@ namespace cov::app::report_export {
 			if (!out) {
 				// GCOV_EXCL_START
 				auto const error = errno;
-				ec = std::make_error_code(error ? static_cast<std::errc>(error)
-				                                : std::errc::permission_denied);
+				ec = std::make_error_code(error ? static_cast<std::errc>(error) : std::errc::permission_denied);
 				logger.error(p, ec);
 				// GCOV_EXCL_STOP
 			}  // GCOV_EXCL_LINE[Clang]
@@ -120,9 +117,7 @@ namespace cov::app::report_export {
 	}
 
 	int handle(args::args_view const& args) {
-		parser p{args,
-		         {platform::core_extensions::locale_dir(),
-		          ::lngs::system_locales()}};
+		parser p{args, {platform::core_extensions::locale_dir(), ::lngs::system_locales()}};
 		auto info = p.parse();
 
 		std::error_code ec{};
@@ -135,7 +130,7 @@ namespace cov::app::report_export {
 				mods = cov::modules::make_modules("/"s, {});
 			} else {                  // GCOV_EXCL_LINE
 				p.error(ec, p.tr());  // GCOV_EXCL_LINE
-			}                         // GCOV_EXCL_LINE
+			}  // GCOV_EXCL_LINE
 		}
 
 		if (info.only_json) {
@@ -154,11 +149,9 @@ namespace cov::app::report_export {
 			std::string module_name{};
 			for (auto const& entry : mods->entries()) {
 				for (std::string_view prefix : entry.prefixes) {
-					if (!prefix.empty() && prefix.back() == '/')
-						prefix = prefix.substr(0, prefix.length() - 1);
+					if (!prefix.empty() && prefix.back() == '/') prefix = prefix.substr(0, prefix.length() - 1);
 					if (item.filename.starts_with(prefix) &&
-					    (item.filename.length() == prefix.length() ||
-					     item.filename[prefix.length()] == '/') &&
+					    (item.filename.length() == prefix.length() || item.filename[prefix.length()] == '/') &&
 					    length < prefix.length()) {
 						length = prefix.length();
 						module_name = entry.name;
@@ -176,14 +169,11 @@ namespace cov::app::report_export {
 		             .repo = info.repo,
 		             .ref = info.range.to,
 		             .base = info.range.from,
-		             .replacements = core::load_replacements(system, info.repo,
-		                                                     info.verbose > 0)},
+		             .replacements = core::load_replacements(system, info.repo, info.verbose > 0)},
 		            p, info.verbose);
 
 		return 0;
 	}
 }  // namespace cov::app::report_export
 
-int tool(args::args_view const& args) {
-	return cov::app::report_export::handle(args);
-}
+int tool(args::args_view const& args) { return cov::app::report_export::handle(args); }

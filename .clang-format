@@ -11,6 +11,8 @@ IndentWidth:          4
 NamespaceIndentation: All
 TabWidth:             4
 UseTab:               ForIndentation
+InsertNewlineAtEOF:   true
+ColumnLimit:          120
 ...
 Language:             JavaScript
 BasedOnStyle:         Chromium
@@ -24,4 +26,5 @@ IndentWidth:          4
 NamespaceIndentation: All
 TabWidth:             4
 UseTab:               ForIndentation
+InsertNewlineAtEOF:   true
 ...

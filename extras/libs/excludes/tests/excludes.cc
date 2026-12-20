@@ -10,13 +10,10 @@
 using namespace std::literals;
 
 namespace cov::app::strip {
-	void PrintTo(const excl_block& block, std::ostream* os) {
-		*os << '{' << block.start << ',' << block.end << '}';
-	}
+	void PrintTo(const excl_block& block, std::ostream* os) { *os << '{' << block.start << ',' << block.end << '}'; }
 
 	void PrintTo(const exclude_report_line& line, std::ostream* os) {
-		*os << '{' << line.line << ", \"" << line.counter << "\"s, \""
-		    << line.text << "\"s}";
+		*os << '{' << line.line << ", \"" << line.counter << "\"s, \"" << line.text << "\"s}";
 	}
 }  // namespace cov::app::strip
 
@@ -31,10 +28,7 @@ namespace cov::app::strip::testing {
 			std::map<unsigned, unsigned> coverage;
 			unsigned erased_lines;
 		} expected;
-		friend std::ostream& operator<<(std::ostream& out,
-		                                strip_test const& tc) {
-			return out << tc.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, strip_test const& tc) { return out << tc.name; }
 	};
 
 	class strip : public ::testing::TestWithParam<strip_test> {};
@@ -42,8 +36,7 @@ namespace cov::app::strip::testing {
 	TEST_P(strip, find_blocks) {
 		auto const& [_, text, markers, expected] = GetParam();
 		auto const& [expected_blocks, expected_blanks] = expected.blocks;
-		auto const& [actual_blocks, actual_blanks] =
-		    find_blocks("a-file", markers, text);
+		auto const& [actual_blocks, actual_blanks] = find_blocks("a-file", markers, text);
 
 		ASSERT_EQ(expected_blanks, actual_blanks);
 		ASSERT_EQ(expected_blocks, actual_blocks);
@@ -70,8 +63,7 @@ namespace cov::app::strip::testing {
 			auto const key = fmt::format("{}", line);
 			coverage.set(to_u8s(key), line % 2 ? 0 : 1);
 		}
-		auto const actual_counter = erase_lines(coverage, expected.blocks.first,
-		                                        expected.blocks.second);
+		auto const actual_counter = erase_lines(coverage, expected.blocks.first, expected.blocks.second);
 
 		std::map<std::string, unsigned> expected_coverage{}, actual_coverage{};
 		for (auto const [key, value] : expected.coverage) {
@@ -79,13 +71,10 @@ namespace cov::app::strip::testing {
 		}
 		for (auto const& [key, value] : coverage.items()) {
 			auto const val = cast<long long>(value);
-			actual_coverage[from_u8s(key)] =
-			    val ? static_cast<unsigned>(*val)
-			        : std::numeric_limits<unsigned>::max();
+			actual_coverage[from_u8s(key)] = val ? static_cast<unsigned>(*val) : std::numeric_limits<unsigned>::max();
 		}
 
-		ASSERT_EQ(expected_coverage, actual_coverage)
-		    << ".erased_lines = " << actual_counter;
+		ASSERT_EQ(expected_coverage, actual_coverage) << ".erased_lines = " << actual_counter;
 		ASSERT_EQ(expected.erased_lines, actual_counter);
 	}
 
@@ -95,15 +84,7 @@ namespace cov::app::strip::testing {
 	        .text = R"()"sv,
 	        .expected = {.blocks = {{}, {1}},
 	                     .lines = {},
-	                     .coverage = {{2, 1},
-	                                  {4, 1},
-	                                  {5, 0},
-	                                  {7, 0},
-	                                  {8, 1},
-	                                  {10, 1},
-	                                  {11, 0},
-	                                  {13, 0},
-	                                  {14, 1}},
+	                     .coverage = {{2, 1}, {4, 1}, {5, 0}, {7, 0}, {8, 1}, {10, 1}, {11, 0}, {13, 0}, {14, 1}},
 	                     .erased_lines = 1},
 	    },
 	    {
@@ -121,13 +102,12 @@ text
 text // GRCOV_EXCL_LINE
 text
 )"sv,
-	        .expected =
-	            {.blocks = {{{3, 3}, {7, 7}, {11, 11}}, {5, 9, 13}},
-	             .lines = {{3, ""s, "text // GCOV_EXCL_LINE"s},
-	                       {7, "0"s, "text // LCOV_EXCL_LINE"s},
-	                       {11, "0"s, "text // GRCOV_EXCL_LINE"s}},
-	             .coverage = {{1, 0}, {2, 1}, {4, 1}, {8, 1}, {10, 1}, {14, 1}},
-	             .erased_lines = 4},
+	        .expected = {.blocks = {{{3, 3}, {7, 7}, {11, 11}}, {5, 9, 13}},
+	                     .lines = {{3, ""s, "text // GCOV_EXCL_LINE"s},
+	                               {7, "0"s, "text // LCOV_EXCL_LINE"s},
+	                               {11, "0"s, "text // GRCOV_EXCL_LINE"s}},
+	                     .coverage = {{1, 0}, {2, 1}, {4, 1}, {8, 1}, {10, 1}, {14, 1}},
+	                     .erased_lines = 4},
 	    },
 	    {
 	        .name = "blocks"sv,
@@ -254,14 +234,13 @@ text
 text
 text
 )"sv,
-	        .expected =
-	            {.blocks = {{{1, 4}}, {5, 9, 13}},
-	             .lines = {{1, "0"s, "text // GCOV_EXCL_START"s},
-	                       {2, "1"s, "text"s},
-	                       {3, ""s, "text"s},
-	                       {4, "1"s, "text // GCOV_EXCL_STOP"s}},
-	             .coverage = {{7, 0}, {8, 1}, {10, 1}, {11, 0}, {14, 1}},
-	             .erased_lines = 5},
+	        .expected = {.blocks = {{{1, 4}}, {5, 9, 13}},
+	                     .lines = {{1, "0"s, "text // GCOV_EXCL_START"s},
+	                               {2, "1"s, "text"s},
+	                               {3, ""s, "text"s},
+	                               {4, "1"s, "text // GCOV_EXCL_STOP"s}},
+	                     .coverage = {{7, 0}, {8, 1}, {10, 1}, {11, 0}, {14, 1}},
+	                     .erased_lines = 5},
 	    },
 	    {
 	        .name = "mismatched with single lines"sv,
@@ -325,19 +304,11 @@ text)"sv;
 	        .name = "no tags"sv,
 	        .text = tagged_text,
 	        .markers = {},
-	        .expected = {.blocks = {{}, {}},
-	                     .lines = {},
-	                     .coverage = {{1, 0},
-	                                  {2, 1},
-	                                  {4, 1},
-	                                  {5, 0},
-	                                  {7, 0},
-	                                  {8, 1},
-	                                  {10, 1},
-	                                  {11, 0},
-	                                  {13, 0},
-	                                  {14, 1}},
-	                     .erased_lines = 0},
+	        .expected =
+	            {.blocks = {{}, {}},
+	             .lines = {},
+	             .coverage = {{1, 0}, {2, 1}, {4, 1}, {5, 0}, {7, 0}, {8, 1}, {10, 1}, {11, 0}, {13, 0}, {14, 1}},
+	             .erased_lines = 0},
 	    },
 	    {
 	        .name = "mark1"sv,
@@ -347,8 +318,7 @@ text)"sv;
 	                     .lines = {{1, "0"s, "text // GCOV_EXCL_START[MARK1]"s},
 	                               {2, "1"s, "text"s},
 	                               {3, ""s, "text // GCOV_EXCL_STOP"s},
-	                               {8, "1"s,
-	                                "text // GCOV_EXCL_START[MARK1, MARK2]"s},
+	                               {8, "1"s, "text // GCOV_EXCL_START[MARK1, MARK2]"s},
 	                               {9, ""s, "text"s},
 	                               {10, "1"s, "text"s},
 	                               {11, "0"s, "text"s},
@@ -371,8 +341,7 @@ text)"sv;
 	                               {5, "0"s, "text"s},
 	                               {6, ""s, "text"s},
 	                               {7, "0"s, "text // GCOV_EXCL_STOP"s},
-	                               {8, "1"s,
-	                                "text // GCOV_EXCL_START[MARK1, MARK2]"s},
+	                               {8, "1"s, "text // GCOV_EXCL_START[MARK1, MARK2]"s},
 	                               {9, ""s, "text"s},
 	                               {10, "1"s, "text"s},
 	                               {11, "0"s, "text"s},
@@ -392,8 +361,7 @@ text)"sv;
 	                               {5, "0"s, "text"s},
 	                               {6, ""s, "text"s},
 	                               {7, "0"s, "text // GCOV_EXCL_STOP"s},
-	                               {8, "1"s,
-	                                "text // GCOV_EXCL_START[MARK1, MARK2]"s},
+	                               {8, "1"s, "text // GCOV_EXCL_START[MARK1, MARK2]"s},
 	                               {9, ""s, "text"s},
 	                               {10, "1"s, "text"s},
 	                               {11, "0"s, "text"s},
@@ -413,22 +381,12 @@ text)"sv;
 	        .markers = {"mark3"sv},
 	        .expected =
 	            {.blocks = {{{15, 19}}, {}},
-	             .lines = {{15, ""s,
-	                        "text // GCOV_EXCL_START[MARK3 , UNUSED ]"s},
+	             .lines = {{15, ""s, "text // GCOV_EXCL_START[MARK3 , UNUSED ]"s},
 	                       {16, ""s, "text"s},
 	                       {17, ""s, "text"s},
 	                       {18, ""s, "text"s},
 	                       {19, ""s, "text // GCOV_EXCL_STOP"s}},
-	             .coverage = {{1, 0},
-	                          {2, 1},
-	                          {4, 1},
-	                          {5, 0},
-	                          {7, 0},
-	                          {8, 1},
-	                          {10, 1},
-	                          {11, 0},
-	                          {13, 0},
-	                          {14, 1}},
+	             .coverage = {{1, 0}, {2, 1}, {4, 1}, {5, 0}, {7, 0}, {8, 1}, {10, 1}, {11, 0}, {13, 0}, {14, 1}},
 	             .erased_lines = 0},
 	    },
 	};

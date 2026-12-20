@@ -25,9 +25,8 @@ namespace cov::app {
 		    : cfg_{std::move(cfg)}, builtins_{builtins} {}
 
 		static std::filesystem::path get_sysroot();
-		static git::config cautiously_open_config(
-		    std::filesystem::path const& sysroot,
-		    std::filesystem::path const& current_directory);
+		static git::config cautiously_open_config(std::filesystem::path const& sysroot,
+		                                          std::filesystem::path const& current_directory);
 
 		int handle(std::string_view tool,
 		           std::string& aliased,
@@ -37,12 +36,9 @@ namespace cov::app {
 
 		std::set<std::string> list_aliases() const;
 		std::set<std::string> list_builtins() const;
-		std::set<std::string> list_externals(
-		    std::filesystem::path const& sysroot) const;
+		std::set<std::string> list_externals(std::filesystem::path const& sysroot) const;
 
-		std::set<std::string> list_tools(
-		    std::string_view groups,
-		    std::filesystem::path const& sysroot) const;
+		std::set<std::string> list_tools(std::string_view groups, std::filesystem::path const& sysroot) const;
 
 	private:
 		git::config cfg_;
@@ -50,9 +46,7 @@ namespace cov::app {
 	};
 
 	namespace platform {
-		int run_tool(std::filesystem::path const& tooldir,
-		             std::string_view tool,
-		             args::arglist args);
+		int run_tool(std::filesystem::path const& tooldir, std::string_view tool, args::arglist args);
 
 		struct captured_output {
 			std::vector<std::byte> output{};

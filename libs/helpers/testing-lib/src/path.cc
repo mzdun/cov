@@ -23,12 +23,8 @@ namespace testing::path {
 #else
 	std::string get_path(path const& p) { return p.generic_u8string(); }
 
-	path make_u8path(std::string_view utf8) {
-		return std::filesystem::u8path(utf8);
-	}
+	path make_u8path(std::string_view utf8) { return std::filesystem::u8path(utf8); }
 #endif
 }  // namespace testing::path
 
-void PrintTo(std::filesystem::path const& path, ::std::ostream* os) {
-	*os << testing::path::get_path(path);
-}
+void PrintTo(std::filesystem::path const& path, ::std::ostream* os) { *os << testing::path::get_path(path); }

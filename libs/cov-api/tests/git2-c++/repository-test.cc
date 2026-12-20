@@ -15,9 +15,7 @@ namespace git::testing {
 	using ::testing::TestWithParam;
 	using ::testing::ValuesIn;
 
-	path append(path const& root, std::string_view utf8) {
-		return root / make_u8path(utf8);
-	}
+	path append(path const& root, std::string_view utf8) { return root / make_u8path(utf8); }
 
 	path make_absolute(std::string_view utf8, bool absolute = false) {
 		if (absolute) return make_u8path(utf8);
@@ -36,8 +34,7 @@ namespace git::testing {
 		} expected{};
 		repo_kind kind{repo_kind::workspace};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                repo_param const& param) {
+		friend std::ostream& operator<<(std::ostream& out, repo_param const& param) {
 			out << '[';
 			if (param.kind != repo_kind::failing) out << "$REPOS/";
 			return out << param.start_path << ']';
@@ -48,8 +45,7 @@ namespace git::testing {
 
 	TEST(repository, submodules) {
 		std::error_code ec{};
-		auto const repo =
-		    git::repository::open(make_absolute("gitdir/.git/"sv), ec);
+		auto const repo = git::repository::open(make_absolute("gitdir/.git/"sv), ec);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(repo);
 		bool seen_bare = false;
@@ -70,8 +66,7 @@ namespace git::testing {
 
 	TEST_P(repository, discover) {
 		auto [start_path, expected, kind] = GetParam();
-		auto const start =
-		    make_absolute(start_path, kind == repo_kind::failing);
+		auto const start = make_absolute(start_path, kind == repo_kind::failing);
 		std::error_code ec{};
 		auto const result = git::repository::discover(start, ec);
 		if (expected.discovered == std::string_view{}) {
@@ -81,15 +76,12 @@ namespace git::testing {
 		}
 
 		ASSERT_FALSE(ec);
-		ASSERT_EQ(get_path(result),
-		          get_path(make_absolute(expected.discovered,
-		                                 kind == repo_kind::failing)));
+		ASSERT_EQ(get_path(result), get_path(make_absolute(expected.discovered, kind == repo_kind::failing)));
 	}
 
 	TEST_P(repository, open) {
 		auto [start_path, expected, kind] = GetParam();
-		auto const start =
-		    make_absolute(start_path, kind == repo_kind::failing);
+		auto const start = make_absolute(start_path, kind == repo_kind::failing);
 		std::error_code ec{};
 		auto const result = git::repository::discover(start, ec);
 		if (expected.discovered == std::string_view{}) {
@@ -97,9 +89,7 @@ namespace git::testing {
 			ASSERT_EQ(get_path(result), std::string{});
 		} else {
 			ASSERT_FALSE(ec);
-			ASSERT_EQ(get_path(result),
-			          get_path(make_absolute(expected.discovered,
-			                                 kind == repo_kind::failing)));
+			ASSERT_EQ(get_path(result), get_path(make_absolute(expected.discovered, kind == repo_kind::failing)));
 		}
 
 		if (!result.empty()) {
@@ -111,8 +101,7 @@ namespace git::testing {
 
 	TEST_P(repository, wrap) {
 		auto [start_path, expected, kind] = GetParam();
-		auto const start =
-		    make_absolute(start_path, kind == repo_kind::failing);
+		auto const start = make_absolute(start_path, kind == repo_kind::failing);
 		std::error_code ec{};
 		auto const result = git::repository::discover(start, ec);
 		if (expected.discovered == std::string_view{}) {
@@ -120,9 +109,7 @@ namespace git::testing {
 			ASSERT_EQ(get_path(result), std::string{});
 		} else {
 			ASSERT_FALSE(ec);
-			ASSERT_EQ(get_path(result),
-			          get_path(make_absolute(expected.discovered,
-			                                 kind == repo_kind::failing)));
+			ASSERT_EQ(get_path(result), get_path(make_absolute(expected.discovered, kind == repo_kind::failing)));
 		}
 
 		if (!result.empty()) {
@@ -137,8 +124,7 @@ namespace git::testing {
 
 	TEST_P(repository, work_dir) {
 		auto [start_path, expected, kind] = GetParam();
-		auto const start =
-		    make_absolute(start_path, kind == repo_kind::failing);
+		auto const start = make_absolute(start_path, kind == repo_kind::failing);
 		std::error_code ec{};
 		auto const result = git::repository::discover(start, ec);
 		if (expected.discovered == std::string_view{}) {
@@ -146,9 +132,7 @@ namespace git::testing {
 			ASSERT_EQ(get_path(result), std::string{});
 		} else {
 			ASSERT_FALSE(ec);
-			ASSERT_EQ(get_path(result),
-			          get_path(make_absolute(expected.discovered,
-			                                 kind == repo_kind::failing)));
+			ASSERT_EQ(get_path(result), get_path(make_absolute(expected.discovered, kind == repo_kind::failing)));
 		}
 		if (result.empty()) return;
 
@@ -166,8 +150,7 @@ namespace git::testing {
 
 	TEST_P(repository, common_dir) {
 		auto [start_path, expected, kind] = GetParam();
-		auto const start =
-		    make_absolute(start_path, kind == repo_kind::failing);
+		auto const start = make_absolute(start_path, kind == repo_kind::failing);
 		std::error_code ec{};
 		auto const result = git::repository::discover(start, ec);
 		if (expected.discovered == std::string_view{}) {
@@ -175,9 +158,7 @@ namespace git::testing {
 			ASSERT_EQ(get_path(result), std::string{});
 		} else {
 			ASSERT_FALSE(ec);
-			ASSERT_EQ(get_path(result),
-			          get_path(make_absolute(expected.discovered,
-			                                 kind == repo_kind::failing)));
+			ASSERT_EQ(get_path(result), get_path(make_absolute(expected.discovered, kind == repo_kind::failing)));
 		}
 		if (result.empty()) return;
 
@@ -186,9 +167,7 @@ namespace git::testing {
 		ASSERT_TRUE(repo);
 		auto const common = repo.common_dir();
 		if (expected.common) {
-			ASSERT_EQ(get_path(make_absolute(*expected.common,
-			                                 kind == repo_kind::failing)),
-			          common);
+			ASSERT_EQ(get_path(make_absolute(*expected.common, kind == repo_kind::failing)), common);
 		} else {
 			ASSERT_EQ(get_path(result), common);
 		}
@@ -196,8 +175,7 @@ namespace git::testing {
 
 	TEST_P(repository, head) {
 		auto [start_path, expected, kind] = GetParam();
-		auto const start =
-		    make_absolute(start_path, kind == repo_kind::failing);
+		auto const start = make_absolute(start_path, kind == repo_kind::failing);
 		std::error_code ec{};
 		auto const result = git::repository::discover(start, ec);
 		if (expected.discovered == std::string_view{}) {
@@ -205,9 +183,7 @@ namespace git::testing {
 			ASSERT_EQ(get_path(result), std::string{});
 		} else {
 			ASSERT_FALSE(ec);
-			ASSERT_EQ(get_path(result),
-			          get_path(make_absolute(expected.discovered,
-			                                 kind == repo_kind::failing)));
+			ASSERT_EQ(get_path(result), get_path(make_absolute(expected.discovered, kind == repo_kind::failing)));
 		}
 		if (result.empty()) return;
 
@@ -247,8 +223,7 @@ namespace git::testing {
 	    },
 	    {
 	        "worktree/subdir/"sv,
-	        {"gitdir/.git/worktrees/worktree/"sv, "worktree/"sv, b7,
-	         "gitdir/.git/"sv},
+	        {"gitdir/.git/worktrees/worktree/"sv, "worktree/"sv, b7, "gitdir/.git/"sv},
 	    },
 	};
 

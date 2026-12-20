@@ -30,16 +30,13 @@ namespace cov::projection {
 			default:
 				*os << '{' << std::to_underlying(entry.type) << '}';
 		}
-		*os << ",\"" << entry.name.display << "\"sv,\"" << entry.name.expanded
-		    << "\"sv,stats(" << entry.stats.current.lines_total << ','
-		    << entry.stats.current.lines.relevant << ','
+		*os << ",\"" << entry.name.display << "\"sv,\"" << entry.name.expanded << "\"sv,stats("
+		    << entry.stats.current.lines_total << ',' << entry.stats.current.lines.relevant << ','
 		    << entry.stats.current.lines.visited << ")}";
 	}
 }  // namespace cov::projection
 namespace cov::projection::testing {
-	inline std::string as_str(std::string_view view) {
-		return {view.data(), view.size()};
-	}
+	inline std::string as_str(std::string_view view) { return {view.data(), view.size()}; }
 
 	static constexpr auto this_project = R"x([module]
     sep = " :: "
@@ -77,9 +74,7 @@ namespace cov::projection::testing {
 		io::v1::coverage_stats stats{coverage_stats::init()};
 	};
 
-	consteval coverage_stats stats(uint32_t total,
-	                               uint32_t relevant,
-	                               uint32_t covered) {
+	consteval coverage_stats stats(uint32_t total, uint32_t relevant, uint32_t covered) {
 		return {total, {relevant, covered}, {0, 0}, {0, 0}};
 	}
 
@@ -181,14 +176,12 @@ namespace cov::projection::testing {
 	    {"libs/hilite/hilite/include/cell/context.hh"sv, stats(198, 142, 70)},
 	    {"libs/hilite/hilite/include/cell/operators.hh"sv, stats(439, 369, 95)},
 	    {"libs/hilite/hilite/include/cell/parser.hh"sv, stats(703, 588, 284)},
-	    {"libs/hilite/hilite/include/cell/repeat_operators.hh"sv,
-	     stats(249, 192, 40)},
+	    {"libs/hilite/hilite/include/cell/repeat_operators.hh"sv, stats(249, 192, 40)},
 	    {"libs/hilite/hilite/include/cell/special.hh"sv, stats(433, 366, 366)},
 	    {"libs/hilite/hilite/include/cell/string.hh"sv, stats(691, 545, 545)},
 	    {"libs/hilite/hilite/include/cell/tokens.hh"sv, stats(418, 357, 357)},
 	    {"libs/hilite/hilite/include/hilite/hilite.hh"sv, stats(205, 118, 118)},
-	    {"libs/hilite/hilite/include/hilite/hilite_impl.hh"sv,
-	     stats(583, 463, 463)},
+	    {"libs/hilite/hilite/include/hilite/hilite_impl.hh"sv, stats(583, 463, 463)},
 	    {"libs/hilite/hilite/src/hilite.cc"sv, stats(445, 338, 338)},
 	    {"libs/hilite/hilite/src/none.cc"sv, stats(712, 515, 515)},
 	    {"libs/hilite/lighter/src/lighter.cc"sv, stats(504, 377, 377)},
@@ -203,8 +196,7 @@ namespace cov::projection::testing {
 	    {"main.cc"sv, stats(276, 220, 220)},
 	};
 
-	ref_ptr<cov::modules> from_memory(std::string_view modules,
-	                                  std::error_code& ec) {
+	ref_ptr<cov::modules> from_memory(std::string_view modules, std::error_code& ec) {
 		auto const cfg = git::config::create();
 		ec = cfg.add_memory(modules);
 		if (ec) return {};
@@ -212,22 +204,18 @@ namespace cov::projection::testing {
 		return cov::modules::from_config(cfg, ec);
 	}
 
-	std::vector<file_stats> make_files(
-	    std::span<file_info const> const& files) {
+	std::vector<file_stats> make_files(std::span<file_info const> const& files) {
 		std::vector<file_stats> result{};
 		result.reserve(files.size());
 
 		for (auto const& file : files) {
-			result.push_back({.filename{as_str(file.filename)},
-			                  .current{file.stats},
-			                  .previous{file.stats}});
+			result.push_back({.filename{as_str(file.filename)}, .current{file.stats}, .previous{file.stats}});
 		}
 
 		return result;
 	}
 
-	std::vector<entry> make_entries(
-	    std::span<entry_info const> const& entries) {
+	std::vector<entry> make_entries(std::span<entry_info const> const& entries) {
 		std::vector<entry> result{};
 		result.reserve(entries.size());
 
@@ -258,13 +246,12 @@ namespace cov::projection::testing {
 
 	class projection : public ::testing::Test {
 	public:
-		void test(
-		    std::string_view cov_module,
-		    std::string_view module_filter,
-		    std::string_view fname_filter,
-		    std::span<entry_info const> const& expected_entries,
-		    std::vector<file_stats> const& files = make_files(all_files),
-		    std::source_location const loc = std::source_location::current()) {
+		void test(std::string_view cov_module,
+		          std::string_view module_filter,
+		          std::string_view fname_filter,
+		          std::span<entry_info const> const& expected_entries,
+		          std::vector<file_stats> const& files = make_files(all_files),
+		          std::source_location const loc = std::source_location::current()) {
 			git::init memory{};
 			std::error_code ec;
 
@@ -272,8 +259,7 @@ namespace cov::projection::testing {
 			ASSERT_FALSE(ec) << message{ec};
 			ASSERT_TRUE(mods);
 
-			auto const filter = report_filter{mods.get(), as_str(module_filter),
-			                                  as_str(fname_filter)};
+			auto const filter = report_filter{mods.get(), as_str(module_filter), as_str(fname_filter)};
 			auto const actual = filter.project(files);
 			for (auto const& entry : actual) {
 				auto entry_flag = '?';
@@ -291,23 +277,19 @@ namespace cov::projection::testing {
 						entry_flag = '.';
 						break;
 				}
-				auto const ratio =
-				    fmt::format("{}", entry.stats.current.lines.calc(2));
-				fmt::print("{:>6}% {} {} : {}\n", ratio, entry_flag,
-				           entry.name.display, entry.name.expanded);
+				auto const ratio = fmt::format("{}", entry.stats.current.lines.calc(2));
+				fmt::print("{:>6}% {} {} : {}\n", ratio, entry_flag, entry.name.display, entry.name.expanded);
 			}
 
 			auto expected = make_entries(expected_entries);
-			ASSERT_EQ(expected, actual)
-			    << loc.file_name() << ':' << loc.line() << ": see test";
+			ASSERT_EQ(expected, actual) << loc.file_name() << ':' << loc.line() << ": see test";
 		}
 	};
 
 	TEST_F(projection, default_projection) {
 		static constinit entry_info const expected[] = {
 		    {entry_type::directory, "apps"sv, "apps"sv, stats(1740, 1208, 911)},
-		    {entry_type::directory, "libs"sv, "libs"sv,
-		     stats(46146, 35511, 21642)},
+		    {entry_type::directory, "libs"sv, "libs"sv, stats(46146, 35511, 21642)},
 		};
 		test({}, {}, {}, expected);
 	}
@@ -315,68 +297,56 @@ namespace cov::projection::testing {
 		static constinit entry_info const expected[] = {
 		    {entry_type::module, "app"sv, "app"sv, stats(6187, 4780, 3029)},
 		    {entry_type::module, "cov"sv, "cov"sv, stats(25990, 19727, 10926)},
-		    {entry_type::module, "git2 (c++)"sv, "git2 (c++)"sv,
-		     stats(8276, 6521, 4081)},
-		    {entry_type::module, "hilite"sv, "hilite"sv,
-		     stats(7433, 5691, 4517)},
+		    {entry_type::module, "git2 (c++)"sv, "git2 (c++)"sv, stats(8276, 6521, 4081)},
+		    {entry_type::module, "hilite"sv, "hilite"sv, stats(7433, 5691, 4517)},
 		};
 		test(this_project, {}, {}, expected);
 	}
 	TEST_F(projection, mod_filter) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::module, "c++"sv, "hilite :: c++"sv,
-		     stats(178, 136, 136)},
-		    {entry_type::directory, "libs/hilite"sv, "libs/hilite"sv,
-		     stats(7255, 5555, 4381)},
+		    {entry_type::module, "c++"sv, "hilite :: c++"sv, stats(178, 136, 136)},
+		    {entry_type::directory, "libs/hilite"sv, "libs/hilite"sv, stats(7255, 5555, 4381)},
 		};
 		test(this_project, "hilite"sv, {}, expected);
 	}
 	TEST_F(projection, deep_mod_filter) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::file, "libs/hilite/hilite-cxx/src/cxx.cc"sv,
-		     "libs/hilite/hilite-cxx/src/cxx.cc"sv, stats(178, 136, 136)},
+		    {entry_type::file, "libs/hilite/hilite-cxx/src/cxx.cc"sv, "libs/hilite/hilite-cxx/src/cxx.cc"sv,
+		     stats(178, 136, 136)},
 		};
 		test(this_project, "hilite :: c++"sv, {}, expected);
 	}
 	TEST_F(projection, dir_filter) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::directory, "hilite"sv, "libs/hilite/hilite"sv,
-		     stats(6188, 4780, 3606)},
-		    {entry_type::directory, "hilite-cxx/src"sv,
-		     "libs/hilite/hilite-cxx/src"sv, stats(178, 136, 136)},
-		    {entry_type::directory, "lighter/src"sv,
-		     "libs/hilite/lighter/src"sv, stats(1067, 775, 775)},
+		    {entry_type::directory, "hilite"sv, "libs/hilite/hilite"sv, stats(6188, 4780, 3606)},
+		    {entry_type::directory, "hilite-cxx/src"sv, "libs/hilite/hilite-cxx/src"sv, stats(178, 136, 136)},
+		    {entry_type::directory, "lighter/src"sv, "libs/hilite/lighter/src"sv, stats(1067, 775, 775)},
 		};
 		test(this_project, {}, "libs/hilite"sv, expected);
 	}
 	TEST_F(projection, standalone_file) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::standalone_file, "cxx.cc"sv,
-		     "libs/hilite/hilite-cxx/src/cxx.cc"sv, stats(178, 136, 136)},
+		    {entry_type::standalone_file, "cxx.cc"sv, "libs/hilite/hilite-cxx/src/cxx.cc"sv, stats(178, 136, 136)},
 		};
 		test(this_project, {}, "libs/hilite/hilite-cxx/src/cxx.cc"sv, expected);
 	}
 	TEST_F(projection, no_modules_dir_filter_with_slash) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::directory, "builtins"sv, "apps/builtins"sv,
-		     stats(1284, 868, 752)},
-		    {entry_type::directory, "cov"sv, "apps/cov"sv,
-		     stats(456, 340, 159)},
+		    {entry_type::directory, "builtins"sv, "apps/builtins"sv, stats(1284, 868, 752)},
+		    {entry_type::directory, "cov"sv, "apps/cov"sv, stats(456, 340, 159)},
 		};
 		test({}, {}, "apps/"sv, expected);
 	}
 	TEST_F(projection, not_found) { test({}, {}, "src/"sv, {}); }
 	TEST_F(projection, standalone_in_root) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::standalone_file, "main.cc"sv, "main.cc"sv,
-		     stats(276, 220, 220)},
+		    {entry_type::standalone_file, "main.cc"sv, "main.cc"sv, stats(276, 220, 220)},
 		};
 		test({}, {}, "main.cc"sv, expected, make_files(narrow));
 	}
 	TEST_F(projection, no_modules_no_filters) {
 		static constinit entry_info const expected[] = {
-		    {entry_type::directory, "builtins"sv, "builtins"sv,
-		     stats(1284, 868, 752)},
+		    {entry_type::directory, "builtins"sv, "builtins"sv, stats(1284, 868, 752)},
 		    {entry_type::file, "cov.cc"sv, "cov.cc"sv, stats(456, 340, 159)},
 		    {entry_type::file, "main.cc"sv, "main.cc"sv, stats(276, 220, 220)},
 		};

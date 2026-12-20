@@ -54,8 +54,7 @@ namespace cov::app {
 		}
 
 		std::string name_for(std::string_view name, target tgt) {
-			return fmt::format("{}/{}"sv, tgt == target::tag ? tags : heads,
-			                   name);
+			return fmt::format("{}/{}"sv, tgt == target::tag ? tags : heads, name);
 		}
 
 		struct lister {
@@ -66,21 +65,17 @@ namespace cov::app {
 			std::string_view current{};
 			std::string (*colorize)(color, void* app) = {};
 
-			void list_refs(cov::repository const& repo,
-			               std::span<std::string const> const& names);
+			void list_refs(cov::repository const& repo, std::span<std::string const> const& names);
 
 		private:
-			bool matching(std::vector<std::filesystem::path> const& matches,
-			              std::string_view name);
+			bool matching(std::vector<std::filesystem::path> const& matches, std::string_view name);
 			void print_selected(std::string_view name);
 		};
 
-		void lister::list_refs(cov::repository const& repo,
-		                       std::span<std::string const> const& names) {
+		void lister::list_refs(cov::repository const& repo, std::span<std::string const> const& names) {
 			std::vector<fs::path> matches{};
 			matches.reserve(names.size());
-			std::transform(names.begin(), names.end(),
-			               std::back_inserter(matches), make_u8path);
+			std::transform(names.begin(), names.end(), std::back_inserter(matches), make_u8path);
 
 			if (index && current.empty() && matching(matches, "HEAD"sv)) {
 				print_selected("(detached HEAD)"sv);
@@ -108,8 +103,7 @@ namespace cov::app {
 			}
 		}
 
-		bool lister::matching(std::vector<fs::path> const& matches,
-		                      std::string_view name) {
+		bool lister::matching(std::vector<fs::path> const& matches, std::string_view name) {
 			if (matches.empty()) return true;
 
 			auto const matched = make_u8path(name);
@@ -126,8 +120,7 @@ namespace cov::app {
 				fmt::print("* {}\n"sv, name);
 				return;
 			}
-			fmt::print("* {}{}{}\n"sv, colorize(color::green, nullptr), name,
-			           colorize(color::reset, nullptr));
+			fmt::print("* {}{}{}\n"sv, colorize(color::green, nullptr), name, colorize(color::reset, nullptr));
 		}
 	}  // namespace
 
@@ -136,8 +129,7 @@ namespace cov::app {
 		parser.custom(set_command<command::remove>(cli), "d", "delete").opt();
 		parser.custom(set_command<command::list>(cli), "l", "list").opt();
 		if (tgt == target::branch) {
-			parser.custom(set_command<command::current>(cli), "show-current")
-			    .opt();
+			parser.custom(set_command<command::current>(cli), "show-current").opt();
 		}
 		parser.set<std::true_type>(force, "f", "force").opt();
 		if (tgt == target::branch) {
@@ -150,10 +142,8 @@ namespace cov::app {
 		if (cmd != command::unspecified) {
 			auto const& tr = cli.tr();
 			str_visitor visitor{tr};
-			cli.error(tr.format(str::args::lng::ARGUMENT_MSG,
-			                    visitor.visit(name_of(cmd)),
-			                    tr.format(str::args::lng::EXCLUSIVE,
-			                              visitor.visit(name_of(arg)))));
+			cli.error(tr.format(str::args::lng::ARGUMENT_MSG, visitor.visit(name_of(cmd)),
+			                    tr.format(str::args::lng::EXCLUSIVE, visitor.visit(name_of(arg)))));
 		}
 		cmd = arg;
 	}
@@ -166,8 +156,7 @@ namespace cov::app {
 		if (force && cmd != command::create) {
 			str_visitor visitor{tr};
 			cli.error(tr.format(str::args::lng::ARGUMENT_MSG, "--force",
-			                    tr.format(str::args::lng::EXCLUSIVE,
-			                              visitor.visit(name_of(cmd)))));
+			                    tr.format(str::args::lng::EXCLUSIVE, visitor.visit(name_of(cmd)))));
 		}
 
 		std::optional<modcnt> error{};
@@ -183,8 +172,7 @@ namespace cov::app {
 
 		if (error) {
 			str_visitor visitor{tr};
-			cli.error(fmt::format(fmt::runtime(tr(*error, count)),
-			                      visitor.visit(name_of(cmd)), count));
+			cli.error(fmt::format(fmt::runtime(tr(*error, count)), visitor.visit(name_of(cmd)), count));
 		}
 	}
 
@@ -216,11 +204,9 @@ namespace cov::app {
 		auto const HEAD = repo.current_head();
 		auto clr = color;
 		if (clr == use_feature::automatic) {
-			clr = cov::platform::is_terminal(stdout) ? use_feature::yes
-			                                         : use_feature::no;
+			clr = cov::platform::is_terminal(stdout) ? use_feature::yes : use_feature::no;
 		}
-		auto colorize =
-		    clr == use_feature::yes ? formatter::shell_colorize : nullptr;
+		auto colorize = clr == use_feature::yes ? formatter::shell_colorize : nullptr;
 
 		lister{.prefix = heads,  // GCOV_EXCL_LINE
 		       .index = true,
@@ -231,13 +217,11 @@ namespace cov::app {
 
 	std::error_code params::create(cov::repository const& repo) const {
 		git::oid oid{};
-		auto result = revs::parse_single(
-		    repo, names.size() < 2 ? "HEAD"sv : names[1], oid);
+		auto result = revs::parse_single(repo, names.size() < 2 ? "HEAD"sv : names[1], oid);
 		if (result) return result;
 		auto ref = reference::direct(references::prefix_info(""), oid);
 
-		repo.refs()->copy_ref(ref, names.front(), tgt == target::branch, force,
-		                      result);
+		repo.refs()->copy_ref(ref, names.front(), tgt == target::branch, force, result);
 		return result;
 	}
 

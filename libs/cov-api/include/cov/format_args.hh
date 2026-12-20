@@ -45,10 +45,8 @@ namespace args {
 	};
 
 	template <typename tag>
-	struct enum_traits<cov::feature<tag>>
-	    : enum_traits_base<cov::feature<tag>, names_helper<cov::feature<tag>>> {
-		using parent = enum_traits_base<cov::feature<tag>,
-		                                names_helper<cov::feature<tag>>>;
+	struct enum_traits<cov::feature<tag>> : enum_traits_base<cov::feature<tag>, names_helper<cov::feature<tag>>> {
+		using parent = enum_traits_base<cov::feature<tag>, names_helper<cov::feature<tag>>>;
 		using name_info = typename parent::name_info;
 	};
 

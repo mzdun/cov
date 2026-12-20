@@ -10,14 +10,11 @@ namespace cov::app::testing {
 	using namespace ::std::literals;
 	struct test_category : public std::error_category {
 		std::string msg;
-		test_category(std::string_view native)
-		    : msg{native.data(), native.size()} {}
+		test_category(std::string_view native) : msg{native.data(), native.size()} {}
 		const char* name() const noexcept override { return "test category"; }
 		std::string message(int) const override { return msg; }
 
-		inline std::error_code make() const {
-			return std::error_code(1, *this);
-		}
+		inline std::error_code make() const { return std::error_code(1, *this); }
 	};
 
 	struct test {
@@ -31,9 +28,7 @@ namespace cov::app::testing {
 	TEST_P(narrow, check) {
 		auto const& [cp, native, u8expected] = GetParam();
 
-		std::string_view expected{
-		    reinterpret_cast<char const*>(u8expected.data()),
-		    u8expected.size()};
+		std::string_view expected{reinterpret_cast<char const*>(u8expected.data()), u8expected.size()};
 #ifdef _WIN32
 		test_category mock{native};
 		auto actual = platform::con_to_u8(mock.make(), cp);

@@ -43,8 +43,7 @@ namespace cxx_filt::testing {
 	TOKEN_TEST_EX(OPEN_BRACKET, "[", "<[>");
 	TOKEN_TEST_EX(CLOSE_BRACKET, "]", "<]>");
 
-	static constexpr auto unknown_token = static_cast<Token>(
-	    std::numeric_limits<std::underlying_type_t<Token>>::max());
+	static constexpr auto unknown_token = static_cast<Token>(std::numeric_limits<std::underlying_type_t<Token>>::max());
 	TEST(parser, tokens_str_unknown) {
 		auto const expected = ""sv;
 		auto const actual = str_from_token(unknown_token);

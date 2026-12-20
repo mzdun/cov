@@ -27,8 +27,7 @@ namespace cov::app {
 	LABEL "[%pP" CODE "] %C(faint normal)%pV" CODE "/%pT" CODE \
 	      "%Creset %C(faint "                                  \
 	      "rating:" CODE ")(%pr" CODE ")%Creset%n"
-#define HIDDEN_COVERAGE_(LABEL, CODE) \
-	"%{?pT" CODE "[" COVERAGE_(LABEL, CODE) "%]}"
+#define HIDDEN_COVERAGE_(LABEL, CODE) "%{?pT" CODE "[" COVERAGE_(LABEL, CODE) "%]}"
 
 #define SHORT_LOG_                                            \
 	"%{?git["                                                 \
@@ -124,38 +123,17 @@ namespace cov::app {
 	    {"raw"sv, RAW_MSG, RAW_MSG},
 	};
 
-	void show_range::add_args(::args::parser& p,
-	                          LogStrings const& tr,
-	                          bool for_log) {
+	void show_range::add_args(::args::parser& p, LogStrings const& tr, bool for_log) {
 		if (for_log) {
-			p.custom(oneline(), "oneline")
-			    .help(tr(loglng::ONELINE_DESCRIPTION))
-			    .opt();
+			p.custom(oneline(), "oneline").help(tr(loglng::ONELINE_DESCRIPTION)).opt();
 		}
-		p.custom(select_format(), "format")
-		    .meta(tr(loglng::FORMAT_META))
-		    .help(tr(loglng::FORMAT_DESCRIPTION))
-		    .opt();
-		p.set<std::true_type>(abbrev_hash, "abbrev-hash")
-		    .help(tr(loglng::ABBREV_HASH_DESCRIPTION))
-		    .opt();
-		p.set<std::false_type>(abbrev_hash, "no-abbrev-hash")
-		    .help(tr(loglng::NO_ABBREV_HASH_DESCRIPTION))
-		    .opt();
-		p.set<std::true_type>(show_prop_names, "prop-names")
-		    .help(tr(loglng::PROP_NAMES_DESCRIPTION))
-		    .opt();
-		p.set<std::false_type>(show_prop_names, "no-prop-names")
-		    .help(tr(loglng::NO_PROP_NAMES_DESCRIPTION))
-		    .opt();
-		p.arg(color_type, "color")
-		    .meta(tr(loglng::WHEN_META))
-		    .help(tr(loglng::WHEN_DESCRIPTION))
-		    .opt();
-		p.arg(decorate, "decorate")
-		    .meta(tr(loglng::HOW_META))
-		    .help(tr(loglng::HOW_DESCRIPTION))
-		    .opt();
+		p.custom(select_format(), "format").meta(tr(loglng::FORMAT_META)).help(tr(loglng::FORMAT_DESCRIPTION)).opt();
+		p.set<std::true_type>(abbrev_hash, "abbrev-hash").help(tr(loglng::ABBREV_HASH_DESCRIPTION)).opt();
+		p.set<std::false_type>(abbrev_hash, "no-abbrev-hash").help(tr(loglng::NO_ABBREV_HASH_DESCRIPTION)).opt();
+		p.set<std::true_type>(show_prop_names, "prop-names").help(tr(loglng::PROP_NAMES_DESCRIPTION)).opt();
+		p.set<std::false_type>(show_prop_names, "no-prop-names").help(tr(loglng::NO_PROP_NAMES_DESCRIPTION)).opt();
+		p.arg(color_type, "color").meta(tr(loglng::WHEN_META)).help(tr(loglng::WHEN_DESCRIPTION)).opt();
+		p.arg(decorate, "decorate").meta(tr(loglng::HOW_META)).help(tr(loglng::HOW_DESCRIPTION)).opt();
 	}
 
 	void show_range::select_format(std::string_view format) {
@@ -167,8 +145,7 @@ namespace cov::app {
 			}
 		}
 
-		for (unsigned index = 0; index < std::size(format_descriptions);
-		     ++index) {
+		for (unsigned index = 0; index < std::size(format_descriptions); ++index) {
 			auto const& descr = format_descriptions[index];
 			if (format == descr.name) {
 				selected_format = known_format{index};
@@ -187,8 +164,7 @@ namespace cov::app {
 
 	std::string_view show_range::format_str() const noexcept {
 		if (selected_format == known_format::custom) return custom_format;
-		auto const& descr =
-		    format_descriptions[static_cast<unsigned>(selected_format)];
+		auto const& descr = format_descriptions[static_cast<unsigned>(selected_format)];
 		return abbrev_hash ? descr.short_format : descr.long_format;
 	}
 
@@ -203,8 +179,7 @@ namespace cov::app {
 	              std::optional<unsigned> max_count,
 	              OnIter&& on_iter) {
 		auto id = range.to;
-		while (!id.is_zero() && id != range.from &&
-		       (!max_count || *max_count)) {
+		while (!id.is_zero() && id != range.from && (!max_count || *max_count)) {
 			if (max_count) --*max_count;
 
 			auto facade = placeholder::object_facade::present_oid(id, repo);
@@ -223,8 +198,7 @@ namespace cov::app {
 		auto msg = format.format(facade, env);
 		if (rstrip) {
 			auto view = std::string_view{msg};
-			while (!view.empty() &&
-			       std::isspace(static_cast<unsigned char>(view.back())))
+			while (!view.empty() && std::isspace(static_cast<unsigned char>(view.back())))
 				view = view.substr(0, view.length() - 1);
 			if (view.length() != msg.length()) msg.assign(view);
 		}
@@ -245,8 +219,7 @@ namespace cov::app {
 
 		while (pos != std::string::npos) {
 			auto const new_line = msg.rfind('\n', pos);
-			inserts.emplace_back(
-			    new_line == std::string::npos ? 0 : new_line + 1, pos);
+			inserts.emplace_back(new_line == std::string::npos ? 0 : new_line + 1, pos);
 			pos = msg.find('\xFF', pos + 1);
 		}
 
@@ -281,23 +254,18 @@ namespace cov::app {
 	                       cov::revs const& range,
 	                       std::optional<unsigned> max_count,
 	                       bool rstrip) const {
-		auto env = placeholder::environment::from(repo, color_type,
-		                                          selected_decorate());
+		auto env = placeholder::environment::from(repo, color_type, selected_decorate());
 		env.prop_names = show_prop_names;
 		env.add_align_marks = selected_format != known_format::custom;
 
 		auto format = formatter::from(format_str());
-		navigate(repo, range, max_count,
-		         [&format, &env, rstrip](placeholder::object_facade* facade) {
-			         print_facade(format, env, facade, rstrip);
-		         });
+		navigate(repo, range, max_count, [&format, &env, rstrip](placeholder::object_facade* facade) {
+			print_facade(format, env, facade, rstrip);
+		});
 	}
 
-	void show_range::print(cov::repository const& repo,
-	                       cov::placeholder::object_facade& facade,
-	                       bool rstrip) const {
-		auto env = placeholder::environment::from(repo, color_type,
-		                                          selected_decorate());
+	void show_range::print(cov::repository const& repo, cov::placeholder::object_facade& facade, bool rstrip) const {
+		auto env = placeholder::environment::from(repo, color_type, selected_decorate());
 		env.prop_names = show_prop_names;
 		env.add_align_marks = selected_format != known_format::custom;
 

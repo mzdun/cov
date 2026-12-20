@@ -17,9 +17,7 @@
 #include <variant>
 
 namespace cov::app {
-	[[noreturn]] void simple_error(str::args::Strings const& tr,
-	                               std::string_view tool,
-	                               std::string_view message);
+	[[noreturn]] void simple_error(str::args::Strings const& tr, std::string_view tool, std::string_view message);
 
 	class parser_holder {
 	public:
@@ -32,15 +30,11 @@ namespace cov::app {
 
 		void parse() { parser_.parse(); }
 
-		[[noreturn]] void error(std::string const& msg) const {
-			parser_.error(msg);
-		}  // GCOV_EXCL_LINE[WIN32]
+		[[noreturn]] void error(std::string const& msg) const { parser_.error(msg); }
 
 		template <typename Strings>
-		    requires std::derived_from<Strings, str::errors::Strings> &&
-		             std::derived_from<Strings, str::args::Strings>
-		[[noreturn]] void error(std::error_code const& ec,
-		                        Strings const& str) const {
+		    requires std::derived_from<Strings, str::errors::Strings> && std::derived_from<Strings, str::args::Strings>
+		[[noreturn]] void error(std::error_code const& ec, Strings const& str) const {
 			error(ec, str, str);
 		}  // GCOV_EXCL_LINE[WIN32]
 		[[noreturn]] void error(std::error_code const& ec,
@@ -48,42 +42,33 @@ namespace cov::app {
 		                        str::args::Strings const&) const;
 
 		template <typename Strings>
-		    requires std::derived_from<Strings, str::errors::Strings> &&
-		             std::derived_from<Strings, str::args::Strings>
-		std::string message(std::error_code const& ec,
-		                    Strings const& str) const {
+		    requires std::derived_from<Strings, str::errors::Strings> && std::derived_from<Strings, str::args::Strings>
+		std::string message(std::error_code const& ec, Strings const& str) const {
 			return message(ec, str, str);
 		}
 
-		static std::pair<char const*, std::string> message_from_libgit(
-		    str::errors::Strings const&,
-		    git::errc = git::errc{});
+		static std::pair<char const*, std::string> message_from_libgit(str::errors::Strings const&,
+		                                                               git::errc = git::errc{});
 
-		static std::string message_from_cov_api(str::errors::Strings const&,
-		                                        cov::errc = cov::errc{});
+		static std::string message_from_cov_api(str::errors::Strings const&, cov::errc = cov::errc{});
 
-		std::filesystem::path locate_repo_here(
-		    str::errors::Strings const& err_str,
-		    str::args::Strings const& arg_str) const;
+		std::filesystem::path locate_repo_here(str::errors::Strings const& err_str,
+		                                       str::args::Strings const& arg_str) const;
 
 	protected:
 		::args::parser parser_;
 
 	private:
-		std::string message(std::error_code const& ec,
-		                    str::errors::Strings const&,
-		                    str::args::Strings const&) const;
+		std::string message(std::error_code const& ec, str::errors::Strings const&, str::args::Strings const&) const;
 	};
 
 	template <typename... Enum>
 	    requires(std::is_enum_v<Enum> && ...)
 	class translator_holder {
 	public:
-		translator_holder(str::translator_open_info const& langs)
-		    : tr_{langs} {}
+		translator_holder(str::translator_open_info const& langs) : tr_{langs} {}
 
-		static str::args_translator<Enum...> const& tr(
-		    ::args::parser const& p) noexcept {
+		static str::args_translator<Enum...> const& tr(::args::parser const& p) noexcept {
 			return str::args_translator<Enum...>::from(p.tr());
 		}
 		str::args_translator<Enum...> const& tr() const noexcept { return tr_; }
@@ -122,9 +107,7 @@ namespace cov::app {
 	template <typename T>
 	struct opt<multi<T>> : opt_multi<T> {};
 
-	inline std::string to_string(std::string_view view) {
-		return {view.data(), view.size()};
-	}
+	inline std::string to_string(std::string_view view) { return {view.data(), view.size()}; }
 
 	template <typename... Enum>
 	    requires(std::is_enum_v<Enum> && ...)
@@ -136,12 +119,8 @@ namespace cov::app {
 			using base = typename String::base;
 			return std::visit(*this, static_cast<base const&>(s));
 		}
-		std::string_view operator()(std::string_view view) const noexcept {
-			return view;
-		}
-		std::string_view operator()(std::string const& str) const noexcept {
-			return str;
-		}
+		std::string_view operator()(std::string_view view) const noexcept { return view; }
+		std::string_view operator()(std::string const& str) const noexcept { return str; }
 		std::string_view operator()(auto id) const noexcept { return tr(id); }
 	};
 
@@ -154,8 +133,7 @@ namespace cov::app {
 
 		using str_visitor = typename String::str_visitor;
 
-		std::pair<std::string, std::string> with(
-		    str_visitor const& visitor) const {
+		std::pair<std::string, std::string> with(str_visitor const& visitor) const {
 			auto const arguments = visitor.visit(args);
 			auto const descr = visitor.visit(description);
 			if (meta1) {
@@ -199,31 +177,23 @@ namespace cov::app {
 
 		template <typename Arg>
 		    requires(std::same_as<Arg, Enum> || ... ||
-		             (std::same_as<Arg, str::args::lng> ||
-		              std::same_as<Arg, std::string_view>))
-		constexpr string(opt<Arg> value)
-		    : base{value.payload}, is_optional{true} {}
+		             (std::same_as<Arg, str::args::lng> || std::same_as<Arg, std::string_view>))
+		constexpr string(opt<Arg> value) : base{value.payload}, is_optional{true} {}
 
 		template <typename Arg>
 		    requires(std::same_as<Arg, Enum> || ... ||
-		             (std::same_as<Arg, str::args::lng> ||
-		              std::same_as<Arg, std::string_view>))
-		constexpr string(multi<Arg> value)
-		    : base{value.payload}, is_multi{true} {}
+		             (std::same_as<Arg, str::args::lng> || std::same_as<Arg, std::string_view>))
+		constexpr string(multi<Arg> value) : base{value.payload}, is_multi{true} {}
 
 		template <typename Arg>
 		    requires(std::same_as<Arg, Enum> || ... ||
-		             (std::same_as<Arg, str::args::lng> ||
-		              std::same_as<Arg, std::string_view>))
-		constexpr string(opt_multi<Arg> value)
-		    : base{value.payload}, is_optional{true}, is_multi{true} {}
+		             (std::same_as<Arg, str::args::lng> || std::same_as<Arg, std::string_view>))
+		constexpr string(opt_multi<Arg> value) : base{value.payload}, is_optional{true}, is_multi{true} {}
 
 		template <typename Arg>
 		    requires(std::same_as<Arg, Enum> || ... ||
-		             (std::same_as<Arg, str::args::lng> ||
-		              std::same_as<Arg, std::string_view>))
-		constexpr string(opt<multi<Arg>> value)
-		    : base{value.payload.payload}, is_optional{true}, is_multi{true} {}
+		             (std::same_as<Arg, str::args::lng> || std::same_as<Arg, std::string_view>))
+		constexpr string(opt<multi<Arg>> value) : base{value.payload.payload}, is_optional{true}, is_multi{true} {}
 
 		bool is_optional{false};
 		bool is_multi{false};
@@ -240,8 +210,7 @@ namespace cov::app {
 
 	template <typename... Enum>
 	    requires(std::is_enum_v<Enum> && ...)
-	class base_parser : public translator_holder<Enum...>,
-	                    public parser_holder {
+	class base_parser : public translator_holder<Enum...>, public parser_holder {
 	public:
 		using string = app::string<Enum...>;
 		using args_description = typename string::args_description;
@@ -249,7 +218,6 @@ namespace cov::app {
 		base_parser(str::translator_open_info const& langs,
 		            ::args::args_view const& arguments,
 		            std::string const& description = {})
-		    : translator_holder<Enum...>{langs}
-		    , parser_holder{arguments, description, this->tr_.args()} {}
+		    : translator_holder<Enum...>{langs}, parser_holder{arguments, description, this->tr_.args()} {}
 	};
 }  // namespace cov::app

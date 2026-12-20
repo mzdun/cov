@@ -20,8 +20,7 @@ namespace cov::app {
 	using ErrorsStrings = str::errors::Strings;
 
 	template <>
-	struct lngs_traits<errlng>
-	    : base_lngs_traits<errlng, "errors", ErrorsStrings> {};
+	struct lngs_traits<errlng> : base_lngs_traits<errlng, "errors", ErrorsStrings> {};
 };  // namespace cov::app
 
 namespace cov::app::strip {
@@ -41,8 +40,7 @@ namespace cov::app::strip {
 	};
 
 	struct parser : base_parser<errlng, ExcludesLng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		void parse();
 

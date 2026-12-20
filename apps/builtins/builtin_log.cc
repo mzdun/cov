@@ -16,8 +16,7 @@
 
 namespace cov::app::builtin::log {
 	struct parser : base_parser<loglng, errlng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		struct response {
 			revs range{};
@@ -26,17 +25,14 @@ namespace cov::app::builtin::log {
 
 		response parse();
 
-		cov::repository open_here() const {
-			return cov::app::open_here(*this, tr_);
-		}
+		cov::repository open_here() const { return cov::app::open_here(*this, tr_); }
 
 		std::optional<std::string> rev{};
 		std::optional<unsigned> count{};
 		show_range show{};
 	};
 
-	parser::parser(::args::args_view const& arguments,
-	               str::translator_open_info const& langs)
+	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
 	    : base_parser<loglng, errlng>{langs, arguments} {
 		using namespace str;
 
@@ -44,9 +40,7 @@ namespace cov::app::builtin::log {
 		    .arg(rev)  // GCOV_EXCL_LINE[GCC]
 		    .meta(tr_(loglng::REV_RANGE_META))
 		    .help(tr_(loglng::REV_RANGE_DESCRIPTION));
-		parser_.arg(count, "n", "max-count")
-		    .meta(tr_(loglng::NUMBER_META))
-		    .help(tr_(loglng::MAX_COUNT_DESCRIPTION));
+		parser_.arg(count, "n", "max-count").meta(tr_(loglng::NUMBER_META)).help(tr_(loglng::MAX_COUNT_DESCRIPTION));
 		show.add_args(parser_, tr_);
 	}
 
@@ -68,8 +62,7 @@ namespace cov::app::builtin::log {
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
-		parser p{{tool, args},
-		         {platform::locale_dir(), ::lngs::system_locales()}};
+		parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		auto const info = p.parse();
 
 		if (!revs::is_report(info.repo, info.range.to)) {

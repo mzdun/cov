@@ -28,12 +28,8 @@ namespace git {
 			sys_seconds when{};
 		};
 
-		static commit lookup(repository_handle repo,
-		                     std::string_view id,
-		                     std::error_code& ec) noexcept;
-		static commit lookup(repository_handle repo,
-		                     oid_view id,
-		                     std::error_code& ec) noexcept;
+		static commit lookup(repository_handle repo, std::string_view id, std::error_code& ec) noexcept;
+		static commit lookup(repository_handle repo, oid_view id, std::error_code& ec) noexcept;
 		git::tree tree(std::error_code& ec) const noexcept;
 		sys_seconds commit_time_utc() const noexcept;
 		signature committer() const noexcept;

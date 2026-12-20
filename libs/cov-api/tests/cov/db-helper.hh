@@ -25,8 +25,7 @@ namespace cov::testing {
 		            git::oid_view lines_id,
 		            git::oid_view functions_id,
 		            git::oid_view branch_id) const {
-			builder.add(name, stats, git::oid{}, lines_id, functions_id,
-			            branch_id);
+			builder.add(name, stats, git::oid{}, lines_id, functions_id, branch_id);
 		}
 	};
 
@@ -48,8 +47,7 @@ namespace cov::testing {
 		std::vector<file> files{};
 	};
 
-	inline ref_ptr<line_coverage> from_lines(line_cvg const& lines,
-	                                         unsigned finish = 0) {
+	inline ref_ptr<line_coverage> from_lines(line_cvg const& lines, unsigned finish = 0) {
 		size_t need = finish ? 1 : 0 + lines.size();
 		unsigned prev_line = 0;
 		for (auto&& [line, count] : lines) {
@@ -80,9 +78,7 @@ namespace cov::testing {
 		return line_coverage::create(std::move(result));
 	}
 
-	inline line_cvg from_coverage(
-	    std::span<io::v1::coverage const> const& lines,
-	    unsigned& finish) {
+	inline line_cvg from_coverage(std::span<io::v1::coverage const> const& lines, unsigned& finish) {
 		line_cvg result{};
 		unsigned line = 0;
 		for (auto&& cvg : lines) {
@@ -100,8 +96,7 @@ namespace cov::testing {
 		return result;
 	}
 
-	inline io::v1::coverage_stats stats(
-	    std::span<io::v1::coverage const> const& lines) {
+	inline io::v1::coverage_stats stats(std::span<io::v1::coverage const> const& lines) {
 		auto result = io::v1::coverage_stats::init();
 		for (auto&& cvg : lines) {
 			result += cvg;

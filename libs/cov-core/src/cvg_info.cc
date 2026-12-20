@@ -25,8 +25,7 @@ namespace cov::core {
 		return result;
 	}
 
-	cvg_info cvg_info::from_coverage(
-	    std::span<io::v1::coverage const> const& lines) {
+	cvg_info cvg_info::from_coverage(std::span<io::v1::coverage const> const& lines) {
 		cvg_info result{};
 		{
 			unsigned line = 0;
@@ -43,9 +42,7 @@ namespace cov::core {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	void cvg_info::add_functions(cov::function_coverage const& input) {
-		functions = input.merge_aliases();
-	}
+	void cvg_info::add_functions(cov::function_coverage const& input) { functions = input.merge_aliases(); }
 
 	void cvg_info::find_chunks() {
 		chunks.clear();
@@ -77,16 +74,14 @@ namespace cov::core {
 		fn.rest(mark_functions);
 	}
 
-	void cvg_info::load_syntax(std::string_view text,
-	                           std::string_view filename) {
+	void cvg_info::load_syntax(std::string_view text, std::string_view filename) {
 		file_text = text;
 		syntax = lighter::highlights::from(text, filename);
 		if (!syntax.lines.empty() && syntax.lines.back().contents.empty()) {
 			syntax.lines.pop_back();
 		}
 
-		if (chunks.empty())
-			chunks.push_back({0, static_cast<unsigned>(syntax.lines.size())});
+		if (chunks.empty()) chunks.push_back({0, static_cast<unsigned>(syntax.lines.size())});
 	}
 
 	std::optional<unsigned> cvg_info::max_count() const noexcept {
@@ -95,9 +90,7 @@ namespace cov::core {
 		for (auto const& [start, stop] : chunks) {
 			for (auto line_no = start; line_no <= stop; ++line_no) {
 				auto it = coverage.find(line_no);
-				if (it != coverage.end())
-					result =
-					    result ? std::max(*result, it->second) : it->second;
+				if (it != coverage.end()) result = result ? std::max(*result, it->second) : it->second;
 			}
 		}
 
@@ -118,16 +111,14 @@ namespace cov::core {
 		};
 	}
 
-	std::optional<unsigned> cvg_info::count_for(
-	    unsigned line_no) const noexcept {
+	std::optional<unsigned> cvg_info::count_for(unsigned line_no) const noexcept {
 		std::optional<unsigned> count = std::nullopt;
 		auto it = coverage.find(line_no);
 		if (it != coverage.end()) count = it->second;
 		return count;
 	}
 
-	std::vector<aliased_name> cvg_info::soft_alias(
-	    cov::function_coverage::function const& fn) {
+	std::vector<aliased_name> cvg_info::soft_alias(cov::function_coverage::function const& fn) {
 		std::vector<aliased_name> result{};
 		for (auto const& name : fn.names) {
 			std::string_view display = name.demangled;
@@ -178,15 +169,12 @@ namespace cov::core {
 
 		return fmt::format(
 		    // GCOV_EXCL_START
-		    "{} {:>{}} |{} {}", prefix, count_column,
-		    widths.line_no_width + 3 + widths.count_width + 1, suffix,
+		    "{} {:>{}} |{} {}", prefix, count_column, widths.line_no_width + 3 + widths.count_width + 1, suffix,
 		    // GCOV_EXCL_STOP
 		    line_printer::to_string(total_count, name, shorten, use_color));
 	}
 
-	std::string cvg_info::to_string(size_t line_no,
-	                                view_columns const& widths,
-	                                bool use_color) const {
+	std::string cvg_info::to_string(size_t line_no, view_columns const& widths, bool use_color) const {
 		auto const count = count_for(static_cast<unsigned>(line_no));
 		auto const& line = syntax.lines[line_no];
 		auto const length = length_of(line.contents);
@@ -195,8 +183,7 @@ namespace cov::core {
 		auto const count_column = count ? fmt::format("{}x", *count) : " "s;
 		return fmt::format(
 		    // GCOV_EXCL_START
-		    " {:>{}} | {:>{}} | {}", line_no + 1, widths.line_no_width,
-		    count_column, widths.count_width + 1,
+		    " {:>{}} | {:>{}} | {}", line_no + 1, widths.line_no_width, count_column, widths.count_width + 1,
 		    line_printer::to_string(count, line_text, line.contents,
 		                            // GCOV_EXCL_STOP
 		                            syntax.dict, use_color));

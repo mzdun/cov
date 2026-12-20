@@ -24,8 +24,7 @@ namespace cxx_filt {
 		Item* data_;
 		size_t size_;
 		template <typename V>
-		vector_view(std::vector<V> const& v)
-		    : data_{v.data()}, size_{v.size()} {}
+		vector_view(std::vector<V> const& v) : data_{v.data()}, size_{v.size()} {}
 		vector_view(vector_view const& v) : data_{v.data_}, size_{v.size_} {}
 		vector_view(Item* data, size_t size) : data_{data}, size_{size} {}
 

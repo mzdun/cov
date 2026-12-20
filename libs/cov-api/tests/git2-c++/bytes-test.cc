@@ -10,9 +10,7 @@ namespace git::testing {
 
 	static constexpr auto digits = "0123456789"sv;
 
-	std::string_view to_view(bytes b) {
-		return {reinterpret_cast<char const*>(b.data()), b.size()};
-	}
+	std::string_view to_view(bytes b) { return {reinterpret_cast<char const*>(b.data()), b.size()}; }
 
 	TEST(bytes, offset_only) {
 		ASSERT_EQ(digits, to_view(bytes{digits}.subview()));

@@ -12,9 +12,7 @@
 namespace cov::testing {
 	std::optional<std::string> core_gitdir(path const& base_dir) {
 		auto config = git::config::create();
-		if (config.add_file_ondisk(
-		        setup::get_path(base_dir / "config"sv).c_str()))
-			return std::nullopt;
+		if (config.add_file_ondisk(setup::get_path(base_dir / "config"sv).c_str())) return std::nullopt;
 		return config.get_string("core.gitdir");
 	}
 
@@ -32,22 +30,15 @@ namespace cov::testing {
 			bool may_have_root_name{false};
 		} expected{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                init_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, init_test const& param) { return out << param.name; }
 	};
 
 	class init : public ::testing::TestWithParam<init_test> {
 	protected:
-		void assert_tree(path const& result,
-		                 std::string_view const& gitdir,
-		                 bool may_have_root_name) {
+		void assert_tree(path const& result, std::string_view const& gitdir, bool may_have_root_name) {
 			std::vector<entry_t> entries;
 			for (auto const& entry : recursive_directory_iterator{result}) {
-				entries.push_back(
-				    {setup::get_path(proximate(entry.path(), result)),
-				     entry.status().type()});
+				entries.push_back({setup::get_path(proximate(entry.path(), result)), entry.status().type()});
 			}
 			std::sort(entries.begin(), entries.end());
 
@@ -70,8 +61,7 @@ namespace cov::testing {
 			auto const git = setup::make_u8path(gitdir);
 			auto const actual = setup::make_u8path(*dir);
 			if (git != actual && may_have_root_name) {
-				if (actual.has_root_name())
-					*dir = setup::get_path("/" / actual.relative_path());
+				if (actual.has_root_name()) *dir = setup::get_path("/" / actual.relative_path());
 			}
 			ASSERT_EQ(gitdir, *dir);
 		}
@@ -80,8 +70,7 @@ namespace cov::testing {
 		void make_setup(PathInfo&&... items) {
 			std::error_code ec{};
 			path_info::op({items...}, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 	};
 
@@ -92,22 +81,17 @@ namespace cov::testing {
 
 		std::error_code ec{};
 		path_info::op(steps, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 
 		auto const result =
-		    init_repository(setup::test_dir() / repo.location,
-		                    setup::test_dir() / repo.git, ec, repo.opts);
+		    init_repository(setup::test_dir() / repo.location, setup::test_dir() / repo.git, ec, repo.opts);
 
 		if (!expected.error) {
-			ASSERT_FALSE(ec)
-			    << "   Error: " << ec.message() << " (" << ec.category().name()
-			    << ' ' << ec.value() << ')';
-			ASSERT_EQ(setup::get_path(setup::test_dir() / repo.location),
-			          setup::get_path(result));
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ' ' << ec.value()
+			                 << ')';
+			ASSERT_EQ(setup::get_path(setup::test_dir() / repo.location), setup::get_path(result));
 
-			assert_tree(result, expected.expected_git,
-			            expected.may_have_root_name);
+			assert_tree(result, expected.expected_git, expected.may_have_root_name);
 		} else {
 			ASSERT_TRUE(ec);
 			ASSERT_TRUE(result.empty());
@@ -118,8 +102,7 @@ namespace cov::testing {
 	    {
 	        "inside_git"sv,
 	        {"iniside_git/.git/.covdata"sv, "iniside_git/.git"sv},
-	        make_setup(remove_all("iniside_git"sv),
-	                   create_directories("iniside_git/.git"sv)),
+	        make_setup(remove_all("iniside_git"sv), create_directories("iniside_git/.git"sv)),
 	        {".."sv},
 	    },
 
@@ -129,8 +112,7 @@ namespace cov::testing {
 	            "outside_git/.covdata"sv,
 	            "/1234567890aswedferckarek/project/.git"sv,
 	        },
-	        make_setup(remove_all("outside_git"sv),
-	                   create_directories("outside_git"sv)),
+	        make_setup(remove_all("outside_git"sv), create_directories("outside_git"sv)),
 	        {
 	            .expected_git = "/1234567890aswedferckarek/project/.git"sv,
 	            .may_have_root_name = true,
@@ -144,8 +126,7 @@ namespace cov::testing {
 	            "outside_git/.covdata"sv,
 	            "Z:/1234567890aswedferckarek/project/.git"sv,
 	        },
-	        make_setup(remove_all("outside_git"sv),
-	                   create_directories("outside_git"sv)),
+	        make_setup(remove_all("outside_git"sv), create_directories("outside_git"sv)),
 	        {"Z:/1234567890aswedferckarek/project/.git"sv},
 	    },
 #endif
@@ -153,8 +134,7 @@ namespace cov::testing {
 	    {
 	        "beside_git"sv,
 	        {"beside_git/.covdata"sv, "beside_git/project/.git"sv},
-	        make_setup(remove_all("beside_git"sv),
-	                   create_directories("beside_git"sv)),
+	        make_setup(remove_all("beside_git"sv), create_directories("beside_git"sv)),
 	        {"../project/.git"sv},
 	    },
 

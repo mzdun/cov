@@ -29,8 +29,7 @@ namespace cov {
 			virtual git::oid const& build_id() const noexcept = 0;
 			virtual std::string_view props_json() const noexcept = 0;
 			virtual io::v1::coverage_stats const& stats() const noexcept = 0;
-			static std::map<std::string, property> properties(
-			    std::string_view props);
+			static std::map<std::string, property> properties(std::string_view props);
 		};
 
 		obj_type type() const noexcept override { return obj_report; };
@@ -47,44 +46,40 @@ namespace cov {
 		virtual sys_seconds commit_time_utc() const noexcept = 0;
 		virtual sys_seconds add_time_utc() const noexcept = 0;
 		virtual io::v1::coverage_stats const& stats() const noexcept = 0;
-		virtual std::span<std::unique_ptr<build> const> entries()
-		    const noexcept = 0;
+		virtual std::span<std::unique_ptr<build> const> entries() const noexcept = 0;
 
 		struct signature_view {
 			std::string_view name;
 			std::string_view email;
 		};
 
-		static ref_ptr<report> create(
-		    git::oid_view parent,
-		    git::oid_view file_list,
-		    git::oid_view commit,
-		    std::string_view branch,
-		    signature_view author,
-		    signature_view committer,
-		    std::string_view message,
-		    sys_seconds commit_time_utc,
-		    sys_seconds add_time_utc,
-		    io::v1::coverage_stats const& stats,
-		    std::vector<std::unique_ptr<build>>&& builds) {
-			return create(git::oid{}, parent, file_list, commit, branch, author,
-			              committer, message, commit_time_utc, add_time_utc,
-			              stats, std::move(builds));
+		static ref_ptr<report> create(git::oid_view parent,
+		                              git::oid_view file_list,
+		                              git::oid_view commit,
+		                              std::string_view branch,
+		                              signature_view author,
+		                              signature_view committer,
+		                              std::string_view message,
+		                              sys_seconds commit_time_utc,
+		                              sys_seconds add_time_utc,
+		                              io::v1::coverage_stats const& stats,
+		                              std::vector<std::unique_ptr<build>>&& builds) {
+			return create(git::oid{}, parent, file_list, commit, branch, author, committer, message, commit_time_utc,
+			              add_time_utc, stats, std::move(builds));
 		}
 
-		static ref_ptr<report> create(
-		    git::oid_view oid,
-		    git::oid_view parent,
-		    git::oid_view file_list,
-		    git::oid_view commit,
-		    std::string_view branch,
-		    signature_view author,
-		    signature_view committer,
-		    std::string_view message,
-		    sys_seconds commit_time_utc,
-		    sys_seconds add_time_utc,
-		    io::v1::coverage_stats const& stats,
-		    std::vector<std::unique_ptr<build>>&& reports);
+		static ref_ptr<report> create(git::oid_view oid,
+		                              git::oid_view parent,
+		                              git::oid_view file_list,
+		                              git::oid_view commit,
+		                              std::string_view branch,
+		                              signature_view author,
+		                              signature_view committer,
+		                              std::string_view message,
+		                              sys_seconds commit_time_utc,
+		                              sys_seconds add_time_utc,
+		                              io::v1::coverage_stats const& stats,
+		                              std::vector<std::unique_ptr<build>>&& reports);
 
 		class builder {
 		public:
@@ -94,21 +89,13 @@ namespace cov {
 				io::v1::coverage_stats stats{};
 			};
 			builder& add(std::unique_ptr<build>&&);
-			builder& add(git::oid_view build_id,
-			             std::string_view props,
-			             io::v1::coverage_stats stats);
-			builder& add_nfo(info const& nfo) {
-				return add(nfo.build_id, nfo.props, nfo.stats);
-			}
+			builder& add(git::oid_view build_id, std::string_view props, io::v1::coverage_stats stats);
+			builder& add_nfo(info const& nfo) { return add(nfo.build_id, nfo.props, nfo.stats); }
 			bool remove(std::string_view props);
 			std::vector<std::unique_ptr<build>> release();
-			std::map<std::string, std::unique_ptr<build>> const& debug()
-			    const noexcept {
-				return entries_;
-			}
+			std::map<std::string, std::unique_ptr<build>> const& debug() const noexcept { return entries_; }
 
-			static std::string properties(
-			    std::span<std::string const> const& propset);
+			static std::string properties(std::span<std::string const> const& propset);
 			static std::string normalize(std::string_view props);
 
 		private:
@@ -128,8 +115,7 @@ namespace cov {
 		                             sys_seconds add_time_utc,
 		                             std::string_view props_json,
 		                             io::v1::coverage_stats const& stats) {
-			return create(git::oid{}, file_list, add_time_utc, props_json,
-			              stats);
+			return create(git::oid{}, file_list, add_time_utc, props_json, stats);
 		}
 
 		static ref_ptr<build> create(git::oid_view oid,
@@ -148,21 +134,16 @@ namespace cov {
 			virtual git::oid const& line_coverage() const noexcept = 0;
 			virtual git::oid const& function_coverage() const noexcept = 0;
 			virtual git::oid const& branch_coverage() const noexcept = 0;
-			virtual std::vector<std::byte> get_contents(
-			    repository const&,
-			    std::error_code&) const noexcept = 0;
+			virtual std::vector<std::byte> get_contents(repository const&, std::error_code&) const noexcept = 0;
 		};
 
 		obj_type type() const noexcept override { return obj_files; };
 		bool is_files() const noexcept final { return true; }
-		virtual std::span<std::unique_ptr<entry> const> entries()
-		    const noexcept = 0;
+		virtual std::span<std::unique_ptr<entry> const> entries() const noexcept = 0;
 		virtual entry const* by_path(std::string_view path) const noexcept = 0;
 
-		static ref_ptr<files> create(git::oid_view oid,
-		                             std::vector<std::unique_ptr<entry>>&&);
-		static ref_ptr<files> create(
-		    std::vector<std::unique_ptr<entry>>&& entries) {
+		static ref_ptr<files> create(git::oid_view oid, std::vector<std::unique_ptr<entry>>&&);
+		static ref_ptr<files> create(std::vector<std::unique_ptr<entry>>&& entries) {
 			return create(git::oid{}, std::move(entries));
 		}
 
@@ -184,8 +165,8 @@ namespace cov {
 			             git::oid_view function_coverage,
 			             git::oid_view branch_coverage);
 			builder& add_nfo(info const& nfo) {
-				return add(nfo.path, nfo.stats, nfo.contents, nfo.line_coverage,
-				           nfo.function_coverage, nfo.branch_coverage);
+				return add(nfo.path, nfo.stats, nfo.contents, nfo.line_coverage, nfo.function_coverage,
+				           nfo.branch_coverage);
 			}
 			bool remove(std::string_view path);
 			ref_ptr<files> extract(git::oid_view oid);
@@ -238,8 +219,7 @@ namespace cov {
 
 		struct function_iterator {
 			function_iterator() = delete;
-			function_iterator(std::vector<function> const& functions)
-			    : it_{functions.begin()}, end_{functions.end()} {}
+			function_iterator(std::vector<function> const& functions) : it_{functions.begin()}, end_{functions.end()} {}
 
 			template <typename Callback>
 			void before(std::uint32_t line, Callback&& cb) {
@@ -267,16 +247,12 @@ namespace cov {
 			std::vector<function>::const_iterator end_;
 		};
 
-		obj_type type() const noexcept override {
-			return obj_function_coverage;
-		};
+		obj_type type() const noexcept override { return obj_function_coverage; };
 		bool is_function_coverage() const noexcept final { return true; }
-		virtual std::span<std::unique_ptr<entry> const> entries()
-		    const noexcept = 0;
+		virtual std::span<std::unique_ptr<entry> const> entries() const noexcept = 0;
 		std::vector<function> merge_aliases() const;
 
-		static ref_ptr<function_coverage> create(
-		    std::vector<std::unique_ptr<entry>>&&);
+		static ref_ptr<function_coverage> create(std::vector<std::unique_ptr<entry>>&&);
 
 		class builder {
 		public:
@@ -294,8 +270,7 @@ namespace cov {
 			             io::v1::text_pos const& start,
 			             io::v1::text_pos const& end);
 			builder& add_nfo(info const& nfo) {
-				return add(nfo.name, nfo.demangled_name, nfo.count, nfo.start,
-				           nfo.end);
+				return add(nfo.name, nfo.demangled_name, nfo.count, nfo.start, nfo.end);
 			}
 			ref_ptr<function_coverage> extract();
 			std::vector<std::unique_ptr<entry>> release();

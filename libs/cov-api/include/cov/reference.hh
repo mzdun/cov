@@ -34,12 +34,10 @@ namespace cov {
 		virtual git::oid const* direct_target() const noexcept = 0;
 		virtual ref_ptr<reference> peel_target() noexcept = 0;
 
-		static ref_ptr<reference> direct(reference_name&& name,
-		                                 git::oid_view target);
-		static ref_ptr<reference> symbolic(
-		    reference_name&& name,
-		    std::string const& target,
-		    ref_ptr<references> const& peel_source);
+		static ref_ptr<reference> direct(reference_name&& name, git::oid_view target);
+		static ref_ptr<reference> symbolic(reference_name&& name,
+		                                   std::string const& target,
+		                                   ref_ptr<references> const& peel_source);
 		static ref_ptr<reference> null(reference_name&& name);
 	};
 
@@ -52,9 +50,7 @@ namespace cov {
 		using reference = void;
 		using iterator_category = std::input_iterator_tag;
 
-		iterator_t(ListType* parent = nullptr) : parent_{borrow(parent)} {
-			next();
-		}
+		iterator_t(ListType* parent = nullptr) : parent_{borrow(parent)} { next(); }
 
 		bool operator==(iterator_t const&) const = default;
 		iterator_t& operator++() {
@@ -84,27 +80,22 @@ namespace cov {
 		iter_t begin() { return {this}; }
 		iter_t end() { return {}; }
 
-		static ref_ptr<reference_list> create(
-		    std::filesystem::path const& path,
-		    std::string const& prefix,
-		    ref_ptr<references> const& source);
+		static ref_ptr<reference_list> create(std::filesystem::path const& path,
+		                                      std::string const& prefix,
+		                                      ref_ptr<references> const& source);
 	};
 
 	struct references : object {
-		static ref_ptr<references> make_refs(
-		    std::filesystem::path const& common_dir,
-		    std::filesystem::path const& cov_dir);
-		static ref_ptr<references> make_refs(
-		    std::filesystem::path const& common_dir) {
+		static ref_ptr<references> make_refs(std::filesystem::path const& common_dir,
+		                                     std::filesystem::path const& cov_dir);
+		static ref_ptr<references> make_refs(std::filesystem::path const& common_dir) {
 			return make_refs(common_dir, common_dir);
 		}
 		static reference_name prefix_info(std::string_view name);
 		obj_type type() const noexcept override { return obj_references; };
 		bool is_references() const noexcept final { return true; }
-		virtual ref_ptr<reference> create(std::string_view name,
-		                                  git::oid_view target) = 0;
-		virtual ref_ptr<reference> create(std::string_view name,
-		                                  std::string_view target) = 0;
+		virtual ref_ptr<reference> create(std::string_view name, git::oid_view target) = 0;
+		virtual ref_ptr<reference> create(std::string_view name, std::string_view target) = 0;
 		virtual ref_ptr<reference> create_matching(std::string_view name,
 		                                           git::oid_view target,
 		                                           git::oid_view expected,

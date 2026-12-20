@@ -15,8 +15,7 @@ namespace cov::app::builtin::init {
 		using namespace std::filesystem;
 		using namespace std::literals;
 
-		bool starts_with(path const& canonical_inner,
-		                 path const& canonical_outer) {
+		bool starts_with(path const& canonical_inner, path const& canonical_outer) {
 			using path_view = std::basic_string_view<path::value_type>;
 			auto const outer = path_view{canonical_outer.native()};
 			auto const inner = path_view{canonical_inner.native()};
@@ -29,7 +28,7 @@ namespace cov::app::builtin::init {
 			if (!repo) {
 				[[unlikely]];   // GCOV_EXCL_LINE
 				return common;  // GCOV_EXCL_LINE
-			}                   // GCOV_EXCL_LINE
+			}  // GCOV_EXCL_LINE
 
 			auto const workdir = repo.work_dir();
 			if (workdir) {
@@ -38,7 +37,7 @@ namespace cov::app::builtin::init {
 				if (ec) {
 					[[unlikely]];   // GCOV_EXCL_LINE
 					return common;  // GCOV_EXCL_LINE
-				}                   // GCOV_EXCL_LINE
+				}  // GCOV_EXCL_LINE
 				return result;
 			}
 
@@ -54,8 +53,7 @@ namespace cov::app::builtin::init {
 			int flags;
 		};
 
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		arguments parse();
 
@@ -66,23 +64,16 @@ namespace cov::app::builtin::init {
 		bool force_{};
 	};
 
-	parser::parser(::args::args_view const& arguments,
-	               str::translator_open_info const& langs)
+	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
 	    : base_parser<errlng, initlng>{langs, arguments} {
 		using namespace str;
 
-		parser_.arg(git_dir_, "git-dir")
-		    .meta(tr_(args::lng::DIR_META))
-		    .help(tr_(cov_init::lng::ARG_GITDIR));
-		parser_.set<std::true_type>(force_, "force")
-		    .help(tr_(cov_init::lng::ARG_FORCE))
-		    .opt();
+		parser_.arg(git_dir_, "git-dir").meta(tr_(args::lng::DIR_META)).help(tr_(cov_init::lng::ARG_GITDIR));
+		parser_.set<std::true_type>(force_, "force").help(tr_(cov_init::lng::ARG_FORCE)).opt();
 		parser_.arg(worktree_branch_, "worktree")
 		    .meta(tr_(cov_init::lng::BRANCH_META))
 		    .help(tr_(cov_init::lng::ARG_WORKTREE));
-		parser_.arg(directory_)
-		    .meta(tr_(cov_init::lng::DIR_META))
-		    .help(tr_(cov_init::lng::ARG_DIRECTORY));
+		parser_.arg(directory_).meta(tr_(cov_init::lng::DIR_META)).help(tr_(cov_init::lng::ARG_DIRECTORY));
 	}
 
 	parser::arguments parser::parse() {
@@ -91,8 +82,7 @@ namespace cov::app::builtin::init {
 		parser_.parse();
 
 		arguments result = {
-		    .flags = (force_ ? cov::init_options::reinit : 0) |
-		             (worktree_branch_ ? cov::init_options::worktree : 0),
+		    .flags = (force_ ? cov::init_options::reinit : 0) | (worktree_branch_ ? cov::init_options::worktree : 0),
 		};
 		bool had_both = git_dir_ && directory_;
 
@@ -109,8 +99,7 @@ namespace cov::app::builtin::init {
 				// GCOV_EXCL_START[WIN32]
 				if (ec) {
 					[[unlikely]];
-					error(tr_.format(args::lng::ARGUMENT_MSG, "-C"sv,
-					                 platform::con_to_u8(ec)));
+					error(tr_.format(args::lng::ARGUMENT_MSG, "-C"sv, platform::con_to_u8(ec)));
 				}
 				// GCOV_EXCL_STOP
 				git_dir_ = get_u8path(cwd);
@@ -120,13 +109,11 @@ namespace cov::app::builtin::init {
 		result.git_dir = git::repository::discover(make_u8path(*git_dir_), ec);
 		if (ec) {
 			std::error_code ec2;
-			auto const arg_git_dir =
-			    get_u8path(weakly_canonical(make_u8path(*git_dir_), ec2));
+			auto const arg_git_dir = get_u8path(weakly_canonical(make_u8path(*git_dir_), ec2));
 			// GCOV_EXCL_START
 			if (ec2) {
 				[[unlikely]];
-				error(tr_.format(args::lng::ARGUMENT_MSG, "--git-dir"sv,
-				                 platform::con_to_u8(ec2)));
+				error(tr_.format(args::lng::ARGUMENT_MSG, "--git-dir"sv, platform::con_to_u8(ec2)));
 			}
 			// GCOV_EXCL_STOP
 
@@ -140,8 +127,7 @@ namespace cov::app::builtin::init {
 			// GCOV_EXCL_START
 			if (ec) {
 				[[unlikely]];
-				error(tr_.format(args::lng::ARGUMENT_MSG, "directory"sv,
-				                 platform::con_to_u8(ec)));
+				error(tr_.format(args::lng::ARGUMENT_MSG, "directory"sv, platform::con_to_u8(ec)));
 			}
 			// GCOV_EXCL_STOP
 
@@ -157,23 +143,17 @@ namespace cov::app::builtin::init {
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
-		parser p{{tool, args},
-		         {platform::locale_dir(), ::lngs::system_locales()}};
+		parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		auto const [git_dir, directory, branch, flags] = p.parse();
 
 		std::error_code ec{};
-		auto const repo =
-		    cov::repository::init(platform::sys_root(), directory, git_dir, ec,
-		                          {.flags = flags, .branch_name = branch});
+		auto const repo = cov::repository::init(platform::sys_root(), directory, git_dir, ec,
+		                                        {.flags = flags, .branch_name = branch});
 		if (!ec) {
-			p.tr().print(flags & cov::init_options::reinit
-			                 ? cov_init::lng::REINITIALIZED
-			                 : cov_init::lng::INITIALIZED,
+			p.tr().print(flags & cov::init_options::reinit ? cov_init::lng::REINITIALIZED : cov_init::lng::INITIALIZED,
 			             get_u8path(repo.cov_dir()));
 			fputs("\n ", stdout);
-			p.tr().print(
-			    cov_init::lng::USING_GIT,
-			    get_u8path(weakly_canonical(make_u8path(repo.git_dir()))));
+			p.tr().print(cov_init::lng::USING_GIT, get_u8path(weakly_canonical(make_u8path(repo.git_dir()))));
 			fputc('\n', stdout);
 			return 0;
 		}

@@ -25,36 +25,26 @@ namespace cov::testing {
 		std::string_view expected{};
 		std::string_view expected_matching{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                refs_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, refs_test const& param) { return out << param.name; }
 	};
 
 	class refs : public TestWithParam<refs_test> {};
 
 	TEST_P(refs, create) {
-		auto const& [name, ref_name, __, target, expectation, expected, _] =
-		    GetParam();
+		auto const& [name, ref_name, __, target, expectation, expected, _] = GetParam();
 
 		{
 			std::error_code ec{};
 			path_info::op(
-			    make_setup(path_info{name, path_kind::remove_all},
-			               path_info{name, path_kind::create_directories}),
-			    ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			    make_setup(path_info{name, path_kind::remove_all}, path_info{name, path_kind::create_directories}), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
 		auto refs = cov::references::make_refs(setup::test_dir() / name);
 		ASSERT_TRUE(refs);
 
-		auto result = std::visit(
-		    [refs, ref_name = ref_name](auto const& tgt) {
-			    return refs->create(ref_name, tgt);
-		    },
-		    target);
+		auto result =
+		    std::visit([refs, ref_name = ref_name](auto const& tgt) { return refs->create(ref_name, tgt); }, target);
 
 		if (expected.empty()) {
 			ASSERT_FALSE(result);
@@ -63,25 +53,20 @@ namespace cov::testing {
 
 		ASSERT_TRUE(result);
 
-		auto in =
-		    io::fopen(setup::test_dir() / name / setup::make_u8path(ref_name));
+		auto in = io::fopen(setup::test_dir() / name / setup::make_u8path(ref_name));
 		auto actual = in.read_line();
 
 		ASSERT_EQ(expected, actual);
 	}
 
 	TEST_P(refs, create_matching) {
-		auto const& [name, ref_name, prev_content, target, expectation, _,
-		             expected] = GetParam();
+		auto const& [name, ref_name, prev_content, target, expectation, _, expected] = GetParam();
 
 		{
 			std::error_code ec{};
 			path_info::op(
-			    make_setup(path_info{name, path_kind::remove_all},
-			               path_info{name, path_kind::create_directories}),
-			    ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			    make_setup(path_info{name, path_kind::remove_all}, path_info{name, path_kind::create_directories}), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 			auto path = setup::test_dir() / name / setup::make_u8path(ref_name);
 			std::filesystem::create_directories(path.parent_path());
 			auto out = io::fopen(path, "wb");
@@ -93,13 +78,11 @@ namespace cov::testing {
 
 		bool modified = false;
 		auto result = std::visit(
-		    [refs, ref_name = ref_name, &modified](auto const& tgt,
-		                                           auto const& match) {
+		    [refs, ref_name = ref_name, &modified](auto const& tgt, auto const& match) {
 			    if constexpr (!std::is_same_v<decltype(tgt), decltype(match)>) {
 				    return ref_ptr<cov::reference>{};
 			    } else {
-				    return refs->create_matching(ref_name, tgt, match,
-				                                 modified);
+				    return refs->create_matching(ref_name, tgt, match, modified);
 			    }
 		    },
 		    target, expectation);
@@ -111,22 +94,20 @@ namespace cov::testing {
 
 		ASSERT_TRUE(result);
 
-		auto in =
-		    io::fopen(setup::test_dir() / name / setup::make_u8path(ref_name));
+		auto in = io::fopen(setup::test_dir() / name / setup::make_u8path(ref_name));
 		auto actual = in.read_line();
 
 		ASSERT_EQ(expected, actual);
 	}
 
-	static constexpr auto ID_1 = git::oid{git_oid{
-	    "\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12\x34"
-	    "\x56\x78"}};
-	static constexpr auto ID_2 = git::oid{git_oid{
-	    "\x22\x11\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12"
-	    "\x34"
-	    "\x56\x78"}};
-	static constexpr auto ID_text =
-	    "112233445566778899aabbccddeeff1234567800\n"sv;
+	static constexpr auto ID_1 =
+	    git::oid{git_oid{"\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12\x34"
+	                     "\x56\x78"}};
+	static constexpr auto ID_2 =
+	    git::oid{git_oid{"\x22\x11\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12"
+	                     "\x34"
+	                     "\x56\x78"}};
+	static constexpr auto ID_text = "112233445566778899aabbccddeeff1234567800\n"sv;
 	static constexpr auto ID_exp = "112233445566778899aabbccddeeff1234567800"sv;
 
 	static constexpr refs_test const tests[] = {

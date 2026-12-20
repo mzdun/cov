@@ -31,8 +31,7 @@ namespace cov::app::platform {
 		}
 
 		bool executable(std::filesystem::path const& program) {
-			return !std::filesystem::is_directory(program) &&
-			       !access(program.c_str(), X_OK);
+			return !std::filesystem::is_directory(program) && !access(program.c_str(), X_OK);
 		}
 
 		std::filesystem::path where(std::filesystem::path const& bin,
@@ -51,8 +50,7 @@ namespace cov::app::platform {
 			return {};
 		}
 
-		[[noreturn]] void spawn(std::filesystem::path const& program_path,
-		                        args::arglist args) {
+		[[noreturn]] void spawn(std::filesystem::path const& program_path, args::arglist args) {
 			auto const fd_max = static_cast<int>(sysconf(_SC_OPEN_MAX));
 			for (int fd = 3; fd < fd_max; fd++)
 				close(fd);
@@ -112,9 +110,7 @@ namespace cov::app::platform {
 				return true;
 			}
 			// GCOV_EXCL_STOP
-			~sigpipe_handler() {
-				pthread_sigmask(SIG_SETMASK, &sig_restore, NULL);
-			}
+			~sigpipe_handler() { pthread_sigmask(SIG_SETMASK, &sig_restore, NULL); }
 		};
 
 		struct pipe_type {
@@ -187,8 +183,7 @@ namespace cov::app::platform {
 					    std::byte buffer[BUFSIZE];
 
 					    while (true) {
-						    auto const actual =
-						        ::read(fd, buffer, std::size(buffer));
+						    auto const actual = ::read(fd, buffer, std::size(buffer));
 						    if (actual <= 0) break;
 						    bytes.insert(bytes.end(), buffer, buffer + actual);
 					    }
@@ -218,15 +213,13 @@ namespace cov::app::platform {
 				return true;
 			}
 
-			void io(std::vector<std::byte> const* input_data,
-			        captured_output* output_data) {
+			void io(std::vector<std::byte> const* input_data, captured_output* output_data) {
 				input.close_read();
 				output.close_write();
 				error.close_write();
 
 				std::vector<std::thread> threads{};
-				threads.reserve((input_data ? 1u : 0u) +
-				                (output_data ? 2u : 0u));
+				threads.reserve((input_data ? 1u : 0u) + (output_data ? 2u : 0u));
 				if (input_data) {
 					threads.push_back(input.async_write(*input_data));
 				}
@@ -262,8 +255,7 @@ namespace cov::app::platform {
 				return result;
 			}
 
-			setenv("COV_EXE_PATH",
-			       get_u8path(app::platform::exec_path()).c_str(), 1);
+			setenv("COV_EXE_PATH", get_u8path(app::platform::exec_path()).c_str(), 1);
 
 			pipes_type pipes{};
 			if (!pipes.open(input != nullptr, capture)) {
@@ -305,19 +297,15 @@ namespace cov::app::platform {
 			}
 			// GCOV_EXCL_START[POSIX]
 			[[unlikely]];
-			result.return_code =
-			    (WIFSIGNALED(status)) ? WIFSIGNALED(status) : 128;
+			result.return_code = (WIFSIGNALED(status)) ? WIFSIGNALED(status) : 128;
 			return result;
 			// GCOV_EXCL_STOP
 		}
 	}  // namespace
 
-	int run_tool(std::filesystem::path const& tooldir,
-	             std::string_view tool,
-	             args::arglist args) {
-		return execute(tooldir, "COV_PATH",
-		               "cov-" + std::string(tool.data(), tool.size()), args,
-		               nullptr, nullptr, false)
+	int run_tool(std::filesystem::path const& tooldir, std::string_view tool, args::arglist args) {
+		return execute(tooldir, "COV_PATH", "cov-" + std::string(tool.data(), tool.size()), args, nullptr, nullptr,
+		               false)
 		    .return_code;
 	}
 
@@ -326,8 +314,7 @@ namespace cov::app::platform {
 	                           std::string_view filter,
 	                           args::arglist args,
 	                           std::vector<std::byte> const& input) {
-		return execute(filter_dir, "COV_FILTER_PATH",
-		               std::string(filter.data(), filter.size()), args, &input,
-		               &cwd, true);
+		return execute(filter_dir, "COV_FILTER_PATH", std::string(filter.data(), filter.size()), args, &input, &cwd,
+		               true);
 	}
 }  // namespace cov::app::platform

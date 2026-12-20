@@ -20,8 +20,7 @@ namespace cov::testing {
 		std::optional<std::string_view> prefix{std::nullopt};
 		std::vector<std::string> expected{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                references_iterator_test const& param) {
+		friend std::ostream& operator<<(std::ostream& out, references_iterator_test const& param) {
 			return out << param.name;
 		}
 	};
@@ -34,19 +33,16 @@ namespace cov::testing {
 		{
 			std::error_code ec{};
 			path_info::op(steps, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
-		auto refs =
-		    cov::references::make_refs(setup::test_dir() / steps.front().name);
+		auto refs = cov::references::make_refs(setup::test_dir() / steps.front().name);
 		ASSERT_TRUE(refs);
 
 		auto iter = prefix ? refs->iterator(*prefix) : refs->iterator();
 		ASSERT_TRUE(iter);
 		ASSERT_EQ(obj_reference_list, iter->type());
-		ASSERT_TRUE(
-		    is_a<cov::reference_list>(static_cast<object*>(iter.get())));
+		ASSERT_TRUE(is_a<cov::reference_list>(static_cast<object*>(iter.get())));
 		ASSERT_FALSE(is_a<cov::references>(static_cast<object*>(iter.get())));
 
 		std::vector<std::string> actual{};
@@ -63,15 +59,12 @@ namespace cov::testing {
 
 	static constexpr auto ref_ = "ref: refs/A\n"sv;
 
-#define common_setup(test_name)                                             \
-	make_setup(remove_all(test_name##sv), touch(test_name "/HEAD"sv, ref_), \
-	           touch(test_name "/refs/heads/main"sv, ref_),                 \
-	           touch(test_name "/refs/heads/develop"sv, ref_),              \
-	           touch(test_name "/refs/heads/feat/task-1"sv, ref_),          \
-	           touch(test_name "/refs/tags/v1"sv, ref_),                    \
-	           touch(test_name "/refs/tags/v2"sv, ref_),                    \
-	           touch(test_name "/refs/remotes/origin/HEAD"sv, ref_),        \
-	           touch(test_name "/refs/remotes/origin/main"sv, ref_),        \
+#define common_setup(test_name)                                                                                \
+	make_setup(remove_all(test_name##sv), touch(test_name "/HEAD"sv, ref_),                                    \
+	           touch(test_name "/refs/heads/main"sv, ref_), touch(test_name "/refs/heads/develop"sv, ref_),    \
+	           touch(test_name "/refs/heads/feat/task-1"sv, ref_), touch(test_name "/refs/tags/v1"sv, ref_),   \
+	           touch(test_name "/refs/tags/v2"sv, ref_), touch(test_name "/refs/remotes/origin/HEAD"sv, ref_), \
+	           touch(test_name "/refs/remotes/origin/main"sv, ref_),                                           \
 	           touch(test_name "/refs/remotes/origin/packages"sv, ref_))
 
 	static references_iterator_test const tests[] = {

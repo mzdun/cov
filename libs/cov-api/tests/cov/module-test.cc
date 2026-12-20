@@ -25,9 +25,7 @@ namespace git {
 	GIT_PTR_FREE(git_signature);
 
 	using signature = ptr<git_signature>;
-	signature signature_now(char const* name,
-	                        char const* email,
-	                        std::error_code& ec) {
+	signature signature_now(char const* name, char const* email, std::error_code& ec) {
 		return create_handle<signature>(ec, git_signature_now, name, email);
 	}
 }  // namespace git
@@ -108,114 +106,113 @@ namespace cov::testing {
 	    {"cov :: API"s, {"libs/cov"s}},
 	};
 
-	static std::vector<std::string_view> const all_files{
-	    "apps/builtins/builtin_init.cc"sv,
-	    "apps/builtins/builtin_config.cc"sv,
-	    "apps/builtins/builtin_module.cc"sv,
-	    "apps/cov/cov.cc"sv,
-	    "libs/app/include/cov/app/args.hh"sv,
-	    "libs/app/include/cov/app/tr.hh"sv,
-	    "libs/app/src/main.cc"sv,
-	    "libs/app/src/args.cc"sv,
-	    "libs/app/src/win32.cc"sv,
-	    "libs/app/src/tr.cc"sv,
-	    "libs/app/src/strings/cov.cc"sv,
-	    "libs/app/src/strings/args.cc"sv,
-	    "libs/app/src/strings/cov_init.cc"sv,
-	    "libs/app/src/strings/cov_config.cc"sv,
-	    "libs/app/src/strings/errors.cc"sv,
-	    "libs/app/src/strings/cov_module.cc"sv,
-	    "libs/cov-rt/include/cov/app/tools.hh"sv,
-	    "libs/cov-rt/include/cov/app/config.hh"sv,
-	    "libs/cov-rt/src/root_command.cc"sv,
-	    "libs/cov-rt/src/config.cc"sv,
-	    "libs/cov-rt/src/tools.cc"sv,
-	    "libs/cov-rt/src/split_command.cc"sv,
-	    "libs/cov/include/cov/branch.hh"sv,
-	    "libs/cov-rt/src/win32.cc"sv,
-	    "libs/cov/include/cov/db.hh"sv,
-	    "libs/cov/include/cov/counted.hh"sv,
-	    "libs/cov/include/cov/format.hh"sv,
-	    "libs/cov/include/cov/discover.hh"sv,
-	    "libs/cov/include/cov/object.hh"sv,
-	    "libs/cov/include/cov/init.hh"sv,
-	    "libs/cov/include/cov/reference.hh"sv,
-	    "libs/cov/include/cov/random.hh"sv,
-	    "libs/cov/include/cov/report.hh"sv,
-	    "libs/cov/include/cov/repository.hh"sv,
-	    "libs/cov/include/cov/streams.hh"sv,
-	    "libs/cov/include/cov/tag.hh"sv,
-	    "libs/cov/include/cov/zstream.hh"sv,
-	    "libs/cov/include/cov/hash/hash.hh"sv,
-	    "libs/cov/include/cov/hash/md5.hh"sv,
-	    "libs/cov/include/cov/hash/sha1.hh"sv,
-	    "libs/cov/include/cov/io/db_object.hh"sv,
-	    "libs/cov/include/cov/io/file.hh"sv,
-	    "libs/cov/include/cov/io/read_stream.hh"sv,
-	    "libs/cov/include/cov/io/safe_stream.hh"sv,
-	    "libs/cov/include/cov/io/strings.hh"sv,
-	    "libs/cov/include/cov/io/types.hh"sv,
-	    "libs/cov/src/branch-tag.hh"sv,
-	    "libs/cov/src/branch.cc"sv,
-	    "libs/cov/src/counted.cc"sv,
-	    "libs/cov/src/db.cc"sv,
-	    "libs/cov/src/discover.cc"sv,
-	    "libs/cov/src/format.cc"sv,
-	    "libs/cov/src/init.cc"sv,
-	    "libs/cov/src/path-utils.hh"sv,
-	    "libs/cov/src/repository.cc"sv,
-	    "libs/cov/src/streams.cc"sv,
-	    "libs/cov/src/tag.cc"sv,
-	    "libs/cov/src/zstream.cc"sv,
-	    "libs/cov/src/hash/md5.cc"sv,
-	    "libs/cov/src/hash/sha1.cc"sv,
-	    "libs/cov/src/io/db_object-error.cc"sv,
-	    "libs/cov/src/io/db_object.cc"sv,
-	    "libs/cov/src/io/file.cc"sv,
-	    "libs/cov/src/io/line_coverage.cc"sv,
-	    "libs/cov/src/io/read_stream.cc"sv,
-	    "libs/cov/src/io/report.cc"sv,
-	    "libs/cov/src/io/files.cc"sv,
-	    "libs/cov/src/io/safe_stream.cc"sv,
-	    "libs/cov/src/io/strings.cc"sv,
-	    "libs/cov/src/ref/reference.cc"sv,
-	    "libs/cov/src/ref/reference_list.cc"sv,
-	    "libs/cov/src/ref/references.cc"sv,
-	    "libs/git2-c++/include/git2/blob.hh"sv,
-	    "libs/git2-c++/include/git2/bytes.hh"sv,
-	    "libs/git2-c++/include/git2/commit.hh"sv,
-	    "libs/git2-c++/include/git2/config.hh"sv,
-	    "libs/git2-c++/include/git2/diff.hh"sv,
-	    "libs/git2-c++/include/git2/error.hh"sv,
-	    "libs/git2-c++/include/git2/global.hh"sv,
-	    "libs/git2-c++/include/git2/object.hh"sv,
-	    "libs/git2-c++/include/git2/odb.hh"sv,
-	    "libs/git2-c++/include/git2/ptr.hh"sv,
-	    "libs/git2-c++/include/git2/repository.hh"sv,
-	    "libs/git2-c++/include/git2/tree.hh"sv,
-	    "libs/git2-c++/src/blob.cc"sv,
-	    "libs/git2-c++/src/commit.cc"sv,
-	    "libs/git2-c++/src/config.cc"sv,
-	    "libs/git2-c++/src/error.cc"sv,
-	    "libs/git2-c++/src/odb.cc"sv,
-	    "libs/git2-c++/src/repository.cc"sv,
-	    "libs/git2-c++/src/tree.cc"sv,
-	    "libs/hilite/hilite-cxx/src/cxx.cc"sv,
-	    "libs/hilite/hilite/include/cell/ascii.hh"sv,
-	    "libs/hilite/hilite/include/cell/character.hh"sv,
-	    "libs/hilite/hilite/include/cell/context.hh"sv,
-	    "libs/hilite/hilite/include/cell/operators.hh"sv,
-	    "libs/hilite/hilite/include/cell/parser.hh"sv,
-	    "libs/hilite/hilite/include/cell/repeat_operators.hh"sv,
-	    "libs/hilite/hilite/include/cell/special.hh"sv,
-	    "libs/hilite/hilite/include/cell/string.hh"sv,
-	    "libs/hilite/hilite/include/cell/tokens.hh"sv,
-	    "libs/hilite/hilite/include/hilite/hilite.hh"sv,
-	    "libs/hilite/hilite/include/hilite/hilite_impl.hh"sv,
-	    "libs/hilite/hilite/src/hilite.cc"sv,
-	    "libs/hilite/hilite/src/none.cc"sv,
-	    "libs/hilite/lighter/src/lighter.cc"sv,
-	    "libs/hilite/lighter/src/hilite/lighter.hh"sv};
+	static std::vector<std::string_view> const all_files{"apps/builtins/builtin_init.cc"sv,
+	                                                     "apps/builtins/builtin_config.cc"sv,
+	                                                     "apps/builtins/builtin_module.cc"sv,
+	                                                     "apps/cov/cov.cc"sv,
+	                                                     "libs/app/include/cov/app/args.hh"sv,
+	                                                     "libs/app/include/cov/app/tr.hh"sv,
+	                                                     "libs/app/src/main.cc"sv,
+	                                                     "libs/app/src/args.cc"sv,
+	                                                     "libs/app/src/win32.cc"sv,
+	                                                     "libs/app/src/tr.cc"sv,
+	                                                     "libs/app/src/strings/cov.cc"sv,
+	                                                     "libs/app/src/strings/args.cc"sv,
+	                                                     "libs/app/src/strings/cov_init.cc"sv,
+	                                                     "libs/app/src/strings/cov_config.cc"sv,
+	                                                     "libs/app/src/strings/errors.cc"sv,
+	                                                     "libs/app/src/strings/cov_module.cc"sv,
+	                                                     "libs/cov-rt/include/cov/app/tools.hh"sv,
+	                                                     "libs/cov-rt/include/cov/app/config.hh"sv,
+	                                                     "libs/cov-rt/src/root_command.cc"sv,
+	                                                     "libs/cov-rt/src/config.cc"sv,
+	                                                     "libs/cov-rt/src/tools.cc"sv,
+	                                                     "libs/cov-rt/src/split_command.cc"sv,
+	                                                     "libs/cov/include/cov/branch.hh"sv,
+	                                                     "libs/cov-rt/src/win32.cc"sv,
+	                                                     "libs/cov/include/cov/db.hh"sv,
+	                                                     "libs/cov/include/cov/counted.hh"sv,
+	                                                     "libs/cov/include/cov/format.hh"sv,
+	                                                     "libs/cov/include/cov/discover.hh"sv,
+	                                                     "libs/cov/include/cov/object.hh"sv,
+	                                                     "libs/cov/include/cov/init.hh"sv,
+	                                                     "libs/cov/include/cov/reference.hh"sv,
+	                                                     "libs/cov/include/cov/random.hh"sv,
+	                                                     "libs/cov/include/cov/report.hh"sv,
+	                                                     "libs/cov/include/cov/repository.hh"sv,
+	                                                     "libs/cov/include/cov/streams.hh"sv,
+	                                                     "libs/cov/include/cov/tag.hh"sv,
+	                                                     "libs/cov/include/cov/zstream.hh"sv,
+	                                                     "libs/cov/include/cov/hash/hash.hh"sv,
+	                                                     "libs/cov/include/cov/hash/md5.hh"sv,
+	                                                     "libs/cov/include/cov/hash/sha1.hh"sv,
+	                                                     "libs/cov/include/cov/io/db_object.hh"sv,
+	                                                     "libs/cov/include/cov/io/file.hh"sv,
+	                                                     "libs/cov/include/cov/io/read_stream.hh"sv,
+	                                                     "libs/cov/include/cov/io/safe_stream.hh"sv,
+	                                                     "libs/cov/include/cov/io/strings.hh"sv,
+	                                                     "libs/cov/include/cov/io/types.hh"sv,
+	                                                     "libs/cov/src/branch-tag.hh"sv,
+	                                                     "libs/cov/src/branch.cc"sv,
+	                                                     "libs/cov/src/counted.cc"sv,
+	                                                     "libs/cov/src/db.cc"sv,
+	                                                     "libs/cov/src/discover.cc"sv,
+	                                                     "libs/cov/src/format.cc"sv,
+	                                                     "libs/cov/src/init.cc"sv,
+	                                                     "libs/cov/src/path-utils.hh"sv,
+	                                                     "libs/cov/src/repository.cc"sv,
+	                                                     "libs/cov/src/streams.cc"sv,
+	                                                     "libs/cov/src/tag.cc"sv,
+	                                                     "libs/cov/src/zstream.cc"sv,
+	                                                     "libs/cov/src/hash/md5.cc"sv,
+	                                                     "libs/cov/src/hash/sha1.cc"sv,
+	                                                     "libs/cov/src/io/db_object-error.cc"sv,
+	                                                     "libs/cov/src/io/db_object.cc"sv,
+	                                                     "libs/cov/src/io/file.cc"sv,
+	                                                     "libs/cov/src/io/line_coverage.cc"sv,
+	                                                     "libs/cov/src/io/read_stream.cc"sv,
+	                                                     "libs/cov/src/io/report.cc"sv,
+	                                                     "libs/cov/src/io/files.cc"sv,
+	                                                     "libs/cov/src/io/safe_stream.cc"sv,
+	                                                     "libs/cov/src/io/strings.cc"sv,
+	                                                     "libs/cov/src/ref/reference.cc"sv,
+	                                                     "libs/cov/src/ref/reference_list.cc"sv,
+	                                                     "libs/cov/src/ref/references.cc"sv,
+	                                                     "libs/git2-c++/include/git2/blob.hh"sv,
+	                                                     "libs/git2-c++/include/git2/bytes.hh"sv,
+	                                                     "libs/git2-c++/include/git2/commit.hh"sv,
+	                                                     "libs/git2-c++/include/git2/config.hh"sv,
+	                                                     "libs/git2-c++/include/git2/diff.hh"sv,
+	                                                     "libs/git2-c++/include/git2/error.hh"sv,
+	                                                     "libs/git2-c++/include/git2/global.hh"sv,
+	                                                     "libs/git2-c++/include/git2/object.hh"sv,
+	                                                     "libs/git2-c++/include/git2/odb.hh"sv,
+	                                                     "libs/git2-c++/include/git2/ptr.hh"sv,
+	                                                     "libs/git2-c++/include/git2/repository.hh"sv,
+	                                                     "libs/git2-c++/include/git2/tree.hh"sv,
+	                                                     "libs/git2-c++/src/blob.cc"sv,
+	                                                     "libs/git2-c++/src/commit.cc"sv,
+	                                                     "libs/git2-c++/src/config.cc"sv,
+	                                                     "libs/git2-c++/src/error.cc"sv,
+	                                                     "libs/git2-c++/src/odb.cc"sv,
+	                                                     "libs/git2-c++/src/repository.cc"sv,
+	                                                     "libs/git2-c++/src/tree.cc"sv,
+	                                                     "libs/hilite/hilite-cxx/src/cxx.cc"sv,
+	                                                     "libs/hilite/hilite/include/cell/ascii.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/character.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/context.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/operators.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/parser.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/repeat_operators.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/special.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/string.hh"sv,
+	                                                     "libs/hilite/hilite/include/cell/tokens.hh"sv,
+	                                                     "libs/hilite/hilite/include/hilite/hilite.hh"sv,
+	                                                     "libs/hilite/hilite/include/hilite/hilite_impl.hh"sv,
+	                                                     "libs/hilite/hilite/src/hilite.cc"sv,
+	                                                     "libs/hilite/hilite/src/none.cc"sv,
+	                                                     "libs/hilite/lighter/src/lighter.cc"sv,
+	                                                     "libs/hilite/lighter/src/hilite/lighter.hh"sv};
 
 	std::error_code commit_dot_modules(git::oid& commit_id,
 	                                   git::oid const* parent_id,
@@ -225,8 +222,7 @@ namespace cov::testing {
 		std::error_code ec;
 
 		git_oid modules_id{};
-		ec = git::as_error(git_blob_create_from_buffer(
-		    &modules_id, repo.get(), file_text.data(), file_text.size()));
+		ec = git::as_error(git_blob_create_from_buffer(&modules_id, repo.get(), file_text.data(), file_text.size()));
 		if (ec) return ec;
 
 		auto builder = git::treebuilder::create(ec, repo);
@@ -242,8 +238,7 @@ namespace cov::testing {
 		auto tree = repo.lookup<git::tree>(tree_id, ec);
 		if (ec) return ec;
 
-		auto johny_appleseed =
-		    git::signature_now("Johnny Appleseed", "johnny@appleseed.com", ec);
+		auto johny_appleseed = git::signature_now("Johnny Appleseed", "johnny@appleseed.com", ec);
 
 		git::commit prev_commit{};
 		if (parent_id) {
@@ -252,10 +247,9 @@ namespace cov::testing {
 		}
 		git_commit const* parents[] = {prev_commit.raw()};
 
-		return git::as_error(git_commit_create(
-		    &commit_id.id, repo.get(), "HEAD", johny_appleseed.raw(),
-		    johny_appleseed.raw(), "UTF-8", message, tree.raw(),
-		    prev_commit ? 1 : 0, parents));
+		return git::as_error(git_commit_create(&commit_id.id, repo.get(), "HEAD", johny_appleseed.raw(),
+		                                       johny_appleseed.raw(), "UTF-8", message, tree.raw(), prev_commit ? 1 : 0,
+		                                       parents));
 	}
 
 	struct simple_view {
@@ -315,8 +309,7 @@ namespace cov::testing {
 		std::string_view prefix{};
 		std::vector<simple_view> expected{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                filter_test const& test) {
+		friend std::ostream& operator<<(std::ostream& out, filter_test const& test) {
 			testing::print_view(out << "(prefix: ", test.prefix) << ", view: (";
 			bool first = true;
 			for (auto const& view : test.expected) {
@@ -333,8 +326,7 @@ namespace cov::testing {
 	struct print_to {
 		std::vector<cov::testing::simple_view> const& ref;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                print_to const& print) {
+		friend std::ostream& operator<<(std::ostream& out, print_to const& print) {
 			::testing::internal::PrintTo(print.ref, &out);
 			return out;
 		}
@@ -377,19 +369,14 @@ namespace cov::testing {
 		std::vector<simple_view> map(std::vector<module_view> const& view) {
 			std::vector<simple_view> result{};
 			result.reserve(view.size());
-			std::transform(view.begin(), view.end(), std::back_inserter(result),
-			               [](module_view const& view) {
-				               simple_view group{.name = view.name};
-				               group.items.reserve(view.items.size());
-				               std::transform(
-				                   view.items.begin(), view.items.end(),
-				                   std::back_inserter(group.items),
-				                   [](cov::files::entry const* entry) {
-					                   return entry ? entry->path()
-					                                : std::string_view{};
-				                   });
-				               return group;
-			               });
+			std::transform(view.begin(), view.end(), std::back_inserter(result), [](module_view const& view) {
+				simple_view group{.name = view.name};
+				group.items.reserve(view.items.size());
+				std::transform(
+				    view.items.begin(), view.items.end(), std::back_inserter(group.items),
+				    [](cov::files::entry const* entry) { return entry ? entry->path() : std::string_view{}; });
+				return group;
+			});
 			return result;
 		}
 	};
@@ -403,9 +390,7 @@ namespace cov::testing {
 
 		auto copy{all_files};
 		if (!prefix.empty()) {
-			std::erase_if(copy, [prefix = prefix](auto path) {
-				return !path.starts_with(prefix);
-			});
+			std::erase_if(copy, [prefix = prefix](auto path) { return !path.starts_with(prefix); });
 		}
 
 		ref_ptr<files> file_list;
@@ -414,8 +399,7 @@ namespace cov::testing {
 		if (::testing::Test::HasFatalFailure()) return;
 
 		auto const actual = map(mods->filter(*file_list));
-		ASSERT_EQ(expected, actual)
-		    << "    prefix: " << prefix << "\n    files: " << print_to{actual};
+		ASSERT_EQ(expected, actual) << "    prefix: " << prefix << "\n    files: " << print_to{actual};
 	}
 
 	TEST_P(module_decl, filter_pointer) {
@@ -430,19 +414,15 @@ namespace cov::testing {
 
 		std::vector<cov::files::entry const*> copy{};
 		copy.reserve(file_list->entries().size());
-		std::transform(file_list->entries().begin(), file_list->entries().end(),
-		               std::back_inserter(copy),
+		std::transform(file_list->entries().begin(), file_list->entries().end(), std::back_inserter(copy),
 		               [](auto const& ptr) { return ptr.get(); });
 
 		if (!prefix.empty()) {
-			std::erase_if(copy, [prefix = prefix](auto ptr) {
-				return !ptr->path().starts_with(prefix);
-			});
+			std::erase_if(copy, [prefix = prefix](auto ptr) { return !ptr->path().starts_with(prefix); });
 		}
 
 		auto const actual = map(mods->filter(copy));
-		ASSERT_EQ(expected, actual)
-		    << "    prefix: " << prefix << "\n    files: " << list_ptr{copy};
+		ASSERT_EQ(expected, actual) << "    prefix: " << prefix << "\n    files: " << list_ptr{copy};
 	}
 
 	TEST(module_decl, from_cfg) {
@@ -471,13 +451,11 @@ namespace cov::testing {
 		remove_all(setup::test_dir() / "modules.git"sv);
 
 		std::error_code ec{};
-		auto repo = git::repository::init(setup::test_dir() / "modules.git"sv,
-		                                  true, ec);
+		auto repo = git::repository::init(setup::test_dir() / "modules.git"sv, true, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid commit_id{};
-		ec = commit_dot_modules(commit_id, nullptr, repo, this_project,
-		                        "Add the cov modules");
+		ec = commit_dot_modules(commit_id, nullptr, repo, this_project, "Add the cov modules");
 
 		auto const mods = cov::modules::from_commit(commit_id, repo, ec);
 		ASSERT_FALSE(ec) << message{ec};
@@ -492,30 +470,25 @@ namespace cov::testing {
 		remove_all(setup::test_dir() / "modules-at-HEAD"sv);
 
 		std::error_code ec{};
-		auto repo = git::repository::init(
-		    setup::test_dir() / "modules-at-HEAD"sv, false, ec);
+		auto repo = git::repository::init(setup::test_dir() / "modules-at-HEAD"sv, false, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
-		auto cov_repo = cov::repository::init(
-		    setup::test_dir() / "sysroot"sv,
-		    setup::test_dir() / "modules-at-HEAD/.git/.covdata"sv,
-		    setup::test_dir() / "modules-at-HEAD/.git"sv, ec);
+		auto cov_repo = cov::repository::init(setup::test_dir() / "sysroot"sv,
+		                                      setup::test_dir() / "modules-at-HEAD/.git/.covdata"sv,
+		                                      setup::test_dir() / "modules-at-HEAD/.git"sv, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid commit_id{};
-		ec = commit_dot_modules(commit_id, nullptr, repo, this_project,
-		                        "Add the cov modules");
+		ec = commit_dot_modules(commit_id, nullptr, repo, this_project, "Add the cov modules");
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid report_id{};
 		{
-			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id,
-			                                  {}, {}, {}, {}, {}, {}, {}, {});
+			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id, {}, {}, {}, {}, {}, {}, {}, {});
 			ASSERT_TRUE(cov_repo.write(report_id, report));
 		}
 
-		std::ofstream{setup::test_dir() / "modules-at-HEAD/.covmodules"sv}
-		    << modified_project;
+		std::ofstream{setup::test_dir() / "modules-at-HEAD/.covmodules"sv} << modified_project;
 
 		auto const mods = cov::modules::from_report(report_id, cov_repo, ec);
 		ASSERT_FALSE(ec) << message{ec};
@@ -530,25 +503,21 @@ namespace cov::testing {
 		remove_all(setup::test_dir() / "modules-at-HEAD"sv);
 
 		std::error_code ec{};
-		auto repo = git::repository::init(
-		    setup::test_dir() / "modules-at-HEAD"sv, false, ec);
+		auto repo = git::repository::init(setup::test_dir() / "modules-at-HEAD"sv, false, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
-		auto cov_repo = cov::repository::init(
-		    setup::test_dir() / "sysroot"sv,
-		    setup::test_dir() / "modules-at-HEAD/.git/.covdata"sv,
-		    setup::test_dir() / "modules-at-HEAD/.git"sv, ec);
+		auto cov_repo = cov::repository::init(setup::test_dir() / "sysroot"sv,
+		                                      setup::test_dir() / "modules-at-HEAD/.git/.covdata"sv,
+		                                      setup::test_dir() / "modules-at-HEAD/.git"sv, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid commit_id{};
-		ec = commit_dot_modules(commit_id, nullptr, repo, this_project,
-		                        "Add the cov modules");
+		ec = commit_dot_modules(commit_id, nullptr, repo, this_project, "Add the cov modules");
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid report_id{};
 		{
-			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id,
-			                                  {}, {}, {}, {}, {}, {}, {}, {});
+			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id, {}, {}, {}, {}, {}, {}, {}, {});
 			ASSERT_TRUE(cov_repo.write(report_id, report));
 		}
 
@@ -564,33 +533,27 @@ namespace cov::testing {
 		remove_all(setup::test_dir() / "modules-in-commit"sv);
 
 		std::error_code ec{};
-		auto repo = git::repository::init(
-		    setup::test_dir() / "modules-in-commit"sv, false, ec);
+		auto repo = git::repository::init(setup::test_dir() / "modules-in-commit"sv, false, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
-		auto cov_repo = cov::repository::init(
-		    setup::test_dir() / "sysroot"sv,
-		    setup::test_dir() / "modules-in-commit/.git/.covdata"sv,
-		    setup::test_dir() / "modules-in-commit/.git"sv, ec);
+		auto cov_repo = cov::repository::init(setup::test_dir() / "sysroot"sv,
+		                                      setup::test_dir() / "modules-in-commit/.git/.covdata"sv,
+		                                      setup::test_dir() / "modules-in-commit/.git"sv, ec);
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid commit_id{};
-		ec = commit_dot_modules(commit_id, nullptr, repo, this_project,
-		                        "Add the cov modules");
+		ec = commit_dot_modules(commit_id, nullptr, repo, this_project, "Add the cov modules");
 		ASSERT_FALSE(ec) << message{ec};
 
 		git::oid report_id{};
 		{
-			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id,
-			                                  {}, {}, {}, {}, {}, {}, {}, {});
+			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id, {}, {}, {}, {}, {}, {}, {}, {});
 			ASSERT_TRUE(cov_repo.write(report_id, report));
 		}
 
-		std::ofstream{setup::test_dir() / "modules-in-commit/.covmodules"sv}
-		    << modified_project;
+		std::ofstream{setup::test_dir() / "modules-in-commit/.covmodules"sv} << modified_project;
 		git::oid current;
-		ec = commit_dot_modules(current, &commit_id, repo, modified_project,
-		                        "Update .covmodules filters");
+		ec = commit_dot_modules(current, &commit_id, repo, modified_project, "Update .covmodules filters");
 		ASSERT_FALSE(ec) << message{ec};
 
 		auto const mods = cov::modules::from_report(report_id, cov_repo, ec);
@@ -613,9 +576,7 @@ namespace cov::testing {
 		ASSERT_FALSE(ec) << message{ec};
 		ASSERT_TRUE(mods);
 
-		auto const str = [](auto view) {
-			return std::string{view.data(), view.size()};
-		};
+		auto const str = [](auto view) { return std::string{view.data(), view.size()}; };
 
 		for (auto const& op : ops) {
 			mod_errc actual{};
@@ -666,9 +627,7 @@ namespace cov::testing {
 		ASSERT_FALSE(ec) << message{ec};
 		ASSERT_TRUE(mods);
 
-		auto const str = [](auto view) {
-			return std::string{view.data(), view.size()};
-		};
+		auto const str = [](auto view) { return std::string{view.data(), view.size()}; };
 
 		for (auto const& op : ops) {
 			mod_errc actual{};
@@ -693,8 +652,7 @@ namespace cov::testing {
 		remove(path);
 		{
 			std::ofstream out{path};
-			out.write(this_project.data(),
-			          static_cast<std::streamsize>(this_project.size()));
+			out.write(this_project.data(), static_cast<std::streamsize>(this_project.size()));
 		}
 		cfg = git::config::create();
 		ec = cfg.add_file_ondisk(path, GIT_CONFIG_LEVEL_APP);
@@ -735,8 +693,7 @@ namespace cov::testing {
 		remove(path);
 		{
 			std::ofstream out{path};
-			out.write(config_text.data(),
-			          static_cast<std::streamsize>(config_text.size()));
+			out.write(config_text.data(), static_cast<std::streamsize>(config_text.size()));
 		}
 		auto cfg = git::config::create();
 		auto ec = cfg.add_file_ondisk(path, GIT_CONFIG_LEVEL_APP);
@@ -1021,8 +978,7 @@ namespace cov::testing {
 	            {modify_op::remove_all, "hilite \xc2\xbb python"sv},
 	            {modify_op::remove_all, "hilite \xc2\xbb type script"sv},
 	            {modify_op::remove, "cov \xC2\xBB API"sv, "libs/cov"sv},
-	            {modify_op::remove, "app \xC2\xBB main"sv, "libs/cov"sv,
-	             mod_errc::unmodified},
+	            {modify_op::remove, "app \xC2\xBB main"sv, "libs/cov"sv, mod_errc::unmodified},
 	            {modify_op::add, "mod1"sv, "path1"sv},
 	            {modify_op::add, "mod1"sv, "path2"sv},
 	            {modify_op::add, "mod1"sv, "path3"sv},

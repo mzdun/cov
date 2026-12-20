@@ -33,8 +33,7 @@ namespace cov::app::testing {
 	TEST(error, args) {
 		git::init globals{};
 		std::vector<std::string> en{"en"};
-		str::args_translator<> tr{
-		    {platform::sys_root() / directory_info::share / "locale"sv, en}};
+		str::args_translator<> tr{{platform::sys_root() / directory_info::share / "locale"sv, en}};
 
 		using lng = str::args::lng;
 		using parser = base_parser<>;
@@ -42,21 +41,15 @@ namespace cov::app::testing {
 		using visitor = parser::string::str_visitor;
 
 		static constexpr auto descr_00 =
-		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION,
-		                     lng::FILE_META, lng::DEF_META};
+		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION, lng::FILE_META, lng::DEF_META};
 		static constexpr auto descr_01 =
-		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION,
-		                     opt{lng::FILE_META}, lng::DEF_META};
+		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION, opt{lng::FILE_META}, lng::DEF_META};
 		static constexpr auto descr_10 =
-		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION,
-		                     lng::FILE_META, opt{lng::DEF_META}};
+		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION, lng::FILE_META, opt{lng::DEF_META}};
 		static constexpr auto descr_11 =
-		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION,
-		                     opt{lng::FILE_META}, opt{lng::DEF_META}};
-		static constexpr auto descr_0 = args_description{
-		    "-a, --arg"sv, lng::HELP_DESCRIPTION, lng::FILE_META};
-		static constexpr auto descr_1 = args_description{
-		    "-a, --arg"sv, lng::HELP_DESCRIPTION, opt{lng::FILE_META}};
+		    args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION, opt{lng::FILE_META}, opt{lng::DEF_META}};
+		static constexpr auto descr_0 = args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION, lng::FILE_META};
+		static constexpr auto descr_1 = args_description{"-a, --arg"sv, lng::HELP_DESCRIPTION, opt{lng::FILE_META}};
 
 		visitor V{tr};
 #define ASSERT_EQUAL(FIRST, SECOND, DESCR)          \
@@ -65,18 +58,12 @@ namespace cov::app::testing {
 		ASSERT_EQ(FIRST, first);                    \
 		ASSERT_EQ(SECOND, second);                  \
 	} while (0)
-		ASSERT_EQUAL("-a, --arg <file> <arg>"sv,
-		             "shows this help message and exits"sv, descr_00);
-		ASSERT_EQUAL("-a, --arg [<file>] <arg>"sv,
-		             "shows this help message and exits"sv, descr_01);
-		ASSERT_EQUAL("-a, --arg <file> [<arg>]"sv,
-		             "shows this help message and exits"sv, descr_10);
-		ASSERT_EQUAL("-a, --arg [<file>] [<arg>]"sv,
-		             "shows this help message and exits"sv, descr_11);
-		ASSERT_EQUAL("-a, --arg <file>"sv,
-		             "shows this help message and exits"sv, descr_0);
-		ASSERT_EQUAL("-a, --arg [<file>]"sv,
-		             "shows this help message and exits"sv, descr_1);
+		ASSERT_EQUAL("-a, --arg <file> <arg>"sv, "shows this help message and exits"sv, descr_00);
+		ASSERT_EQUAL("-a, --arg [<file>] <arg>"sv, "shows this help message and exits"sv, descr_01);
+		ASSERT_EQUAL("-a, --arg <file> [<arg>]"sv, "shows this help message and exits"sv, descr_10);
+		ASSERT_EQUAL("-a, --arg [<file>] [<arg>]"sv, "shows this help message and exits"sv, descr_11);
+		ASSERT_EQUAL("-a, --arg <file>"sv, "shows this help message and exits"sv, descr_0);
+		ASSERT_EQUAL("-a, --arg [<file>]"sv, "shows this help message and exits"sv, descr_1);
 	}
 
 	TEST_P(error, message_en) {
@@ -95,8 +82,7 @@ namespace cov::app::testing {
 		}
 
 		std::vector<std::string> en{"en"};
-		str::args_translator<errlng> tr{
-		    {platform::sys_root() / directory_info::share / "locale"sv, en}};
+		str::args_translator<errlng> tr{{platform::sys_root() / directory_info::share / "locale"sv, en}};
 
 		parser_holder holder{{"cov config"sv, {}}, {}, tr.args()};
 		auto const actual = holder.message(copy, tr);
@@ -119,8 +105,7 @@ namespace cov::app::testing {
 		}
 
 		std::vector<std::string> pl{"pl"};
-		str::args_translator<errlng> tr{
-		    {platform::sys_root() / directory_info::share / "locale"sv, pl}};
+		str::args_translator<errlng> tr{{platform::sys_root() / directory_info::share / "locale"sv, pl}};
 
 		parser_holder holder{{"cov config"sv, {}}, {}, tr.args()};
 		auto const actual = holder.message(copy, tr);
@@ -139,18 +124,16 @@ namespace cov::app::testing {
 
 		ASSERT_TRUE(builtin.init_builtin());
 		// "ïñ ŧĥê ƒũŧũȓê"
-		ASSERT_EQ(
-		    "\xC3\xAF\xC3\xB1 \xC5\xA7\xC4\xA5\xC3\xAA \xC6\x92\xC5\xA9\xC5\xA7\xC5\xA9\xC8\x93\xC3\xAA"sv,
-		    builtin(lng::IN_THE_FUTURE));
+		ASSERT_EQ("\xC3\xAF\xC3\xB1 \xC5\xA7\xC4\xA5\xC3\xAA \xC6\x92\xC5\xA9\xC5\xA7\xC5\xA9\xC8\x93\xC3\xAA"sv,
+		          builtin(lng::IN_THE_FUTURE));
 	}
 
 	static error_test const tests[] = {
 	    {
 	        .git = {GIT_ERROR_REGEX, "error message goes here"},
-	        .expected =
-	            {.en = "cov config: regex error: error message goes here"sv,
-	             .pl = "cov config: b\xC5\x82\xC4\x85"
-	                   "d regex: error message goes here"sv},
+	        .expected = {.en = "cov config: regex error: error message goes here"sv,
+	                     .pl = "cov config: b\xC5\x82\xC4\x85"
+	                           "d regex: error message goes here"sv},
 	    },
 	    {
 	        .git = {GIT_ERROR_CONFIG, "error message goes here"},

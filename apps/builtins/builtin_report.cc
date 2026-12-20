@@ -19,8 +19,7 @@ namespace cov::app::builtin::report {
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
-		parser p{{tool, args},
-		         {platform::locale_dir(), ::lngs::system_locales()}};
+		parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		auto [repo, report, props] = p.parse();
 
 		std::error_code ec{};
@@ -37,8 +36,7 @@ namespace cov::app::builtin::report {
 		}
 
 		git::oid file_coverage{};
-		if (!stored_file::store_tree(file_coverage, repo, report.files,
-		                             files)) {
+		if (!stored_file::store_tree(file_coverage, repo, report.files, files)) {
 			// GCOV_EXCL_START
 			[[unlikely]];
 			p.data_error(replng::ERROR_CANNOT_WRITE_TO_DB);
@@ -48,8 +46,7 @@ namespace cov::app::builtin::report {
 		for (auto const& file : files) {
 			coverage += file.stats;
 		}
-		auto const now = std::chrono::floor<std::chrono::seconds>(
-		    std::chrono::system_clock::now());
+		auto const now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
 
 		git::oid build_id{};
 		p.store_build(build_id, repo, file_coverage, now, coverage, props);
@@ -58,8 +55,7 @@ namespace cov::app::builtin::report {
 		builds.add(build_id, props, coverage);
 
 		auto const [branch, current_id, same_report] =
-		    p.update_current_branch(repo, file_coverage, report.git, commit,
-		                            now, coverage, builds.release());
+		    p.update_current_branch(repo, file_coverage, report.git, commit, now, coverage, builds.release());
 
 		if (same_report) {
 			fmt::print("{}\n", p.tr()(replng::WARNING_NO_CHANGES_IN_REPORT));

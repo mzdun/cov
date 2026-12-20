@@ -83,8 +83,7 @@ namespace cov::core {
 	};
 
 	inline with operator|(with lhs, with rhs) noexcept {
-		return static_cast<with>(std::to_underlying(lhs) |
-		                         std::to_underlying(rhs));
+		return static_cast<with>(std::to_underlying(lhs) | std::to_underlying(rhs));
 	}
 
 	inline with& operator|=(with& lhs, with rhs) noexcept {
@@ -92,22 +91,17 @@ namespace cov::core {
 		return lhs;
 	}
 
-	inline with operator~(with lhs) noexcept {
-		return static_cast<with>(~std::to_underlying(lhs));
-	}
+	inline with operator~(with lhs) noexcept { return static_cast<with>(~std::to_underlying(lhs)); }
 
 	inline with operator&(with lhs, with rhs) noexcept {
-		return static_cast<with>(std::to_underlying(lhs) &
-		                         std::to_underlying(rhs));
+		return static_cast<with>(std::to_underlying(lhs) & std::to_underlying(rhs));
 	}
 
 	struct stats {
-		static std::pair<projection::entry_stats, with> calc_stats(
-		    std::vector<projection::entry> const& entries);
-		static projected_entries project(
-		    placeholder::rating const& marks,
-		    std::vector<projection::entry> const& entries,
-		    projection::entry_stats const& total,
-		    with flags);
+		static std::pair<projection::entry_stats, with> calc_stats(std::vector<projection::entry> const& entries);
+		static projected_entries project(placeholder::rating const& marks,
+		                                 std::vector<projection::entry> const& entries,
+		                                 projection::entry_stats const& total,
+		                                 with flags);
 	};
 }  // namespace cov::core

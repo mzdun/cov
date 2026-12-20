@@ -11,6 +11,5 @@ namespace cov::app {
 	using RefsStrings = str::cov_refs::Strings;
 
 	template <>
-	struct lngs_traits<refslng>
-	    : base_lngs_traits<refslng, "cov_refs", RefsStrings> {};
+	struct lngs_traits<refslng> : base_lngs_traits<refslng, "cov_refs", RefsStrings> {};
 }  // namespace cov::app

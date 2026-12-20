@@ -32,22 +32,18 @@ namespace cov {
 
 		template <Simple T>
 		bool store(std::vector<T> const& data) {
-			return write(data.data(), sizeof(T) * data.size()) ==
-			       sizeof(T) * data.size();
+			return write(data.data(), sizeof(T) * data.size()) == sizeof(T) * data.size();
 		}
 
 		template <Simple T>
 		bool store(std::span<T> const& data) {
-			return write(data.data(), sizeof(T) * data.size()) ==
-			       sizeof(T) * data.size();
+			return write(data.data(), sizeof(T) * data.size()) == sizeof(T) * data.size();
 		}
 
 		bool store(git::bytes data) { return write(data) == data.size(); }
 
 	private:
-		size_t write(void const* data, size_t size) {
-			return write({reinterpret_cast<std::byte const*>(data), size});
-		}
+		size_t write(void const* data, size_t size) { return write({reinterpret_cast<std::byte const*>(data), size}); }
 		virtual size_t write(git::bytes) = 0;
 	};
 
@@ -72,9 +68,7 @@ namespace cov {
 		template <Simple T>
 		bool load(std::vector<T>& data, size_t count) {
 			data.resize(count);
-			if (read(data.data(), sizeof(T) * data.size()) ==
-			    sizeof(T) * data.size())
-				return true;
+			if (read(data.data(), sizeof(T) * data.size()) == sizeof(T) * data.size()) return true;
 			data.clear();
 			return false;
 		}

@@ -59,9 +59,8 @@ namespace git::testing {
 	}
 
 	TEST(objects, oids) {
-		git_oid id{{0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
-		            0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee,
-		            0xff, 0x12, 0x34, 0x56, 0x78, 0xab}};
+		git_oid id{{0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa,
+		            0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34, 0x56, 0x78, 0xab}};
 		auto str = fmt::format("X{:this will be ignored}Y", git::oid_view{id});
 		ASSERT_EQ("X112233445566778899aabbccddeeff12345678abY"sv, str);
 	}
@@ -75,18 +74,15 @@ namespace git::testing {
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(readme);
 		auto const content = readme.raw();
-		auto const view = std::string_view{
-		    reinterpret_cast<char const*>(content.data()), content.size()};
+		auto const view = std::string_view{reinterpret_cast<char const*>(content.data()), content.size()};
 		ASSERT_EQ("# Testing repos\n\nChange from this commit\n"sv, view);
 
 #if !defined(_WIN32) || !defined(CUTDOWN_OS)
 		auto buf = readme.filtered("README.md", ec);
 		ASSERT_FALSE(ec);
 		auto const data = git::bytes{buf};
-		auto const filtered_view = std::string_view{
-		    reinterpret_cast<char const*>(data.data()), data.size()};
-		ASSERT_EQ("# Testing repos\n\nChange from this commit\n"sv,
-		          filtered_view);
+		auto const filtered_view = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
+		ASSERT_EQ("# Testing repos\n\nChange from this commit\n"sv, filtered_view);
 		git_buf_dispose(&buf);
 #endif
 	}

@@ -15,13 +15,10 @@ namespace cov::testing {
 	using namespace ::std::literals;
 	static cov::repository repo{};
 
-	bool report(git::oid& object_id,
-	            git::oid_view parent,
-	            std::string_view tag) {
+	bool report(git::oid& object_id, git::oid_view parent, std::string_view tag) {
 		using namespace std::chrono;
-		auto const johnny = cov::report::signature_view{
-		    .name = "Johnny Appleseed"sv,
-		    .email = "johnny.applessed@example.com"sv};
+		auto const johnny =
+		    cov::report::signature_view{.name = "Johnny Appleseed"sv, .email = "johnny.applessed@example.com"sv};
 		auto const now = floor<seconds>(system_clock::now());
 
 		auto const empty_stats = io::v1::coverage_stats::init();
@@ -34,10 +31,8 @@ namespace cov::testing {
 		git::oid build_id{};
 		if (!repo.write(build_id, build)) return false;
 
-		auto obj = cov::report::create(
-		    parent, files_id, git::oid{}, "main"sv, johnny, johnny, tag, now,
-		    now, empty_stats,
-		    cov::report::builder{}.add(build_id, {}, empty_stats).release());
+		auto obj = cov::report::create(parent, files_id, git::oid{}, "main"sv, johnny, johnny, tag, now, now,
+		                               empty_stats, cov::report::builder{}.add(build_id, {}, empty_stats).release());
 		if (!repo.write(object_id, obj)) return false;
 
 		repo.refs()->create(fmt::format("refs/tags/{}"sv, tag), object_id);
@@ -49,8 +44,7 @@ namespace cov::testing {
 		std::string_view accessible{};
 		bool single{false};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                rev_pair const& range) {
+		friend std::ostream& operator<<(std::ostream& out, rev_pair const& range) {
 			out << range.inaccessible;
 			if (!range.single) out << ".."sv << range.accessible;
 			return out;
@@ -61,8 +55,7 @@ namespace cov::testing {
 		std::string_view input{};
 		rev_pair expected{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                rev_test const& test) {
+		friend std::ostream& operator<<(std::ostream& out, rev_test const& test) {
 			return out << test.input << " => "sv << test.expected;
 		}
 	};
@@ -73,24 +66,16 @@ namespace cov::testing {
 			static git::init init{};
 			std::error_code ec{};
 
-			path_info::op(
-			    make_setup(
-			        remove_all("revparse"sv),
-			        create_directories("revparse/subdir"sv),
-			        create_directories("revparse/.git/objects/pack"sv),
-			        create_directories("revparse/.git/objects/info"sv),
-			        create_directories("revparse/.git/refs/tags"sv),
-			        touch("revparse/.git/HEAD"sv),
-			        touch("revparse/.git/config"sv),
-			        touch("revparse/.git/refs/heads/main"sv),
-			        init_repo("revparse/.git/.covdata"sv, "revparse/.git/"sv)),
-			    ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			path_info::op(make_setup(remove_all("revparse"sv), create_directories("revparse/subdir"sv),
+			                         create_directories("revparse/.git/objects/pack"sv),
+			                         create_directories("revparse/.git/objects/info"sv),
+			                         create_directories("revparse/.git/refs/tags"sv), touch("revparse/.git/HEAD"sv),
+			                         touch("revparse/.git/config"sv), touch("revparse/.git/refs/heads/main"sv),
+			                         init_repo("revparse/.git/.covdata"sv, "revparse/.git/"sv)),
+			              ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 
-			auto local = cov::repository::open(
-			    setup::test_dir(),
-			    setup::test_dir() / "revparse/.git/.covdata"sv, ec);
+			auto local = cov::repository::open(setup::test_dir(), setup::test_dir() / "revparse/.git/.covdata"sv, ec);
 			// repository::repository(repository&&)
 			auto secondary = std::move(local);
 			// repository& repository::operator=(repository&&)
@@ -201,8 +186,7 @@ namespace cov::testing {
 		ASSERT_TRUE(ref->direct_target());
 
 		std::error_code ec{};
-		auto const sanity_check =
-		    repo.lookup<cov::report>(*ref->direct_target(), ec);
+		auto const sanity_check = repo.lookup<cov::report>(*ref->direct_target(), ec);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(sanity_check);
 
@@ -254,8 +238,7 @@ namespace cov::testing {
 		bool single{};
 		bool operator==(pair const&) const noexcept = default;
 		friend std::ostream& operator<<(std::ostream& out, pair const& p) {
-			return out << "\n      :" << p.from << "\n      :" << p.to
-			           << "\n      :" << std::boolalpha << p.single;
+			return out << "\n      :" << p.from << "\n      :" << p.to << "\n      :" << std::boolalpha << p.single;
 		}
 	};
 	TEST_P(revparse, range_lookup) {
@@ -265,21 +248,16 @@ namespace cov::testing {
 		// prepare expected
 
 		if (!expected_tags.inaccessible.empty()) {
-			auto const inaccessible =
-			    repo.refs()->dwim(expected_tags.inaccessible);
-			ASSERT_TRUE(inaccessible)
-			    << "Make sure you updated the report tree in SetUpTestSuite()";
-			ASSERT_TRUE(inaccessible->direct_target())
-			    << "Make sure you updated the report tree in SetUpTestSuite()";
+			auto const inaccessible = repo.refs()->dwim(expected_tags.inaccessible);
+			ASSERT_TRUE(inaccessible) << "Make sure you updated the report tree in SetUpTestSuite()";
+			ASSERT_TRUE(inaccessible->direct_target()) << "Make sure you updated the report tree in SetUpTestSuite()";
 			expected.from = inaccessible->direct_target()->str();
 		}
 
 		if (!expected_tags.accessible.empty()) {
 			auto const accessible = repo.refs()->dwim(expected_tags.accessible);
-			ASSERT_TRUE(accessible)
-			    << "Make sure you updated the report tree in SetUpTestSuite()";
-			ASSERT_TRUE(accessible->direct_target())
-			    << "Make sure you updated the report tree in SetUpTestSuite()";
+			ASSERT_TRUE(accessible) << "Make sure you updated the report tree in SetUpTestSuite()";
+			ASSERT_TRUE(accessible->direct_target()) << "Make sure you updated the report tree in SetUpTestSuite()";
 			expected.to = accessible->direct_target()->str();
 		}
 
