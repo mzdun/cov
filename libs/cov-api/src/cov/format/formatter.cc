@@ -21,8 +21,7 @@ namespace cov::placeholder {
 		}
 	}  // namespace
 
-	iterator internal_environment::formatted_output(iterator out,
-	                                                std::string_view view) {
+	iterator internal_environment::formatted_output(iterator out, std::string_view view) {
 		if (!current_width) return format_str(out, view);
 		view = strip(view);
 		auto first = true;
@@ -59,8 +58,7 @@ namespace cov::placeholder {
 				out = format_str(out, word);
 				index += word.length();
 			}
-			view = pos == std::string_view::npos ? std::string_view{}
-			                                     : lstrip(view.substr(pos));
+			view = pos == std::string_view::npos ? std::string_view{} : lstrip(view.substr(pos));
 			indent = current_width->indent2;
 		}
 
@@ -68,9 +66,7 @@ namespace cov::placeholder {
 	}
 
 	namespace {
-		std::string_view subject_from(std::string_view message) {
-			return strip(message.substr(0, message.find('\n')));
-		}
+		std::string_view subject_from(std::string_view message) { return strip(message.substr(0, message.find('\n'))); }
 
 		std::string_view body_from(std::string_view message) {
 			auto const line = message.find('\n');
@@ -79,8 +75,7 @@ namespace cov::placeholder {
 		}
 
 		static bool is_title_char(char c) {
-			return std::isalnum(static_cast<unsigned char>(c)) || c == '.' ||
-			       c == '_';
+			return std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '_';
 		}
 
 		iterator sanitized_subject(iterator out, std::string_view message) {
@@ -100,9 +95,7 @@ namespace cov::placeholder {
 			return out;
 		}
 
-		iterator format_hash(iterator out,
-		                     git::oid const* id,
-		                     unsigned length = GIT_OID_SHA1_HEXSIZE) {
+		iterator format_hash(iterator out, git::oid const* id, unsigned length = GIT_OID_SHA1_HEXSIZE) {
 			return format_str(out, id->str(length));
 		}
 
@@ -115,16 +108,13 @@ namespace cov::placeholder {
 		                       internal_environment const& env,
 		                       placeholder::stats fld) {
 			using enum placeholder::stats;
-			auto mark = formatter::apply_mark(
-			    stats, fld == lines_rating       ? env.client->marks.lines
-			           : fld == functions_rating ? env.client->marks.functions
-			                                     : env.client->marks.branches);
+			auto mark = formatter::apply_mark(stats, fld == lines_rating       ? env.client->marks.lines
+			                                         : fld == functions_rating ? env.client->marks.functions
+			                                                                   : env.client->marks.branches);
 			return format_str(out, env.translate(mark));
 		}
 
-		iterator format_num(iterator out, auto value) {
-			return fmt::format_to(out, "{}", value);
-		}
+		iterator format_num(iterator out, auto value) { return fmt::format_to(out, "{}", value); }
 
 		enum class Z { none, ISO, ISO_colon };
 
@@ -133,9 +123,7 @@ namespace cov::placeholder {
 			return static_cast<int>(dur.count());
 		}
 
-		static int to_uint(auto dur) {
-			return static_cast<int>(static_cast<unsigned int>(dur));
-		}
+		static int to_uint(auto dur) { return static_cast<int>(static_cast<unsigned int>(dur)); }
 
 #ifdef __struct_tm_defined  // Linux?
 #define HAS_TM_GMTOFF
@@ -152,8 +140,7 @@ namespace cov::placeholder {
 			auto const faux_sys = sys_seconds{local_seconds.time_since_epoch()};
 			auto const days = std::chrono::floor<std::chrono::days>(faux_sys);
 			auto const sys_date = std::chrono::year_month_day{days};
-			auto const weekday =
-			    std::chrono::year_month_weekday{days}.weekday();
+			auto const weekday = std::chrono::year_month_weekday{days}.weekday();
 			auto const sys_hms = std::chrono::hh_mm_ss{faux_sys - days};
 
 			return {
@@ -184,10 +171,7 @@ namespace cov::placeholder {
 		                     std::string_view locale,
 		                     std::string_view fmt,
 		                     Z suffix = Z::none) {
-			auto loc =
-			    locale.empty()
-			        ? std::locale{""}
-			        : std::locale{std::string{locale.data(), locale.size()}};
+			auto loc = locale.empty() ? std::locale{""} : std::locale{std::string{locale.data(), locale.size()}};
 
 #ifdef HAS_TM_GMTOFF
 			auto [tm, abbrev] = sys_to_tm(date, tz);
@@ -200,75 +184,55 @@ namespace cov::placeholder {
 
 			if (suffix != Z::none) {
 				auto const offset = tz->get_info(date).offset;
-				auto const hours =
-				    std::chrono::floor<std::chrono::hours>(offset);
-				auto const minutes =
-				    std::chrono::floor<std::chrono::minutes>(offset - hours);
+				auto const hours = std::chrono::floor<std::chrono::hours>(offset);
+				auto const minutes = std::chrono::floor<std::chrono::minutes>(offset - hours);
 
 				if (suffix == Z::ISO)
-					out = fmt::format_to(out, "{:+03}{:02}"sv, hours.count(),
-					                     minutes.count());
+					out = fmt::format_to(out, "{:+03}{:02}"sv, hours.count(), minutes.count());
 				else
-					out = fmt::format_to(out, "{:+03}:{:02}"sv, hours.count(),
-					                     minutes.count());
+					out = fmt::format_to(out, "{:+03}:{:02}"sv, hours.count(), minutes.count());
 			}
 
 			return out;
 		}
 
-		using days = std::chrono::duration<
-		    std::chrono::hours::rep,
-		    std::ratio_multiply<std::chrono::hours::period, std::ratio<24>>>;
+		using days = std::chrono::duration<std::chrono::hours::rep,
+		                                   std::ratio_multiply<std::chrono::hours::period, std::ratio<24>>>;
 
-		constexpr days operator""_d(unsigned long long val) {
-			return days{val};
-		}
+		constexpr days operator""_d(unsigned long long val) { return days{val}; }
 
-		std::string relative_date(sys_seconds then,
-		                          internal_environment const& env) {
+		std::string relative_date(sys_seconds then, internal_environment const& env) {
 			using namespace std::chrono;
-			if (env.client->now < then)
-				return env.translate(translatable::in_the_future);
+			if (env.client->now < then) return env.translate(translatable::in_the_future);
 
 			auto const secs = env.client->now - then;
-			if (secs < 90s)
-				return env.translate(secs.count(), translatable::seconds_ago);
+			if (secs < 90s) return env.translate(secs.count(), translatable::seconds_ago);
 
 			auto const mins = duration_cast<minutes>(secs + 30s);
-			if (mins < 90min)
-				return env.translate(mins.count(), translatable::minutes_ago);
+			if (mins < 90min) return env.translate(mins.count(), translatable::minutes_ago);
 
 			auto const hrs = duration_cast<hours>(mins + 30min);
-			if (hrs < 36h)
-				return env.translate(hrs.count(), translatable::hours_ago);
+			if (hrs < 36h) return env.translate(hrs.count(), translatable::hours_ago);
 
 			auto const days = duration_cast<cov::placeholder::days>(hrs + 12h);
-			if (days < 14_d)
-				return env.translate(days.count(), translatable::days_ago);
-			if (days < 70_d)
-				return env.translate((days + 3_d) / 7_d,
-				                     translatable::weeks_ago);
-			if (days < 365_d)
-				return env.translate((days + 15_d) / 30_d,
-				                     translatable::months_ago);
+			if (days < 14_d) return env.translate(days.count(), translatable::days_ago);
+			if (days < 70_d) return env.translate((days + 3_d) / 7_d, translatable::weeks_ago);
+			if (days < 365_d) return env.translate((days + 15_d) / 30_d, translatable::months_ago);
 
 			if (days < 1825_d) {
 				auto const totalmonths = (days * 12 * 2 + 365_d) / (365_d * 2);
 				auto const years = totalmonths / 12;
 				auto const months = totalmonths % 12;
 				if (months) {
-					auto yrs =
-					    env.translate(years, translatable::years_months_ago)
-					        .append(" ")
-					        .append(env.translate(months,
-					                              translatable::months_ago));
+					auto yrs = env.translate(years, translatable::years_months_ago)
+					               .append(" ")
+					               .append(env.translate(months, translatable::months_ago));
 					return yrs;
 				} else {  // GCOV_EXCL_LINE[WIN32]
 					return env.translate(years, translatable::years_ago);
 				}
 			}
-			return env.translate((days + 183_d) / 365_d,
-			                     translatable::years_ago);
+			return env.translate((days + 183_d) / 365_d, translatable::years_ago);
 		}
 
 		struct context_visitor {
@@ -281,21 +245,15 @@ namespace cov::placeholder {
 				return out;
 			}
 
-			iterator operator()(std::string const& s) {
-				return format_str(out, s);
-			}
+			iterator operator()(std::string const& s) { return format_str(out, s); }
 
-			iterator operator()(person_info const& pair) {
-				return ctx.format(out, env, pair);
-			}
+			iterator operator()(person_info const& pair) { return ctx.format(out, env, pair); }
 			iterator operator()(auto fld) { return ctx.format(out, env, fld); }
 			iterator operator()(width const& w) {
 				env.current_width = w;
 				return out;
 			}
-			iterator operator()(names const& name) {
-				return ctx.format(out, env, name);
-			}
+			iterator operator()(names const& name) { return ctx.format(out, env, name); }
 
 			iterator operator()(block const& b) {
 				if (!ctx.facade) return out;
@@ -315,8 +273,7 @@ namespace cov::placeholder {
 					do {
 						auto const next = iter->next();
 						if (!next) break;
-						out =
-						    context{next.get()}.format_all(out, env, b.opcodes);
+						out = context{next.get()}.format_all(out, env, b.opcodes);
 					} while (true);
 				}
 
@@ -332,29 +289,22 @@ namespace cov::placeholder {
 			std::string const* key{};
 			std::string_view prefix{};
 
-			iterator color_str(iterator out_iter,
-			                   color clr,
-			                   std::string_view str) const {
+			iterator color_str(iterator out_iter, color clr, std::string_view str) const {
 				if (magic_colors) out_iter = ctx.format(out_iter, env, clr);
 				out_iter = format_str(out_iter, str);
-				if (magic_colors)
-					out_iter = ctx.format(out_iter, env, color::reset);
+				if (magic_colors) out_iter = ctx.format(out_iter, env, color::reset);
 				return out_iter;
 			}
 
-			void color_str(color clr, std::string_view str) {
-				out = color_str(out, clr, str);
-			}
+			void color_str(color clr, std::string_view str) { out = color_str(out, clr, str); }
 
 			void color_key(bool force, bool colon = true) {
 				if (force || env.client->prop_names) {
 					if (colon) {
-						color_str(color::faint_yellow,
-						          fmt::format("{}{}: ", prefix, *key));
+						color_str(color::faint_yellow, fmt::format("{}{}: ", prefix, *key));
 
 					} else {
-						color_str(color::faint_yellow,
-						          fmt::format("{}{}", prefix, *key));
+						color_str(color::faint_yellow, fmt::format("{}{}", prefix, *key));
 					}
 				} else if (!prefix.empty()) {
 					color_str(color::faint_yellow, prefix);
@@ -392,12 +342,10 @@ namespace cov::placeholder {
 		if (!id || !env.client->decorate) return out;
 
 		auto const hash = id->str();
-		auto const color_str = [&](iterator out_iter, color clr,
-		                           std::string_view str) {
+		auto const color_str = [&](iterator out_iter, color clr, std::string_view str) {
 			if (magic_colors) out_iter = ctx.format(out_iter, env, clr);
 			out_iter = format_str(out_iter, str);
-			if (magic_colors)
-				out_iter = ctx.format(out_iter, env, color::reset);
+			if (magic_colors) out_iter = ctx.format(out_iter, env, color::reset);
 			return out_iter;
 		};
 
@@ -463,9 +411,7 @@ namespace cov::placeholder {
 		return out;
 	}
 
-	iterator git_person::format(iterator out,
-	                            internal_environment& env,
-	                            person fld) const {
+	iterator git_person::format(iterator out, internal_environment& env, person fld) const {
 		switch (fld) {
 			case person::name:
 				return format_str(out, name);
@@ -474,28 +420,22 @@ namespace cov::placeholder {
 			case person::email_local:
 				return format_str(out, email.substr(0, email.find('@')));
 			case person::date:
-				return format_date(out, date, env.tz, env.client->locale,
-				                   "{:%c}"sv);
+				return format_date(out, date, env.tz, env.client->locale, "{:%c}"sv);
 			case person::date_relative:
 				return format_str(out, relative_date(date, env));
 			case person::date_timestamp:
 				return format_num(out, date.time_since_epoch().count());
 			case person::date_iso_like:
-				return format_date(out, date, env.tz, env.client->locale,
-				                   "{:%F %T }"sv, Z::ISO_colon);
+				return format_date(out, date, env.tz, env.client->locale, "{:%F %T }"sv, Z::ISO_colon);
 			case person::date_iso_strict:
-				return format_date(out, date, env.tz, env.client->locale,
-				                   "{:%FT%T}"sv, Z::ISO);
+				return format_date(out, date, env.tz, env.client->locale, "{:%FT%T}"sv, Z::ISO);
 			case person::date_short:
-				return format_date(out, date, env.tz, env.client->locale,
-				                   "{:%F}"sv);
+				return format_date(out, date, env.tz, env.client->locale, "{:%F}"sv);
 		}
 		return out;  // GCOV_EXCL_LINE - all enums are handled above
 	}
 
-	iterator git_commit_view::format(iterator out,
-	                                 internal_environment& env,
-	                                 commit fld) const {
+	iterator git_commit_view::format(iterator out, internal_environment& env, commit fld) const {
 		switch (fld) {
 			case commit::subject:
 				return env.formatted_output(out, subject_from(message));
@@ -511,18 +451,13 @@ namespace cov::placeholder {
 		return out;  // GCOV_EXCL_LINE - all enums are handled above
 	}
 
-	static color mark_color(translatable mark,
-	                        color pass,
-	                        color incomplete,
-	                        color fail) {
+	static color mark_color(translatable mark, color pass, color incomplete, color fail) {
 		return mark == cov::translatable::mark_failing      ? fail
 		       : mark == cov::translatable::mark_incomplete ? incomplete
 		                                                    : pass;
 	}
 
-	iterator context::format(iterator out,
-	                         internal_environment& env,
-	                         color clr) const {
+	iterator context::format(iterator out, internal_environment& env, color clr) const {
 		width_cleaner clean{env};
 		if (env.client->colorize) {
 			switch (clr) {
@@ -540,26 +475,18 @@ namespace cov::placeholder {
 				case color::bold_rating_branches:
 				case color::faint_rating_branches:
 				case color::bg_rating_branches: {
-					io::v1::coverage_stats const* stats =
-					    facade ? facade->stats() : nullptr;
-					clr = formatter::apply_mark(
-					    clr, stats ? stats->lines : io::v1::stats{0, 0},
-					    env.client->marks);
+					io::v1::coverage_stats const* stats = facade ? facade->stats() : nullptr;
+					clr = formatter::apply_mark(clr, stats ? stats->lines : io::v1::stats{0, 0}, env.client->marks);
 				}
 				default:
 					break;
 			}
-			out = format_str(
-			    out,
-			    env.client->colorize(
-			        clr, env.client->app));  // don't count towards width...
+			out = format_str(out, env.client->colorize(clr, env.client->app));  // don't count towards width...
 		}
 		return out;
 	}
 
-	iterator context::format(iterator out,
-	                         internal_environment& env,
-	                         self fld) const {
+	iterator context::format(iterator out, internal_environment& env, self fld) const {
 		width_cleaner clean{env};
 		if (!facade) return out;
 
@@ -616,12 +543,9 @@ namespace cov::placeholder {
 		return format_hash(out, id);
 	}
 
-	iterator context::format(iterator out,
-	                         internal_environment& env,
-	                         placeholder::stats fld) const {
+	iterator context::format(iterator out, internal_environment& env, placeholder::stats fld) const {
 		width_cleaner clean{env};
-		io::v1::coverage_stats const* stats =
-		    facade ? facade->stats() : nullptr;
+		io::v1::coverage_stats const* stats = facade ? facade->stats() : nullptr;
 
 		switch (fld) {
 			case stats::lines:
@@ -631,18 +555,15 @@ namespace cov::placeholder {
 			case stats::lines_visited:
 				return !stats ? out : format_num(out, stats->lines.visited);
 			case stats::lines_rating:
-				return !stats ? out
-				              : format_rating(out, stats->lines, env, fld);
+				return !stats ? out : format_rating(out, stats->lines, env, fld);
 			case stats::lines_percent:
 				return !stats ? out : format_percentage(out, stats->lines);
 			case stats::functions_total:
-				return !stats ? out
-				              : format_num(out, stats->functions.relevant);
+				return !stats ? out : format_num(out, stats->functions.relevant);
 			case stats::functions_visited:
 				return !stats ? out : format_num(out, stats->functions.visited);
 			case stats::functions_rating:
-				return !stats ? out
-				              : format_rating(out, stats->functions, env, fld);
+				return !stats ? out : format_rating(out, stats->functions, env, fld);
 			case stats::functions_percent:
 				return !stats ? out : format_percentage(out, stats->functions);
 			case stats::branches_total:
@@ -650,20 +571,16 @@ namespace cov::placeholder {
 			case stats::branches_visited:
 				return !stats ? out : format_num(out, stats->branches.visited);
 			case stats::branches_rating:
-				return !stats ? out
-				              : format_rating(out, stats->branches, env, fld);
+				return !stats ? out : format_rating(out, stats->branches, env, fld);
 			case stats::branches_percent:
 				return !stats ? out : format_percentage(out, stats->branches);
 		}
 		return out;  // GCOV_EXCL_LINE - all enums are handled above
 	}
 
-	iterator context::format(iterator out,
-	                         internal_environment& env,
-	                         placeholder::names const& names) const {
+	iterator context::format(iterator out, internal_environment& env, placeholder::names const& names) const {
 		width_cleaner clean{env};
-#define CALL(METHOD, W, M) \
-	facade ? facade->METHOD(out, W, M, names.indent, env) : out;
+#define CALL(METHOD, W, M) facade ? facade->METHOD(out, W, M, names.indent, env) : out;
 		switch (names.type) {
 			case name_type::ref_names:
 				return CALL(refs, true, false);
@@ -685,49 +602,39 @@ namespace cov::placeholder {
 		return out;  // GCOV_EXCL_LINE - all enums are handled above
 	}
 
-	iterator context::format(iterator out,
-	                         internal_environment& env,
-	                         commit fld) const {
+	iterator context::format(iterator out, internal_environment& env, commit fld) const {
 		git_commit_view const* git = facade ? facade->git() : nullptr;
 		return git ? git->format(out, env, fld) : out;
 	}
 
-	iterator context::format(iterator out,
-	                         internal_environment& env,
-	                         person_info const& pair) const {
+	iterator context::format(iterator out, internal_environment& env, person_info const& pair) const {
 		auto const [who, person] = pair;
 		if (who == placeholder::who::reporter) {
-			return facade ? git_person{{}, {}, facade->added()}.format(out, env,
-			                                                           person)
-			              : out;
+			return facade ? git_person{{}, {}, facade->added()}.format(out, env, person) : out;
 		}
 
 		git_commit_view const* git = facade ? facade->git() : nullptr;
 		return git ? git->format(out, env, pair) : out;
 	}
 
-	iterator context::format_with(iterator out,
-	                              internal_environment& env,
-	                              placeholder::printable const& op) const {
+	iterator context::format_with(iterator out, internal_environment& env, placeholder::printable const& op) const {
 		return std::visit(context_visitor{*this, out, env}, op);
 	}
 
-	iterator context::format_all(
-	    iterator out,
-	    internal_environment& env,
-	    std::vector<placeholder::printable> const& opcodes) const {
+	iterator context::format_all(iterator out,
+	                             internal_environment& env,
+	                             std::vector<placeholder::printable> const& opcodes) const {
 		for (auto const& op : opcodes)
 			out = format_with(out, env, op);
 		return out;
 	}
 
-	iterator context::format_properties(
-	    iterator out,
-	    internal_environment& env,
-	    bool wrapped,
-	    bool magic_colors,
-	    unsigned indent,
-	    std::map<std::string, cov::report::property> const& properties) const {
+	iterator context::format_properties(iterator out,
+	                                    internal_environment& env,
+	                                    bool wrapped,
+	                                    bool magic_colors,
+	                                    unsigned indent,
+	                                    std::map<std::string, cov::report::property> const& properties) const {
 		if (properties.empty() || !env.client->decorate) return out;
 
 		property_visitor painter{out, magic_colors, *this, env};
@@ -738,8 +645,7 @@ namespace cov::placeholder {
 			calculated_prefix = std::string(indent + 2, ' ');
 			calculated_prefix[0] = ',';
 			calculated_prefix[1] = '\n';
-			if (env.client->add_align_marks)
-				calculated_prefix.push_back('\xFF');
+			if (env.client->add_align_marks) calculated_prefix.push_back('\xFF');
 			if (wrapped) calculated_prefix += "  "sv;
 			inter_prefix = calculated_prefix;
 		}
@@ -771,15 +677,12 @@ namespace cov::placeholder {
 		return out;
 	}
 
-	context::width_cleaner::~width_cleaner() noexcept {
-		env.current_width = std::nullopt;
-	}
+	context::width_cleaner::~width_cleaner() noexcept { env.current_width = std::nullopt; }
 
 }  // namespace cov::placeholder
 
 namespace cov {
-	std::string formatter::format(placeholder::context const& ctx,
-	                              placeholder::environment const& env) const {
+	std::string formatter::format(placeholder::context const& ctx, placeholder::environment const& env) const {
 		std::string result{};
 
 		placeholder::internal_environment int_ctx{
@@ -787,9 +690,7 @@ namespace cov {
 		    .app = env.app,
 		    .tr = env.translate ? env.translate : no_translation,
 		    .tz = needs_timezones_
-		              ? env.time_zone.empty()
-		                    ? std::chrono::current_zone()
-		                    : std::chrono::locate_zone(env.time_zone)
+		              ? env.time_zone.empty() ? std::chrono::current_zone() : std::chrono::locate_zone(env.time_zone)
 		              : nullptr,
 		};
 
@@ -797,10 +698,8 @@ namespace cov {
 		return result;
 	}
 
-	translatable formatter::apply_mark(io::v1::stats const& stats,
-	                                   placeholder::base_rating const& marks) {
-		if (!stats.relevant || !marks.incomplete.den || !marks.passing.den)
-			return translatable::mark_failing;
+	translatable formatter::apply_mark(io::v1::stats const& stats, placeholder::base_rating const& marks) {
+		if (!stats.relevant || !marks.incomplete.den || !marks.passing.den) return translatable::mark_failing;
 		auto const gcd_1 = std::gcd(stats.relevant, stats.visited);
 		auto const cov = stats.visited / gcd_1;
 		auto const rel = stats.relevant / gcd_1;
@@ -812,16 +711,14 @@ namespace cov {
 		if (lhs < rhs) return translatable::mark_failing;
 
 		auto const passing = marks.passing.gcd();
-		if ((cov * passing.den) < (passing.num * rel))
-			return translatable::mark_incomplete;
+		if ((cov * passing.den) < (passing.num * rel)) return translatable::mark_incomplete;
 		return translatable::mark_passing;
 	}
 
-#define MARK_COLOR_(DOMAIN, ...)                                        \
-	case color::__VA_ARGS__##rating_##DOMAIN:                           \
-		return mark_color(                                              \
-		    apply_mark(stats, marks.DOMAIN), color::__VA_ARGS__##green, \
-		    color::__VA_ARGS__##yellow, color::__VA_ARGS__##red);
+#define MARK_COLOR_(DOMAIN, ...)                                                                                  \
+	case color::__VA_ARGS__##rating_##DOMAIN:                                                                     \
+		return mark_color(apply_mark(stats, marks.DOMAIN), color::__VA_ARGS__##green, color::__VA_ARGS__##yellow, \
+		                  color::__VA_ARGS__##red);
 #define MARK_COLOR(...)                 \
 	MARK_COLOR_(lines, __VA_ARGS__)     \
 	MARK_COLOR_(functions, __VA_ARGS__) \

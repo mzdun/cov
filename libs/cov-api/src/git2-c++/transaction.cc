@@ -4,7 +4,5 @@
 #include <cov/git2/transaction.hh>
 
 namespace git {
-	std::error_code transaction::commit() const noexcept {
-		return as_error(git_transaction_commit(get()));
-	}
+	std::error_code transaction::commit() const noexcept { return as_error(git_transaction_commit(get())); }
 }  // namespace git

@@ -7,9 +7,7 @@ namespace cov::io {
 	namespace {
 		class git_category : public std::error_category {
 		public:
-			const char* name() const noexcept override {
-				return "cov::io::category";
-			}
+			const char* name() const noexcept override { return "cov::io::category"; }
 
 			std::string message(int value) const override {
 				switch (static_cast<errc>(value)) {
@@ -23,8 +21,7 @@ namespace cov::io {
 				return "cov::io::errc{" + std::to_string(value) + "}";
 			}
 
-			bool equivalent(int err, const std::error_condition& cond)
-			    const noexcept override {
+			bool equivalent(int err, const std::error_condition& cond) const noexcept override {
 				return cond == make_error_condition(static_cast<errc>(err));
 			}
 		};

@@ -106,9 +106,7 @@ namespace git::testing {
 		_putenv(var.c_str());
 	}
 #else
-	void setpath(char const* name, std::filesystem::path const& value) {
-		setenv(name, value.c_str(), 1);
-	}
+	void setpath(char const* name, std::filesystem::path const& value) { setenv(name, value.c_str(), 1); }
 #endif
 
 	TEST(oom, config_default) {
@@ -119,19 +117,15 @@ namespace git::testing {
 		setpath("HOME", home.c_str());
 
 		{
-			static constexpr auto from_home_xdg_config =
-			    "[test]\nvalue=from home/.config config"sv;
+			static constexpr auto from_home_xdg_config = "[test]\nvalue=from home/.config config"sv;
 			create_directories(home / ".config/dot"sv);
 			std::ofstream out{home / ".config/dot/config"sv};
-			out.write(
-			    from_home_xdg_config.data(),
-			    static_cast<std::streamsize>(from_home_xdg_config.size()));
+			out.write(from_home_xdg_config.data(), static_cast<std::streamsize>(from_home_xdg_config.size()));
 		}
 
 		std::error_code ignore{};
 		OOM_BEGIN(100)
-		auto const cfg = git::config::open_default(
-		    setup::test_dir() / "no-such"sv, ".dotfile"sv, "dot"sv, ignore);
+		auto const cfg = git::config::open_default(setup::test_dir() / "no-such"sv, ".dotfile"sv, "dot"sv, ignore);
 		OOM_END
 	}
 

@@ -164,15 +164,7 @@ namespace cov::placeholder {
 		using type = std::variant<Variant..., Append>;
 	};
 
-	using common = std::variant<std::string,
-	                            char,
-	                            color,
-	                            width,
-	                            self,
-	                            stats,
-	                            names,
-	                            commit,
-	                            person_info>;
+	using common = std::variant<std::string, char, color, width, self, stats, names, commit, person_info>;
 
 	enum class block_type { loop_start, if_start, end };
 	using block_token = std::pair<block_type, std::string>;
@@ -246,18 +238,14 @@ namespace cov::placeholder {
 		std::string_view time_zone{};
 		std::string_view locale{};
 		void* app{};
-		std::string (*translate)(long long count,
-		                         translatable scale,
-		                         void* app) = {};
+		std::string (*translate)(long long count, translatable scale, void* app) = {};
 		std::string (*colorize)(color, void* app) = {};
 		bool decorate{false};
 		bool prop_names{true};
 		bool add_align_marks{false};
 
 		bool operator==(environment const&) const noexcept = default;
-		static environment from(cov::repository const&,
-		                        color_feature clr,
-		                        decorate_feature decorate);
+		static environment from(cov::repository const&, color_feature clr, decorate_feature decorate);
 		static rating rating_from(cov::repository const&);
 	};
 
@@ -266,9 +254,7 @@ namespace cov::placeholder {
 		std::string_view email{};
 		sys_seconds date{};
 
-		iterator format(iterator out,
-		                internal_environment& env,
-		                person fld) const;
+		iterator format(iterator out, internal_environment& env, person fld) const;
 		static git_person from(cov::report const& report, who type) noexcept {
 			if (type == who::author) {
 				return {
@@ -291,14 +277,9 @@ namespace cov::placeholder {
 		std::string_view message{};
 		git_person author{}, committer{};
 
-		iterator format(iterator out,
-		                internal_environment& env,
-		                commit fld) const;
-		iterator format(iterator out,
-		                internal_environment& env,
-		                person_info const& pair) const {
-			if (std::get<0>(pair) == who::author)
-				return author.format(out, env, std::get<1>(pair));
+		iterator format(iterator out, internal_environment& env, commit fld) const;
+		iterator format(iterator out, internal_environment& env, person_info const& pair) const {
+			if (std::get<0>(pair) == who::author) return author.format(out, env, std::get<1>(pair));
 			return committer.format(out, env, std::get<1>(pair));
 		}
 		static git_commit_view from(cov::report const& report) noexcept {
@@ -326,16 +307,8 @@ namespace cov::placeholder {
 		virtual std::string_view quaternary_label() const noexcept;
 		virtual std::unique_ptr<object_list> loop(std::string_view);
 		virtual bool condition(std::string_view tag);
-		virtual iterator refs(iterator,
-		                      bool wrapped,
-		                      bool magic_colors,
-		                      unsigned indent,
-		                      internal_environment&);
-		virtual iterator props(iterator,
-		                       bool wrapped,
-		                       bool magic_colors,
-		                       unsigned indent,
-		                       internal_environment&);
+		virtual iterator refs(iterator, bool wrapped, bool magic_colors, unsigned indent, internal_environment&);
+		virtual iterator props(iterator, bool wrapped, bool magic_colors, unsigned indent, internal_environment&);
 		virtual git::oid const* primary_id() noexcept = 0;
 		virtual git::oid const* secondary_id() noexcept;
 		virtual git::oid const* tertiary_id() noexcept;
@@ -345,24 +318,12 @@ namespace cov::placeholder {
 		virtual io::v1::coverage_stats const* stats() noexcept;
 		virtual git_commit_view const* git() noexcept;
 
-		static std::unique_ptr<object_facade> present_oid(
-		    git::oid_view,
-		    cov::repository const&);
-		static std::unique_ptr<object_facade> present_report(
-		    ref_ptr<cov::report> const&,
-		    cov::repository const*);
-		static std::unique_ptr<object_facade> present_build(
-		    cov::report::build const*,
-		    cov::repository const*);
-		static std::unique_ptr<object_facade> present_build(
-		    ref_ptr<cov::build> const&,
-		    cov::repository const*);
-		static std::unique_ptr<object_facade> present_files(
-		    ref_ptr<cov::files> const&,
-		    cov::repository const*);
-		static std::unique_ptr<object_facade> present_file(
-		    cov::files::entry const*,
-		    cov::repository const*);
+		static std::unique_ptr<object_facade> present_oid(git::oid_view, cov::repository const&);
+		static std::unique_ptr<object_facade> present_report(ref_ptr<cov::report> const&, cov::repository const*);
+		static std::unique_ptr<object_facade> present_build(cov::report::build const*, cov::repository const*);
+		static std::unique_ptr<object_facade> present_build(ref_ptr<cov::build> const&, cov::repository const*);
+		static std::unique_ptr<object_facade> present_files(ref_ptr<cov::files> const&, cov::repository const*);
+		static std::unique_ptr<object_facade> present_file(cov::files::entry const*, cov::repository const*);
 	};
 
 	struct context {
@@ -371,40 +332,23 @@ namespace cov::placeholder {
 		context() = default;
 		context(object_facade* facade) : facade{facade} {}
 
-		iterator format(iterator out,
-		                internal_environment& env,
-		                color fld) const;
-		iterator format(iterator out,
-		                internal_environment& env,
-		                self fld) const;
-		iterator format(iterator out,
-		                internal_environment& env,
-		                placeholder::stats fld) const;
-		iterator format(iterator out,
-		                internal_environment& env,
-		                placeholder::names const& names) const;
-		iterator format(iterator out,
-		                internal_environment& env,
-		                commit fld) const;
-		iterator format(iterator out,
-		                internal_environment& env,
-		                person_info const& pair) const;
-		iterator format_with(iterator out,
-		                     internal_environment& env,
-		                     placeholder::printable const& fmt) const;
-		iterator format_all(
-		    iterator out,
-		    internal_environment& env,
-		    std::vector<placeholder::printable> const& opcodes) const;
+		iterator format(iterator out, internal_environment& env, color fld) const;
+		iterator format(iterator out, internal_environment& env, self fld) const;
+		iterator format(iterator out, internal_environment& env, placeholder::stats fld) const;
+		iterator format(iterator out, internal_environment& env, placeholder::names const& names) const;
+		iterator format(iterator out, internal_environment& env, commit fld) const;
+		iterator format(iterator out, internal_environment& env, person_info const& pair) const;
+		iterator format_with(iterator out, internal_environment& env, placeholder::printable const& fmt) const;
+		iterator format_all(iterator out,
+		                    internal_environment& env,
+		                    std::vector<placeholder::printable> const& opcodes) const;
 
-		iterator format_properties(
-		    iterator out,
-		    internal_environment& env,
-		    bool wrapped,
-		    bool magic_colors,
-		    unsigned indent,
-		    std::map<std::string, cov::report::property> const& properties)
-		    const;
+		iterator format_properties(iterator out,
+		                           internal_environment& env,
+		                           bool wrapped,
+		                           bool magic_colors,
+		                           unsigned indent,
+		                           std::map<std::string, cov::report::property> const& properties) const;
 
 	private:
 		struct width_cleaner {
@@ -423,23 +367,17 @@ namespace cov {
 		static formatter from(std::string_view input);
 		static std::string shell_colorize(placeholder::color, void*);
 
-		std::string format(placeholder::context const&,
-		                   placeholder::environment const&) const;
+		std::string format(placeholder::context const&, placeholder::environment const&) const;
 
-		std::vector<placeholder::printable> const& parsed() const noexcept {
-			return format_;
-		}
+		std::vector<placeholder::printable> const& parsed() const noexcept { return format_; }
 
-		static translatable apply_mark(io::v1::stats const& stats,
-		                               placeholder::base_rating const& marks);
+		static translatable apply_mark(io::v1::stats const& stats, placeholder::base_rating const& marks);
 
 		static placeholder::color apply_mark(placeholder::color color,
 		                                     io::v1::stats const& stats,
 		                                     placeholder::rating const& marks);
 
-		static std::string no_translation(long long count,
-		                                  translatable scale,
-		                                  void*);
+		static std::string no_translation(long long count, translatable scale, void*);
 
 	private:
 		std::vector<placeholder::printable> format_{};

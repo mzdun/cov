@@ -18,13 +18,10 @@ namespace cell {
 	template <class Derived>
 	struct parser : basic_parser {
 		constexpr parser() = default;
-		constexpr Derived const& derived() const {
-			return *static_cast<Derived const*>(this);
-		}
+		constexpr Derived const& derived() const { return *static_cast<Derived const*>(this); }
 
 		template <class Action>
-		constexpr action<Derived, Action> operator[](
-		    const Action& action) const {
+		constexpr action<Derived, Action> operator[](const Action& action) const {
 			return {this->derived(), action};
 		}
 	};
@@ -37,9 +34,7 @@ namespace cell {
 			using type = Derived;
 		};
 		template <class Derived>
-		struct as_parser<
-		    Derived,
-		    std::enable_if_t<std::is_base_of_v<basic_parser, Derived>>> {
+		struct as_parser<Derived, std::enable_if_t<std::is_base_of_v<basic_parser, Derived>>> {
 			using type = Derived;
 		};
 	}  // namespace ext
@@ -61,8 +56,7 @@ namespace cell {
 	struct unary_parser : parser<Derived<Subject>> {
 		using subject_type = Subject;
 
-		constexpr unary_parser(Subject const& subject) noexcept
-		    : subject{subject} {}
+		constexpr unary_parser(Subject const& subject) noexcept : subject{subject} {}
 
 		Subject subject;
 	};
@@ -72,8 +66,7 @@ namespace cell {
 		using left_type = Left;
 		using right_type = Right;
 
-		constexpr binary_parser(Left const& left, Right const& right) noexcept
-		    : left{left}, right{right} {}
+		constexpr binary_parser(Left const& left, Right const& right) noexcept : left{left}, right{right} {}
 
 		Left left;
 		Right right;
@@ -81,28 +74,24 @@ namespace cell {
 
 	template <template <class...> class Derived, class... Operands>
 	struct nary_parser : parser<Derived<Operands...>> {
-		constexpr nary_parser(Operands const&... operands) noexcept
-		    : operands{operands...} {}
+		constexpr nary_parser(Operands const&... operands) noexcept : operands{operands...} {}
 
 		template <typename Right>
-		constexpr Derived<Operands..., as_parser_t<Right>> append(
-		    Right const& rhs) const noexcept {
-			return unpacked_append(
-			    rhs, std::make_index_sequence<sizeof...(Operands)>{});
+		constexpr Derived<Operands..., as_parser_t<Right>> append(Right const& rhs) const noexcept {
+			return unpacked_append(rhs, std::make_index_sequence<sizeof...(Operands)>{});
 		}
 
 		template <class Right, std::size_t... Index>
-		constexpr inline Derived<Operands..., as_parser_t<Right>>
-		unpacked_append(Right const& rhs,
-		                std::index_sequence<Index...>) const noexcept {
+		constexpr inline Derived<Operands..., as_parser_t<Right>> unpacked_append(
+		    Right const& rhs,
+		    std::index_sequence<Index...>) const noexcept {
 			return {std::get<Index>(operands)..., as_parser(rhs)};
 		}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
 			return static_cast<Derived<Operands...> const*>(this)->indexed(
-			    first, last, ctx,
-			    std::make_index_sequence<sizeof...(Operands)>{});
+			    first, last, ctx, std::make_index_sequence<sizeof...(Operands)>{});
 		}
 
 		std::tuple<Operands...> operands;
@@ -124,9 +113,7 @@ namespace cell {
 
 	struct action_state {
 		static bool enabled() noexcept { return get_enabled(); }
-		action_state() : previous_value(get_enabled()) {
-			get_enabled() = false;
-		}
+		action_state() : previous_value(get_enabled()) { get_enabled() = false; }
 		~action_state() { get_enabled() = previous_value; }
 
 	private:
@@ -142,8 +129,7 @@ namespace cell {
 	struct action : parser<action<Subject, Action>> {
 		Subject subject;
 		Action call;
-		constexpr action(const Subject& subject, const Action& call)
-		    : subject(subject), call(call) {}
+		constexpr action(const Subject& subject, const Action& call) : subject(subject), call(call) {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -161,8 +147,7 @@ namespace cell {
 
 	template <class Subject>
 	struct peek_parser : unary_parser<peek_parser, Subject> {
-		constexpr peek_parser(const Subject& subject)
-		    : unary_parser<cell::peek_parser, Subject>(subject) {}
+		constexpr peek_parser(const Subject& subject) : unary_parser<cell::peek_parser, Subject>(subject) {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -177,8 +162,7 @@ namespace cell {
 	};
 
 	template <class Subject>
-	constexpr inline peek_parser<as_parser_t<Subject>> ahead(
-	    Subject const& subject) noexcept {
+	constexpr inline peek_parser<as_parser_t<Subject>> ahead(Subject const& subject) noexcept {
 		return {as_parser(subject)};
 	}
 }  // namespace cell

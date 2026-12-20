@@ -58,9 +58,7 @@ namespace cov::io {
 	}
 
 	constexpr long to_long(long value) noexcept { return value; }
-	constexpr long to_long(auto value) noexcept {
-		return static_cast<long>(value);
-	}
+	constexpr long to_long(auto value) noexcept { return static_cast<long>(value); }
 
 	std::string file::read_line() const {
 		std::string out;
@@ -94,9 +92,7 @@ namespace cov::io {
 		return out;
 	}
 
-	size_t file::load(void* buffer, size_t length) const noexcept {
-		return std::fread(buffer, 1, length, get());
-	}
+	size_t file::load(void* buffer, size_t length) const noexcept { return std::fread(buffer, 1, length, get()); }
 
 	size_t file::store(const void* buffer, size_t length) const noexcept {
 		if (!length) return 0;
@@ -105,8 +101,7 @@ namespace cov::io {
 
 	bool file::skip(size_t length) const noexcept {
 		while (length) {
-			constexpr auto max_int =
-			    static_cast<size_t>(std::numeric_limits<int>::max());
+			constexpr auto max_int = static_cast<size_t>(std::numeric_limits<int>::max());
 			auto const chunk = static_cast<int>(std::min(max_int, length));
 			if (std::fseek(get(), chunk, SEEK_CUR)) return false;
 			length -= static_cast<size_t>(chunk);
@@ -114,7 +109,5 @@ namespace cov::io {
 		return true;
 	}
 
-	file fopen(const path& file, char const* mode) noexcept {
-		return {file, mode};
-	}
+	file fopen(const path& file, char const* mode) noexcept { return {file, mode}; }
 }  // namespace cov::io

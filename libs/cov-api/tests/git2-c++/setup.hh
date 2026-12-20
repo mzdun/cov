@@ -23,11 +23,8 @@ namespace git::testing::setup {
 	git::repository open_repo(std::error_code& ec);
 
 	namespace hash {
-		static constexpr auto commit =
-		    "b3f67d63bd1c87427805eba4aa028bfa43587f78"sv;
-		static constexpr auto tree =
-		    "18983d0294c54064191fc6f20b158ab11747c27d"sv;
-		static constexpr auto README =
-		    "915365304fffc2cd8fe5b8e2b28cfcf94fdcf9de"sv;
+		static constexpr auto commit = "b3f67d63bd1c87427805eba4aa028bfa43587f78"sv;
+		static constexpr auto tree = "18983d0294c54064191fc6f20b158ab11747c27d"sv;
+		static constexpr auto README = "915365304fffc2cd8fe5b8e2b28cfcf94fdcf9de"sv;
 	}  // namespace hash
 }  // namespace git::testing::setup

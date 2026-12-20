@@ -9,9 +9,7 @@ namespace git {
 	namespace {
 		class git_category : public std::error_category {
 		public:
-			const char* name() const noexcept override {
-				return "git::category";
-			}
+			const char* name() const noexcept override { return "git::category"; }
 
 			std::string message(int value) const override {
 				switch (value) {
@@ -79,10 +77,8 @@ namespace git {
 				return "git::errc{" + std::to_string(value) + "}";
 			}
 
-			bool equivalent(int err, const std::error_condition& cond)
-			    const noexcept override {
-				return cond ==
-				       git::make_error_condition(static_cast<errc>(err));
+			bool equivalent(int err, const std::error_condition& cond) const noexcept override {
+				return cond == git::make_error_condition(static_cast<errc>(err));
 			}
 		};
 	}  // namespace

@@ -16,8 +16,7 @@ namespace cov {
 	namespace {
 		class blob_impl : public counted_impl<blob> {
 		public:
-			blob_impl(git::blob&& ref, cov::origin orig)
-			    : ref_{std::move(ref)}, origin_{orig} {}
+			blob_impl(git::blob&& ref, cov::origin orig) : ref_{std::move(ref)}, origin_{orig} {}
 
 			git::blob const& peek() const noexcept { return ref_; }
 			git::blob peel_and_unlink() noexcept { return std::move(ref_); }
@@ -31,8 +30,7 @@ namespace cov {
 		git::config open_config(std::filesystem::path const& sysroot,
 		                        std::filesystem::path const& common,
 		                        std::error_code& ec) {
-			auto result = git::config::open_default(sysroot, names::dot_config,
-			                                        "cov"sv, ec);
+			auto result = git::config::open_default(sysroot, names::dot_config, "cov"sv, ec);
 			if (!ec) ec = result.add_local_config(common);
 			if (ec) result = nullptr;
 			return result;
@@ -66,9 +64,7 @@ namespace cov {
 		}
 	}  // namespace
 
-	ref_ptr<blob> blob::wrap(git::blob&& ref, cov::origin orig) {
-		return make_ref<blob_impl>(std::move(ref), orig);
-	}
+	ref_ptr<blob> blob::wrap(git::blob&& ref, cov::origin orig) { return make_ref<blob_impl>(std::move(ref), orig); }
 
 	repository::git_repo::git_repo() = default;
 
@@ -86,12 +82,9 @@ namespace cov {
 		}
 	}
 
-	ref_ptr<blob> repository::git_repo::lookup(git::oid_view id,
-	                                           std::error_code& ec) const {
-		if (auto blob = git_.lookup<git::blob>(id, ec))
-			return cov::blob::wrap(std::move(blob), origin::git);
-		if (auto blob = local_.lookup<git::blob>(id, ec))
-			return cov::blob::wrap(std::move(blob), origin::cov);
+	ref_ptr<blob> repository::git_repo::lookup(git::oid_view id, std::error_code& ec) const {
+		if (auto blob = git_.lookup<git::blob>(id, ec)) return cov::blob::wrap(std::move(blob), origin::git);
+		if (auto blob = local_.lookup<git::blob>(id, ec)) return cov::blob::wrap(std::move(blob), origin::cov);
 		return {};
 	}
 
@@ -107,13 +100,10 @@ namespace cov {
 	repository::repository(std::filesystem::path const& sysroot,
 	                       std::filesystem::path const& cov_dir,
 	                       std::error_code& ec)
-	    : cov_dir_{cov_dir}
-	    , common_dir_{move_to_common(cov_dir)}
-	    , cfg_{open_config(sysroot, common_dir_, ec)} {
+	    : cov_dir_{cov_dir}, common_dir_{move_to_common(cov_dir)}, cfg_{open_config(sysroot, common_dir_, ec)} {
 		if (!common_dir_.empty()) {
 			if (!ec) refs_ = references::make_refs(common_dir_, cov_dir_);
-			if (!ec)
-				db_ = backend::loose_backend(common_dir_ / names::coverage_dir);
+			if (!ec) db_ = backend::loose_backend(common_dir_ / names::coverage_dir);
 			if (!ec) git_.open(common_dir_, cov_dir_, cfg_, ec);
 		}
 	}
@@ -124,28 +114,22 @@ namespace cov {
 
 		if (!head_ref) return {};
 
-		if (head_ref->direct_target())
-			return {.tip = *head_ref->direct_target(), .ref = head_ref};
+		if (head_ref->direct_target()) return {.tip = *head_ref->direct_target(), .ref = head_ref};
 
 		auto const peeled = head_ref->peel_target();
 		auto const name = peeled->shorthand();
 
 		if (peeled->references_branch() && peeled->direct_target()) {
-			return {.branch = {name.data(), name.size()},
-			        .tip = *peeled->direct_target(),
-			        .ref = peeled};
+			return {.branch = {name.data(), name.size()}, .tip = *peeled->direct_target(), .ref = peeled};
 		}
-		if (peeled->references_branch())
-			return {.branch = {name.data(), name.size()}, .ref = peeled};
+		if (peeled->references_branch()) return {.branch = {name.data(), name.size()}, .ref = peeled};
 
-		if (peeled->direct_target())
-			return {.tip = *peeled->direct_target(), .ref = peeled};
+		if (peeled->direct_target()) return {.tip = *peeled->direct_target(), .ref = peeled};
 
 		return {.ref = peeled};
 	}  // GCOV_EXCL_LINE[WIN32]
 
-	bool repository::update_current_head(git::oid_view ref,
-	                                     current_head_type const& known) const {
+	bool repository::update_current_head(git::oid_view ref, current_head_type const& known) const {
 		if (known != current_head()) return false;
 		std::string name{};
 		if (known.branch.empty()) {
@@ -170,19 +154,16 @@ namespace cov {
 
 	ref_ptr<object> repository::find_partial(std::string_view partial) const {
 		git_oid oid{};
-		auto const length =
-		    (std::min)(partial.size(), size_t{GIT_OID_SHA1_HEXSIZE});
+		auto const length = (std::min)(partial.size(), size_t{GIT_OID_SHA1_HEXSIZE});
 		if (git_oid_fromstrn(&oid, partial.data(), length)) return {};
 		return find_partial(oid, length);
 	}
 
-	ref_ptr<object> repository::find_partial(git::oid_view in,
-	                                         size_t character_count) const {
+	ref_ptr<object> repository::find_partial(git::oid_view in, size_t character_count) const {
 		return db_->lookup<object>(in, character_count);
 	}
 
-	ref_ptr<object> repository::lookup_object(git::oid_view id,
-	                                          std::error_code& ec) const {
+	ref_ptr<object> repository::lookup_object(git::oid_view id, std::error_code& ec) const {
 		if (auto report = db_->lookup_object(id)) return report;
 		if (auto blob = git_.lookup(id, ec)) return blob;
 
@@ -194,11 +175,10 @@ namespace cov {
 		return db_->write(out, obj);
 	}
 
-	std::map<std::string, commit_file_diff> repository::diff_betwen_commits(
-	    git::oid_view new_commit,
-	    git::oid_view old_commit,
-	    std::error_code& ec,
-	    git_diff_find_options const* opts) const {
+	std::map<std::string, commit_file_diff> repository::diff_betwen_commits(git::oid_view new_commit,
+	                                                                        git::oid_view old_commit,
+	                                                                        std::error_code& ec,
+	                                                                        git_diff_find_options const* opts) const {
 		auto const newer = git::commit::lookup(git_.repo(), new_commit, ec);
 		if (ec) return {};
 		auto const new_tree = newer.tree(ec);
@@ -217,27 +197,20 @@ namespace cov {
 
 		std::map<std::string, commit_file_diff> result{};
 		for (auto const& delta : diff.deltas()) {
-			if (delta.status != GIT_DELTA_RENAMED &&
-			    delta.status != GIT_DELTA_COPIED) {
+			if (delta.status != GIT_DELTA_RENAMED && delta.status != GIT_DELTA_COPIED) {
 				continue;
 			}
-			auto const kind = delta.status == GIT_DELTA_RENAMED
-			                      ? file_diff::renamed
-			                      : file_diff::copied;
-			result[delta.new_file.path] = {.previous_name = delta.old_file.path,
-			                               .diff_kind = kind};
+			auto const kind = delta.status == GIT_DELTA_RENAMED ? file_diff::renamed : file_diff::copied;
+			result[delta.new_file.path] = {.previous_name = delta.old_file.path, .diff_kind = kind};
 		}
 		return result;
 	}
 
-	static bool path_sort_less(file_stats const& left,
-	                           file_stats const& right) {
-		if (auto cmp = left.filename <=> right.filename; cmp != 0)
-			return cmp < 0;
+	static bool path_sort_less(file_stats const& left, file_stats const& right) {
+		if (auto cmp = left.filename <=> right.filename; cmp != 0) return cmp < 0;
 		// GCOV_EXCL_START
 		[[unlikely]];
-		if (auto cmp = left.previous_name <=> right.previous_name; cmp != 0)
-			return cmp < 0;
+		if (auto cmp = left.previous_name <=> right.previous_name; cmp != 0) return cmp < 0;
 		// equivalent:
 		return false;
 	}  // GCOV_EXCL_STOP
@@ -250,22 +223,18 @@ namespace cov {
 		};
 		std::map<std::string, file_info> items{};
 
-		static file_pool from(
-		    std::span<std::unique_ptr<cov::files::entry> const> const&
-		        old_entries) {
+		static file_pool from(std::span<std::unique_ptr<cov::files::entry> const> const& old_entries) {
 			file_pool result{};
 
 			for (auto const& entry : old_entries) {
 				auto const path = entry->path();
-				result.items[{path.data(), path.size()}] = {
-				    entry->stats(), entry->function_coverage(), false};
+				result.items[{path.data(), path.size()}] = {entry->stats(), entry->function_coverage(), false};
 			}
 
 			return result;
 		}  // GCOV_EXCL_LINE[GCC]
 
-		void apply(std::span<std::unique_ptr<cov::files::entry> const> const&
-		               new_entries,
+		void apply(std::span<std::unique_ptr<cov::files::entry> const> const& new_entries,
 		           std::map<std::string, cov::commit_file_diff> const& renames,
 		           std::vector<file_stats>& result) {
 			for (auto const& entry : new_entries) {
@@ -274,39 +243,33 @@ namespace cov {
 				auto it = renames.find(path);
 				if (it != renames.end()) {
 					// this is the name and kind to use for pool lookup...
-					result.push_back(match(
-					    it->second.previous_name, std::move(path), entry,
-					    [it](cov::file_stats& next, cov::file_diff::kind) {
-						    next.previous_name = it->second.previous_name;
-						    next.diff_kind = it->second.diff_kind;
-					    }));
+					result.push_back(match(it->second.previous_name, std::move(path), entry,
+					                       [it](cov::file_stats& next, cov::file_diff::kind) {
+						                       next.previous_name = it->second.previous_name;
+						                       next.diff_kind = it->second.diff_kind;
+					                       }));
 					continue;
 				}
 
 				{
 					auto copy = path;
-					result.push_back(
-					    match(copy, std::move(path), entry,
-					          [](file_stats& info,        // GCOV_EXCL_LINE
-					             file_diff::kind kind) {  // GCOV_EXCL_LINE
-						          info.diff_kind = kind;
-					          }));
+					result.push_back(match(copy, std::move(path), entry,
+					                       [](file_stats& info,        // GCOV_EXCL_LINE
+					                          file_diff::kind kind) {  // GCOV_EXCL_LINE
+						                       info.diff_kind = kind;
+					                       }));
 				}
 			}
 		}
 
-		void get_deleted(
-		    std::map<std::string, cov::commit_file_diff> const& renames,
-		    std::vector<file_stats>& result) {
+		void get_deleted(std::map<std::string, cov::commit_file_diff> const& renames, std::vector<file_stats>& result) {
 			for (auto const& [path, info] : items) {
 				auto const& [stats, prev_oid, used] = info;
 				if (used) continue;
 
 				auto const it = renames.find(path);
 				if (it != renames.end()) {
-					fmt::print(
-					    "{}: warning: both renamed (from {}) and deleted\n",
-					    path, it->second.previous_name);
+					fmt::print("{}: warning: both renamed (from {}) and deleted\n", path, it->second.previous_name);
 					continue;
 				}
 
@@ -347,15 +310,13 @@ namespace cov {
 		}  // GCOV_EXCL_LINE[GCC]
 	};
 
-	std::vector<file_stats> repository::diff_betwen_reports(
-	    ref_ptr<report> const& newer,
-	    ref_ptr<report> const& older,
-	    std::error_code& ec,
-	    git_diff_find_options const* opts) const {
+	std::vector<file_stats> repository::diff_betwen_reports(ref_ptr<report> const& newer,
+	                                                        ref_ptr<report> const& older,
+	                                                        std::error_code& ec,
+	                                                        git_diff_find_options const* opts) const {
 		auto const renames = [&, this, opts] {  // GCOV_EXCL_LINE[GCC]
 			std::error_code ignore{};
-			return this->diff_betwen_commits(newer->commit_id(),
-			                                 older->commit_id(), ignore, opts);
+			return this->diff_betwen_commits(newer->commit_id(), older->commit_id(), ignore, opts);
 		}();
 
 		auto const new_files = lookup<cov::files>(newer->file_list_id(), ec);
@@ -373,11 +334,10 @@ namespace cov {
 		return result;
 	}
 
-	std::vector<file_stats> repository::diff_with_parent(
-	    ref_ptr<report> const& current,
-	    std::error_code& ec,
-	    git_diff_find_options const* opts,
-	    file_diff::initial initial_policy) const {
+	std::vector<file_stats> repository::diff_with_parent(ref_ptr<report> const& current,
+	                                                     std::error_code& ec,
+	                                                     git_diff_find_options const* opts,
+	                                                     file_diff::initial initial_policy) const {
 		auto const& parent_oid = current->parent_id();
 		ref_ptr<report> parent{};
 		if (!parent_oid.is_zero()) {
@@ -387,8 +347,7 @@ namespace cov {
 
 		if (parent) return diff_betwen_reports(current, parent, ec, opts);
 
-		if (initial_policy == file_diff::initial_with_self)
-			return diff_betwen_reports(current, current, ec);
+		if (initial_policy == file_diff::initial_with_self) return diff_betwen_reports(current, current, ec);
 
 		auto const files = lookup<cov::files>(current->file_list_id(), ec);
 		if (ec) return {};

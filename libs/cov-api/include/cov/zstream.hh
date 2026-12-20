@@ -62,8 +62,7 @@ namespace cov {
 		io::file f_{};
 
 	public:
-		outfile_zstream(direction dir, io::file f)
-		    : zstream{dir}, f_{std::move(f)} {}
+		outfile_zstream(direction dir, io::file f) : zstream{dir}, f_{std::move(f)} {}
 
 		bool opened() const noexcept { return !!f_; }
 

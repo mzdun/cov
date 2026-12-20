@@ -27,8 +27,7 @@ namespace cov::app::checkout {
 
 	struct parser : base_parser<covlng, errlng, modlng, co_lng> {
 		using base = base_parser<covlng, errlng, modlng, co_lng>;
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		void parse();
 		cov::repository open_here() const;

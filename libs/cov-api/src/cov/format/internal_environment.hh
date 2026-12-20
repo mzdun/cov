@@ -26,12 +26,8 @@ namespace cov::placeholder {
 		iterator formatted_output(iterator out, std::string_view view);
 		std::optional<width> current_width{};
 
-		std::string translate(long long count, translatable scale) const {
-			return tr(count, scale, app);
-		}
+		std::string translate(long long count, translatable scale) const { return tr(count, scale, app); }
 
-		std::string translate(translatable scale) const {
-			return tr(0, scale, app);
-		}
+		std::string translate(translatable scale) const { return tr(0, scale, app); }
 	};
 }  // namespace cov::placeholder

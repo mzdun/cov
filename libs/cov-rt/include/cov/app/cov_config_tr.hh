@@ -11,6 +11,5 @@ namespace cov::app {
 	using ConfigStrings = str::cov_config::Strings;
 
 	template <>
-	struct lngs_traits<cfglng>
-	    : base_lngs_traits<cfglng, "cov_config", ConfigStrings> {};
+	struct lngs_traits<cfglng> : base_lngs_traits<cfglng, "cov_config", ConfigStrings> {};
 }  // namespace cov::app

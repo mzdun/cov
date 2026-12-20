@@ -14,8 +14,7 @@ namespace git::testing {
 		std::string_view hash{};
 		std::string_view content{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                hasher_param const& param) {
+		friend std::ostream& operator<<(std::ostream& out, hasher_param const& param) {
 			out << '"';
 			for (auto c : param.content) {
 				switch (c) {
@@ -68,8 +67,7 @@ namespace git::testing {
 		auto local_odb = git::odb::open(path, ec);
 		ASSERT_FALSE(ec);
 		git::oid oid;
-		auto const result = local_odb.write(
-		    oid, git::bytes{bytes.data(), bytes.size()}, GIT_OBJECT_BLOB);
+		auto const result = local_odb.write(oid, git::bytes{bytes.data(), bytes.size()}, GIT_OBJECT_BLOB);
 		ASSERT_EQ(expected, oid.str());
 		ASSERT_FALSE(result);
 	}
@@ -83,8 +81,7 @@ namespace git::testing {
 
 	constexpr hasher_param hashes[] = {
 	    {"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"sv, {}},
-	    {"b870d82622c1a9ca6bcaf5df639680424a1904b0"sv,
-	     "ref: refs/heads/main\n"sv},
+	    {"b870d82622c1a9ca6bcaf5df639680424a1904b0"sv, "ref: refs/heads/main\n"sv},
 	};
 
 	INSTANTIATE_TEST_SUITE_P(hashes, hasher, ValuesIn(hashes));
@@ -94,8 +91,7 @@ namespace git::testing {
 		std::string_view hash{};
 		bool expected{true};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                exists_param const& param) {
+		friend std::ostream& operator<<(std::ostream& out, exists_param const& param) {
 			if (param.hash.empty())
 				out << "{}";
 			else
@@ -111,8 +107,7 @@ namespace git::testing {
 	TEST_P(exists, hash) {
 		auto [repo, hash, expected] = GetParam();
 		std::error_code ec{};
-		git::odb const odb =
-		    git::odb::open(setup::test_dir() / setup::make_u8path(repo), ec);
+		git::odb const odb = git::odb::open(setup::test_dir() / setup::make_u8path(repo), ec);
 		ASSERT_FALSE(ec);
 		git_oid oid;
 		ASSERT_EQ(0, git_oid_fromstrn(&oid, hash.data(), hash.length()));

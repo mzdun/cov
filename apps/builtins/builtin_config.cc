@@ -9,9 +9,7 @@ namespace cov::app::builtin::config {
 	using namespace app::config;
 
 	namespace {
-		std::error_code handle(git::config const& cfg,
-		                       command cmd,
-		                       std::vector<std::string> const& args) {
+		std::error_code handle(git::config const& cfg, command cmd, std::vector<std::string> const& args) {
 			switch (cmd) {
 				case command::set_or_get:
 					if (args.size() > 1) {
@@ -26,16 +24,14 @@ namespace cov::app::builtin::config {
 					break;
 				}  // GCOV_EXCL_LINE[WIN32]
 				case command::get_all:
-					cfg.get_multivar_foreach(args[0].c_str(), nullptr,
-					                         [](git_config_entry const* entry) {
-						                         puts(entry->value);
-						                         return 0;
-					                         });
+					cfg.get_multivar_foreach(args[0].c_str(), nullptr, [](git_config_entry const* entry) {
+						puts(entry->value);
+						return 0;
+					});
 					break;
 
 				case command::add:
-					return cfg.set_multivar(args[0].c_str(), "^$",
-					                        args[1].c_str());
+					return cfg.set_multivar(args[0].c_str(), "^$", args[1].c_str());
 
 				case command::unset:
 					return cfg.delete_entry(args[0].c_str());
@@ -63,13 +59,11 @@ namespace cov::app::builtin::config {
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
-		parser p{{tool, args},
-		         {platform::locale_dir(), ::lngs::system_locales()}};
+		parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		p.parse();
 
 		std::error_code ec{};
-		auto const cfg =
-		    open_config(p.which, platform::sys_root(), p.file, p.how, ec);
+		auto const cfg = open_config(p.which, platform::sys_root(), p.file, p.how, ec);
 		if (!ec) ec = handle(cfg, p.cmd, p.args);
 		if (ec) p.error(ec, p.tr());
 		return 0;

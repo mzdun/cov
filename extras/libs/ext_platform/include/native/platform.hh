@@ -8,8 +8,7 @@
 
 namespace cov::app::platform {
 	struct locale_dir_provider {
-		static std::filesystem::path locale_dir_inside(
-		    std::filesystem::path const& sys_root);
+		static std::filesystem::path locale_dir_inside(std::filesystem::path const& sys_root);
 	};
 
 	template <typename Final>

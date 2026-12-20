@@ -12,10 +12,8 @@ namespace cov::testing {
 
 		static constexpr auto readme_text = "blob 16\x00# Testing repos\n"sv;
 		static constexpr auto readme_dir = "d8"sv;
-		static constexpr auto readme_path =
-		    "d8/5c6a23a700aa20fda7cfae8eaa9e80ea22dde0"sv;
-		static constexpr auto readme_sha =
-		    "d85c6a23a700aa20fda7cfae8eaa9e80ea22dde0"sv;
+		static constexpr auto readme_path = "d8/5c6a23a700aa20fda7cfae8eaa9e80ea22dde0"sv;
+		static constexpr auto readme_sha = "d85c6a23a700aa20fda7cfae8eaa9e80ea22dde0"sv;
 
 		template <size_t Length>
 		inline git::bytes wrap(unsigned char const (&data)[Length]) {
@@ -34,8 +32,7 @@ namespace cov::testing {
 			auto in = io::fopen(path);
 			auto const bytes = in.read();
 			in.close();
-			return std::string{reinterpret_cast<char const*>(bytes.data()),
-			                   bytes.size()};
+			return std::string{reinterpret_cast<char const*>(bytes.data()), bytes.size()};
 		}
 	}  // namespace
 
@@ -113,8 +110,7 @@ namespace cov::testing {
 
 	TEST(stream, z_fail) {
 		std::error_code ec{};
-		std::filesystem::remove_all(
-		    setup::test_dir() / setup::make_u8path(readme_dir), ec);
+		std::filesystem::remove_all(setup::test_dir() / setup::make_u8path(readme_dir), ec);
 		ASSERT_FALSE(ec) << "What: " << ec.message();
 
 		{
@@ -125,14 +121,12 @@ namespace cov::testing {
 			out.rollback();
 		}
 
-		ASSERT_FALSE(std::filesystem::exists(setup::test_dir() /
-		                                     setup::make_u8path(readme_path)));
+		ASSERT_FALSE(std::filesystem::exists(setup::test_dir() / setup::make_u8path(readme_path)));
 	}
 
 	TEST(stream, z_success) {
 		std::error_code ec{};
-		std::filesystem::remove_all(
-		    setup::test_dir() / setup::make_u8path(readme_dir), ec);
+		std::filesystem::remove_all(setup::test_dir() / setup::make_u8path(readme_dir), ec);
 		ASSERT_FALSE(ec) << "What: " << ec.message();
 
 		{
@@ -142,8 +136,7 @@ namespace cov::testing {
 			out.write(bytes.subview(0, bytes.size() / 2));
 			out.write(bytes.subview(bytes.size() / 2));
 			auto const oid = out.finish();
-			std::string actual =
-			    std::string(static_cast<size_t>(GIT_OID_SHA1_HEXSIZE), '\0');
+			std::string actual = std::string(static_cast<size_t>(GIT_OID_SHA1_HEXSIZE), '\0');
 			git_oid_fmt(actual.data(), &oid.id);
 			ASSERT_EQ(readme_sha, actual);
 		}
@@ -159,8 +152,7 @@ namespace cov::testing {
 		auto const used = z.append({bytes.data(), bytes.size()});
 		auto const result = z.close();
 		auto const bin = git::bytes{result};
-		auto const view = std::string_view{
-		    reinterpret_cast<char const*>(bin.data()), bin.size()};
+		auto const view = std::string_view{reinterpret_cast<char const*>(bin.data()), bin.size()};
 
 		ASSERT_EQ(bytes.size(), used);
 		ASSERT_EQ(readme_text, view);

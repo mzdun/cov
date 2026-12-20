@@ -38,8 +38,7 @@ namespace cov::core::line_printer {
 		template <typename Value>
 		using map_entry = cell::map_entry<typename value_of<Value>::type>;
 		template <typename Value>
-		constexpr map_entry<Value> operator+(
-		    Value const& value) const noexcept {
+		constexpr map_entry<Value> operator+(Value const& value) const noexcept {
 			// GCOV_EXCL_START[Clang] -- ran at compile-time
 			return map_entry<Value>{key, value};
 		}  // GCOV_EXCL_STOP
@@ -50,8 +49,7 @@ namespace cov::core::line_printer {
 		return key_t{std::string_view{key, length}};
 	}  // GCOV_EXCL_STOP
 
-	constexpr single_color operator""_esc(const char* key,
-	                                      size_t length) noexcept {
+	constexpr single_color operator""_esc(const char* key, size_t length) noexcept {
 		// GCOV_EXCL_START[Clang] -- ran at compile-time
 		return single_color{std::string_view{key, length}};
 	}  // GCOV_EXCL_STOP
@@ -144,9 +142,7 @@ namespace cov::core::line_printer {
 		return column;
 	}
 
-	std::string tab_stopped(std::string_view line,
-	                        size_t tab_size,
-	                        size_t column = 0) {
+	std::string tab_stopped(std::string_view line, size_t tab_size, size_t column = 0) {
 		std::string result{};
 		result.reserve(tab_length(line, tab_size, column));
 
@@ -214,8 +210,7 @@ namespace cov::core::line_printer {
 
 		std::string_view find_color(unsigned tok) const noexcept {
 			auto const it = dict.find(tok);
-			auto token =
-			    it != dict.end() ? it->second : hl::none::token_to_string(tok);
+			auto token = it != dict.end() ? it->second : hl::none::token_to_string(tok);
 			return find_color(token);
 		}
 
@@ -228,8 +223,7 @@ namespace cov::core::line_printer {
 			if (clr == palette.end()) return {};
 			return std::visit(
 			    [mark = mark](auto const& style) {
-				    if constexpr (std::same_as<decltype(style),
-				                               single_color const&>)
+				    if constexpr (std::same_as<decltype(style), single_color const&>)
 					    return style.value;
 				    else
 					    return style[std::to_underlying(mark)];
@@ -237,17 +231,13 @@ namespace cov::core::line_printer {
 			    clr->value);
 		}
 
-		std::string const& get_color() const noexcept {
-			return paint.get_color();
-		}
+		std::string const& get_color() const noexcept { return paint.get_color(); }
 		void set_color(std::string_view value) { paint.set_color(value); }
 		void paint_color() { paint.activate(result); }
 
 		void add_text(text_span const& text) {
 			paint_color();
-			result.append(
-			    tab_stopped(view.substr(text.begin, text.end - text.begin),
-			                tab_size, column));
+			result.append(tab_stopped(view.substr(text.begin, text.end - text.begin), tab_size, column));
 		}
 
 		void add_span(span const& S) {

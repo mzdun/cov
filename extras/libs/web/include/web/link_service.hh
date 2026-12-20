@@ -17,10 +17,8 @@ namespace cov::app::web {
 #endif
 
 	struct link_service {
-		virtual std::string path_of(projection::entry_type type,
-		                            projection::label const& name) const = 0;
-		virtual std::string link_for(projection::entry_type type,
-		                             projection::label const& name) const;
+		virtual std::string path_of(projection::entry_type type, projection::label const& name) const = 0;
+		virtual std::string link_for(projection::entry_type type, projection::label const& name) const;
 		virtual std::string resource_link(std::string_view resource) const = 0;
 
 	protected:
@@ -28,8 +26,7 @@ namespace cov::app::web {
 	};
 
 	struct export_link_service : link_service {
-		std::string path_of(projection::entry_type type,
-		                    projection::label const& name) const override;
+		std::string path_of(projection::entry_type type, projection::label const& name) const override;
 		std::string resource_link(std::string_view resource) const override;
 
 		void adjust_root(std::filesystem::path const& current_file_path);
@@ -39,8 +36,7 @@ namespace cov::app::web {
 	};
 
 	struct server_link_service : link_service {
-		std::string path_of(projection::entry_type type,
-		                    projection::label const& name) const override;
+		std::string path_of(projection::entry_type type, projection::label const& name) const override;
 		std::string resource_link(std::string_view resource) const override;
 
 		void set_app_path(std::string_view root_path);

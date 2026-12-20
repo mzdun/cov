@@ -15,8 +15,7 @@ namespace cov::io {
 
 			constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
-			std::uniform_int_distribution<size_t> chars(0,
-			                                            sizeof(alphabet) - 1);
+			std::uniform_int_distribution<size_t> chars(0, sizeof(alphabet) - 1);
 			std::uniform_int_distribution<size_t> lengths(6, 10);
 			auto engine = cov::seed_sequence::mt();
 
@@ -44,30 +43,21 @@ namespace cov::io {
 			return base / tmp_fname(prefix, postfix);
 		}
 
-		path tmp_fname(path const& base,
-		               std::string_view prefix,
-		               std::string_view postfix,
-		               bool ignore_mkdir) {
+		path tmp_fname(path const& base, std::string_view prefix, std::string_view postfix, bool ignore_mkdir) {
 			std::error_code ec;
 			auto tmp = tmp_fname(base, prefix, postfix, ec, ignore_mkdir);
-			if (ec && !ignore_mkdir)
-				throw filesystem_error("tmp_fname", base, ec);
+			if (ec && !ignore_mkdir) throw filesystem_error("tmp_fname", base, ec);
 
 			return tmp;
 		}
 	}  // namespace
 
-	std::filesystem::path safe_base::alt_filename(std::string_view alt_prefix,
-	                                              bool ignore_mkdir) const {
-		return tmp_fname(
-		    path_.parent_path(),
-		    alt_prefix.empty() ? path_.stem().string() + "_tmp" : alt_prefix,
-		    path_.extension().string(), ignore_mkdir);
+	std::filesystem::path safe_base::alt_filename(std::string_view alt_prefix, bool ignore_mkdir) const {
+		return tmp_fname(path_.parent_path(), alt_prefix.empty() ? path_.stem().string() + "_tmp" : alt_prefix,
+		                 path_.extension().string(), ignore_mkdir);
 	}
 
-	size_t safe_stream::write(git::bytes data) {
-		return out_.store(data.data(), data.size());
-	}
+	size_t safe_stream::write(git::bytes data) { return out_.store(data.data(), data.size()); }
 
 	bool safe_stream::opened() const noexcept { return !!out_; }
 
@@ -101,8 +91,7 @@ namespace cov::io {
 		auto const sha_id = id_.finalize();
 		git::oid out{};
 
-		static_assert(sizeof(sha_id.data) == sizeof(out.id.id),
-		              "git::oid and sha1 digest sizes are mismatched");
+		static_assert(sizeof(sha_id.data) == sizeof(out.id.id), "git::oid and sha1 digest sizes are mismatched");
 
 		memcpy(&out.id.id, sha_id.data, sizeof(sha_id.data));
 

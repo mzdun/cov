@@ -16,10 +16,9 @@ namespace cov::app::platform {
 #endif
 
 	template <typename Char>
-	std::vector<std::basic_string_view<Char>> split(
-	    std::basic_string<Char> const& initial,
-	    std::basic_string<Char> const& list_string,
-	    Char sep = pathsep) {
+	std::vector<std::basic_string_view<Char>> split(std::basic_string<Char> const& initial,
+	                                                std::basic_string<Char> const& list_string,
+	                                                Char sep = pathsep) {
 		using string_view = std::basic_string_view<Char>;
 		string_view list{list_string};
 		std::vector<string_view> result{};
@@ -55,7 +54,5 @@ namespace cov::app::platform {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 	template <typename Char>
-	std::vector<std::basic_string_view<Char>> split(
-	    std::basic_string<Char>&& list,
-	    Char sep = pathsep) = delete;
+	std::vector<std::basic_string_view<Char>> split(std::basic_string<Char>&& list, Char sep = pathsep) = delete;
 }  // namespace cov::app::platform

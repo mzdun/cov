@@ -12,10 +12,7 @@ namespace cov::app::testing {
 		std::string_view input;
 		std::vector<std::string> expected;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                split_test const& test) {
-			return out << test.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, split_test const& test) { return out << test.name; }
 	};
 
 	class split_command : public ::testing::TestWithParam<split_test> {};

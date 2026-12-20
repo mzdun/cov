@@ -11,17 +11,13 @@ namespace cov::app::platform {
 	namespace {
 		template <size_t DotDot>
 		struct parent_path {
-			static std::filesystem::path get(
-			    std::filesystem::path const& dirname) {
+			static std::filesystem::path get(std::filesystem::path const& dirname) {
 				return parent_path<DotDot - 1>::get(dirname).parent_path();
 			}
 		};
 		template <>
 		struct parent_path<0> {
-			static std::filesystem::path get(
-			    std::filesystem::path const& dirname) {
-				return dirname;
-			}
+			static std::filesystem::path get(std::filesystem::path const& dirname) { return dirname; }
 		};
 
 		template <size_t DotDot>
@@ -35,8 +31,7 @@ namespace cov::app::platform {
 		}
 	}  // namespace
 
-	std::filesystem::path locale_dir_provider::locale_dir_inside(
-	    std::filesystem::path const& sys_root) {
+	std::filesystem::path locale_dir_provider::locale_dir_inside(std::filesystem::path const& sys_root) {
 		return sys_root / directory_info::share / "locale"sv;
 	}  // GCOV_EXCL_LINE
 
@@ -60,4 +55,4 @@ namespace cov::app::platform {
 
 		return result;
 	}  // GCOV_EXCL_LINE
-};     // namespace cov::app::platform
+};  // namespace cov::app::platform

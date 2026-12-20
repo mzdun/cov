@@ -57,19 +57,14 @@ namespace cov {
 
 #define TRY(DIRNAME) TRY_EX(DIRNAME, return weakly_canonical(local, ec))
 
-	std::filesystem::path discover_repository(
-	    std::filesystem::path const& current_dir,
-	    discover across_fs,
-	    std::error_code& ec) {
-		if (is_valid_path(current_dir))
-			return weakly_canonical(current_dir, ec);
+	std::filesystem::path discover_repository(std::filesystem::path const& current_dir,
+	                                          discover across_fs,
+	                                          std::error_code& ec) {
+		if (is_valid_path(current_dir)) return weakly_canonical(current_dir, ec);
 
 		TRY(current_dir / names::covdata_dir);
 		if (auto const git_dir = git::repository::discover(
-		        current_dir,
-		        across_fs == discover::across_fs ? git::Discover::AcrossFs
-		                                         : git::Discover::WithinFs,
-		        ec);
+		        current_dir, across_fs == discover::across_fs ? git::Discover::AcrossFs : git::Discover::WithinFs, ec);
 		    !git_dir.empty()) {
 			TRY(git_dir / names::covdata_dir);
 			std::error_code local_ec{};
@@ -100,7 +95,7 @@ namespace cov {
 							device = current_device;
 						} else if (*device != *current_device) {
 							return {};  // GCOV_EXCL_LINE -- untestable
-						}               // GCOV_EXCL_LINE
+						}  // GCOV_EXCL_LINE
 					}
 				}
 			}

@@ -11,6 +11,5 @@ namespace cov::app {
 	using LogStrings = str::cov_log::Strings;
 
 	template <>
-	struct lngs_traits<loglng>
-	    : base_lngs_traits<loglng, "cov_log", LogStrings> {};
+	struct lngs_traits<loglng> : base_lngs_traits<loglng, "cov_log", LogStrings> {};
 }  // namespace cov::app

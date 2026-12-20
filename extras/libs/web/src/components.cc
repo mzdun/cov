@@ -25,9 +25,7 @@ namespace cov::app::web {
 			summary,
 		};
 
-		inline auto isspace(char c) {
-			return std::isspace(static_cast<unsigned char>(c));
-		}
+		inline auto isspace(char c) { return std::isspace(static_cast<unsigned char>(c)); }
 
 		inline std::string_view lstrip(std::string_view view) {
 			while (!view.empty() && isspace(view.front()))
@@ -47,13 +45,9 @@ namespace cov::app::web {
 			return view;
 		}
 
-		inline std::string_view strip(std::string_view view) {
-			return rstrip(lstrip(view));
-		}
+		inline std::string_view strip(std::string_view view) { return rstrip(lstrip(view)); }
 
-		std::string_view subject_from(std::string_view message) {
-			return strip(message.substr(0, message.find('\n')));
-		}
+		std::string_view subject_from(std::string_view message) { return strip(message.substr(0, message.find('\n'))); }
 
 		std::string_view body_from(std::string_view message) {
 			auto const line = message.find('\n');
@@ -66,9 +60,7 @@ namespace cov::app::web {
 		static mstch::map mstch_person(placeholder::git_person const& person) {
 			return {{"name", str(person.name)},  // GCOV_EXCL_LINE[GCC]
 			        {"email", str(person.email)},
-			        {"hash", hash::md5::once(
-			                     {person.email.data(), person.email.length()})
-			                     .str()}};
+			        {"hash", hash::md5::once({person.email.data(), person.email.length()}).str()}};
 		}  // GCOV_EXCL_LINE[GCC]
 
 		std::string formatted(placeholder::git_person const& person,
@@ -80,22 +72,17 @@ namespace cov::app::web {
 			return result;
 		}  // GCOV_EXCL_LINE[GCC]
 
-		std::string date_relative(placeholder::git_person const& person,
-		                          placeholder::internal_environment& env) {
+		std::string date_relative(placeholder::git_person const& person, placeholder::internal_environment& env) {
 			return formatted(person, env, placeholder::person::date_relative);
 		}
 
-		std::string date_YmdHM(placeholder::git_person const& person,
-		                       placeholder::internal_environment& env) {
-			auto result =
-			    formatted(person, env, placeholder::person::date_iso_strict);
+		std::string date_YmdHM(placeholder::git_person const& person, placeholder::internal_environment& env) {
+			auto result = formatted(person, env, placeholder::person::date_iso_strict);
 			auto const pos = result.find('T');
 			if (pos != std::string::npos) {
 				result[pos] = ' ';
 				auto max_length = std::min(pos + 6, result.length());
-				result.erase(std::next(result.begin(),
-				                       static_cast<std::ptrdiff_t>(max_length)),
-				             result.end());
+				result.erase(std::next(result.begin(), static_cast<std::ptrdiff_t>(max_length)), result.end());
 			}
 			return result;
 		}  // GCOV_EXCL_LINE[GCC]
@@ -141,8 +128,7 @@ namespace cov::app::web {
 			}
 
 			std::string_view kind(unsigned key) const noexcept {
-				auto kind =
-				    key == hl::whitespace ? std::string_view{} : hl_color(key);
+				auto kind = key == hl::whitespace ? std::string_view{} : hl_color(key);
 
 				// GCOV_EXCL_START
 				// line printer hides them anyway
@@ -175,8 +161,7 @@ namespace cov::app::web {
 				return len;
 			}
 
-			void append(std::string& out,
-			            std::string_view text) const noexcept {
+			void append(std::string& out, std::string_view text) const noexcept {
 				for (auto c : text) {
 					switch (c) {
 						// GCOV_EXCL_START[CLANG]
@@ -193,8 +178,7 @@ namespace cov::app::web {
 				}
 			}
 
-			void append_dash(std::string& out,
-			                 std::string_view text) const noexcept {
+			void append_dash(std::string& out, std::string_view text) const noexcept {
 				for (auto c : text) {
 					switch (c) {
 						// GCOV_EXCL_START
@@ -219,14 +203,10 @@ namespace cov::app::web {
 
 		struct html_length {
 			paint pt;
-			size_t operator()(text_span const& text) const noexcept {
-				return pt.calc_length(pt.text_from(text));
-			}
+			size_t operator()(text_span const& text) const noexcept { return pt.calc_length(pt.text_from(text)); }
 			size_t operator()(span const& s) const noexcept {
-				return id::SPAN_OPEN.length() +
-				       pt.calc_length(pt.kind(s.kind)) +
-				       id::SPAN_CHILDREN.length() + (*this)(s.contents) +
-				       id::SPAN_CLOSE.length();
+				return id::SPAN_OPEN.length() + pt.calc_length(pt.kind(s.kind)) + id::SPAN_CHILDREN.length() +
+				       (*this)(s.contents) + id::SPAN_CLOSE.length();
 			}
 			size_t operator()(highlighted_line const& contents) const noexcept {
 				size_t result = 0;
@@ -240,9 +220,7 @@ namespace cov::app::web {
 		struct html_text {
 			paint pt;
 			std::string& out;
-			void operator()(text_span const& text) const noexcept {
-				pt.append(out, pt.text_from(text));
-			}
+			void operator()(text_span const& text) const noexcept { pt.append(out, pt.text_from(text)); }
 			void operator()(span const& s) const noexcept {
 				out.append(id::SPAN_OPEN);
 				pt.append_dash(out, pt.kind(s.kind));
@@ -273,15 +251,13 @@ namespace cov::app::web {
 			return result;
 		}  // GCOV_EXCL_LINE[GCC]
 
-		ref_ptr<cov::files> get_files(git::oid_view id,
-		                              cov::repository const& repo) {
+		ref_ptr<cov::files> get_files(git::oid_view id, cov::repository const& repo) {
 			std::error_code ec{};
 			auto generic = repo.lookup<cov::object>(id, ec);
 			if (!generic || ec) return {};
 
 			if (auto report = as_a<cov::report>(generic); report) {
-				auto files =
-				    repo.lookup<cov::files>(report->file_list_id(), ec);
+				auto files = repo.lookup<cov::files>(report->file_list_id(), ec);
 				if (ec) files.reset();
 				return files;
 			}
@@ -311,9 +287,7 @@ namespace cov::app::web {
 
 		struct json_visitor {
 			json::node operator()(auto const&) const { return nullptr; }
-			json::node operator()(std::string const& v) const {
-				return to_u8s(v);
-			}
+			json::node operator()(std::string const& v) const { return to_u8s(v); }
 			json::node operator()(long long v) const { return v; }
 			json::node operator()(double v) const { return v; }
 			json::node operator()(bool v) const { return v; }
@@ -332,8 +306,7 @@ namespace cov::app::web {
 				}
 				return m;
 			}
-			json::node operator()(
-			    std::shared_ptr<mstch::callback> const& v) const {
+			json::node operator()(std::shared_ptr<mstch::callback> const& v) const {
 				json::map m{};
 				auto const keys = v->debug_all_keys();
 				for (auto const& key : keys) {
@@ -361,12 +334,10 @@ namespace cov::app::web {
 			return result;
 		}
 
-		auto const facade =
-		    placeholder::object_facade::present_report(report, &repo);
+		auto const facade = placeholder::object_facade::present_report(report, &repo);
 
-		auto formatter_env = placeholder::environment::from(
-		    repo, cov::color_feature{cov::use_feature::no},
-		    cov::decorate_feature{cov::use_feature::no});
+		auto formatter_env = placeholder::environment::from(repo, cov::color_feature{cov::use_feature::no},
+		                                                    cov::decorate_feature{cov::use_feature::no});
 
 		placeholder::internal_environment int_env{
 		    .client = &formatter_env,
@@ -376,8 +347,7 @@ namespace cov::app::web {
 		};
 
 		if (auto const git = facade->git(); git) {
-			bool the_same = git->author.email == git->committer.email &&
-			                git->author.name == git->committer.name;
+			bool the_same = git->author.email == git->committer.email && git->author.name == git->committer.name;
 			commit_ctx = mstch::map{
 			    {"subject", str(subject_from(git->message))},
 			    {"description", str(body_from(git->message))},
@@ -403,10 +373,8 @@ namespace cov::app::web {
 				auto const is_on = is_bool && std::get<bool>(prop);
 				auto const is_number = std::holds_alternative<long long>(prop);
 				auto const number = is_number ? std::get<long long>(prop) : 0;
-				auto const is_string =
-				    std::holds_alternative<std::string>(prop);
-				auto const string =
-				    is_string ? std::get<std::string>(prop) : ""s;
+				auto const is_string = std::holds_alternative<std::string>(prop);
+				auto const string = is_string ? std::get<std::string>(prop) : ""s;
 
 				propset.push_back(mstch::map{
 				    {"is-flag", is_bool},
@@ -436,8 +404,7 @@ namespace cov::app::web {
 			auto const refs = repo.refs()->iterator();
 			for (auto const& ref : *refs) {
 				auto const peeled = ref->peel_target();
-				if (peeled && peeled->direct_target() &&
-				    from == *peeled->direct_target()) {
+				if (peeled && peeled->direct_target() && from == *peeled->direct_target()) {
 					if (ref->references_tag()) {
 						base_ref_is_tag = true;
 						label = ref->shorthand();
@@ -492,10 +459,9 @@ namespace cov::app::web {
 		}
 	}
 
-	std::vector<std::pair<std::string, std::string>> make_breadcrumbs(
-	    std::string_view crumbs,
-	    projection::entry_type type,
-	    link_service const& links) {
+	std::vector<std::pair<std::string, std::string>> make_breadcrumbs(std::string_view crumbs,
+	                                                                  projection::entry_type type,
+	                                                                  link_service const& links) {
 		auto path = make_u8path(crumbs);
 		decltype(path) expanded{};
 
@@ -506,8 +472,7 @@ namespace cov::app::web {
 				expanded = segment;
 			else
 				expanded /= segment;
-			projection::label entry{.display = get_u8path(segment),
-			                        .expanded = get_u8path(expanded)};
+			projection::label entry{.display = get_u8path(segment), .expanded = get_u8path(expanded)};
 			auto link = links.link_for(type, entry);
 			result.emplace_back(std::move(link), std::move(entry.display));
 		}
@@ -523,23 +488,18 @@ namespace cov::app::web {
 	                    link_service const& links) {
 		auto breadcrumbs = mstch::map{{
 		    "heading"s,  // GCOV_EXCL_LINE[GCC] -- hey, next line is covered!
-		    mstch::map{{"href"s, links.resource_link("index.html")},
-		               {"display"s, "repository"s}},
+		    mstch::map{{"href"s, links.resource_link("index.html")}, {"display"s, "repository"s}},
 		}};
 
 		if (!is_root) {
-			auto crumbs =
-			    make_breadcrumbs(path,
-			                     is_module ? projection::entry_type::module
-			                               : projection::entry_type::directory,
-			                     links);
+			auto crumbs = make_breadcrumbs(
+			    path, is_module ? projection::entry_type::module : projection::entry_type::directory, links);
 			breadcrumbs["leaf"] = crumbs.back().second;
 			crumbs.pop_back();
 			auto nav = mstch::array{};
 			nav.reserve(crumbs.size());
 			for (auto const& [href, display] : crumbs) {
-				nav.push_back(
-				    mstch::map{{"display"s, display}, {"href"s, href}});
+				nav.push_back(mstch::map{{"display"s, display}, {"href"s, href}});
 			}
 
 			breadcrumbs["nav"] = std::move(nav);
@@ -603,13 +563,11 @@ namespace cov::app::web {
 		cells.reserve(options.cells.size());
 
 		static constinit auto const dummy_column =
-		    core::column_info::from<core::col_title::lines_total,
-		                            core::col_priority::supplemental,
+		    core::column_info::from<core::col_title::lines_total, core::col_priority::supplemental,
 		                            core::col_data::counter>();
 		auto it = options.columns.begin();
 		for (auto const& cell : options.cells) {
-			auto const& column =
-			    it != options.columns.end() ? *it++ : dummy_column;
+			auto const& column = it != options.columns.end() ? *it++ : dummy_column;
 
 			auto prio = class_from_priority(column.priority);
 
@@ -627,8 +585,7 @@ namespace cov::app::web {
 			// happens for "missing", as a "dimmed" values (zeros turned to
 			// nothing)
 			if (value.empty() && !cell.change.empty())
-				value = column.data_type == core::col_data::counter ? "0"s
-				                                                    : "0.00"s;
+				value = column.data_type == core::col_data::counter ? "0"s : "0.00"s;
 
 			std::vector<std::string_view> value_classes{}, change_classes{};
 			value_classes.reserve(5);
@@ -638,14 +595,10 @@ namespace cov::app::web {
 			change_classes.push_back("diff"sv);
 
 			{
-				auto change_class =
-				    cell.change.empty() ||
-				            column.priority == core::col_priority::supplemental
-				        ? ""sv
-				    : cell.change_is_negative ? "down"sv
-				                              : "up"sv;
-				if (!change_class.empty())
-					change_classes.push_back(change_class);
+				auto change_class = cell.change.empty() || column.priority == core::col_priority::supplemental ? ""sv
+				                    : cell.change_is_negative ? "down"sv
+				                                              : "up"sv;
+				if (!change_class.empty()) change_classes.push_back(change_class);
 			}
 
 			if (column.data_type == core::col_data::percentage) {
@@ -676,10 +629,8 @@ namespace cov::app::web {
 			    {"is-simple", false},
 			    {"value", str(value)},
 			    {"change", str(change)},
-			    {"value-classes",
-			     fmt::format("{}", fmt::join(value_classes, " "))},
-			    {"change-classes",
-			     fmt::format("{}", fmt::join(change_classes, " "))},
+			    {"value-classes", fmt::format("{}", fmt::join(value_classes, " "))},
+			    {"change-classes", fmt::format("{}", fmt::join(change_classes, " "))},
 			});
 		}
 
@@ -688,17 +639,14 @@ namespace cov::app::web {
 		return ctx;
 	}
 
-	void add_table(mstch::map& ctx,
-	               core::projected_entries const& projection,
-	               link_service const& links) {
+	void add_table(mstch::map& ctx, core::projected_entries const& projection, link_service const& links) {
 		if (projection.rows.size() == 0) return;
 
 		mstch::map stats_ctx{};
 		{
 			mstch::array columns{};
 			columns.reserve(projection.columns.size() + 1);
-			columns.push_back(
-			    mstch::map{{"is-name", true}, {"display", "Name"}});
+			columns.push_back(mstch::map{{"is-name", true}, {"display", "Name"}});
 			for (auto const col : projection.columns) {
 				auto column_ctx = mstch::map{};
 
@@ -740,28 +688,17 @@ namespace cov::app::web {
 				}
 
 				ctx["is-name"] = false;
-				ctx["is-branches-covered"] =
-				    col.title == core::col_title::branches_covered;
-				ctx["is-branches-relevant"] =
-				    col.title == core::col_title::branches_relevant;
-				ctx["is-branches-missing"] =
-				    col.title == core::col_title::branches_missing;
-				ctx["is-functions-covered"] =
-				    col.title == core::col_title::functions_covered;
-				ctx["is-functions-relevant"] =
-				    col.title == core::col_title::functions_relevant;
-				ctx["is-functions-missing"] =
-				    col.title == core::col_title::functions_missing;
-				ctx["is-lines-covered"] =
-				    col.title == core::col_title::lines_covered;
-				ctx["is-lines-missing"] =
-				    col.title == core::col_title::lines_missing;
-				ctx["is-lines-visited"] =
-				    col.title == core::col_title::lines_visited;
-				ctx["is-lines-relevant"] =
-				    col.title == core::col_title::lines_relevant;
-				ctx["is-lines-total"] =
-				    col.title == core::col_title::lines_total;
+				ctx["is-branches-covered"] = col.title == core::col_title::branches_covered;
+				ctx["is-branches-relevant"] = col.title == core::col_title::branches_relevant;
+				ctx["is-branches-missing"] = col.title == core::col_title::branches_missing;
+				ctx["is-functions-covered"] = col.title == core::col_title::functions_covered;
+				ctx["is-functions-relevant"] = col.title == core::col_title::functions_relevant;
+				ctx["is-functions-missing"] = col.title == core::col_title::functions_missing;
+				ctx["is-lines-covered"] = col.title == core::col_title::lines_covered;
+				ctx["is-lines-missing"] = col.title == core::col_title::lines_missing;
+				ctx["is-lines-visited"] = col.title == core::col_title::lines_visited;
+				ctx["is-lines-relevant"] = col.title == core::col_title::lines_relevant;
+				ctx["is-lines-total"] = col.title == core::col_title::lines_total;
 
 				auto prio = ""s;
 				switch (col.priority) {
@@ -858,15 +795,12 @@ namespace cov::app::web {
 		bool with_functions{true};
 
 		if (!file_entry->line_coverage().is_zero()) {
-			auto const file_cvg = repo.lookup<cov::line_coverage>(
-			    file_entry->line_coverage(), ec);
-			if (file_cvg && !ec)
-				cvg = core::cvg_info::from_coverage(file_cvg->coverage());
+			auto const file_cvg = repo.lookup<cov::line_coverage>(file_entry->line_coverage(), ec);
+			if (file_cvg && !ec) cvg = core::cvg_info::from_coverage(file_cvg->coverage());
 		}
 
 		if (with_functions && !file_entry->function_coverage().is_zero()) {
-			auto const file_cvg = repo.lookup<cov::function_coverage>(
-			    file_entry->function_coverage(), ec);
+			auto const file_cvg = repo.lookup<cov::function_coverage>(file_entry->function_coverage(), ec);
 			if (file_cvg && !ec) cvg.add_functions(*file_cvg);
 		}
 
@@ -875,10 +809,7 @@ namespace cov::app::web {
 		auto const data = file_entry->get_contents(repo, ec);
 		if (ec) return;
 
-		cvg.load_syntax(
-		    std::string_view{reinterpret_cast<char const*>(data.data()),
-		                     data.size()},
-		    path);
+		cvg.load_syntax(std::string_view{reinterpret_cast<char const*>(data.data()), data.size()}, path);
 
 		auto fn = cvg.funcs();
 
@@ -886,15 +817,16 @@ namespace cov::app::web {
 		mstch::array chunks_ctx;
 		chunks_ctx.reserve(cvg.chunks.size());
 
-		auto const last_line =
-		    std::max(1u, static_cast<unsigned>(cvg.syntax.lines.size())) - 1;
+		auto const last_line = std::max(1u, static_cast<unsigned>(cvg.syntax.lines.size())) - 1;
 		ctx["last-line"] = last_line;
 
 		auto first = true;
 		for (auto const& [start, stop] : cvg.chunks) {
 			mstch::map chunk_ctx{
 			    {"missing-before", first && start > 0},
-			    {"missing-after", stop < last_line},  // GCOV_EXCL_LINE[GCC]
+			    // GCOV_EXCL_START[GCC]
+			    {"missing-after", stop < last_line},
+			    // GCOV_EXCL_STOP
 			};
 			first = false;
 
@@ -910,19 +842,15 @@ namespace cov::app::web {
 
 				mstch::array fn_ctx{};
 
-				fn.at(line_no, [=, &fn_ctx,
-				                &replacements](auto const& function) {
+				fn.at(line_no, [=, &fn_ctx, &replacements](auto const& function) {
 					auto const aliases = core::cvg_info::soft_alias(function);
 					fn_ctx.reserve(fn_ctx.size() + aliases.size());
 					for ([[maybe_unused]] auto const& alias : aliases) {
 						auto fn = mstch::map{
 						    {"name",
-						     cxx_filt::Parser::statement_from(alias.label)
-						         .simplified(replacements, debug_level)
-						         .str()},
+						     cxx_filt::Parser::statement_from(alias.label).simplified(replacements, debug_level).str()},
 						    {"count", alias.count},
-						    {"class-name",
-						     alias.count ? "passing"s : "failing"s},
+						    {"class-name", alias.count ? "passing"s : "failing"s},
 						};
 
 						fn_ctx.push_back(std::move(fn));
@@ -944,8 +872,7 @@ namespace cov::app::web {
 				    {"class-name", !count   ? "none"s
 				                   : *count ? "passing"s
 				                            : "failing"s},
-				    {"text",
-				     html_from(line_text, cvg.syntax.dict, line.contents)},
+				    {"text", html_from(line_text, cvg.syntax.dict, line.contents)},
 				});
 			}
 
@@ -976,11 +903,9 @@ namespace cov::app::web {
 	                      std::error_code& ec,
 	                      int debug_level) {
 		auto const is_standalone =
-		    entries.size() == 1 &&
-		    entries.front().type == projection::entry_type::standalone_file;
+		    entries.size() == 1 && entries.front().type == projection::entry_type::standalone_file;
 
-		auto const is_root = !is_standalone && view.module.filter.empty() &&
-		                     view.fname.prefix.empty();
+		auto const is_root = !is_standalone && view.module.filter.empty() && view.fname.prefix.empty();
 
 		auto const [total, flags] = core::stats::calc_stats(entries);
 		auto const table = core::stats::project(marks, entries, total, flags);
@@ -1025,8 +950,7 @@ namespace cov::app::web {
 		ctx["octicons"] = octicons;
 
 		if (is_standalone) {
-			add_file_source(ctx, repo, ref, entries.front().name.expanded,
-			                replacements, ec, debug_level);
+			add_file_source(ctx, repo, ref, entries.front().name.expanded, replacements, ec, debug_level);
 			if (ec) {
 				// GCOV_EXCL_START
 				ctx.clear();

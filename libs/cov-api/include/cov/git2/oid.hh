@@ -32,15 +32,10 @@ namespace git {
 
 		bool is_zero() const noexcept { return git_oid_is_zero(id_()) != 0; }
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                basic_oid<Holder> const& id) {
-			return out << id.str();
-		}
+		friend std::ostream& operator<<(std::ostream& out, basic_oid<Holder> const& id) { return out << id.str(); }
 
 	private:
-		git_oid const* id_() const noexcept {
-			return static_cast<Holder const*>(this)->ptr();
-		}
+		git_oid const* id_() const noexcept { return static_cast<Holder const*>(this)->ptr(); }
 	};
 
 	struct oid : basic_oid<oid> {
@@ -51,9 +46,7 @@ namespace git {
 
 		git_oid const* ptr() const noexcept { return &id; }
 
-		bool operator==(oid const& rhs) const noexcept {
-			return git_oid_equal(&id, &rhs.id);
-		}
+		bool operator==(oid const& rhs) const noexcept { return git_oid_equal(&id, &rhs.id); }
 
 		inline bool operator==(git_oid const& rhs) const noexcept;
 
@@ -61,8 +54,7 @@ namespace git {
 
 	private:
 		explicit oid(std::string_view view) noexcept {
-			auto const len = std::min(
-			    view.length(), static_cast<size_t>(GIT_OID_SHA1_HEXSIZE));
+			auto const len = std::min(view.length(), static_cast<size_t>(GIT_OID_SHA1_HEXSIZE));
 			if (len < GIT_OID_SHA1_HEXSIZE) {
 				memset(id.id + len / 2, 0, GIT_OID_SHA1_SIZE - len);
 			}
@@ -86,35 +78,24 @@ namespace git {
 
 		git_oid const* ptr() const noexcept { return ref; }
 
-		bool operator==(oid_view const& rhs) const noexcept {
-			return git_oid_equal(ref, rhs.ref);
-		}
+		bool operator==(oid_view const& rhs) const noexcept { return git_oid_equal(ref, rhs.ref); }
 
-		bool operator==(git::oid const& rhs) const noexcept {
-			return *this == oid_view{rhs};
-		}
+		bool operator==(git::oid const& rhs) const noexcept { return *this == oid_view{rhs}; }
 
-		bool operator==(git_oid const& rhs) const noexcept {
-			return *this == oid_view{rhs};
-		}
+		bool operator==(git_oid const& rhs) const noexcept { return *this == oid_view{rhs}; }
 
-		bool operator==(git_oid const* rhs) const noexcept {
-			return rhs && *this == oid_view{*rhs};
-		}
+		bool operator==(git_oid const* rhs) const noexcept { return rhs && *this == oid_view{*rhs}; }
 
 		git::oid oid() const { return git::oid{*ref}; }
 	};
 
-	inline bool oid::operator==(git_oid const& rhs) const noexcept {
-		return oid_view{*this} == oid_view{rhs};
-	}
+	inline bool oid::operator==(git_oid const& rhs) const noexcept { return oid_view{*this} == oid_view{rhs}; }
 }  // namespace git
 
 namespace fmt {
 	template <typename Holder>
 	struct formatter_impl {
-		constexpr auto parse(format_parse_context& ctx)
-		    -> decltype(ctx.begin()) {
+		constexpr auto parse(format_parse_context& ctx) -> decltype(ctx.begin()) {
 			auto it = ctx.begin(), end = ctx.end();
 			while (it != end && *it != '}')
 				++it;
@@ -122,8 +103,7 @@ namespace fmt {
 		}
 
 		template <typename FormatContext>
-		constexpr auto format(git::basic_oid<Holder> const& id,
-		                      FormatContext& ctx) const -> decltype(ctx.out()) {
+		constexpr auto format(git::basic_oid<Holder> const& id, FormatContext& ctx) const -> decltype(ctx.out()) {
 			return fmt::format_to(ctx.out(), "{}", id.str());
 		}
 	};
@@ -136,8 +116,7 @@ namespace fmt {
 
 	template <>
 	struct formatter<git_oid> {
-		constexpr auto parse(format_parse_context& ctx)
-		    -> decltype(ctx.begin()) {
+		constexpr auto parse(format_parse_context& ctx) -> decltype(ctx.begin()) {
 			auto it = ctx.begin(), end = ctx.end();
 			while (it != end && *it != '}')
 				++it;
@@ -145,8 +124,7 @@ namespace fmt {
 		}
 
 		template <typename FormatContext>
-		constexpr auto format(git_oid const& id, FormatContext& ctx) const
-		    -> decltype(ctx.out()) {
+		constexpr auto format(git_oid const& id, FormatContext& ctx) const -> decltype(ctx.out()) {
 			return fmt::format_to(ctx.out(), "{}", git::oid_view{id}.str());
 		}
 	};

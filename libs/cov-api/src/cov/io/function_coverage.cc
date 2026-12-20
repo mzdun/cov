@@ -11,9 +11,7 @@
 
 namespace cov::io::handlers {
 	namespace {
-		inline std::string S(std::string_view view) {
-			return {view.data(), view.size()};
-		}
+		inline std::string S(std::string_view view) { return {view.data(), view.size()}; }
 
 		struct entry_impl : cov::function_coverage::entry {
 			entry_impl(std::string_view name,
@@ -21,25 +19,15 @@ namespace cov::io::handlers {
 			           uint32_t count,
 			           io::v1::text_pos const& start,
 			           io::v1::text_pos const& end)
-			    : name_{S(name)}
-			    , demangled_name_{S(demangled_name)}
-			    , count_{count}
-			    , start_{start}
-			    , end_{end} {}
+			    : name_{S(name)}, demangled_name_{S(demangled_name)}, count_{count}, start_{start}, end_{end} {}
 
 			~entry_impl() = default;
 
 			std::string_view name() const noexcept override { return name_; };
-			std::string_view demangled_name() const noexcept override {
-				return demangled_name_;
-			};
+			std::string_view demangled_name() const noexcept override { return demangled_name_; };
 			uint32_t count() const noexcept override { return count_; };
-			io::v1::text_pos const& start() const noexcept override {
-				return start_;
-			};
-			io::v1::text_pos const& end() const noexcept override {
-				return end_;
-			};
+			io::v1::text_pos const& start() const noexcept override { return start_; };
+			io::v1::text_pos const& end() const noexcept override { return end_; };
 
 		private:
 			std::string name_{};
@@ -50,25 +38,19 @@ namespace cov::io::handlers {
 		};
 
 		struct impl : counted_impl<cov::function_coverage> {
-			explicit impl(std::vector<std::unique_ptr<entry>>&& files)
-			    : files_{std::move(files)} {}
+			explicit impl(std::vector<std::unique_ptr<entry>>&& files) : files_{std::move(files)} {}
 
-			std::span<std::unique_ptr<entry> const> entries()
-			    const noexcept override {
-				return files_;
-			}
+			std::span<std::unique_ptr<entry> const> entries() const noexcept override { return files_; }
 
 		private:
 			std::vector<std::unique_ptr<entry>> files_{};
 		};
 
 		constexpr uint32_t uint_32(size_t value) {
-			return static_cast<uint32_t>(value &
-			                             std::numeric_limits<uint32_t>::max());
+			return static_cast<uint32_t>(value & std::numeric_limits<uint32_t>::max());
 		}
 		static_assert(sizeof(1ull) > 4);
-		static_assert(uint_32(std::numeric_limits<size_t>::max()) ==
-		              0xFFFF'FFFF);
+		static_assert(uint_32(std::numeric_limits<size_t>::max()) == 0xFFFF'FFFF);
 	}  // namespace
 
 	ref_ptr<counted> function_coverage::load(uint32_t,
@@ -86,8 +68,7 @@ namespace cov::io::handlers {
 			return {};
 		}
 
-		if (!in.skip((header.strings.offset * sizeof(uint32_t)) -
-		             sizeof(header))) {
+		if (!in.skip((header.strings.offset * sizeof(uint32_t)) - sizeof(header))) {
 			return {};
 		}
 		strings_view strings{};
@@ -95,9 +76,7 @@ namespace cov::io::handlers {
 			return {};
 		}
 
-		if (!in.skip((header.entries.offset -
-		              (header.strings.offset + header.strings.size)) *
-		             sizeof(uint32_t))) {
+		if (!in.skip((header.entries.offset - (header.strings.offset + header.strings.size)) * sizeof(uint32_t))) {
 			return {};
 		}
 
@@ -109,31 +88,23 @@ namespace cov::io::handlers {
 			if (!in.load(buffer, entry_size)) {
 				return {};
 			}
-			auto const& entry =
-			    *reinterpret_cast<v1::function_coverage::entry const*>(
-			        buffer.data());
+			auto const& entry = *reinterpret_cast<v1::function_coverage::entry const*>(buffer.data());
 
-			if (!strings.is_valid(entry.name) ||
-			    !strings.is_valid(entry.demangled_name) ||
+			if (!strings.is_valid(entry.name) || !strings.is_valid(entry.demangled_name) ||
 			    (entry.start.line > entry.end.line) ||
-			    ((entry.start.line == entry.end.line) &&
-			     (entry.start.column > entry.end.column))) {
+			    ((entry.start.line == entry.end.line) && (entry.start.column > entry.end.column))) {
 				return {};
 			}
 
-			builder.add(strings.at(entry.name),
-			            strings.at(entry.demangled_name), entry.count,
-			            entry.start, entry.end);
+			builder.add(strings.at(entry.name), strings.at(entry.demangled_name), entry.count, entry.start, entry.end);
 		}
 
 		ec.clear();
 		return builder.extract();
 	}
 
-	bool function_coverage::store(ref_ptr<counted> const& value,
-	                              write_stream& out) const {
-		auto const obj = as_a<cov::function_coverage>(
-		    static_cast<object const*>(value.get()));
+	bool function_coverage::store(ref_ptr<counted> const& value, write_stream& out) const {
+		auto const obj = as_a<cov::function_coverage>(static_cast<object const*>(value.get()));
 		if (!obj) return false;
 		auto entries = obj->entries();
 
@@ -157,9 +128,7 @@ namespace cov::io::handlers {
 
 		v1::function_coverage hdr{
 		    .strings = stg.after<v1::function_coverage>(),
-		    .entries =
-		        stg.align_array<v1::function_coverage,
-		                        v1::function_coverage::entry>(entries.size()),
+		    .entries = stg.align_array<v1::function_coverage, v1::function_coverage::entry>(entries.size()),
 		};
 
 		if (!out.store(hdr)) {
@@ -196,15 +165,12 @@ namespace cov {
 		auto operator<=>(simple_function_name const&) const noexcept = default;
 	};
 
-	std::vector<function_coverage::function> function_coverage::merge_aliases()
-	    const {
-		std::map<function_pos, std::map<simple_function_name, unsigned>>
-		    aliases{};
+	std::vector<function_coverage::function> function_coverage::merge_aliases() const {
+		std::map<function_pos, std::map<simple_function_name, unsigned>> aliases{};
 
 		for (auto const& entry : entries()) {
 			function_pos pos{.start = entry->start(), .end = entry->end()};
-			simple_function_name alias_name{
-			    .link = entry->name(), .demangled = entry->demangled_name()};
+			simple_function_name alias_name{.link = entry->name(), .demangled = entry->demangled_name()};
 			aliases[pos][alias_name] += entry->count();
 		}
 
@@ -231,28 +197,22 @@ namespace cov {
 		return make_ref<io::handlers::impl>(std::move(entries));
 	}
 
-	function_coverage::builder& function_coverage::builder::add(
-	    std::unique_ptr<entry>&& entry) {
+	function_coverage::builder& function_coverage::builder::add(std::unique_ptr<entry>&& entry) {
 		entries_.push_back(std::move(entry));
 		return *this;
 	}
 
-	function_coverage::builder& function_coverage::builder::add(
-	    std::string_view name,
-	    std::string_view demangled_name,
-	    uint32_t count,
-	    io::v1::text_pos const& start,
-	    io::v1::text_pos const& end) {
-		return add(std::make_unique<io::handlers::entry_impl>(
-		    name, demangled_name, count, start, end));
+	function_coverage::builder& function_coverage::builder::add(std::string_view name,
+	                                                            std::string_view demangled_name,
+	                                                            uint32_t count,
+	                                                            io::v1::text_pos const& start,
+	                                                            io::v1::text_pos const& end) {
+		return add(std::make_unique<io::handlers::entry_impl>(name, demangled_name, count, start, end));
 	}
 
-	ref_ptr<function_coverage> function_coverage::builder::extract() {
-		return function_coverage::create(release());
-	}
+	ref_ptr<function_coverage> function_coverage::builder::extract() { return function_coverage::create(release()); }
 
-	std::vector<std::unique_ptr<function_coverage::entry>>
-	function_coverage::builder::release() {
+	std::vector<std::unique_ptr<function_coverage::entry>> function_coverage::builder::release() {
 		auto entries = std::move(entries_);
 		entries_.clear();
 		return entries;

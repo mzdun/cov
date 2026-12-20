@@ -65,23 +65,16 @@ namespace cov {
 
 		constexpr ref_ptr() noexcept = default;
 		constexpr ref_ptr(std::nullptr_t) noexcept {}
-		explicit ref_ptr(raw_pointer<Object, take_tag> p) noexcept
-		    : ptr_{p.ptr} {}
-		explicit ref_ptr(raw_pointer<Object, borrow_tag> p) noexcept
-		    : ptr_{p.ptr} {
-			acquire();
-		}
+		explicit ref_ptr(raw_pointer<Object, take_tag> p) noexcept : ptr_{p.ptr} {}
+		explicit ref_ptr(raw_pointer<Object, borrow_tag> p) noexcept : ptr_{p.ptr} { acquire(); }
 
-		ref_ptr(ref_ptr&& other) noexcept : ptr_{other.ptr_} {
-			other.ptr_ = nullptr;
-		}
+		ref_ptr(ref_ptr&& other) noexcept : ptr_{other.ptr_} { other.ptr_ = nullptr; }
 		ref_ptr(ref_ptr const& other) noexcept : ref_ptr{other.duplicate()} {}
 
 		template <std::derived_from<Object> Other>
 		ref_ptr(ref_ptr<Other>&& other) noexcept : ptr_{other.unlink()} {}
 		template <std::derived_from<Object> Other>
-		ref_ptr(ref_ptr<Other> const& other) noexcept
-		    : ref_ptr{other.duplicate()} {}
+		ref_ptr(ref_ptr<Other> const& other) noexcept : ref_ptr{other.duplicate()} {}
 
 		~ref_ptr() { release(); }
 
@@ -109,9 +102,7 @@ namespace cov {
 		pointer get() const noexcept { return ptr_; }
 		element_type& operator*() const noexcept { return *ptr_; }
 		pointer operator->() const noexcept { return ptr_; }
-		ref_ptr<Object> duplicate() const noexcept {
-			return ref_ptr{borrow(ptr_)};
-		}
+		ref_ptr<Object> duplicate() const noexcept { return ref_ptr{borrow(ptr_)}; }
 		pointer unlink() noexcept {
 			auto tmp = ptr_;
 			ptr_ = nullptr;
@@ -162,8 +153,7 @@ namespace cov {
 	}
 
 	template <Counted derived, Counted base>
-	inline ref_ptr<derived> as_a(ref_ptr<base> const& var,
-	                             std::error_code& ec) {
+	inline ref_ptr<derived> as_a(ref_ptr<base> const& var, std::error_code& ec) {
 		auto ptr = as_a<derived>(var.get());
 		if (!ptr && !ec) ec = make_error_code(errc::wrong_object_type);
 		return ref_ptr{borrow(ptr)};

@@ -40,9 +40,7 @@ namespace cov::io {
 
 	void strings_view::resync() noexcept { update(data.data(), data.size()); }
 
-	void strings_block::update_() noexcept {
-		update(data_.data(), data_.size());
-	}
+	void strings_block::update_() noexcept { update(data_.data(), data_.size()); }
 
 	bool strings_block::reserve_offsets(size_t length) noexcept {
 		try {
@@ -97,24 +95,18 @@ namespace cov::io {
 		return true;
 	}
 
-	size_t strings_block::locate(std::string_view str) const noexcept {
-		return locate_or(str, size() + 1);
-	}
-	size_t strings_block::locate_or(std::string_view str,
-	                                size_t value_if_invalid) const noexcept {
-		auto it = std::lower_bound(
-		    offsets_.begin(), offsets_.end(), str,
-		    [&](auto& lhs, auto& rhs) -> bool {
-			    using lhs_type =
-			        std::remove_cv_t<std::remove_reference_t<decltype(lhs)>>;
-			    if constexpr (std::is_same_v<lhs_type, std::string_view>) {
-				    auto const rhs_s = at(rhs);
-				    return lhs < rhs_s;
-			    } else {
-				    auto const lhs_s = at(lhs);
-				    return lhs_s < rhs;
-			    }
-		    });
+	size_t strings_block::locate(std::string_view str) const noexcept { return locate_or(str, size() + 1); }
+	size_t strings_block::locate_or(std::string_view str, size_t value_if_invalid) const noexcept {
+		auto it = std::lower_bound(offsets_.begin(), offsets_.end(), str, [&](auto& lhs, auto& rhs) -> bool {
+			using lhs_type = std::remove_cv_t<std::remove_reference_t<decltype(lhs)>>;
+			if constexpr (std::is_same_v<lhs_type, std::string_view>) {
+				auto const rhs_s = at(rhs);
+				return lhs < rhs_s;
+			} else {
+				auto const lhs_s = at(lhs);
+				return lhs_s < rhs;
+			}
+		});
 		if (it == offsets_.end() || at(*it) != str) return value_if_invalid;
 		return *it;
 	}

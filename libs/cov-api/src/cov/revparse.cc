@@ -27,9 +27,7 @@ namespace cov {
 			}
 
 			size_t hash() const noexcept {
-				auto const view =
-				    std::string_view{reinterpret_cast<char const*>(sha.id.id),
-				                     sizeof(sha.id.id)};
+				auto const view = std::string_view{reinterpret_cast<char const*>(sha.id.id), sizeof(sha.id.id)};
 				return std::hash<std::string_view>{}(view);
 			}
 
@@ -51,9 +49,7 @@ namespace cov {
 		};
 
 		struct ref_hash {
-			size_t operator()(ref const& value) const noexcept {
-				return value.hash();
-			}
+			size_t operator()(ref const& value) const noexcept { return value.hash(); }
 		};
 
 		using ref_set = std::unordered_set<ref, ref_hash>;
@@ -136,9 +132,7 @@ namespace cov {
 		from = top.sha;
 	}
 
-	std::error_code revs::parse(cov::repository const& repo,
-	                            std::string_view range,
-	                            revs& out) {
+	std::error_code revs::parse(cov::repository const& repo, std::string_view range, revs& out) {
 		out = {};
 		auto const pos = range.find(std::string_view{"..", 2});
 		if (pos == std::string_view::npos) {
@@ -193,9 +187,7 @@ namespace cov {
 		return {};
 	}
 
-	std::error_code revs::parse_single(cov::repository const& repo,
-	                                   std::string_view rev,
-	                                   git::oid& out) {
+	std::error_code revs::parse_single(cov::repository const& repo, std::string_view rev, git::oid& out) {
 		size_t parent_count = 0;
 
 		auto it = rev.begin();
@@ -225,8 +217,7 @@ namespace cov {
 					parent_count += get_number(it, end);
 					break;
 				default: {
-					git_error_set(GIT_ERROR_INVALID, "Invalid pattern '%c'",
-					              *it);
+					git_error_set(GIT_ERROR_INVALID, "Invalid pattern '%c'", *it);
 					return git::make_error_code(git::errc::invalidspec);
 				}
 			}
@@ -241,8 +232,7 @@ namespace cov {
 			if (ref->reference_type() != reference_type::direct) {
 				out = {};
 				auto const HEAD = repo.current_head();
-				if ((base_rev == "HEAD"sv || base_rev == HEAD.branch) &&
-				    !HEAD.tip)
+				if ((base_rev == "HEAD"sv || base_rev == HEAD.branch) && !HEAD.tip)
 					return git::make_error_code(git::errc::unbornbranch);
 				return git::make_error_code(git::errc::notfound);
 			}
@@ -259,8 +249,7 @@ namespace cov {
 		}
 
 		if (parent_count) {
-			if (!is_report(repo, out))
-				return cov::make_error_code(cov::errc::wrong_object_type);
+			if (!is_report(repo, out)) return cov::make_error_code(cov::errc::wrong_object_type);
 
 			auto node = cov::ref{out, true};
 			while (node && parent_count) {

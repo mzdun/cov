@@ -11,6 +11,5 @@ namespace cov::app {
 	using ErrorsStrings = str::errors::Strings;
 
 	template <>
-	struct lngs_traits<errlng>
-	    : base_lngs_traits<errlng, "errors", ErrorsStrings> {};
+	struct lngs_traits<errlng> : base_lngs_traits<errlng, "errors", ErrorsStrings> {};
 }  // namespace cov::app

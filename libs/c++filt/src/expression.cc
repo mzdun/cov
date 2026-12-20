@@ -48,17 +48,13 @@ namespace cxx_filt {
 			return result;
 		}  // GCOV_EXCL_LINE[GCC]
 
-		Expression expand(Expression& result,
-		                  std::span<Expression::Union const> suffix_items) {
-			result.items.insert(result.items.end(), suffix_items.begin(),
-			                    suffix_items.end());
+		Expression expand(Expression& result, std::span<Expression::Union const> suffix_items) {
+			result.items.insert(result.items.end(), suffix_items.begin(), suffix_items.end());
 			return result;
 		}
 
-		Expression expand(Expression&& result,
-		                  std::span<Expression::Union const> suffix_items) {
-			result.items.insert(result.items.end(), suffix_items.begin(),
-			                    suffix_items.end());
+		Expression expand(Expression&& result, std::span<Expression::Union const> suffix_items) {
+			result.items.insert(result.items.end(), suffix_items.begin(), suffix_items.end());
 			return result;
 		}
 	}  // namespace
@@ -71,25 +67,20 @@ namespace cxx_filt {
 		return to_string(*this, [](auto const& item) { return item.repr(); });
 	}
 
-	bool ArgumentList::matches(ArgumentList const& oth,
-	                           Refs& refs,
-	                           int debug_level) const noexcept {
+	bool ArgumentList::matches(ArgumentList const& oth, Refs& refs, int debug_level) const noexcept {
 		if (start != oth.start) {
-			dbg_print_2("   > {} != {}\n", dbg_from_token(start),
-			            dbg_from_token(oth.start));
+			dbg_print_2("   > {} != {}\n", dbg_from_token(start), dbg_from_token(oth.start));
 			return false;
 		}
 
 		if (stop != oth.stop) {
-			dbg_print_2("   > {} != {}\n", dbg_from_token(stop),
-			            dbg_from_token(oth.stop));
+			dbg_print_2("   > {} != {}\n", dbg_from_token(stop), dbg_from_token(oth.stop));
 			return false;
 		}
 
 		if (items.size() != oth.items.size()) {
-			dbg_print_2(
-			    "   > '{}' and '{}' have mismatching lengths: {} vs {}\n",
-			    str(), oth.str(), items.size(), oth.items.size());
+			dbg_print_2("   > '{}' and '{}' have mismatching lengths: {} vs {}\n", str(), oth.str(), items.size(),
+			            oth.items.size());
 			return false;
 		}
 
@@ -114,8 +105,7 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	ArgumentList ArgumentList::simplified(Replacements const& replacements,
-	                                      int debug_level) const {
+	ArgumentList ArgumentList::simplified(Replacements const& replacements, int debug_level) const {
 		auto result = *this;
 		for (auto& item : result.items) {
 			item = item.simplified(replacements, debug_level);
@@ -128,14 +118,10 @@ namespace cxx_filt {
 		std::string result{};
 
 		for (auto const& item : items) {
-			std::visit(
-			    overloaded(
-			        [&result](std::string const& tok) { result.append(tok); },
-			        [&result](Reference const& tok) { result.append(tok.id); },
-			        [&result](ArgumentList const& tok) {
-				        result.append(tok.str());
-			        }),
-			    item);
+			std::visit(overloaded([&result](std::string const& tok) { result.append(tok); },
+			                      [&result](Reference const& tok) { result.append(tok.id); },
+			                      [&result](ArgumentList const& tok) { result.append(tok.str()); }),
+			           item);
 		}
 		for (auto const& level : cvrs.levels) {
 			if (level.has_const) result.append(" const"sv);
@@ -159,27 +145,17 @@ namespace cxx_filt {
 		all_but_first comma{.sep = ", "sv};
 		for (auto const& item : items) {
 			result.append(comma.get());
-			std::visit(
-			    overloaded(
-			        [&result](std::string const& tok) {
-				        result.append(fmt::format("\"{}\"", tok));
-			        },
-			        [&result](Reference const& tok) { result.append(tok.id); },
-			        [&result](ArgumentList const& tok) {
-				        result.append(tok.repr());
-			        }),
-			    item);
+			std::visit(overloaded([&result](std::string const& tok) { result.append(fmt::format("\"{}\"", tok)); },
+			                      [&result](Reference const& tok) { result.append(tok.id); },
+			                      [&result](ArgumentList const& tok) { result.append(tok.repr()); }),
+			           item);
 		}
 		result.push_back('}');
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	bool Expression::matches(Expression const& oth,
-	                         Refs& refs,
-	                         cvr_eq cvr_eq_policy,
-	                         int debug_level) const noexcept {
-		if (items.size() == 1 &&
-		    std::holds_alternative<Reference>(items.front())) {
+	bool Expression::matches(Expression const& oth, Refs& refs, cvr_eq cvr_eq_policy, int debug_level) const noexcept {
+		if (items.size() == 1 && std::holds_alternative<Reference>(items.front())) {
 			auto const& ref_id = std::get<Reference>(items.front()).id;
 			auto it = refs.lower_bound(ref_id);
 			if (it == refs.end() || it->first != ref_id) {
@@ -188,22 +164,19 @@ namespace cxx_filt {
 				return true;
 			}
 			auto const matcher = it->second.with(cvrs);
-			dbg_print_2("   > [{}] {} on {}\n", ref_id, matcher.repr(),
-			            oth.repr());
+			dbg_print_2("   > [{}] {} on {}\n", ref_id, matcher.repr(), oth.repr());
 			return matcher.matches(oth, refs, cvr_eq_policy, debug_level);
 		}
 
 		if (items.size() != oth.items.size()) {
-			dbg_print_2(
-			    "   > '{}' and '{}' have mismatching lengths: {} vs {}\n",
-			    str(), oth.str(), items.size(), oth.items.size());
+			dbg_print_2("   > '{}' and '{}' have mismatching lengths: {} vs {}\n", str(), oth.str(), items.size(),
+			            oth.items.size());
 			return false;
 		}
 
 		if (cvr_eq_policy == cvr_eq::important) {
 			if (cvrs != oth.cvrs) {
-				dbg_print_2("   > '{}' and '{}' have mismatching CVRs\n", str(),
-				            oth.str());
+				dbg_print_2("   > '{}' and '{}' have mismatching CVRs\n", str(), oth.str());
 				return false;
 			}
 		}
@@ -223,8 +196,7 @@ namespace cxx_filt {
 			if (left_str) {
 				auto const& right_str = std::get<std::string>(right);
 				if (*left_str != right_str) {
-					dbg_print_2("   > \"{}\" != \"{}\"\n", *left_str,
-					            right_str);
+					dbg_print_2("   > \"{}\" != \"{}\"\n", *left_str, right_str);
 					return false;
 				}
 				dbg_print_2("   > \"{}\" == \"{}\"\n", *left_str, right_str);
@@ -234,12 +206,10 @@ namespace cxx_filt {
 			if (left_args) {
 				auto const& right_args = std::get<ArgumentList>(right);
 				if (!left_args->matches(right_args, refs, debug_level)) {
-					dbg_print_2("   > {} != {}\n", left_args->repr(),
-					            right_args.str());
+					dbg_print_2("   > {} != {}\n", left_args->repr(), right_args.str());
 					return false;
 				}
-				dbg_print_2("   > {} == {}\n", left_args->repr(),
-				            right_args.str());
+				dbg_print_2("   > {} == {}\n", left_args->repr(), right_args.str());
 				continue;
 			}
 
@@ -260,29 +230,22 @@ namespace cxx_filt {
 		return matches(prefix, refs, cvr_eq_policy, debug_level);
 	}
 
-	std::optional<Refs> Expression::matches(Expression const& oth,
-	                                        int debug_level) const noexcept {
+	std::optional<Refs> Expression::matches(Expression const& oth, int debug_level) const noexcept {
 		Refs result{};
-		if (!matches(oth, result, cvr_eq::unimportant, debug_level))
-			return std::nullopt;
+		if (!matches(oth, result, cvr_eq::unimportant, debug_level)) return std::nullopt;
 		return {std::move(result)};
 	}
 
-	std::optional<Refs> Expression::matches_prefix(
-	    Expression const& oth,
-	    int debug_level) const noexcept {
+	std::optional<Refs> Expression::matches_prefix(Expression const& oth, int debug_level) const noexcept {
 		Refs result{};
-		if (!matches_prefix(oth, result, cvr_eq::unimportant, debug_level))
-			return std::nullopt;
+		if (!matches_prefix(oth, result, cvr_eq::unimportant, debug_level)) return std::nullopt;
 		return {std::move(result)};
 	}
 
-	Expression Expression::replace_with(
-	    Refs const& refs,
-	    Cvrs const& original_cvrs,
-	    std::span<Union const> suffix_items) const {
-		if (items.size() == 1 &&
-		    std::holds_alternative<Reference>(items.front())) {
+	Expression Expression::replace_with(Refs const& refs,
+	                                    Cvrs const& original_cvrs,
+	                                    std::span<Union const> suffix_items) const {
+		if (items.size() == 1 && std::holds_alternative<Reference>(items.front())) {
 			auto const& ref_id = std::get<Reference>(items.front()).id;
 			auto it = refs.find(ref_id);
 			if (it == refs.end()) {
@@ -296,8 +259,7 @@ namespace cxx_filt {
 
 		for (auto const& item : items) {
 			if (std::holds_alternative<ArgumentList>(item)) {
-				result.items.push_back(
-				    std::get<ArgumentList>(item).replace_with(refs));
+				result.items.push_back(std::get<ArgumentList>(item).replace_with(refs));
 			} else {
 				result.items.push_back(item);
 			}
@@ -338,8 +300,7 @@ namespace cxx_filt {
 			return true;
 		}
 
-		if (auto const match = matcher.matches_prefix(*this, debug_level);
-		    match) {
+		if (auto const match = matcher.matches_prefix(*this, debug_level); match) {
 			replace_expression(replacement, *match, debug_level, suffix_items);
 			return true;
 		}
@@ -347,14 +308,12 @@ namespace cxx_filt {
 		return false;
 	}
 
-	Expression Expression::simplified(Replacements const& replacements,
-	                                  int debug_level) const {
+	Expression Expression::simplified(Replacements const& replacements, int debug_level) const {
 		auto result = *this;
 
 		for (auto& item : result.items) {
 			if (std::holds_alternative<ArgumentList>(item)) {
-				item = std::get<ArgumentList>(item).simplified(replacements,
-				                                               debug_level);
+				item = std::get<ArgumentList>(item).simplified(replacements, debug_level);
 			}
 		}
 
@@ -363,11 +322,9 @@ namespace cxx_filt {
 			modified = false;
 
 			for (auto const& [matcher, replacement] : replacements) {
-				dbg_print_2("\n - trying '{}' on '{}'\n", matcher.repr(),
-				            result.repr());
+				dbg_print_2("\n - trying '{}' on '{}'\n", matcher.repr(), result.repr());
 
-				if (result.replaced_after_matching(matcher, replacement,
-				                                   debug_level)) {
+				if (result.replaced_after_matching(matcher, replacement, debug_level)) {
 					modified = true;
 					break;
 				}
@@ -425,12 +382,10 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	bool Statement::matches(Statement const& oth,
-	                        Refs& refs,
-	                        int debug_level) const noexcept {
+	bool Statement::matches(Statement const& oth, Refs& refs, int debug_level) const noexcept {
 		if (items.size() != oth.items.size()) {
-			dbg_print("   > '{}' and '{}' have mismatching lengths: {} vs {}\n",
-			          str(), oth.str(), items.size(), oth.items.size());
+			dbg_print("   > '{}' and '{}' have mismatching lengths: {} vs {}\n", str(), oth.str(), items.size(),
+			          oth.items.size());
 			return false;
 		}
 
@@ -455,8 +410,7 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	Statement Statement::simplified(Replacements const& replacements,
-	                                int debug_level) const {
+	Statement Statement::simplified(Replacements const& replacements, int debug_level) const {
 		auto result = *this;
 		for (auto& item : result.items) {
 			item = item.simplified(replacements, debug_level);

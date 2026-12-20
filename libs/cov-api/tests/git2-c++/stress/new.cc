@@ -52,8 +52,7 @@ namespace {
 		auto allowed = can_allocate(count);
 		auto result = !allowed ? nullptr : std::malloc(count);
 		if (policy == POLICY::LIMIT) {
-			fprintf(stderr, "count: (%c) %zu / %zu\n", allowed ? '+' : '-',
-			        saved, count);
+			fprintf(stderr, "count: (%c) %zu / %zu\n", allowed ? '+' : '-', saved, count);
 		} else if (policy == POLICY::THRESHOLD) {
 			fprintf(stderr, "count: (%c) %zu\n", allowed ? '+' : '-', count);
 		}
@@ -62,29 +61,25 @@ namespace {
 	}
 }  // namespace
 
-#define AS_BAD_ALLOC \
-	{ return alloc(count, throw_bad_alloc); }
+#define AS_BAD_ALLOC                          \
+	{                                         \
+		return alloc(count, throw_bad_alloc); \
+	}
 
-#define AS_NOTHROW \
-	{ return alloc(count, return_nullptr); }
+#define AS_NOTHROW                           \
+	{                                        \
+		return alloc(count, return_nullptr); \
+	}
 
 [[nodiscard]] void* operator new(std::size_t count) AS_BAD_ALLOC;
 [[nodiscard]] void* operator new[](std::size_t count) AS_BAD_ALLOC;
-[[nodiscard]] void* operator new(std::size_t count,
-                                 std::align_val_t) AS_BAD_ALLOC;
-[[nodiscard]] void* operator new[](std::size_t count,
-                                   std::align_val_t) AS_BAD_ALLOC;
+[[nodiscard]] void* operator new(std::size_t count, std::align_val_t) AS_BAD_ALLOC;
+[[nodiscard]] void* operator new[](std::size_t count, std::align_val_t) AS_BAD_ALLOC;
 
-[[nodiscard]] void* operator new(std::size_t count,
-                                 const std::nothrow_t&) noexcept AS_NOTHROW;
-[[nodiscard]] void* operator new[](std::size_t count,
-                                   const std::nothrow_t&) noexcept AS_NOTHROW;
-[[nodiscard]] void* operator new(std::size_t count,
-                                 std::align_val_t,
-                                 const std::nothrow_t&) noexcept AS_NOTHROW;
-[[nodiscard]] void* operator new[](std::size_t count,
-                                   std::align_val_t,
-                                   const std::nothrow_t&) noexcept AS_NOTHROW;
+[[nodiscard]] void* operator new(std::size_t count, const std::nothrow_t&) noexcept AS_NOTHROW;
+[[nodiscard]] void* operator new[](std::size_t count, const std::nothrow_t&) noexcept AS_NOTHROW;
+[[nodiscard]] void* operator new(std::size_t count, std::align_val_t, const std::nothrow_t&) noexcept AS_NOTHROW;
+[[nodiscard]] void* operator new[](std::size_t count, std::align_val_t, const std::nothrow_t&) noexcept AS_NOTHROW;
 
 #define FREE \
 	noexcept { std::free(ptr); }

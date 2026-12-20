@@ -11,9 +11,7 @@ namespace cxx_filt {
 		void spread_map(json::map const& level, Replacements& result);
 		void spread_array(json::array const& level, Replacements& result);
 
-		void spread_replacement(std::string_view from,
-		                        std::string_view to,
-		                        Replacements& result) {
+		void spread_replacement(std::string_view from, std::string_view to, Replacements& result) {
 			auto stmt_from = Parser::statement_from(from);
 			auto stmt_to = Parser::statement_from(to);
 			if (stmt_from.items.size() != 1) {
@@ -30,8 +28,7 @@ namespace cxx_filt {
 				           to, stmt_to.items.size());
 				return;
 			}
-			result.push_back(
-			    {std::move(stmt_from.items[0]), std::move(stmt_to.items[0])});
+			result.push_back({std::move(stmt_from.items[0]), std::move(stmt_to.items[0])});
 		}
 
 		inline std::string_view from_u8(std::u8string_view u8) {
@@ -62,9 +59,7 @@ namespace cxx_filt {
 	}  // namespace
 
 	void append_replacements(std::string_view json_text, Replacements& result) {
-		auto const root =
-		    json::read_json({reinterpret_cast<const char8_t*>(json_text.data()),
-		                     json_text.size()});
+		auto const root = json::read_json({reinterpret_cast<const char8_t*>(json_text.data()), json_text.size()});
 		auto root_map = json::cast<json::map>(root);
 		auto root_array = json::cast<json::array>(root);
 		if (root_map) spread_map(*root_map, result);

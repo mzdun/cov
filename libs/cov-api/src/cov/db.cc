@@ -19,14 +19,12 @@ namespace cov {
 	namespace {
 		using namespace ::std::literals;
 
-		bool load_zstream(std::filesystem::path const& filename,
-		                  std::vector<std::byte>& output) {
+		bool load_zstream(std::filesystem::path const& filename, std::vector<std::byte>& output) {
 			auto const file = io::fopen(filename, "rb");
 			if (!file) return false;
 			auto const bytes = file.read();
 			buffer_zstream z{zstream::inflate};
-			if (z.append({bytes.data(), bytes.size()}) != bytes.size())
-				return false;
+			if (z.append({bytes.data(), bytes.size()}) != bytes.size()) return false;
 
 			output = z.close().data;
 			return true;
@@ -37,8 +35,7 @@ namespace cov {
 	public:
 		loose_backend(std::filesystem::path const&);
 		ref_ptr<object> lookup_object(git::oid_view id) const override;
-		ref_ptr<object> lookup_object(git::oid_view id,
-		                              size_t character_count) const override;
+		ref_ptr<object> lookup_object(git::oid_view id, size_t character_count) const override;
 		bool write(git::oid& id, ref_ptr<object> const& obj) override;
 
 	private:
@@ -46,14 +43,12 @@ namespace cov {
 		io::db_object io_{};
 	};
 
-	loose_backend::loose_backend(std::filesystem::path const& root)
-	    : root_{root} {
+	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
 		io_.add_handler<io::OBJECT::REPORT, io::handlers::report>();
 		io_.add_handler<io::OBJECT::BUILD, io::handlers::build>();
 		io_.add_handler<io::OBJECT::FILES, io::handlers::files>();
 		io_.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
-		io_.add_handler<io::OBJECT::FUNCTIONS,
-		                io::handlers::function_coverage>();
+		io_.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
 	}
 
 	ref_ptr<object> loose_backend::lookup_object(git::oid_view id) const {
@@ -68,8 +63,7 @@ namespace cov {
 		return ref_ptr{take(static_cast<cov::object*>(result.unlink()))};
 	}
 
-	ref_ptr<object> loose_backend::lookup_object(git::oid_view id_,
-	                                             size_t character_count) const {
+	ref_ptr<object> loose_backend::lookup_object(git::oid_view id_, size_t character_count) const {
 		if (character_count >= GIT_OID_SHA1_HEXSIZE) return lookup_object(id_);
 
 		if (character_count < GIT_OID_MINPREFIXLEN) return {};

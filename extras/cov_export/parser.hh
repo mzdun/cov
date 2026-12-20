@@ -26,16 +26,14 @@ namespace cov::app {
 	using ErrorsStrings = str::errors::Strings;
 
 	template <>
-	struct lngs_traits<errlng>
-	    : base_lngs_traits<errlng, "errors", ErrorsStrings> {};
+	struct lngs_traits<errlng> : base_lngs_traits<errlng, "errors", ErrorsStrings> {};
 }  // namespace cov::app
 
 namespace cov::app::report_export {
 	enum class op { none, html, json };
 
 	struct parser : base_parser<covlng, errlng> {
-		parser(::args::args_view const& arguments,
-		       str::translator_open_info const& langs);
+		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		struct response {
 			bool only_json;
@@ -48,8 +46,7 @@ namespace cov::app::report_export {
 		response parse();
 
 		cov::repository open_here() const {
-			return cov::app::open_here(platform::core_extensions::sys_root(),
-			                           *this, tr_);
+			return cov::app::open_here(platform::core_extensions::sys_root(), *this, tr_);
 		}
 
 		op oper{op::none};

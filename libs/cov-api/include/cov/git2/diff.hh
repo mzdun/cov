@@ -37,12 +37,8 @@ namespace git {
 		git_diff* ptr{};
 
 		size_t size() const noexcept { return git_diff_num_deltas(ptr); }
-		git_diff_delta const& at(size_t index) const noexcept {
-			return *git_diff_get_delta(ptr, index);
-		}
-		git_diff_delta const& operator[](size_t index) const noexcept {
-			return at(index);
-		}
+		git_diff_delta const& at(size_t index) const noexcept { return *git_diff_get_delta(ptr, index); }
+		git_diff_delta const& operator[](size_t index) const noexcept { return at(index); }
 		deltas_iterator begin() const noexcept { return {ptr, 0u}; }
 		deltas_iterator end() const noexcept { return {ptr, size()}; }
 	};
@@ -52,8 +48,7 @@ namespace git {
 
 		deltas_type deltas() const noexcept { return {get()}; }
 
-		std::error_code find_similar(
-		    git_diff_find_options const* opts = nullptr) const noexcept {
+		std::error_code find_similar(git_diff_find_options const* opts = nullptr) const noexcept {
 			return as_error(git_diff_find_similar(get(), opts));
 		}
 	};

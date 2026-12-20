@@ -11,6 +11,5 @@ namespace cov::app {
 	using ShowStrings = str::cov_show::Strings;
 
 	template <>
-	struct lngs_traits<showlng>
-	    : base_lngs_traits<showlng, "cov_show", ShowStrings> {};
+	struct lngs_traits<showlng> : base_lngs_traits<showlng, "cov_show", ShowStrings> {};
 }  // namespace cov::app

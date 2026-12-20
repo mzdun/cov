@@ -32,9 +32,7 @@ namespace cov::app {
 		bool abbrev_hash{false};
 		bool show_prop_names{false};
 
-		void add_args(::args::parser& p,
-		              LogStrings const& tr,
-		              bool for_log = true);
+		void add_args(::args::parser& p, LogStrings const& tr, bool for_log = true);
 
 		auto select_format() {
 			return [this](std::string_view arg) { select_format(arg); };
@@ -55,8 +53,6 @@ namespace cov::app {
 		           cov::revs const& range,
 		           std::optional<unsigned> max_count,
 		           bool rstrip = false) const;
-		void print(cov::repository const& repo,
-		           cov::placeholder::object_facade& facade,
-		           bool rstrip = false) const;
+		void print(cov::repository const& repo, cov::placeholder::object_facade& facade, bool rstrip = false) const;
 	};
 }  // namespace cov::app

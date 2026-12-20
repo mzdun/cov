@@ -21,8 +21,7 @@ namespace cov::testing {
 			default:
 				if (!std::isprint(static_cast<unsigned char>(c))) {
 					char buffer[10];
-					snprintf(buffer, sizeof(buffer), "\\x%02x",
-					         static_cast<unsigned char>(c));
+					snprintf(buffer, sizeof(buffer), "\\x%02x", static_cast<unsigned char>(c));
 					return out << buffer;
 				} else {
 					return out << c;
@@ -38,7 +37,5 @@ namespace cov::testing {
 		return out << '"';
 	}
 
-	std::ostream& print_char(std::ostream& out, char c) {
-		return single_char(out << '\'', c) << '\'';
-	}
+	std::ostream& print_char(std::ostream& out, char c) { return single_char(out << '\'', c) << '\''; }
 }  // namespace cov::testing

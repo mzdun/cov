@@ -71,8 +71,7 @@ namespace cov::placeholder::testing {
 		{
 			ASSERT_EQ(1, files->entries().size());
 			auto const& tested = files->entries().front();
-			auto const facade =
-			    object_facade::present_file(tested.get(), nullptr);
+			auto const facade = object_facade::present_file(tested.get(), nullptr);
 			ASSERT_FALSE(facade->condition({}));
 			ASSERT_FALSE(facade->condition("prop"sv));
 			ASSERT_FALSE(facade->condition("floaty mcfloat face"sv));
@@ -139,11 +138,9 @@ namespace cov::placeholder::testing {
 		                                  }})
 		                        .release();
 		for (auto const& tested : builds) {
-			auto const has_stats = cov::report::build::properties(
-			                           tested->props_json())["has_stats"] ==
-			                       cov::report::property{true};
-			auto const facade =
-			    object_facade::present_build(tested.get(), nullptr);
+			auto const has_stats =
+			    cov::report::build::properties(tested->props_json())["has_stats"] == cov::report::property{true};
+			auto const facade = object_facade::present_build(tested.get(), nullptr);
 			ASSERT_TRUE(facade->condition({}));
 			ASSERT_TRUE(facade->condition("prop"sv));
 			ASSERT_FALSE(facade->condition("floaty mcfloat face"sv));
@@ -196,22 +193,15 @@ namespace cov::placeholder::testing {
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
 		using namespace std::chrono;
-		static constexpr auto feb29 =
-		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
+		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto report = cov::report::create(
-		    report_id, parent_id, files_id, commit_id, "develop"sv,
-		    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv},
-		    "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29,
-		    feb29, stats,
+		    report_id, parent_id, files_id, commit_id, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
+		    feb29, feb29, stats,
 		    cov::report::builder{}
-		        .add_nfo({.build_id = build1_id,
-		                  .props = R"("name":"build-1")",
-		                  .stats = stats})
-		        .add_nfo({.build_id = build2_id,
-		                  .props = R"("name":"build-2")",
-		                  .stats = stats})
+		        .add_nfo({.build_id = build1_id, .props = R"("name":"build-1")", .stats = stats})
+		        .add_nfo({.build_id = build2_id, .props = R"("name":"build-2")", .stats = stats})
 		        .release());
 		auto report_facade = object_facade::present_report(report, nullptr);
 
@@ -271,15 +261,12 @@ namespace cov::placeholder::testing {
 	TEST(facade, backed_by_repo_data_broken) {
 		git::init app{};
 		std::error_code ignore{};
-		std::filesystem::remove_all(setup::test_dir() / "clean/.git/.covdata"sv,
-		                            ignore);
+		std::filesystem::remove_all(setup::test_dir() / "clean/.git/.covdata"sv, ignore);
 		{
-			git::repository::init(setup::test_dir() / "clean/.git"sv, false,
-			                      ignore);
+			git::repository::init(setup::test_dir() / "clean/.git"sv, false, ignore);
 		}
-		auto repo = cov::repository::init(
-		    setup::test_dir(), setup::test_dir() / "clean/.git/.covdata"sv,
-		    setup::test_dir() / "clean/.git"sv, ignore);
+		auto repo = cov::repository::init(setup::test_dir(), setup::test_dir() / "clean/.git/.covdata"sv,
+		                                  setup::test_dir() / "clean/.git"sv, ignore);
 
 		auto const report_id = "92b91e27801bbd1ee4e2cc456b81be767a03fbbf"_oid,
 		           build_id = "91ec54e2634abb436583b0e27ceda44c9ae5820c"_oid;
@@ -288,18 +275,12 @@ namespace cov::placeholder::testing {
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
 		using namespace std::chrono;
-		static constexpr auto feb29 =
-		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
+		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto report = cov::report::create(
-		    report_id, zero, zero, zero, "develop"sv,
-		    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv},
-		    "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29,
-		    feb29, stats,
-		    cov::report::builder{}
-		        .add_nfo({.build_id = build_id, .stats = stats})
-		        .release());
+		    report_id, zero, zero, zero, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
+		    feb29, feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		auto report_facade = object_facade::present_report(report, &repo);
 
 		ASSERT_TRUE(report_facade->primary_id());
@@ -327,15 +308,12 @@ namespace cov::placeholder::testing {
 	TEST(facade, backed_by_repo) {
 		git::init app{};
 		std::error_code ec{};
-		std::filesystem::remove_all(setup::test_dir() / "clean/.git/.covdata"sv,
-		                            ec);
+		std::filesystem::remove_all(setup::test_dir() / "clean/.git/.covdata"sv, ec);
 		{
-			git::repository::init(setup::test_dir() / "clean/.git"sv, false,
-			                      ec);
+			git::repository::init(setup::test_dir() / "clean/.git"sv, false, ec);
 		}
-		auto repo = cov::repository::init(
-		    setup::test_dir(), setup::test_dir() / "clean/.git/.covdata"sv,
-		    setup::test_dir() / "clean/.git"sv, ec);
+		auto repo = cov::repository::init(setup::test_dir(), setup::test_dir() / "clean/.git/.covdata"sv,
+		                                  setup::test_dir() / "clean/.git"sv, ec);
 		ASSERT_FALSE(ec) << ec.message();
 
 		auto const report_id = "92b91e27801bbd1ee4e2cc456b81be767a03fbbf"_oid;
@@ -344,22 +322,15 @@ namespace cov::placeholder::testing {
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
 		using namespace std::chrono;
-		static constexpr auto feb29 =
-		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
+		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
-		auto build_obj =
-		    cov::build::create(zero, feb29, R"("has_props": true)", stats);
+		auto build_obj = cov::build::create(zero, feb29, R"("has_props": true)", stats);
 		ASSERT_TRUE(repo.write(build_id, build_obj));
 
 		auto report = cov::report::create(
-		    report_id, zero, zero, zero, "develop"sv,
-		    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv},
-		    "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29,
-		    feb29, stats,
-		    cov::report::builder{}
-		        .add_nfo({.build_id = build_id, .stats = stats})
-		        .release());
+		    report_id, zero, zero, zero, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
+		    feb29, feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		auto report_facade = object_facade::present_report(report, &repo);
 
 		ASSERT_TRUE(report_facade->primary_id());
@@ -388,49 +359,36 @@ namespace cov::placeholder::testing {
 	TEST(facade, present_oid) {
 		git::init app{};
 		std::error_code ec{};
-		std::filesystem::remove_all(setup::test_dir() / "clean/.git/.covdata"sv,
-		                            ec);
+		std::filesystem::remove_all(setup::test_dir() / "clean/.git/.covdata"sv, ec);
 		{
-			git::repository::init(setup::test_dir() / "clean/.git"sv, false,
-			                      ec);
+			git::repository::init(setup::test_dir() / "clean/.git"sv, false, ec);
 		}
-		auto repo = cov::repository::init(
-		    setup::test_dir(), setup::test_dir() / "clean/.git/.covdata"sv,
-		    setup::test_dir() / "clean/.git"sv, ec);
+		auto repo = cov::repository::init(setup::test_dir(), setup::test_dir() / "clean/.git/.covdata"sv,
+		                                  setup::test_dir() / "clean/.git"sv, ec);
 		ASSERT_FALSE(ec) << ec.message();
 
-		git::oid zero{}, report_id{}, build_id{}, files_id{},
-		    line_coverage_id{};
+		git::oid zero{}, report_id{}, build_id{}, files_id{}, line_coverage_id{};
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
 		using namespace std::chrono;
-		static constexpr auto feb29 =
-		    sys_days{2000y / February / 29} + 12h + 34min + 56s;
+		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto cvg_obj = cov::line_coverage::create({});
 		ASSERT_TRUE(repo.write(line_coverage_id, cvg_obj));
 
 		auto files_obj = cov::files::builder{}
-		                     .add_nfo({.path = "src/main.cc"sv,
-		                               .stats = stats,
-		                               .line_coverage = line_coverage_id})
+		                     .add_nfo({.path = "src/main.cc"sv, .stats = stats, .line_coverage = line_coverage_id})
 		                     .extract(zero);
 		ASSERT_TRUE(repo.write(files_id, files_obj));
 
-		auto build_obj =
-		    cov::build::create(files_id, feb29, R"("has_props": true)", stats);
+		auto build_obj = cov::build::create(files_id, feb29, R"("has_props": true)", stats);
 		ASSERT_TRUE(repo.write(build_id, build_obj));
 
 		auto report_obj = cov::report::create(
-		    zero, files_id, zero, "develop"sv,
-		    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv},
-		    "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29,
-		    feb29, stats,
-		    cov::report::builder{}
-		        .add_nfo({.build_id = build_id, .stats = stats})
-		        .release());
+		    zero, files_id, zero, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
+		    feb29, feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		ASSERT_TRUE(repo.write(report_id, report_obj));
 
 		auto facade = object_facade::present_oid(report_id, repo);

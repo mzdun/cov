@@ -43,30 +43,21 @@ namespace lighter {
 		base_type const& base() const noexcept { return *this; }
 		bool operator==(span_node const& other) const noexcept {
 			if (index() != other.index()) return false;
-			if (!index())
-				return std::get<0>(base()) == std::get<0>(other.base());
+			if (!index()) return std::get<0>(base()) == std::get<0>(other.base());
 			return std::get<1>(base()) == std::get<1>(other.base());
 		}
 		size_t furthest_end() const noexcept {
 			struct visitor {
-				size_t operator()(text_span const& text) const noexcept {
-					return text.end;
-				}
-				size_t operator()(span const& s) const noexcept {
-					return s.furthest_end();
-				}
+				size_t operator()(text_span const& text) const noexcept { return text.end; }
+				size_t operator()(span const& s) const noexcept { return s.furthest_end(); }
 			};
 
 			return std::visit(visitor{}, base());
 		}
 		bool valid() const noexcept {
 			struct visitor {
-				bool operator()(text_span const&) const noexcept {
-					return true;
-				}
-				bool operator()(span const& s) const noexcept {
-					return !s.contents.empty();
-				}
+				bool operator()(text_span const&) const noexcept { return true; }
+				bool operator()(span const& s) const noexcept { return !s.contents.empty(); }
 			};
 
 			return std::visit(visitor{}, base());
@@ -82,8 +73,7 @@ namespace lighter {
 	};
 
 	inline span::span() = default;
-	inline span::span(unsigned kind, contents_type&& contents)
-	    : kind{kind}, contents{std::move(contents)} {}
+	inline span::span(unsigned kind, contents_type&& contents) : kind{kind}, contents{std::move(contents)} {}
 	inline span::~span() = default;
 	inline bool span::operator==(span const& other) const noexcept = default;
 
@@ -95,9 +85,7 @@ namespace lighter {
 	inline void span::cleanup(contents_type& items) {
 		for (auto& item : items)
 			item.cleanup();
-		auto it =
-		    std::remove_if(items.begin(), items.end(),
-		                   [](auto const& item) { return !item.valid(); });
+		auto it = std::remove_if(items.begin(), items.end(), [](auto const& item) { return !item.valid(); });
 		items.erase(it, items.end());
 	}
 
@@ -112,7 +100,6 @@ namespace lighter {
 		std::vector<line> lines;
 		bool operator==(highlights const&) const noexcept = default;
 
-		static highlights from(std::string_view contents,
-		                       std::string_view as_filename);
+		static highlights from(std::string_view contents, std::string_view as_filename);
 	};
 }  // namespace lighter

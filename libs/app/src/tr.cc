@@ -4,9 +4,7 @@
 #include <cov/app/tr.hh>
 
 namespace cov::app::str {
-	std::string args_strings::args(::args::lng id,
-	                               std::string_view arg1,
-	                               std::string_view arg2) const {
+	std::string args_strings::args(::args::lng id, std::string_view arg1, std::string_view arg2) const {
 		using enum ::args::lng;
 		using str::args::lng;
 

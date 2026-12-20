@@ -11,6 +11,5 @@ namespace cov::app {
 	using ResetStrings = str::cov_reset::Strings;
 
 	template <>
-	struct lngs_traits<resetlng>
-	    : base_lngs_traits<resetlng, "cov_reset", ResetStrings> {};
+	struct lngs_traits<resetlng> : base_lngs_traits<resetlng, "cov_reset", ResetStrings> {};
 }  // namespace cov::app

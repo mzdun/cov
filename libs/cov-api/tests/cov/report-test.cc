@@ -108,46 +108,19 @@ namespace cov::testing {
 
 	struct report_impl : counted_impl<cov::report> {
 		git::oid const& oid() const noexcept override { return state.oid; }
-		git::oid const& parent_id() const noexcept override {
-			return state.parent_id;
-		}
-		git::oid const& file_list_id() const noexcept override {
-			return state.file_list;
-		}
-		git::oid const& commit_id() const noexcept override {
-			return state.commit;
-		}
-		std::string_view branch() const noexcept override {
-			return state.branch;
-		}
-		std::string_view author_name() const noexcept override {
-			return state.author_name;
-		}
-		std::string_view author_email() const noexcept override {
-			return state.author_email;
-		}
-		std::string_view committer_name() const noexcept override {
-			return state.committer_name;
-		}
-		std::string_view committer_email() const noexcept override {
-			return state.committer_email;
-		}
-		std::string_view message() const noexcept override {
-			return state.message;
-		}
-		sys_seconds commit_time_utc() const noexcept override {
-			return state.commit_time_utc;
-		}
-		sys_seconds add_time_utc() const noexcept override {
-			return state.add_time_utc;
-		}
-		io::v1::coverage_stats const& stats() const noexcept override {
-			return state.stats;
-		}
-		std::span<std::unique_ptr<cov::report::build> const> entries()
-		    const noexcept override {
-			return state.entries;
-		}
+		git::oid const& parent_id() const noexcept override { return state.parent_id; }
+		git::oid const& file_list_id() const noexcept override { return state.file_list; }
+		git::oid const& commit_id() const noexcept override { return state.commit; }
+		std::string_view branch() const noexcept override { return state.branch; }
+		std::string_view author_name() const noexcept override { return state.author_name; }
+		std::string_view author_email() const noexcept override { return state.author_email; }
+		std::string_view committer_name() const noexcept override { return state.committer_name; }
+		std::string_view committer_email() const noexcept override { return state.committer_email; }
+		std::string_view message() const noexcept override { return state.message; }
+		sys_seconds commit_time_utc() const noexcept override { return state.commit_time_utc; }
+		sys_seconds add_time_utc() const noexcept override { return state.add_time_utc; }
+		io::v1::coverage_stats const& stats() const noexcept override { return state.stats; }
+		std::span<std::unique_ptr<cov::report::build> const> entries() const noexcept override { return state.entries; }
 
 		struct state_type {
 			git::oid oid;
@@ -168,16 +141,14 @@ namespace cov::testing {
 	};
 
 	TEST(report, load) {
-		io::bytes_read_stream stream{
-		    git::bytes{tested_text.data(), tested_text.size()}};
+		io::bytes_read_stream stream{git::bytes{tested_text.data(), tested_text.size()}};
 
 		io::db_object dbo{};
 		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
-		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-		                 << ec.category().name() << ')';
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		ASSERT_TRUE(result);
 		ASSERT_TRUE(result->is_object());
 		auto const obj = static_cast<object const*>(result.get());
@@ -220,8 +191,7 @@ namespace cov::testing {
 	}
 
 	TEST(report, load_partial) {
-		auto const data = tested_text.substr(
-		    0, sizeof(io::v1::report) + sizeof(io::file_header));
+		auto const data = tested_text.substr(0, sizeof(io::v1::report) + sizeof(io::file_header));
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
 		io::db_object dbo{};
@@ -464,14 +434,11 @@ namespace cov::testing {
 
 	TEST(report, load_partial_strings_invalid) {
 		std::vector<char> data{tested_text.begin(), tested_text.end()};
-		auto& header = *reinterpret_cast<io::v1::report*>(
-		    (reinterpret_cast<std::uint32_t*>(data.data()) + 2));
-		auto const out_of_bounds = static_cast<cov::io::str>(
-		    header.strings.size * sizeof(std::uint32_t));
+		auto& header = *reinterpret_cast<io::v1::report*>((reinterpret_cast<std::uint32_t*>(data.data()) + 2));
+		auto const out_of_bounds = static_cast<cov::io::str>(header.strings.size * sizeof(std::uint32_t));
 		std::array<io::str*, 6> str_refs = {
-		    &header.git.branch,          &header.git.author.name,
-		    &header.git.author.email,    &header.git.committer.name,
-		    &header.git.committer.email, &header.git.message,
+		    &header.git.branch,         &header.git.author.name,     &header.git.author.email,
+		    &header.git.committer.name, &header.git.committer.email, &header.git.message,
 		};
 
 		io::db_object dbo{};
@@ -748,54 +715,52 @@ namespace cov::testing {
 		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
 
 		auto const obj = make_ref<report_impl>();
-		obj->state = {
-		    .oid = {},
-		    .parent_id = {},
-		    .file_list = {},
-		    .commit = {},
-		    .branch = "develop"s,
-		    .author_name = "Johnny Appleseed"s,
-		    .author_email = "johnny@appleseed.com"s,
-		    .committer_name = "Johnny Appleseed"s,
-		    .committer_email = "johnny@appleseed.com"s,
-		    .message = "Initial commit"s,
-		    .commit_time_utc = sys_seconds{0x11223344556677s},
-		    .add_time_utc = sys_seconds{0x11223344556677s},
-		    .stats =
-		        {
-		            .lines_total = 1250,
-		            .lines = {.relevant = 300, .visited = 299},
-		            .functions = io::v1::stats::init(),
-		            .branches = io::v1::stats::init(),
-		        },
-		    .entries =
-		        cov::report::builder{}
-		            .add_nfo({
-		                .build_id{},
-		                .props = "\"prop\":\"set#1\"",
-		                .stats =
-		                    {
-		                        .lines_total = 1250,
-		                        .lines = {.relevant = 300, .visited = 299},
-		                        .functions = io::v1::stats::init(),
-		                        .branches = io::v1::stats::init(),
-		                    },
-		            })
-		            .add_nfo({
-		                .build_id{},
-		                .props = "\"prop\":\"set#2\"",
-		                .stats =
-		                    {
-		                        .lines_total = 1250,
-		                        .lines = {.relevant = 300, .visited = 299},
-		                        .functions = io::v1::stats::init(),
-		                        .branches = io::v1::stats::init(),
-		                    },
-		            })
-		            .release()};
+		obj->state = {.oid = {},
+		              .parent_id = {},
+		              .file_list = {},
+		              .commit = {},
+		              .branch = "develop"s,
+		              .author_name = "Johnny Appleseed"s,
+		              .author_email = "johnny@appleseed.com"s,
+		              .committer_name = "Johnny Appleseed"s,
+		              .committer_email = "johnny@appleseed.com"s,
+		              .message = "Initial commit"s,
+		              .commit_time_utc = sys_seconds{0x11223344556677s},
+		              .add_time_utc = sys_seconds{0x11223344556677s},
+		              .stats =
+		                  {
+		                      .lines_total = 1250,
+		                      .lines = {.relevant = 300, .visited = 299},
+		                      .functions = io::v1::stats::init(),
+		                      .branches = io::v1::stats::init(),
+		                  },
+		              .entries = cov::report::builder{}
+		                             .add_nfo({
+		                                 .build_id{},
+		                                 .props = "\"prop\":\"set#1\"",
+		                                 .stats =
+		                                     {
+		                                         .lines_total = 1250,
+		                                         .lines = {.relevant = 300, .visited = 299},
+		                                         .functions = io::v1::stats::init(),
+		                                         .branches = io::v1::stats::init(),
+		                                     },
+		                             })
+		                             .add_nfo(
+		                                 {
+		                                     .build_id{},
+		                                     .props = "\"prop\":\"set#2\"",
+		                                     .stats =
+		                                         {
+		                                             .lines_total = 1250,
+		                                             .lines = {.relevant = 300, .visited = 299},
+		                                             .functions = io::v1::stats::init(),
+		                                             .branches = io::v1::stats::init(),
+		                                         },
+		                                 })
+		                             .release()};
 
-		for (size_t limit = 4 * sizeof(uint32_t); limit < tested_text.size();
-		     limit += sizeof(uint32_t)) {
+		for (size_t limit = 4 * sizeof(uint32_t); limit < tested_text.size(); limit += sizeof(uint32_t)) {
 			test_stream stream{};
 			stream.free_size = limit;
 
@@ -820,19 +785,16 @@ namespace cov::testing {
 		    .branches = io::v1::stats::init(),
 		};
 
-		static constexpr std::tuple<unsigned char, io::v1::stats::ratio<>>
-		    tests[] = {
-		        {0u, {66u, 0u, 0u}},        {1u, {65u, 8u, 1u}},
-		        {2u, {65u, 78u, 2u}},       {3u, {65u, 782u, 3u}},
-		        {4u, {65u, 7823u, 4u}},     {5u, {65u, 78230u, 5u}},
-		        {6u, {65u, 782300u, 6u}},   {7u, {65u, 7823000u, 7u}},
-		        {8u, {65u, 78230000u, 8u}}, {9u, {65u, 782300000u, 9u}},
-		    };
+		static constexpr std::tuple<unsigned char, io::v1::stats::ratio<>> tests[] = {
+		    {0u, {66u, 0u, 0u}},         {1u, {65u, 8u, 1u}},       {2u, {65u, 78u, 2u}},
+		    {3u, {65u, 782u, 3u}},       {4u, {65u, 7823u, 4u}},    {5u, {65u, 78230u, 5u}},
+		    {6u, {65u, 782300u, 6u}},    {7u, {65u, 7823000u, 7u}}, {8u, {65u, 78230000u, 8u}},
+		    {9u, {65u, 782300000u, 9u}},
+		};
 
 		for (auto const& [digits, expected] : tests) {
 			auto const actual = stats.lines.calc(digits);
-			EXPECT_EQ(expected, actual)
-			    << "Digits: " << static_cast<unsigned>(digits);
+			EXPECT_EQ(expected, actual) << "Digits: " << static_cast<unsigned>(digits);
 		}
 	}
 
@@ -844,8 +806,7 @@ namespace cov::testing {
 		    .add_nfo({.props = R"("os":"win64")"});
 		ASSERT_TRUE(builder.remove(R"("os":"qnx")"));
 		ASSERT_FALSE(builder.remove(R"("os":"windows")"));
-		std::vector<std::string_view> expected = {
-		    R"("os":"ubuntu")", R"("os":"win32")", R"("os":"win64")"};
+		std::vector<std::string_view> expected = {R"("os":"ubuntu")", R"("os":"win32")", R"("os":"win64")"};
 
 		auto result = builder.release();
 		std::vector<std::string_view> actual{};
@@ -858,12 +819,9 @@ namespace cov::testing {
 
 	TEST(report, cmd_line_props) {
 		std::array args = {
-		    "prop5=false"s,        "prop6='single'"s,
-		    "prop7='missing"s,     "prop8=  still missing' "s,
-		    "prop1=value"s,        "prop2=\"123\""s,
-		    "prop3   = 123"s,      "prop4=true"s,
-		    "   prop11=\"mixed'"s, "prop12='mixed\"\t"s,
-		    "prop9=\"missing"s,    "prop10=still missing\"\n\r"s,
+		    "prop5=false"s,        "prop6='single'"s,    "prop7='missing"s,  "prop8=  still missing' "s,
+		    "prop1=value"s,        "prop2=\"123\""s,     "prop3   = 123"s,   "prop4=true"s,
+		    "   prop11=\"mixed'"s, "prop12='mixed\"\t"s, "prop9=\"missing"s, "prop10=still missing\"\n\r"s,
 		};
 		auto const expected =
 		    "\"prop5\":false,"

@@ -33,8 +33,7 @@ namespace cov::app::builtin::module {
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
-		parser p{{tool, args},
-		         {platform::locale_dir(), ::lngs::system_locales()}};
+		parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		p.parse();
 		git::repository git_repo = p.open_repo();
 		ref_ptr<modules> mods;
@@ -75,11 +74,8 @@ namespace cov::app::builtin::module {
 				continue;
 			}
 			if (result == mod_errc::duplicate)
-				p.error(p.tr().format(modlng::ERROR_ADD_DUPLICATE, op.args[0],
-				                      op.args[1]));
-			if (result == mod_errc::no_module)
-				p.error(
-				    p.tr().format(modlng::ERROR_REMOVE_NO_MODULE, op.args[0]));
+				p.error(p.tr().format(modlng::ERROR_ADD_DUPLICATE, op.args[0], op.args[1]));
+			if (result == mod_errc::no_module) p.error(p.tr().format(modlng::ERROR_REMOVE_NO_MODULE, op.args[0]));
 		}  // GCOV_EXCL_LINE
 
 		if (modified) {
@@ -87,8 +83,7 @@ namespace cov::app::builtin::module {
 			auto cfg = git::config::create();
 			auto ec = cfg.add_file_ondisk(cfg_path);
 			if (ec) {
-				if (ec == git::errc::notfound)
-					ec = make_error_code(git::errc::file_not_found);
+				if (ec == git::errc::notfound) ec = make_error_code(git::errc::file_not_found);
 				p.error(ec, p.tr());
 			}
 			mods->dump(cfg);

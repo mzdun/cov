@@ -31,8 +31,7 @@ namespace lighter::testing {
 		hilite_ctx ctx;
 		highlights expected;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                hilite_test const& test) {
+		friend std::ostream& operator<<(std::ostream& out, hilite_test const& test) {
 			return print_view(out, test.name);
 		}
 	};

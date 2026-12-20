@@ -48,11 +48,9 @@ namespace cov::app::web {
 			return {reinterpret_cast<char const*>(view.data()), view.size()};
 		}
 
-		std::tuple<std::filesystem::file_time_type,
-		           std::filesystem::path,
-		           std::error_code>
-		find_partial(std::filesystem::path const& root,
-		             std::string const& partial) {
+		std::tuple<std::filesystem::file_time_type, std::filesystem::path, std::error_code> find_partial(
+		    std::filesystem::path const& root,
+		    std::string const& partial) {
 			std::error_code ec1;
 			auto path = root / (partial + ".mustache");
 			auto time = std::filesystem::last_write_time(path, ec1);
@@ -63,18 +61,14 @@ namespace cov::app::web {
 			time = std::filesystem::last_write_time(path, ec2);
 			if (!ec2) return {time, std::move(path), ec2};
 
-			return {std::filesystem::file_time_type::min(),
-			        root / (partial + ".mustache"), ec1};
+			return {std::filesystem::file_time_type::min(), root / (partial + ".mustache"), ec1};
 		}
 
-		std::tuple<std::filesystem::file_time_type,
-		           std::filesystem::path,
-		           std::error_code>
-		find_partial(std::vector<std::filesystem::path> const& roots,
-		             std::filesystem::path const& res,
-		             std::string const& partial) {
-			std::vector<std::tuple<std::filesystem::file_time_type,
-			                       std::filesystem::path, std::error_code>>
+		std::tuple<std::filesystem::file_time_type, std::filesystem::path, std::error_code> find_partial(
+		    std::vector<std::filesystem::path> const& roots,
+		    std::filesystem::path const& res,
+		    std::string const& partial) {
+			std::vector<std::tuple<std::filesystem::file_time_type, std::filesystem::path, std::error_code>>
 			    candidates{};
 			candidates.reserve(roots.size());
 
@@ -83,20 +77,17 @@ namespace cov::app::web {
 				if (!std::get<2>(result)) candidates.push_back(result);
 			}
 
-			if (candidates.empty())
-				return find_partial(roots.front() / res, partial);
+			if (candidates.empty()) return find_partial(roots.front() / res, partial);
 
 			auto max_result = candidates.front();
 			for (auto const& result : candidates) {
-				if (std::get<0>(result) > std::get<0>(max_result))
-					max_result = result;
+				if (std::get<0>(result) > std::get<0>(max_result)) max_result = result;
 			}
 			return max_result;
 		}
 	}  // namespace
 
-	std::pair<std::filesystem::file_time_type, std::string> dir_cache::load_ex(
-	    std::string const& partial) {
+	std::pair<std::filesystem::file_time_type, std::string> dir_cache::load_ex(std::string const& partial) {
 		std::pair<std::filesystem::file_time_type, std::string> result;
 
 		auto [last_write, path, ec] = find_partial(roots_, res_, partial);
@@ -114,8 +105,7 @@ namespace cov::app::web {
 		if (!handle) return result;
 
 		if constexpr (!std::is_same_v<decltype(size_maxint), size_t>) {
-			if (size_maxint >= std::numeric_limits<size_t>::max())
-				return result;
+			if (size_maxint >= std::numeric_limits<size_t>::max()) return result;
 		}  // GCOV_EXCL_LINE[CLANG]
 
 #if defined(__GNUC__) && !defined(__clang__)
@@ -180,9 +170,7 @@ namespace cov::app::web {
 #endif
 		return result;
 	}
-	std::string dir_cache::load(const std::string& partial) {
-		return std::move(load_ex(partial)).second;
-	}
+	std::string dir_cache::load(const std::string& partial) { return std::move(load_ex(partial)).second; }
 
 	bool dir_cache::need_update(std::string const& partial) const {
 		auto [last_write, ignore, ec] = find_partial(roots_, res_, partial);
@@ -277,8 +265,7 @@ namespace cov::app::web {
 
 			auto const& icon = it->second;
 			auto const rem_size = 100 * icon.size / 16;
-			auto const size =
-			    fmt::format("{}.{:02}em", rem_size / 100, rem_size % 100);
+			auto const size = fmt::format("{}.{:02}em", rem_size / 100, rem_size % 100);
 			return fmt::format(
 			    "<svg xmlns='http://www.w3.org/2000/svg'"
 			    " class='octicon'"
@@ -300,8 +287,7 @@ namespace cov::app::web {
 			if (!file) return ret;
 			auto const bytes = file.read();
 
-			auto const root = json::read_json(
-			    {reinterpret_cast<char8_t const*>(bytes.data()), bytes.size()});
+			auto const root = json::read_json({reinterpret_cast<char8_t const*>(bytes.data()), bytes.size()});
 
 			auto icons = cast<json::map>(root);
 			if (icons) {
@@ -311,9 +297,7 @@ namespace cov::app::web {
 					auto const path = cast<json::string>(icon, u8"path"s);
 					if (!width || !path || *width < 1) continue;
 
-					ret.icons_[from_u8s(key)] = {
-					    .size = static_cast<unsigned>(*width),
-					    .path = from_u8s(*path)};
+					ret.icons_[from_u8s(key)] = {.size = static_cast<unsigned>(*width), .path = from_u8s(*path)};
 				}
 			}
 
@@ -330,9 +314,7 @@ namespace cov::app::web {
 		return it->second;
 	}
 
-	bool octicon_callback::has(std::string const& name) const {
-		return octicons::get(json_path_).has(name);
-	}
+	bool octicon_callback::has(std::string const& name) const { return octicons::get(json_path_).has(name); }
 
 	std::vector<std::string> octicon_callback::debug_all_keys() const {
 		return octicons::get(json_path_).debug_all_keys();

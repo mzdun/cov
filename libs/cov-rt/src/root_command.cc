@@ -24,27 +24,19 @@ namespace cov::app::root {
 		};
 
 		static constexpr help_command common_commands[] = {
-		    {"init"sv, covlng::HELP_DESCRIPTION_INIT},
-		    {"config"sv, covlng::HELP_DESCRIPTION_CONFIG},
-		    {"module"sv, covlng::HELP_DESCRIPTION_MODULE},
-		    {"report"sv, covlng::HELP_DESCRIPTION_ADD},
-		    {"remove"sv, covlng::HELP_DESCRIPTION_REMOVE},
-		    {"log"sv, covlng::HELP_DESCRIPTION_LOG},
-		    {"show"sv, covlng::HELP_DESCRIPTION_SHOW},
-		    {"serve"sv, covlng::HELP_DESCRIPTION_SERVE},
+		    {"init"sv, covlng::HELP_DESCRIPTION_INIT},     {"config"sv, covlng::HELP_DESCRIPTION_CONFIG},
+		    {"module"sv, covlng::HELP_DESCRIPTION_MODULE}, {"report"sv, covlng::HELP_DESCRIPTION_ADD},
+		    {"remove"sv, covlng::HELP_DESCRIPTION_REMOVE}, {"log"sv, covlng::HELP_DESCRIPTION_LOG},
+		    {"show"sv, covlng::HELP_DESCRIPTION_SHOW},     {"serve"sv, covlng::HELP_DESCRIPTION_SERVE},
 		};
 
 		static constexpr help_group known_commands[] = {
 		    {covlng::HELP_GROUP_COMMON, common_commands},
 		};
 
-		std::string as_str(std::string_view view) {
-			return {view.data(), view.size()};
-		}
+		std::string as_str(std::string_view view) { return {view.data(), view.size()}; }
 
-		void copy_commands(args::chunk& chunk,
-		                   help_group const& group,
-		                   CovStrings const& tr) {
+		void copy_commands(args::chunk& chunk, help_group const& group, CovStrings const& tr) {
 			chunk.title.assign(tr(group.name));
 			chunk.items.reserve(group.commands.size());
 			for (auto [name, description] : group.commands)
@@ -66,8 +58,7 @@ namespace cov::app::root {
 
 		[[noreturn]] void show_version(args::parser& p) {
 			//
-			fmt::print(fmt::runtime(parser::tr(p)(covlng::VERSION_IS)),
-			           cov::version::ui);
+			fmt::print(fmt::runtime(parser::tr(p)(covlng::VERSION_IS)), cov::version::ui);
 			std::fputc('\n', stdout);
 			std::exit(0);
 		}  // GCOV_EXCL_LINE[WIN32]
@@ -78,11 +69,8 @@ namespace cov::app::root {
 			if (ec) p.error(dirname_str + ": " + platform::con_to_u8(ec));
 		}
 
-		[[noreturn]] void list_commands(
-		    std::span<builtin_tool const> const& builtins,
-		    std::string_view groups) {
-			auto commands =
-			    setup_tools(builtins).list_tools(groups, tools::get_sysroot());
+		[[noreturn]] void list_commands(std::span<builtin_tool const> const& builtins, std::string_view groups) {
+			auto commands = setup_tools(builtins).list_tools(groups, tools::get_sysroot());
 			for (auto const& cmd : commands)
 				std::puts(cmd.c_str());
 			std::exit(0);
@@ -103,18 +91,11 @@ namespace cov::app::root {
 		parser_.usage(tr_(covlng::USAGE));
 
 		parser_.provide_help(false);
-		parser_.custom(show_help, "h", "help")
-		    .help(tr_(args::HELP_DESCRIPTION))
-		    .opt();
+		parser_.custom(show_help, "h", "help").help(tr_(args::HELP_DESCRIPTION)).opt();
 
-		parser_.custom(show_version, "v", "version")
-		    .help(tr_(covlng::VERSION_DESCRIPTION))
-		    .opt();
+		parser_.custom(show_version, "v", "version").help(tr_(covlng::VERSION_DESCRIPTION)).opt();
 
-		parser_.custom(change_dir, "C")
-		    .meta(tr_(args::DIR_META))
-		    .help(tr_(covlng::CWD_DESCRIPTION))
-		    .opt();
+		parser_.custom(change_dir, "C").meta(tr_(args::DIR_META)).help(tr_(covlng::CWD_DESCRIPTION)).opt();
 
 		parser_.custom(wrap_list_commands, "list-cmds")
 		    .meta(tr_(covlng::SPECS_MULTI_META))
@@ -127,8 +108,7 @@ namespace cov::app::root {
 		if (unparsed.empty()) show_help(parser_);
 
 		auto const tool = unparsed[0];
-		if (!tool.empty() && tool.front() == '-')
-			parser_.error(parser_.tr()(args::lng::unrecognized, tool));
+		if (!tool.empty() && tool.front() == '-') parser_.error(parser_.tr()(args::lng::unrecognized, tool));
 
 		return {tool, unparsed.shift()};
 	}

@@ -6,9 +6,7 @@
 
 namespace hash {
 	namespace {
-		inline std::uint32_t ROTATE(std::uint32_t x, int n) {
-			return (x << n) | (x >> (32 - n));
-		}
+		inline std::uint32_t ROTATE(std::uint32_t x, int n) { return (x << n) | (x >> (32 - n)); }
 
 		void SHA_ROUND(uint32_t const W,
 		               std::uint32_t& a,
@@ -50,8 +48,7 @@ namespace hash {
 		             std::uint32_t& c,
 		             std::uint32_t& d,
 		             std::uint32_t& e) {
-			SHA_ROUND(W, a, b, c, d, e, (b & c) | (b & d) | (c & d),
-			          0x8F1BBCDC);
+			SHA_ROUND(W, a, b, c, d, e, (b & c) | (b & d) | (c & d), 0x8F1BBCDC);
 		}
 
 		void T_60_79(uint32_t const W,

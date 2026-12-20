@@ -21,8 +21,7 @@ namespace testing::tar {
 	}  // namespace file
 
 	template <size_t Length>
-	constexpr std::basic_string_view<unsigned char> span(
-	    unsigned char const (&v)[Length]) noexcept {
+	constexpr std::basic_string_view<unsigned char> span(unsigned char const (&v)[Length]) noexcept {
 		return {v, Length};
 	}
 

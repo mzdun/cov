@@ -22,9 +22,7 @@ namespace git {
 		static odb open(std::filesystem::path const&, std::error_code& ec);
 		static void hash(git::oid&, bytes const&, git_object_t) noexcept;
 		bool exists(git::oid_view) const noexcept;
-		std::error_code write(git::oid&,
-		                      bytes const&,
-		                      git_object_t) const noexcept;
+		std::error_code write(git::oid&, bytes const&, git_object_t) const noexcept;
 
 	private:
 		friend struct repository;

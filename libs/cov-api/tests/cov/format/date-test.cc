@@ -30,8 +30,7 @@ namespace cov::testing {
 			std::string_view locale{};
 		} tweaks{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                date_test const& param) {
+		friend std::ostream& operator<<(std::ostream& out, date_test const& param) {
 			return print_view(out << param.name << ", ", param.tmplt);
 		}
 	};
@@ -57,11 +56,9 @@ namespace cov::testing {
 		auto const commit_id = "36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid;
 
 		auto report = report::create(
-		    id, parent_id, zero, commit_id, "develop"sv,
-		    {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv},
-		    "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, commit, add,
-		    {1250, {300, 299}, {0, 0}, {0, 0}}, {});
+		    id, parent_id, zero, commit_id, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
+		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
+		    commit, add, {1250, {300, 299}, {0, 0}, {0, 0}}, {});
 		ASSERT_TRUE(report);
 
 		auto facade = ph::object_facade::present_report(report, nullptr);
@@ -69,9 +66,8 @@ namespace cov::testing {
 		ASSERT_EQ(expected, actual);
 	}  // namespace cov::testing
 
-	using days = std::chrono::duration<
-	    std::chrono::hours::rep,
-	    std::ratio_multiply<std::chrono::hours::period, std::ratio<24>>>;
+	using days =
+	    std::chrono::duration<std::chrono::hours::rep, std::ratio_multiply<std::chrono::hours::period, std::ratio<24>>>;
 
 	constexpr days operator""_d(unsigned long long val) { return days{val}; }
 
@@ -79,8 +75,7 @@ namespace cov::testing {
 	using std::chrono::operator""y;
 	using std::chrono::February;
 
-	static constexpr auto feb29 =
-	    sys_days{2000y / February / 29} + 12h + 34min + 56s;
+	static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 	static date_test const tests[] = {
 #ifndef CUTDOWN_OS
@@ -92,9 +87,7 @@ namespace cov::testing {
 #else
 	        "wto, 29 lut 2000, 13:34:56"sv,
 #endif
-	        {.add = feb29,
-	         .time_zone = "Europe/Warsaw"sv,
-	         .locale = "pl_PL.UTF-8"sv},
+	        {.add = feb29, .time_zone = "Europe/Warsaw"sv, .locale = "pl_PL.UTF-8"sv},
 	    },
 	    {
 	        "Date in Poland/UK English"sv,
@@ -104,9 +97,7 @@ namespace cov::testing {
 #else
 	        "Tue 29 Feb 2000 13:34:56 CET"sv,
 #endif
-	        {.add = feb29,
-	         .time_zone = "Europe/Warsaw"sv,
-	         .locale = "en_GB.UTF-8"sv},
+	        {.add = feb29, .time_zone = "Europe/Warsaw"sv, .locale = "en_GB.UTF-8"sv},
 	    },
 #endif  // CUTDOWN_OS
 	    {
@@ -117,9 +108,7 @@ namespace cov::testing {
 #else
 	        "Tue 29 Feb 2000 01:34:56 PM CET"sv,
 #endif
-	        {.add = feb29,
-	         .time_zone = "Europe/Warsaw"sv,
-	         .locale = "en_US.UTF-8"sv},
+	        {.add = feb29, .time_zone = "Europe/Warsaw"sv, .locale = "en_US.UTF-8"sv},
 	    },
 #ifndef CUTDOWN_OS
 	    {
@@ -130,9 +119,7 @@ namespace cov::testing {
 #else
 	        "wto, 29 lut 2000, 09:04:56"sv,
 #endif
-	        {.add = feb29,
-	         .time_zone = "America/St_Johns"sv,
-	         .locale = "pl_PL.UTF-8"sv},
+	        {.add = feb29, .time_zone = "America/St_Johns"sv, .locale = "pl_PL.UTF-8"sv},
 	    },
 	    {
 	        "Date in Labrador/UK English"sv,
@@ -142,9 +129,7 @@ namespace cov::testing {
 #else
 	        "Tue 29 Feb 2000 09:04:56 NST"sv,
 #endif
-	        {.add = feb29,
-	         .time_zone = "America/St_Johns"sv,
-	         .locale = "en_GB.UTF-8"sv},
+	        {.add = feb29, .time_zone = "America/St_Johns"sv, .locale = "en_GB.UTF-8"sv},
 	    },
 #endif  // CUTDOWN_OS
 	    {
@@ -155,9 +140,7 @@ namespace cov::testing {
 #else
 	        "Tue 29 Feb 2000 09:04:56 AM NST"sv,
 #endif
-	        {.add = feb29,
-	         .time_zone = "America/St_Johns"sv,
-	         .locale = "en_US.UTF-8"sv},
+	        {.add = feb29, .time_zone = "America/St_Johns"sv, .locale = "en_US.UTF-8"sv},
 	    },
 	    {
 	        "Date in Poland/C"sv,

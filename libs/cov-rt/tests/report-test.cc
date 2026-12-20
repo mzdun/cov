@@ -25,8 +25,7 @@ namespace cov::testing {
 			default:
 				if (!std::isprint(static_cast<unsigned char>(c))) {
 					char buffer[10];
-					snprintf(buffer, sizeof(buffer), "\\x%02x",
-					         static_cast<unsigned char>(c));
+					snprintf(buffer, sizeof(buffer), "\\x%02x", static_cast<unsigned char>(c));
 					return out << buffer;
 				} else {
 					return out << c;
@@ -58,15 +57,13 @@ namespace cov::app::report {
 				case digest::sha1:
 					return out << "app::report::digest::sha1"sv;
 			}
-			return out << "app::report::digest{"sv
-			           << static_cast<int>(value.type) << '}';
+			return out << "app::report::digest{"sv << static_cast<int>(value.type) << '}';
 		}
 	};
 
 	void PrintTo(app::report::report_info const& report, std::ostream* out) {
 		using namespace ::std::literals;
-		if (report.files.empty() && report.git.head.empty() &&
-		    report.git.branch.empty()) {
+		if (report.files.empty() && report.git.head.empty() && report.git.branch.empty()) {
 			*out << "{}"sv;
 			return;
 		}
@@ -75,10 +72,8 @@ namespace cov::app::report {
 		if (report.git.head.empty() && report.git.branch.empty()) {
 			*out << ".git = {}"sv;
 		} else {
-			cov::testing::print_view(*out << ".git = {.branch = "sv,
-			                         report.git.branch);
-			cov::testing::print_view(*out << ", .head = "sv, report.git.head)
-			    << '}';
+			cov::testing::print_view(*out << ".git = {.branch = "sv, report.git.branch);
+			cov::testing::print_view(*out << ", .head = "sv, report.git.head) << '}';
 		}
 
 		if (!report.files.empty()) {
@@ -86,8 +81,7 @@ namespace cov::app::report {
 			for (auto const& file : report.files) {
 				cov::testing::print_view(*out << "{.name = ", file.name);
 				*out << ", .algorithm = "sv << print_digest{file.algorithm};
-				cov::testing::print_view(*out << ", .digest = "sv, file.digest)
-				    << ", .line_coverage = {"sv;
+				cov::testing::print_view(*out << ", .digest = "sv, file.digest) << ", .line_coverage = {"sv;
 #if defined(__GNUC__)
 // Both line and hits are integers of some type. Adding a reference will create
 // a need for dereference...
@@ -145,12 +139,10 @@ namespace cov::io::v1 {
 	void PrintTo(coverage const& line, std::ostream* out) {
 		*out << "{.value=";
 		if (line.value >= 10240) *out << "0x" << std::hex;
-		*out << line.value << std::dec << "u, .is_null=" << line.is_null
-		     << "u}";
+		*out << line.value << std::dec << "u, .is_null=" << line.is_null << "u}";
 	}
 	void PrintTo(coverage_stats const& stats, std::ostream* out) {
-		*out << "{.total=" << stats.lines_total
-		     << "u, .relevant=" << stats.lines.relevant
+		*out << "{.total=" << stats.lines_total << "u, .relevant=" << stats.lines.relevant
 		     << "u, .covered=" << stats.lines.visited << "u}";
 	}
 }  // namespace cov::io::v1
@@ -172,8 +164,7 @@ namespace cov::app::testing {
 		app::report::report_info actual{};
 
 		if (!text.empty()) {
-			auto jsn = json::read_json(
-			    {reinterpret_cast<char8_t const*>(text.data()), text.size()});
+			auto jsn = json::read_json({reinterpret_cast<char8_t const*>(text.data()), text.size()});
 			ASSERT_NE(nullptr, json::cast<json::map>(jsn));
 		}
 
@@ -186,28 +177,21 @@ namespace cov::app::testing {
 	}
 
 	TEST(report, line_coverage) {
-		app::report::file_info lines{
-		    .line_coverage = {
-		        {1, 0},
-		        {10, std::numeric_limits<unsigned>::max()},
-		        {11, 512},
-		        {12, 100},
-		    }};
-		auto const [actual_coverage, actual_status] =
-		    lines.expand_coverage(std::numeric_limits<uint32_t>::max());
+		app::report::file_info lines{.line_coverage = {
+		                                 {1, 0},
+		                                 {10, std::numeric_limits<unsigned>::max()},
+		                                 {11, 512},
+		                                 {12, 100},
+		                             }};
+		auto const [actual_coverage, actual_status] = lines.expand_coverage(std::numeric_limits<uint32_t>::max());
 		std::vector<io::v1::coverage> expected_coverage{
-		    {.value = 0u, .is_null = 0u},
-		    {.value = 8u, .is_null = 1u},
-		    {.value = 0x7fffffffu, .is_null = 0u},
-		    {.value = 512u, .is_null = 0u},
-		    {.value = 100u, .is_null = 0u},
-		    {.value = 0x7fffffffu, .is_null = 1u},
+		    {.value = 0u, .is_null = 0u},         {.value = 8u, .is_null = 1u},   {.value = 0x7fffffffu, .is_null = 0u},
+		    {.value = 512u, .is_null = 0u},       {.value = 100u, .is_null = 0u}, {.value = 0x7fffffffu, .is_null = 1u},
 		    {.value = 0x7ffffff3u, .is_null = 1u}};
-		io::v1::coverage_stats expected_status{
-		    .lines_total = 4294967295u,
-		    .lines = {.relevant = 4u, .visited = 3u},
-		    .functions = io::v1::stats::init(),
-		    .branches = io::v1::stats::init()};
+		io::v1::coverage_stats expected_status{.lines_total = 4294967295u,
+		                                       .lines = {.relevant = 4u, .visited = 3u},
+		                                       .functions = io::v1::stats::init(),
+		                                       .branches = io::v1::stats::init()};
 		ASSERT_EQ(expected_coverage, actual_coverage);
 		ASSERT_EQ(expected_status, actual_status);
 	}
@@ -250,25 +234,21 @@ namespace cov::app::testing {
 			size_t lines{};
 		} expected;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                verify_test const& test) {
+		friend std::ostream& operator<<(std::ostream& out, verify_test const& test) {
 			return out << test.filename << "; "sv << test.title;
 		}
 	};
 
 	class report_verify : public ::testing::TestWithParam<verify_test> {
 	protected:
-		void verify(std::string_view digest,
-		            app::report::digest algorithm,
-		            verify_test const& test) {
+		void verify(std::string_view digest, app::report::digest algorithm, verify_test const& test) {
 			git::init globals{};
 
 			auto const& [title, filename, commit_id, _1, _2, expected] = test;
 			auto repo = setup::open_verify_repo();
 			std::error_code ec{};
 
-			auto const commit =
-			    app::report::git_commit::load(repo, commit_id, ec);
+			auto const commit = app::report::git_commit::load(repo, commit_id, ec);
 			ASSERT_FALSE(ec);
 
 			ASSERT_EQ("Johnny Appleseed"sv, commit.author.name);
@@ -285,8 +265,7 @@ namespace cov::app::testing {
 
 			auto const blob = commit.verify(file);
 
-			ASSERT_EQ(expected.result, blob.flags)
-			    << "Message: "sv << commit.message;
+			ASSERT_EQ(expected.result, blob.flags) << "Message: "sv << commit.message;
 			if ((expected.result & text::in_repo) == text::in_repo) {
 				ASSERT_EQ(git::oid::from(expected.oid), blob.existing);
 			} else {
@@ -304,13 +283,9 @@ namespace cov::app::testing {
 		verify(digest, app::report::digest::md5, GetParam());
 	}
 
-	TEST_P(report_verify, md5) {
-		verify(GetParam().md5, app::report::digest::md5, GetParam());
-	}
+	TEST_P(report_verify, md5) { verify(GetParam().md5, app::report::digest::md5, GetParam()); }
 
-	TEST_P(report_verify, sha1) {
-		verify(GetParam().sha1, app::report::digest::sha1, GetParam());
-	}
+	TEST_P(report_verify, sha1) { verify(GetParam().sha1, app::report::digest::sha1, GetParam()); }
 
 	TEST_F(report_verify, unknown) {
 		static constexpr verify_test const test = {
@@ -330,13 +305,9 @@ namespace cov::app::testing {
 	}
 
 	namespace {
-		consteval unsigned just_right() {
-			return std::numeric_limits<unsigned>::max();
-		}
+		consteval unsigned just_right() { return std::numeric_limits<unsigned>::max(); }
 
-		consteval long long too_much() {
-			return static_cast<long long>(just_right()) + 10;
-		}
+		consteval long long too_much() { return static_cast<long long>(just_right()) + 10; }
 
 		static char json_buffer[2048];
 		static constexpr auto json_prefix =
@@ -388,8 +359,7 @@ namespace cov::app::testing {
 
 	static report_test const good[] = {
 	    {
-	        .text =
-	            R"({"git": {"branch": "main", "head": "hash"}, "files": []})"sv,
+	        .text = R"({"git": {"branch": "main", "head": "hash"}, "files": []})"sv,
 	        .expected = {.git = {.branch = "main", .head = "hash"}},
 	    },
 	    {
@@ -444,8 +414,7 @@ namespace cov::app::testing {
 	     .succeeds = false,
 	     .standard_error = "cov report: /git/branch: undefined\n"
 	                       "cov report: /git/head: undefined\n"sv},
-	    {.text =
-	         R"({"git": {"branch": "main", "head": "hash"}, "files": {}})"sv,
+	    {.text = R"({"git": {"branch": "main", "head": "hash"}, "files": {}})"sv,
 	     .succeeds = false,
 	     .standard_error = "cov report: /files: undefined\n"sv},
 	    {.text = R"({"git": {"head": "hash"}, "files": []})"sv,
@@ -460,35 +429,31 @@ namespace cov::app::testing {
 "files": [{}]
 })"sv,
 	     .succeeds = false,
-	     .standard_error =
-	         "cov report: /files[0]/name: undefined\n"
-	         "cov report: /files[0]/digest: undefined\n"
-	         "cov report: /files[0]/line_coverage: undefined\n"sv},
+	     .standard_error = "cov report: /files[0]/name: undefined\n"
+	                       "cov report: /files[0]/digest: undefined\n"
+	                       "cov report: /files[0]/line_coverage: undefined\n"sv},
 	    {.text =
 	         R"({
 "git": {"branch": "main", "head": "hash"},
 "files": [{"name": "A"}]
 })"sv,
 	     .succeeds = false,
-	     .standard_error =
-	         "cov report: /files[0]/digest (A): undefined\n"
-	         "cov report: /files[0]/line_coverage (A): undefined\n"sv},
+	     .standard_error = "cov report: /files[0]/digest (A): undefined\n"
+	                       "cov report: /files[0]/line_coverage (A): undefined\n"sv},
 	    {.text = R"({
 "git": {"branch": "main", "head": "hash"},
 "files": [
 	{"name": "A", "digest": "md5:value", "line_coverage": []}
 ]})"sv,
 	     .succeeds = false,
-	     .standard_error =
-	         "cov report: /files[0]/line_coverage (A): undefined\n"sv},
+	     .standard_error = "cov report: /files[0]/line_coverage (A): undefined\n"sv},
 	    {.text = R"({
 "git": {"branch": "main", "head": "hash"},
 "files": [
 	{"name": "A", "digest": "md5:value"}
 ]})"sv,
 	     .succeeds = false,
-	     .standard_error =
-	         "cov report: /files[0]/line_coverage (A): undefined\n"sv},
+	     .standard_error = "cov report: /files[0]/line_coverage (A): undefined\n"sv},
 	    {.text = R"({
 "git": {"branch": "main", "head": "hash"},
 "files": [
@@ -515,8 +480,7 @@ namespace cov::app::testing {
 	}
 ]})"sv,
 	     .succeeds = false,
-	     .standard_error =
-	         "cov report: /file[0]/line_coverage[A]: not-a-number\n"sv},
+	     .standard_error = "cov report: /file[0]/line_coverage[A]: not-a-number\n"sv},
 	    {.text = R"({
 "git": {"branch": "main", "head": "hash"},
 "files": [
@@ -580,10 +544,9 @@ namespace cov::app::testing {
 	}
 ]})"sv,
 	     .succeeds = false,
-	     .standard_error =
-	         "cov report: /files[0]/functions[0]/name (A): undefined\n"
-	         "cov report: /files[0]/functions[0]/count (A): undefined\n"
-	         "cov report: /files[0]/functions[0]/start_line (A): undefined\n"sv},
+	     .standard_error = "cov report: /files[0]/functions[0]/name (A): undefined\n"
+	                       "cov report: /files[0]/functions[0]/count (A): undefined\n"
+	                       "cov report: /files[0]/functions[0]/start_line (A): undefined\n"sv},
 	};
 
 	INSTANTIATE_TEST_SUITE_P(bad, report, ::testing::ValuesIn(bad));
@@ -621,7 +584,5 @@ namespace cov::app::testing {
 	    },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(not_hex,
-	                         report_verify,
-	                         ::testing::ValuesIn(not_hex));
+	INSTANTIATE_TEST_SUITE_P(not_hex, report_verify, ::testing::ValuesIn(not_hex));
 }  // namespace cov::app::testing

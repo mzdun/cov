@@ -13,10 +13,7 @@ namespace cxx_filt::testing {
 		std::string_view input;
 		std::map<std::string_view, std::string_view> expected;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                json_test const& test) {
-			return out << test.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, json_test const& test) { return out << test.name; }
 	};
 
 	class json : public ::testing::TestWithParam<json_test> {};
@@ -31,9 +28,7 @@ namespace cxx_filt::testing {
 		for (auto const& [actual_from, actual_to] : actual) {
 			auto expected_it = expected.find(actual_from.str());
 			if (expected_it == expected.end()) {
-				ASSERT_TRUE(false)
-				    << "The '" << actual_from.str()
-				    << "' expression was not found in list of expected.";
+				ASSERT_TRUE(false) << "The '" << actual_from.str() << "' expression was not found in list of expected.";
 			}
 			ASSERT_EQ(expected_it->first, actual_from.str());
 			ASSERT_EQ(expected_it->second, actual_to.str());
@@ -69,8 +64,7 @@ namespace cxx_filt::testing {
 	    },
 	    {
 	        .name = "embedded in array"sv,
-	        .input =
-	            R"([{"a": "b", "b": "c", "c": "d"}, {"d": "e", "e": "f", "f": "g"}])"sv,
+	        .input = R"([{"a": "b", "b": "c", "c": "d"}, {"d": "e", "e": "f", "f": "g"}])"sv,
 	        .expected =
 	            {
 	                {"a"sv, "b"sv},

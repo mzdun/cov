@@ -18,9 +18,8 @@ namespace cov::app::web {
 		std::filesystem::create_directories(out_dir, ec);
 		if (ec) return;
 
-		std::filesystem::copy(
-		    platform::core_extensions::sys_root() / directory_info::site_html,
-		    out_dir, std::filesystem::copy_options::recursive, ec);
+		std::filesystem::copy(platform::core_extensions::sys_root() / directory_info::site_html, out_dir,
+		                      std::filesystem::copy_options::recursive, ec);
 		if (ec) return;
 
 		std::tie(commit_ctx, report_ctx) = add_build_info(repo, ref, base, ec);
@@ -59,39 +58,26 @@ namespace cov::app::web {
 		pages.push_back({"index.html", {}, {}});
 
 		for (auto const& module : modules) {
-			pages.push_back({links.path_of(projection::entry_type::module,
-			                               {.expanded = module}),
-			                 module,
-			                 {}});
+			pages.push_back({links.path_of(projection::entry_type::module, {.expanded = module}), module, {}});
 		}
 		for (auto const& dir : dirs) {
-			pages.push_back({links.path_of(projection::entry_type::directory,
-			                               {.expanded = dir}),
-			                 {},
-			                 dir});
+			pages.push_back({links.path_of(projection::entry_type::directory, {.expanded = dir}), {}, dir});
 		}
 		for (auto const& file : files) {
-			pages.push_back({links.path_of(projection::entry_type::file,
-			                               {.expanded = file}),
-			                 {},
-			                 file});
+			pages.push_back({links.path_of(projection::entry_type::file, {.expanded = file}), {}, file});
 		}
 
 		return pages;
 	}
 
-	mstch::map stage::page_state::create_context(stage const& stg,
-	                                             std::error_code& ec,
-	                                             int debug_level) {
-		auto view = projection::report_filter{stg.mods.get(), pg.module_filter,
-		                                      pg.fname_filter};
+	mstch::map stage::page_state::create_context(stage const& stg, std::error_code& ec, int debug_level) {
+		auto view = projection::report_filter{stg.mods.get(), pg.module_filter, pg.fname_filter};
 		auto entries = view.project(stg.diff, &stg.repo);
 
 		mstch::map ctx{};
-		auto const is_standalone = add_page_context(
-		    ctx, view, entries, stg.ref, stg.marks, stg.repo, stg.commit_ctx,
-		    stg.report_ctx, stg.octicons, stg.replacements, true, stg.links, ec,
-		    debug_level);
+		auto const is_standalone =
+		    add_page_context(ctx, view, entries, stg.ref, stg.marks, stg.repo, stg.commit_ctx, stg.report_ctx,
+		                     stg.octicons, stg.replacements, true, stg.links, ec, debug_level);
 		if (ec) return {};
 
 		template_name = is_standalone ? "file.html"s : "listing.html"s;
@@ -113,17 +99,12 @@ namespace cov::app::web {
 	}
 
 	std::filesystem::path stage::installed_site() {
-		return std::filesystem::path{directory_info::prefix} /
-		       directory_info::site_res;
+		return std::filesystem::path{directory_info::prefix} / directory_info::site_res;
 	}
 
 #ifndef NDEBUG
-	std::filesystem::path stage::build_site() {
-		return make_u8path(directory_info::build) / directory_info::site_res;
-	}
+	std::filesystem::path stage::build_site() { return make_u8path(directory_info::build) / directory_info::site_res; }
 
-	std::filesystem::path stage::source_site() {
-		return make_u8path(directory_info::source) / "data/html/res";
-	}
+	std::filesystem::path stage::source_site() { return make_u8path(directory_info::source) / "data/html/res"; }
 #endif
 }  // namespace cov::app::web

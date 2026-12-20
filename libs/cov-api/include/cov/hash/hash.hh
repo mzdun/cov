@@ -35,19 +35,13 @@ namespace hash {
 		}
 
 		static inline void l2c(uint32_t l, std::byte*& b) noexcept {
-			*b++ = std::byte{
-			    static_cast<std::underlying_type_t<std::byte>>(l & 0xFF)};
-			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(
-			    (l >> 8) & 0xFF)};
-			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(
-			    (l >> 16) & 0xFF)};
-			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(
-			    (l >> 24) & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(l & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>((l >> 8) & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>((l >> 16) & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>((l >> 24) & 0xFF)};
 		}
 
-		static inline void ll2c(uint32_t lo,
-		                        uint32_t hi,
-		                        std::byte*& b) noexcept {
+		static inline void ll2c(uint32_t lo, uint32_t hi, std::byte*& b) noexcept {
 			l2c(lo, b);
 			l2c(hi, b);
 		}
@@ -64,19 +58,13 @@ namespace hash {
 		}
 
 		static inline void l2c(uint32_t l, std::byte*& b) noexcept {
-			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(
-			    (l >> 24) & 0xFF)};
-			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(
-			    (l >> 16) & 0xFF)};
-			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(
-			    (l >> 8) & 0xFF)};
-			*b++ = std::byte{
-			    static_cast<std::underlying_type_t<std::byte>>(l & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>((l >> 24) & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>((l >> 16) & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>((l >> 8) & 0xFF)};
+			*b++ = std::byte{static_cast<std::underlying_type_t<std::byte>>(l & 0xFF)};
 		}
 
-		static inline void ll2c(uint32_t lo,
-		                        uint32_t hi,
-		                        std::byte*& b) noexcept {
+		static inline void ll2c(uint32_t lo, uint32_t hi, std::byte*& b) noexcept {
 			l2c(hi, b);
 			l2c(lo, b);
 		}
@@ -103,14 +91,9 @@ namespace hash {
 		}
 	};
 
-	template <typename Derived,
-	          size_t BlockByteSize,
-	          size_t DigestByteSize,
-	          endian DataOrder>
+	template <typename Derived, size_t BlockByteSize, size_t DigestByteSize, endian DataOrder>
 	struct basic_hash {
-		static_assert(
-		    !(BlockByteSize % 4),
-		    "BlockByteSize must be able to hold whole uint32_t values");
+		static_assert(!(BlockByteSize % 4), "BlockByteSize must be able to hold whole uint32_t values");
 
 		static constexpr auto block_byte_size = BlockByteSize;
 		static constexpr auto block_without_count = BlockByteSize - 8;
@@ -186,22 +169,14 @@ namespace hash {
 			return static_cast<Derived*>(this)->on_result();
 		}
 
-		static digest_type once(git::bytes const& data) {
-			return Derived{}.update(data).finalize();
-		}
+		static digest_type once(git::bytes const& data) { return Derived{}.update(data).finalize(); }
 
 	protected:
-		static inline uint32_t c2l(const std::byte*& b) noexcept {
-			return host<DataOrder>::c2l(b);
-		}
+		static inline uint32_t c2l(const std::byte*& b) noexcept { return host<DataOrder>::c2l(b); }
 
-		static inline void l2c(uint32_t l, std::byte*& b) noexcept {
-			return host<DataOrder>::l2c(l, b);
-		}
+		static inline void l2c(uint32_t l, std::byte*& b) noexcept { return host<DataOrder>::l2c(l, b); }
 
-		static inline void ll2c(uint32_t lo,
-		                        uint32_t hi,
-		                        std::byte*& b) noexcept {
+		static inline void ll2c(uint32_t lo, uint32_t hi, std::byte*& b) noexcept {
 			return host<DataOrder>::ll2c(lo, hi, b);
 		}
 

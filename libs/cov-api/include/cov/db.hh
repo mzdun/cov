@@ -24,7 +24,6 @@ namespace cov {
 	private:
 		friend struct repository;
 		virtual ref_ptr<object> lookup_object(git::oid_view id) const = 0;
-		virtual ref_ptr<object> lookup_object(git::oid_view id,
-		                                      size_t character_count) const = 0;
+		virtual ref_ptr<object> lookup_object(git::oid_view id, size_t character_count) const = 0;
 	};
 }  // namespace cov

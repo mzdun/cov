@@ -10,8 +10,7 @@
 
 namespace cell::testing {
 	using namespace std::literals;
-	using null_context =
-	    context<std::string_view::iterator, as_parser_t<epsilon>, int>;
+	using null_context = context<std::string_view::iterator, as_parser_t<epsilon>, int>;
 
 	TEST(cell, repeat) {
 		auto const parse = [](std::string_view v) {

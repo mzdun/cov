@@ -12,9 +12,7 @@ namespace cov::testing {
 	enum class rel { lt, eq, gt };
 
 	template <typename Int>
-	static constexpr stats::ratio<Int> ratio(Int whole,
-	                                         Int fraction,
-	                                         unsigned char digits) noexcept {
+	static constexpr stats::ratio<Int> ratio(Int whole, Int fraction, unsigned char digits) noexcept {
 		return {whole, fraction, digits};
 	}
 
@@ -28,8 +26,7 @@ namespace cov::testing {
 		stats::ratio<Int> lhs, rhs;
 		rel relation;
 
-		friend inline std::ostream& operator<<(std::ostream& out,
-		                                       ratio_test<Int> const& test) {
+		friend inline std::ostream& operator<<(std::ostream& out, ratio_test<Int> const& test) {
 			out << fmt::format("{} ", test.lhs);
 			if (test.relation == rel::lt)
 				out << "<";
@@ -49,11 +46,8 @@ namespace cov::testing {
 		std::string_view fmt;
 		std::string_view expected;
 
-		friend inline std::ostream& operator<<(
-		    std::ostream& out,
-		    ratio_fmt_test<Int> const& test) {
-			return out << fmt::format("{} x \"{}\" => \"{}\"", test.ratio,
-			                          test.fmt, test.expected);
+		friend inline std::ostream& operator<<(std::ostream& out, ratio_fmt_test<Int> const& test) {
+			return out << fmt::format("{} x \"{}\" => \"{}\"", test.ratio, test.fmt, test.expected);
 		}
 	};
 
@@ -75,8 +69,7 @@ namespace cov::testing {
 	};
 
 	template <typename Int>
-	class basic_ratio_fmt
-	    : public ::testing::TestWithParam<ratio_fmt_test<Int>> {
+	class basic_ratio_fmt : public ::testing::TestWithParam<ratio_fmt_test<Int>> {
 	public:
 		void test() {
 			auto const& [ratio, format, expected] = this->GetParam();
@@ -99,10 +92,8 @@ namespace cov::testing {
 	RATE_TESTS(i_ratio, int)
 
 	static constinit ratio_test<unsigned> const u_tests[] = {
-	    {ratio(5u, 1u, 1), ratio(5u, 10u, 2), rel::eq},
-	    {ratio(5u, 1u, 1), ratio(6u, 10u, 2), rel::lt},
-	    {ratio(0u, 9u, 2), ratio(0u, 9u, 3), rel::gt},
-	    {ratio(0u, 99u, 3), ratio(0u, 9u, 2), rel::gt},
+	    {ratio(5u, 1u, 1), ratio(5u, 10u, 2), rel::eq},  {ratio(5u, 1u, 1), ratio(6u, 10u, 2), rel::lt},
+	    {ratio(0u, 9u, 2), ratio(0u, 9u, 3), rel::gt},   {ratio(0u, 99u, 3), ratio(0u, 9u, 2), rel::gt},
 	    {ratio(0u, 99u, 3), ratio(0u, 99u, 2), rel::lt},
 	};
 
@@ -142,10 +133,6 @@ namespace cov::testing {
 	     "00000000000000000000000000000000000000000000000000000000010"sv},
 	};
 
-	INSTANTIATE_TEST_SUITE_P(test,
-	                         u_ratio_fmt,
-	                         ::testing::ValuesIn(u_fmt_tests));
-	INSTANTIATE_TEST_SUITE_P(test,
-	                         i_ratio_fmt,
-	                         ::testing::ValuesIn(i_fmt_tests));
+	INSTANTIATE_TEST_SUITE_P(test, u_ratio_fmt, ::testing::ValuesIn(u_fmt_tests));
+	INSTANTIATE_TEST_SUITE_P(test, i_ratio_fmt, ::testing::ValuesIn(i_fmt_tests));
 }  // namespace cov::testing

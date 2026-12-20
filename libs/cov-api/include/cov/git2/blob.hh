@@ -15,14 +15,9 @@ namespace git {
 		using object_ptr<git_blob, GIT_OBJECT_BLOB>::object_ptr;
 		// GCOV_EXCL_STOP
 
-		static blob lookup(repository_handle repo,
-		                   std::string_view id,
-		                   std::error_code& ec) noexcept;
-		static blob lookup(repository_handle repo,
-		                   git::oid_view id,
-		                   std::error_code& ec) noexcept;
+		static blob lookup(repository_handle repo, std::string_view id, std::error_code& ec) noexcept;
+		static blob lookup(repository_handle repo, git::oid_view id, std::error_code& ec) noexcept;
 		bytes raw() const noexcept;
-		git_buf filtered(char const* as_path,
-		                 std::error_code& ec) const noexcept;
+		git_buf filtered(char const* as_path, std::error_code& ec) const noexcept;
 	};
 }  // namespace git

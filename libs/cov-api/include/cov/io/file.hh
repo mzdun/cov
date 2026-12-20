@@ -14,8 +14,7 @@ namespace cov::io {
 	};
 	class file : private std::unique_ptr<FILE, fcloser> {
 		using parent_t = std::unique_ptr<FILE, fcloser>;
-		static FILE* fopen(std::filesystem::path fname,
-		                   char const* mode) noexcept;
+		static FILE* fopen(std::filesystem::path fname, char const* mode) noexcept;
 
 	public:
 		file();
@@ -25,18 +24,13 @@ namespace cov::io {
 		file(file&&);
 		file& operator=(file&&);
 
-		explicit file(std::filesystem::path const& fname) noexcept
-		    : file(fname, "r") {}
-		file(std::filesystem::path const& fname, char const* mode) noexcept
-		    : parent_t(fopen(fname, mode)) {}
+		explicit file(std::filesystem::path const& fname) noexcept : file(fname, "r") {}
+		file(std::filesystem::path const& fname, char const* mode) noexcept : parent_t(fopen(fname, mode)) {}
 
 		using parent_t::operator bool;
 
 		void close() noexcept { reset(); }
-		void open(std::filesystem::path const& fname,
-		          char const* mode = "r") noexcept {
-			reset(fopen(fname, mode));
-		}
+		void open(std::filesystem::path const& fname, char const* mode = "r") noexcept { reset(fopen(fname, mode)); }
 
 		std::vector<std::byte> read() const;
 		std::string read_line() const;
@@ -46,6 +40,5 @@ namespace cov::io {
 		bool feof() const noexcept { return std::feof(get()); }
 	};
 
-	file fopen(std::filesystem::path const& file,
-	           char const* mode = "r") noexcept;
+	file fopen(std::filesystem::path const& file, char const* mode = "r") noexcept;
 }  // namespace cov::io

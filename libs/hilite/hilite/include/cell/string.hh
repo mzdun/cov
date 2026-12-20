@@ -12,11 +12,9 @@ namespace cell {
 
 	public:
 		constexpr string_token() = default;
-		constexpr string_token(std::string_view sv) noexcept
-		    : value_{std::move(sv)} {}
+		constexpr string_token(std::string_view sv) noexcept : value_{std::move(sv)} {}
 		template <size_t Length>
-		constexpr string_token(const char (&view)[Length]) noexcept
-		    : value_{view, Length - 1} {}
+		constexpr string_token(const char (&view)[Length]) noexcept : value_{view, Length - 1} {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {

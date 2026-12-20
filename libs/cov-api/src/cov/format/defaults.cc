@@ -71,12 +71,10 @@ namespace cov {
 					for (auto ref : *iter) {
 						std::string name{};
 						name.assign(ref->shorthand());
-						while (ref->reference_type() ==
-						       reference_type::symbolic)
+						while (ref->reference_type() == reference_type::symbolic)
 							ref = ref->peel_target();
 
-						if (ref->reference_type() != reference_type::direct)
-							continue;
+						if (ref->reference_type() != reference_type::direct) continue;
 
 						(*dst)[name] = ref->direct_target()->str();
 					}
@@ -86,11 +84,9 @@ namespace cov {
 			}
 
 			std::string_view stripped(std::string_view value) {
-				while (!value.empty() &&
-				       std::isspace(static_cast<unsigned char>(value.front())))
+				while (!value.empty() && std::isspace(static_cast<unsigned char>(value.front())))
 					value = value.substr(1);
-				while (!value.empty() &&
-				       std::isspace(static_cast<unsigned char>(value.back())))
+				while (!value.empty() && std::isspace(static_cast<unsigned char>(value.back())))
 					value = value.substr(0, value.size() - 1);
 				return value;
 			}
@@ -111,8 +107,7 @@ namespace cov {
 				if (pos == std::string_view::npos) {
 					value = stripped(value);
 					if (!value.empty() && value.back() == '%') {
-						auto const percent =
-						    number_from(value.substr(0, value.size() - 1));
+						auto const percent = number_from(value.substr(0, value.size() - 1));
 						if (percent) return ratio{*percent, 100u}.gcd();
 					}
 
@@ -122,14 +117,12 @@ namespace cov {
 				auto const numerator = number_from(value.substr(0, pos));
 				auto const denominator = number_from(value.substr(pos + 1));
 
-				if (!numerator || !denominator || !*denominator)
-					return std::nullopt;
+				if (!numerator || !denominator || !*denominator) return std::nullopt;
 
 				return ratio{*numerator, *denominator}.gcd();
 			}
 
-			base_rating base_rating_from(cov::repository const& repo,
-			                             char const* key) {
+			base_rating base_rating_from(cov::repository const& repo, char const* key) {
 				auto value = repo.config().get_string(key);
 				if (!value) {
 					value = repo.config().get_string("core.rating");
@@ -141,17 +134,12 @@ namespace cov {
 						auto const one = ratio_from(view.substr(0, pos));
 						auto const other = ratio_from(view.substr(pos + 1));
 						if (one && other) {
-							auto const nums_gcd =
-							    std::gcd(one->num, other->num);
-							auto const dens_gcd =
-							    std::gcd(one->den, other->den);
-							auto const one_gcd =
-							    ratio{one->num / nums_gcd, one->den / dens_gcd};
-							auto const other_gcd = ratio{other->num / nums_gcd,
-							                             other->den / dens_gcd};
+							auto const nums_gcd = std::gcd(one->num, other->num);
+							auto const dens_gcd = std::gcd(one->den, other->den);
+							auto const one_gcd = ratio{one->num / nums_gcd, one->den / dens_gcd};
+							auto const other_gcd = ratio{other->num / nums_gcd, other->den / dens_gcd};
 
-							if ((one_gcd.num * other_gcd.den) >
-							    (other_gcd.num * one_gcd.den)) {
+							if ((one_gcd.num * other_gcd.den) > (other_gcd.num * one_gcd.den)) {
 								// one > other
 								return {.incomplete = *other, .passing = *one};
 							}
@@ -166,22 +154,17 @@ namespace cov {
 			}
 		}  // namespace
 
-		environment environment::from(cov::repository const& repo,
-		                              color_feature clr,
-		                              decorate_feature decorate) {
+		environment environment::from(cov::repository const& repo, color_feature clr, decorate_feature decorate) {
 			if (clr == use_feature::automatic) {
-				clr = platform::is_terminal(stdout) ? use_feature::yes
-				                                    : use_feature::no;
+				clr = platform::is_terminal(stdout) ? use_feature::yes : use_feature::no;
 			}
 
 			if (decorate == use_feature::automatic) {
-				decorate = platform::is_terminal(stdout) ? use_feature::yes
-				                                         : use_feature::no;
+				decorate = platform::is_terminal(stdout) ? use_feature::yes : use_feature::no;
 			}
 
 			using namespace std::chrono;
-			std::string (*colorize)(color, void* app) =
-			    clr == use_feature::yes ? formatter::shell_colorize : nullptr;
+			std::string (*colorize)(color, void* app) = clr == use_feature::yes ? formatter::shell_colorize : nullptr;
 			return {.now = floor<seconds>(system_clock::now()),
 			        .hash_length = 9,
 			        .names = names_from(repo),
@@ -191,10 +174,9 @@ namespace cov {
 		}
 
 		rating environment::rating_from(cov::repository const& repo) {
-			return {
-			    .lines = base_rating_from(repo, "core.rating-lines"),
-			    .functions = base_rating_from(repo, "core.rating-functions"),
-			    .branches = base_rating_from(repo, "core.rating-branches")};
+			return {.lines = base_rating_from(repo, "core.rating-lines"),
+			        .functions = base_rating_from(repo, "core.rating-functions"),
+			        .branches = base_rating_from(repo, "core.rating-branches")};
 		}
 	}  // namespace placeholder
 
@@ -226,16 +208,13 @@ namespace cov {
 			}
 		};
 
-		std::string default_tr(long long count,
-		                       std::string_view singular,
-		                       std::string_view plural) {
+		std::string default_tr(long long count, std::string_view singular, std::string_view plural) {
 			if (count == 1) return fmt::format(fmt::runtime(singular), count);
 			return fmt::format(fmt::runtime(plural), count);
 		}
 	}  // namespace
 
-	formatter::formatter(std::vector<placeholder::printable>&& format)
-	    : format_{std::move(format)} {
+	formatter::formatter(std::vector<placeholder::printable>&& format) : format_{std::move(format)} {
 		needs_timezones_ = false;
 		for (auto const& fmt : format_)
 			needs_timezones_ |= std::visit(tz_visitor{}, fmt);
@@ -273,23 +252,18 @@ namespace cov {
 		    "\033[46m"sv,    // color::bg_cyan
 		};
 		auto const index = static_cast<size_t>(clr);
-		auto const color =
-		    index >= std::size(colors) ? colors[0] : colors[index];
+		auto const color = index >= std::size(colors) ? colors[0] : colors[index];
 		return {color.data(), color.size()};
 	}
 
-	std::string formatter::no_translation(long long count,
-	                                      translatable scale,
-	                                      void*) {
+	std::string formatter::no_translation(long long count, translatable scale, void*) {
 		switch (scale) {
 			case translatable::in_the_future:
 				return "in the future"s;
 			case translatable::seconds_ago:
-				return default_tr(count, "one second ago"sv,
-				                  "{} seconds ago"sv);
+				return default_tr(count, "one second ago"sv, "{} seconds ago"sv);
 			case translatable::minutes_ago:
-				return default_tr(count, "one minute ago"sv,
-				                  "{} minutes ago"sv);
+				return default_tr(count, "one minute ago"sv, "{} minutes ago"sv);
 			case translatable::hours_ago:
 				return default_tr(count, "one hour ago"sv, "{} hours ago"sv);
 			case translatable::days_ago:

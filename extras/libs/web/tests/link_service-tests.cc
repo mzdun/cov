@@ -64,15 +64,10 @@ namespace std {
 
 		struct visitor {
 			std::ostream& out;
-			void operator()(
-			    cov::app::web::testing::link_for const& resource) const {
-				out << '(' << std::to_underlying(resource.type) << ") / "
-				    << resource.name;
+			void operator()(cov::app::web::testing::link_for const& resource) const {
+				out << '(' << std::to_underlying(resource.type) << ") / " << resource.name;
 			}
-			void operator()(
-			    cov::app::web::testing::resource_link const& resource) const {
-				out << resource.link;
-			}
+			void operator()(cov::app::web::testing::resource_link const& resource) const { out << resource.link; }
 		};
 
 		std::visit(visitor{out}, resource.info);
@@ -83,8 +78,7 @@ namespace cov::app::web::testing {
 	class links : public ::testing::TestWithParam<link_test> {};
 
 	std::string join(std::string_view root, std::string_view path) {
-		if (!root.empty() && root.back() == '/')
-			root = root.substr(0, root.length() - 1);
+		if (!root.empty() && root.back() == '/') root = root.substr(0, root.length() - 1);
 		std::string result{};
 		result.reserve(root.length() + path.length() + 1);
 		result.append(root);
@@ -97,12 +91,10 @@ namespace cov::app::web::testing {
 		export_link_service links{};
 
 		auto const expected = "/files/dir/subdir/file.txt.html"sv;
-		auto const actual =
-		    links.link_for(projection::entry_type::file,
-		                   projection::label{
-		                       .display = "file.txt"s,
-		                       .expanded = "dir/subdir/file.txt"s,
-		                   });
+		auto const actual = links.link_for(projection::entry_type::file, projection::label{
+		                                                                     .display = "file.txt"s,
+		                                                                     .expanded = "dir/subdir/file.txt"s,
+		                                                                 });
 
 		ASSERT_EQ(expected, actual);
 	}
@@ -122,11 +114,10 @@ namespace cov::app::web::testing {
 
 		auto const expected = ""sv;
 		auto const actual =
-		    links.link_for(projection::entry_type::standalone_file,
-		                   projection::label{
-		                       .display = "file.txt"s,
-		                       .expanded = "dir/subdir/file.txt"s,
-		                   });
+		    links.link_for(projection::entry_type::standalone_file, projection::label{
+		                                                                .display = "file.txt"s,
+		                                                                .expanded = "dir/subdir/file.txt"s,
+		                                                            });
 
 		ASSERT_EQ(expected, actual);
 	}
@@ -137,11 +128,10 @@ namespace cov::app::web::testing {
 
 		auto const expected = ""sv;
 		auto const actual =
-		    links.link_for(projection::entry_type::standalone_file,
-		                   projection::label{
-		                       .display = "file.txt"s,
-		                       .expanded = "dir/subdir/file.txt"s,
-		                   });
+		    links.link_for(projection::entry_type::standalone_file, projection::label{
+		                                                                .display = "file.txt"s,
+		                                                                .expanded = "dir/subdir/file.txt"s,
+		                                                            });
 
 		ASSERT_EQ(expected, actual);
 	}
@@ -170,9 +160,7 @@ namespace cov::app::web::testing {
 
 	static constexpr prefix_info prefixes[] = {
 	    {.relative = "."sv},
-	    {.path = "dir/subdir/file.html",
-	     .relative = "../.."sv,
-	     .site = "app/"sv},
+	    {.path = "dir/subdir/file.html", .relative = "../.."sv, .site = "app/"sv},
 	    {.path = "file.html", .relative = "."sv, .site = "/app/"sv},
 	};
 
@@ -180,25 +168,19 @@ namespace cov::app::web::testing {
 	    {.info = resource_link{.link = {}}, .expected = {}},
 	    {
 	        .info = resource_link{.link = "styles/dark-theme.css"sv},
-	        .expected = {.path = "styles/dark-theme.css"sv,
-	                     .site = "styles/dark-theme.css"sv},
+	        .expected = {.path = "styles/dark-theme.css"sv, .site = "styles/dark-theme.css"sv},
 	    },
 	    {
-	        .info =
-	            link_for{.type = entry_type::file, .name = "dir/file.ext"sv},
-	        .expected = {.path = "files/dir/file.ext.html"sv,
-	                     .site = "files/dir/file.ext"sv},
+	        .info = link_for{.type = entry_type::file, .name = "dir/file.ext"sv},
+	        .expected = {.path = "files/dir/file.ext.html"sv, .site = "files/dir/file.ext"sv},
 	    },
 	    {
-	        .info =
-	            link_for{.type = entry_type::directory, .name = "dir/subdir"sv},
-	        .expected = {.path = "dirs/dir/subdir.html"sv,
-	                     .site = "dirs/dir/subdir"sv},
+	        .info = link_for{.type = entry_type::directory, .name = "dir/subdir"sv},
+	        .expected = {.path = "dirs/dir/subdir.html"sv, .site = "dirs/dir/subdir"sv},
 	    },
 	    {
 	        .info = link_for{.type = entry_type::module, .name = "mod/mod1"sv},
-	        .expected = {.path = "mods/mod/mod1.html"sv,
-	                     .site = "mods/mod/mod1"sv},
+	        .expected = {.path = "mods/mod/mod1.html"sv, .site = "mods/mod/mod1"sv},
 	    },
 	    // {
 	    //     .info = link_for{.type = entry_type::standalone_file,
@@ -207,11 +189,9 @@ namespace cov::app::web::testing {
 	    // },
 	};
 
-	INSTANTIATE_TEST_SUITE_P(
-	    generator,
-	    links,
-	    ::testing::Combine(::testing::ValuesIn(prefixes),
-	                       ::testing::ValuesIn(resources)));
+	INSTANTIATE_TEST_SUITE_P(generator,
+	                         links,
+	                         ::testing::Combine(::testing::ValuesIn(prefixes), ::testing::ValuesIn(resources)));
 
 	GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(links);
 }  // namespace cov::app::web::testing

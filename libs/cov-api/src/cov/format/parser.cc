@@ -133,11 +133,8 @@ namespace cov {
 			struct color_pair {
 				std::string_view name;
 				color value;
-				constexpr auto operator<=>(std::string_view other) const {
-					return name <=> other;
-				}
-				constexpr auto operator<=>(color_pair const& other) const =
-				    default;
+				constexpr auto operator<=>(std::string_view other) const { return name <=> other; }
+				constexpr auto operator<=>(color_pair const& other) const = default;
 			};
 			static_assert(color_pair{"faint blue"sv, color::blue} < "green"sv);
 			static_assert("cyan"sv < color_pair{"faint blue"sv, color::cyan});
@@ -190,17 +187,13 @@ namespace cov {
 			};
 			static_assert(is_sorted(colors), "Sort this table!");
 
-			auto const it =
-			    std::lower_bound(std::begin(colors), std::end(colors), name);
+			auto const it = std::lower_bound(std::begin(colors), std::end(colors), name);
 			if (it != std::end(colors) && it->name == name) return it->value;
 			return std::nullopt;
 		}
 
 		template <typename It>
-		std::optional<token> is_it(std::string_view name,
-		                           placeholder::color response,
-		                           It& cur,
-		                           It end) {
+		std::optional<token> is_it(std::string_view name, placeholder::color response, It& cur, It end) {
 			auto sv_cur = name.begin();
 			auto sv_end = name.end();
 			while (cur != end && sv_cur != sv_end && *cur == *sv_cur) {
@@ -258,8 +251,7 @@ namespace cov {
 			auto args = strip(std::string_view{start, cur});
 			++cur;
 			if (args.empty()) {
-				return placeholder::width{default_total, default_indent1,
-				                          default_indent2};
+				return placeholder::width{default_total, default_indent1, default_indent2};
 			}
 
 			auto comma_pos = args.find(',');
@@ -267,8 +259,7 @@ namespace cov {
 			if (!total) return std::nullopt;
 
 			if (comma_pos == std::string_view::npos) {
-				return placeholder::width{*total, default_indent1,
-				                          default_indent2};
+				return placeholder::width{*total, default_indent1, default_indent2};
 			}
 			++comma_pos;
 			args = args.substr(comma_pos);
@@ -292,16 +283,12 @@ namespace cov {
 		}
 
 		template <typename It>
-		std::optional<token> parse_ref_names(It& cur,
-		                                     It end,
-		                                     placeholder::name_type type) {
-			if (cur == end || *cur != '(')
-				return placeholder::names{.type = type, .indent = 0};
+		std::optional<token> parse_ref_names(It& cur, It end, placeholder::name_type type) {
+			if (cur == end || *cur != '(') return placeholder::names{.type = type, .indent = 0};
 			unsigned indent = 0;
 			auto save = cur;
 			++cur;
-			while (cur != end &&
-			       std::isdigit(static_cast<unsigned char>(*cur))) {
+			while (cur != end && std::isdigit(static_cast<unsigned char>(*cur))) {
 				indent *= 10;
 				indent += static_cast<unsigned>(*cur - '0');
 				++cur;
@@ -319,15 +306,10 @@ namespace cov {
 			if (cur == end) return std::nullopt;
 
 			switch (*cur) {
-				DEEPER_FORMAT1(
-				    'D', parse_ref_names,
-				    placeholder::name_type::magic_ref_names_unwrapped);
-				DEEPER_FORMAT1('d', parse_ref_names,
-				               placeholder::name_type::magic_ref_names);
-				DEEPER_FORMAT1('Z', parse_ref_names,
-				               placeholder::name_type::magic_props_unwrapped);
-				DEEPER_FORMAT1('z', parse_ref_names,
-				               placeholder::name_type::magic_props);
+				DEEPER_FORMAT1('D', parse_ref_names, placeholder::name_type::magic_ref_names_unwrapped);
+				DEEPER_FORMAT1('d', parse_ref_names, placeholder::name_type::magic_ref_names);
+				DEEPER_FORMAT1('Z', parse_ref_names, placeholder::name_type::magic_props_unwrapped);
+				DEEPER_FORMAT1('z', parse_ref_names, placeholder::name_type::magic_props);
 			}
 			return std::nullopt;
 		}
@@ -375,16 +357,12 @@ namespace cov {
 				default: {
 					auto const person = parse_date(cur, end);
 					if (!person) break;
-					return token{
-					    person_info{placeholder::who::reporter, *person}};
+					return token{person_info{placeholder::who::reporter, *person}};
 				}
 			}
 			return std::nullopt;
 		}
-		template <placeholder::stats Lines,
-		          placeholder::stats Functions,
-		          placeholder::stats Branches,
-		          typename It>
+		template <placeholder::stats Lines, placeholder::stats Functions, placeholder::stats Branches, typename It>
 		std::optional<token> parse_stats_impl(It& cur, It end) {
 			if (cur == end) return std::nullopt;
 
@@ -395,13 +373,11 @@ namespace cov {
 			}
 			return std::nullopt;
 		}
-#define PARSE_STATE(attr)                                                  \
-	template <typename It>                                                 \
-	std::optional<token> parse_##attr(It& cur, It end) {                   \
-		return parse_stats_impl<placeholder::stats::lines_##attr,          \
-		                        placeholder::stats::functions_##attr,      \
-		                        placeholder::stats::branches_##attr>(cur,  \
-		                                                             end); \
+#define PARSE_STATE(attr)                                                                               \
+	template <typename It>                                                                              \
+	std::optional<token> parse_##attr(It& cur, It end) {                                                \
+		return parse_stats_impl<placeholder::stats::lines_##attr, placeholder::stats::functions_##attr, \
+		                        placeholder::stats::branches_##attr>(cur, end);                         \
 	}
 		PARSE_STATE(percent)
 		PARSE_STATE(total)
@@ -422,9 +398,7 @@ namespace cov {
 			return std::nullopt;
 		}
 		template <typename It>
-		std::optional<token> parse_person(It& cur,
-		                                  It end,
-		                                  placeholder::who who) {
+		std::optional<token> parse_person(It& cur, It end, placeholder::who who) {
 			if (cur == end) return std::nullopt;
 
 			using placeholder::person;
@@ -461,10 +435,8 @@ namespace cov {
 			++cur;
 
 #if DEBUG_PARSER
-			fmt::print(
-			    stderr, "<< placeholder::block_token{{{}, \"{}\"}}\n",
-			    type == placeholder::block_type::if_start ? "if"sv : "loop"sv,
-			    std::string{ref_begin, ref_end});
+			fmt::print(stderr, "<< placeholder::block_token{{{}, \"{}\"}}\n",
+			           type == placeholder::block_type::if_start ? "if"sv : "loop"sv, std::string{ref_begin, ref_end});
 #endif
 			return placeholder::block_token{type, {ref_begin, ref_end}};
 		}
@@ -475,8 +447,7 @@ namespace cov {
 			if (*cur == '}') {
 				++cur;
 				DBG("<< placeholder::block_token{end}");
-				return placeholder::block_token{placeholder::block_type::end,
-				                                {}};
+				return placeholder::block_token{placeholder::block_type::end, {}};
 			}
 			return std::nullopt;
 		}
@@ -508,14 +479,10 @@ namespace cov {
 				DEEPER_FORMAT('C', parse_color);
 				DEEPER_FORMAT('w', parse_width);
 				DEEPER_FORMAT('m', parse_magic);
-				DEEPER_FORMAT1('D', parse_ref_names,
-				               placeholder::name_type::ref_names_unwrapped);
-				DEEPER_FORMAT1('d', parse_ref_names,
-				               placeholder::name_type::ref_names);
-				DEEPER_FORMAT1('Z', parse_ref_names,
-				               placeholder::name_type::props_unwrapped);
-				DEEPER_FORMAT1('z', parse_ref_names,
-				               placeholder::name_type::props);
+				DEEPER_FORMAT1('D', parse_ref_names, placeholder::name_type::ref_names_unwrapped);
+				DEEPER_FORMAT1('d', parse_ref_names, placeholder::name_type::ref_names);
+				DEEPER_FORMAT1('Z', parse_ref_names, placeholder::name_type::props_unwrapped);
+				DEEPER_FORMAT1('z', parse_ref_names, placeholder::name_type::props);
 				SIMPLE_FORMAT('s', placeholder::commit::subject);
 				SIMPLE_FORMAT('f', placeholder::commit::subject_sanitized);
 				SIMPLE_FORMAT('b', placeholder::commit::body);
@@ -538,8 +505,7 @@ namespace cov {
 		class token_visitor {
 			std::vector<placeholder::printable>& dst;
 
-			token_visitor(std::vector<placeholder::printable>& dst)
-			    : dst{dst} {}
+			token_visitor(std::vector<placeholder::printable>& dst) : dst{dst} {}
 
 		public:
 			placeholder::block_token* operator()(Enum auto enum_like) {
@@ -557,8 +523,7 @@ namespace cov {
 				return nullptr;
 			}
 
-			placeholder::block_token* operator()(
-			    placeholder::person_info const& person) {
+			placeholder::block_token* operator()(placeholder::person_info const& person) {
 				dst.push_back(person);
 				return nullptr;
 			}
@@ -573,14 +538,9 @@ namespace cov {
 				return nullptr;
 			}
 
-			placeholder::block_token* operator()(
-			    placeholder::block_token& block) const {
-				return &block;
-			}
+			placeholder::block_token* operator()(placeholder::block_token& block) const { return &block; }
 
-			static placeholder::block_token* visit(
-			    std::vector<placeholder::printable>& dst,
-			    placeholder::token& tok) {
+			static placeholder::block_token* visit(std::vector<placeholder::printable>& dst, placeholder::token& tok) {
 				return std::visit(token_visitor{dst}, tok);
 			}
 		};
@@ -611,11 +571,8 @@ namespace cov {
 				auto copy = std::move(stack.back());
 				stack.pop_back();
 				auto& current = stack.back();
-				if (!current.empty() &&
-				    std::holds_alternative<placeholder::block>(
-				        current.back())) {
-					std::get<placeholder::block>(current.back()).opcodes =
-					    std::move(copy);
+				if (!current.empty() && std::holds_alternative<placeholder::block>(current.back())) {
+					std::get<placeholder::block>(current.back()).opcodes = std::move(copy);
 				}
 			}
 		};
@@ -627,8 +584,7 @@ namespace cov {
 				pop();
 				continue;
 			}
-			stack.back().push_back(
-			    placeholder::block{.type = type, .ref = ref, .opcodes = {}});
+			stack.back().push_back(placeholder::block{.type = type, .ref = ref, .opcodes = {}});
 			stack.push_back({});
 		}
 		while (stack.size() > 1)

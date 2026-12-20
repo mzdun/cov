@@ -11,6 +11,5 @@ namespace cov::app {
 	using ReportStrings = str::cov_report::Strings;
 
 	template <>
-	struct lngs_traits<replng>
-	    : base_lngs_traits<replng, "cov_report", ReportStrings> {};
+	struct lngs_traits<replng> : base_lngs_traits<replng, "cov_report", ReportStrings> {};
 }  // namespace cov::app

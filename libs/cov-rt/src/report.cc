@@ -61,31 +61,24 @@ namespace cov::app::report {
 
 		inline unsigned unsigned_from(long long hits) {
 			if (hits < 0) return 0;
-			static constexpr auto max_hits =
-			    std::numeric_limits<unsigned>::max();
+			static constexpr auto max_hits = std::numeric_limits<unsigned>::max();
 			auto const u_hits =
-			    std::min(unsigned_cast<unsigned long long>(hits),
-			             unsigned_cast<unsigned long long>(max_hits));
+			    std::min(unsigned_cast<unsigned long long>(hits), unsigned_cast<unsigned long long>(max_hits));
 			return unsigned_cast<unsigned>(u_hits);
 		}
 
 		inline uint32_t u32_from(long long value) {
 			if (value < 0) return 0;
-			static constexpr auto max_value =
-			    std::numeric_limits<uint32_t>::max();
+			static constexpr auto max_value = std::numeric_limits<uint32_t>::max();
 			auto const u_hits =
-			    std::min(unsigned_cast<unsigned long long>(value),
-			             unsigned_cast<unsigned long long>(max_value));
+			    std::min(unsigned_cast<unsigned long long>(value), unsigned_cast<unsigned long long>(max_value));
 			return unsigned_cast<uint32_t>(u_hits);
 		}
 
-		inline std::string stored(std::string_view view) {
-			return {view.data(), view.size()};
-		}
+		inline std::string stored(std::string_view view) { return {view.data(), view.size()}; }
 
 		inline std::string_view rstrip(std::string_view view) {
-			while (!view.empty() &&
-			       std::isspace(static_cast<unsigned char>(view.back())))
+			while (!view.empty() && std::isspace(static_cast<unsigned char>(view.back())))
 				view = view.substr(0, view.size() - 1);
 			return view;
 		}
@@ -143,8 +136,7 @@ namespace cov::app::report {
 				auto const upper = nybble(hash[index * 2]);
 				auto const lower = nybble(hash[index * 2 + 1]);
 				if (upper > 15 || lower > 15) return matching::none;
-				expected.data[index] =
-				    static_cast<std::byte>((upper << 4) | lower);
+				expected.data[index] = static_cast<std::byte>((upper << 4) | lower);
 			}
 
 			if (Digest::once(data) == expected) return matching::exactly;
@@ -152,8 +144,7 @@ namespace cov::app::report {
 			{
 				// 2. replace \n with \r\n
 				Digest calc{};
-				auto chars = std::string_view{
-				    reinterpret_cast<char const*>(data.data()), data.size()};
+				auto chars = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
 				auto pos = chars.find('\n');
 				while (pos != std::string_view::npos) {
 					if (!pos || chars[pos - 1] != '\r') {
@@ -169,15 +160,13 @@ namespace cov::app::report {
 					pos = chars.find('\n', pos + 1);
 				}
 				if (chars.size()) calc.update(git::bytes{chars});
-				if (calc.finalize() == expected)
-					return matching::with_different_newlines;
+				if (calc.finalize() == expected) return matching::with_different_newlines;
 			}
 
 			{
 				// 3. replace \r\n with \n
 				Digest calc{};
-				auto chars = std::string_view{
-				    reinterpret_cast<char const*>(data.data()), data.size()};
+				auto chars = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
 				auto pos = chars.find("\r\n"sv);
 				while (pos != std::string_view::npos) {
 					auto const chunk = chars.substr(0, pos);
@@ -189,8 +178,7 @@ namespace cov::app::report {
 					pos = chars.find("\r\n"sv);
 				}
 				if (chars.size()) calc.update(git::bytes{chars});
-				if (calc.finalize() == expected)
-					return matching::with_different_newlines;
+				if (calc.finalize() == expected) return matching::with_different_newlines;
 			}
 
 			return matching::none;
@@ -218,9 +206,7 @@ namespace cov::app::report {
 			return lines;
 		}
 
-		unsigned visit_lines(std::map<unsigned, unsigned> const& line_coverage,
-		                     size_t line_count,
-		                     auto visitor) {
+		unsigned visit_lines(std::map<unsigned, unsigned> const& line_coverage, size_t line_count, auto visitor) {
 			static constexpr auto max_u31 = (1u << 31) - 1;
 
 			unsigned prev_line = 0;
@@ -236,8 +222,7 @@ namespace cov::app::report {
 				prev_line = line;
 			}
 
-			auto const result =
-			    std::max(prev_line, static_cast<unsigned>(line_count));
+			auto const result = std::max(prev_line, static_cast<unsigned>(line_count));
 			if (prev_line < result) {
 				auto null_lines = result - prev_line - 1;
 				while (null_lines) {
@@ -251,27 +236,20 @@ namespace cov::app::report {
 		}
 	}  // namespace
 
-	file_info::coverage_info file_info::expand_coverage(
-	    size_t line_count) const {
-		coverage_info result{std::vector<io::v1::coverage>{},
-		                     io::v1::coverage_stats::init()};
+	file_info::coverage_info file_info::expand_coverage(size_t line_count) const {
+		coverage_info result{std::vector<io::v1::coverage>{}, io::v1::coverage_stats::init()};
 		auto& [coverage, stats] = result;
 
 		size_t size{};
-		stats.lines_total = visit_lines(line_coverage, line_count,
-		                                [&](unsigned, bool) { ++size; });
+		stats.lines_total = visit_lines(line_coverage, line_count, [&](unsigned, bool) { ++size; });
 		coverage.reserve(size);
-		visit_lines(line_coverage, line_count,
-		            [&coverage = coverage, &stats = stats](unsigned count,
-		                                                   bool is_null) {
-			            coverage.push_back(
-			                io::v1::coverage{.value = count & ((1u << 31) - 1),
-			                                 .is_null = is_null ? 1u : 0u});
-			            if (!is_null) {
-				            ++stats.lines.relevant;
-				            if (count) ++stats.lines.visited;
-			            }
-		            });
+		visit_lines(line_coverage, line_count, [&coverage = coverage, &stats = stats](unsigned count, bool is_null) {
+			coverage.push_back(io::v1::coverage{.value = count & ((1u << 31) - 1), .is_null = is_null ? 1u : 0u});
+			if (!is_null) {
+				++stats.lines.relevant;
+				if (count) ++stats.lines.visited;
+			}
+		});
 
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
@@ -285,22 +263,17 @@ namespace cov::app::report {
 		auto const json_git = cast_from_json<json::map>(node, u8"git"sv);
 		auto const json_files = cast_from_json<json::array>(node, u8"files"sv);
 
-		auto const json_git_branch =
-		    cast_from_json<json::string>(json_git, u8"branch"sv);
-		auto const json_git_head =
-		    cast_from_json<json::string>(json_git, u8"head"sv);
+		auto const json_git_branch = cast_from_json<json::string>(json_git, u8"branch"sv);
+		auto const json_git_head = cast_from_json<json::string>(json_git, u8"head"sv);
 
 		if (!json_git_branch || !json_git_head || !json_files) {
 			if (!json_git) {
 				fmt::print(stderr, "cov report: /git: undefined\n");
 			} else {
-				if (!json_git_branch)
-					fmt::print(stderr, "cov report: /git/branch: undefined\n");
-				if (!json_git_head)
-					fmt::print(stderr, "cov report: /git/head: undefined\n");
+				if (!json_git_branch) fmt::print(stderr, "cov report: /git/branch: undefined\n");
+				if (!json_git_head) fmt::print(stderr, "cov report: /git/head: undefined\n");
 			}
-			if (!json_files)
-				fmt::print(stderr, "cov report: /files: undefined\n");
+			if (!json_files) fmt::print(stderr, "cov report: /files: undefined\n");
 			return false;
 		}
 
@@ -310,35 +283,24 @@ namespace cov::app::report {
 		for (auto const& file_node : *json_files) {
 			++file_index;
 
-			auto const json_file_name =
-			    cast_from_json<json::string>(file_node, u8"name"sv);
-			auto const json_file_digest =
-			    cast_from_json<json::string>(file_node, u8"digest"sv);
-			auto const json_file_line_coverage =
-			    cast_from_json<json::map>(file_node, u8"line_coverage"sv);
-			auto const json_file_functions_coverage =
-			    cast_from_json<json::array>(file_node, u8"functions"sv);
+			auto const json_file_name = cast_from_json<json::string>(file_node, u8"name"sv);
+			auto const json_file_digest = cast_from_json<json::string>(file_node, u8"digest"sv);
+			auto const json_file_line_coverage = cast_from_json<json::map>(file_node, u8"line_coverage"sv);
+			auto const json_file_functions_coverage = cast_from_json<json::array>(file_node, u8"functions"sv);
 
-			if (!json_file_name || !json_file_digest ||
-			    !json_file_line_coverage) {
-				auto const print_undefined =
-				    [file_index, json_file_name](std::string_view name) {
-					    if (json_file_name) {
-						    fmt::print(
-						        stderr,
-						        "cov report: /files[{}]/{} ({}): undefined\n",
-						        file_index, name, from_json(*json_file_name));
-					    } else {
-						    fmt::print(stderr,
-						               "cov report: /files[{}]/{}: undefined\n",
-						               file_index, name);
-					    }
-				    };
+			if (!json_file_name || !json_file_digest || !json_file_line_coverage) {
+				auto const print_undefined = [file_index, json_file_name](std::string_view name) {
+					if (json_file_name) {
+						fmt::print(stderr, "cov report: /files[{}]/{} ({}): undefined\n", file_index, name,
+						           from_json(*json_file_name));
+					} else {
+						fmt::print(stderr, "cov report: /files[{}]/{}: undefined\n", file_index, name);
+					}
+				};
 
 				if (!json_file_name) print_undefined("name"sv);
 				if (!json_file_digest) print_undefined("digest"sv);
-				if (!json_file_line_coverage)
-					print_undefined("line_coverage"sv);
+				if (!json_file_line_coverage) print_undefined("line_coverage"sv);
 
 				files.clear();
 				return false;
@@ -348,8 +310,8 @@ namespace cov::app::report {
 			auto const pos = digest_view.find(':');
 			auto const algorithm = lookup_digest(digest_view.substr(0, pos));
 			if (pos == std::string_view::npos || algorithm == digest::unknown) {
-				fmt::print(stderr, "cov report: /file[{}]/digest ({}): '{}'\n",
-				           file_index, from_json(*json_file_name), digest_view);
+				fmt::print(stderr, "cov report: /file[{}]/digest ({}): '{}'\n", file_index, from_json(*json_file_name),
+				           digest_view);
 				files.clear();
 				return false;
 			}
@@ -361,18 +323,15 @@ namespace cov::app::report {
 			dst.algorithm = algorithm;
 			dst.digest.assign(digest_view.substr(pos + 1));
 
-			for (auto const& [node_key, node_value] :
-			     json_file_line_coverage->items()) {
+			for (auto const& [node_key, node_value] : json_file_line_coverage->items()) {
 				auto const hits = cast<long long>(node_value);
 
 				unsigned line{};
 				if (!hits || !conv_rebase(node_key, line)) {
 					json::string val;
 					json::write_json(val, node_value, json::concise);
-					fmt::print(stderr,
-					           "cov report: /file[{}]/line_coverage[{}]: {}\n",
-					           file_index, from_json(*json_file_name),
-					           from_json(node_key), from_json(val));
+					fmt::print(stderr, "cov report: /file[{}]/line_coverage[{}]: {}\n", file_index,
+					           from_json(*json_file_name), from_json(node_key), from_json(val));
 					files.clear();
 					return false;
 				}
@@ -386,25 +345,19 @@ namespace cov::app::report {
 				auto function_index{std::numeric_limits<size_t>::max()};
 				for (auto const& node_file : *json_file_functions_coverage) {
 					++function_index;
-					auto const name =
-					    cast_from_json<json::string>(node_file, u8"name"sv);
-					auto const count =
-					    cast_from_json<long long>(node_file, u8"count"sv);
-					auto const start_line =
-					    cast_from_json<long long>(node_file, u8"start_line"sv);
+					auto const name = cast_from_json<json::string>(node_file, u8"name"sv);
+					auto const count = cast_from_json<long long>(node_file, u8"count"sv);
+					auto const start_line = cast_from_json<long long>(node_file, u8"start_line"sv);
 
 					if (!name || !count || !start_line) {
 						auto const file_name = from_json(*json_file_name);
-						auto const print_undefined =
-						    [file_index, function_index,
-						     file_name](std::string_view name) {
-							    fmt::print(stderr,
-							               "cov report: "
-							               "/files[{}]/functions[{}]/{} ({}): "
-							               "undefined\n",
-							               file_index, function_index, name,
-							               file_name);
-						    };
+						auto const print_undefined = [file_index, function_index, file_name](std::string_view name) {
+							fmt::print(stderr,
+							           "cov report: "
+							           "/files[{}]/functions[{}]/{} ({}): "
+							           "undefined\n",
+							           file_index, function_index, name, file_name);
+						};
 
 						if (!name) print_undefined("name"sv);
 						if (!count) print_undefined("count"sv);
@@ -414,24 +367,18 @@ namespace cov::app::report {
 						return false;
 					}
 
-					auto const demangled = cast_from_json<json::string>(
-					    node_file, u8"demangled"sv);
-					auto const start_column = cast_from_json<long long>(
-					    node_file, u8"start_column"sv);
-					auto const end_line =
-					    cast_from_json<long long>(node_file, u8"end_line"sv);
-					auto const end_column =
-					    cast_from_json<long long>(node_file, u8"end_column"sv);
+					auto const demangled = cast_from_json<json::string>(node_file, u8"demangled"sv);
+					auto const start_column = cast_from_json<long long>(node_file, u8"start_column"sv);
+					auto const end_line = cast_from_json<long long>(node_file, u8"end_line"sv);
+					auto const end_column = cast_from_json<long long>(node_file, u8"end_column"sv);
 
 					cvg.push_back({});
 					auto& nfo = cvg.back();
 					nfo.name.assign(from_json(*name));
-					if (demangled)
-						nfo.demangled_name.assign(from_json(*demangled));
+					if (demangled) nfo.demangled_name.assign(from_json(*demangled));
 					nfo.count = u32_from(*count);
 					nfo.start.line = u32_from(*start_line);
-					nfo.start.column =
-					    u32_from(start_column ? *start_column : 0);
+					nfo.start.column = u32_from(start_column ? *start_column : 0);
 					nfo.end.line = u32_from(end_line ? *end_line : *start_line);
 					nfo.end.column = u32_from(end_column ? *end_column : 0);
 
@@ -449,9 +396,7 @@ namespace cov::app::report {
 		return true;
 	}
 
-	git_commit git_commit::load(git::repository_handle repo,
-	                            std::string_view commit_id,
-	                            std::error_code& ec) {
+	git_commit git_commit::load(git::repository_handle repo, std::string_view commit_id, std::error_code& ec) {
 		auto const commit = repo.lookup<git::commit>(commit_id, ec);
 		if (ec) return {};
 		auto tree = commit.tree(ec);
@@ -474,9 +419,7 @@ namespace cov::app::report {
 			auto const bytes = entry.raw();
 			auto const result = match(file.algorithm, file.digest, bytes);
 			if (result != matching::none) {
-				return {.flags = result == matching::exactly
-				                     ? text::in_repo
-				                     : text::in_repo | text::different_newline,
+				return {.flags = result == matching::exactly ? text::in_repo : text::in_repo | text::different_newline,
 				        .existing = entry.oid().oid(),
 				        .lines = lines_in(bytes)};
 			}
@@ -490,22 +433,16 @@ namespace cov::app::report {
 			return {};
 		}
 
-		auto const opened =
-		    io::fopen(make_u8path(*work_dir) / make_u8path(file.name), "rb");
+		auto const opened = io::fopen(make_u8path(*work_dir) / make_u8path(file.name), "rb");
 		if (!opened) return {};
 
 		auto stg = opened.read();
-		auto const result =
-		    match(file.algorithm, file.digest, {stg.data(), stg.size()});
+		auto const result = match(file.algorithm, file.digest, {stg.data(), stg.size()});
 
-		flags = result == matching::none
-		            ? flags | text::in_fs | text::mismatched
-		        : result == matching::exactly
-		            ? text::in_fs
-		            : text::in_fs | text::different_newline;
-		auto const lines = result == matching::none
-		                       ? size_t{}
-		                       : lines_in({stg.data(), stg.size()});
+		flags = result == matching::none      ? flags | text::in_fs | text::mismatched
+		        : result == matching::exactly ? text::in_fs
+		                                      : text::in_fs | text::different_newline;
+		auto const lines = result == matching::none ? size_t{} : lines_in({stg.data(), stg.size()});
 		return {.flags = flags, .lines = lines};
 	}  // GCOV_EXCL_LINE[WIN32]
 

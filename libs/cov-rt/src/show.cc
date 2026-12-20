@@ -7,8 +7,7 @@
 namespace cov::app::show {
 	using namespace projection;
 
-	parser::parser(::args::args_view const& arguments,
-	               str::translator_open_info const& langs)
+	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
 	    : base_parser<covlng, loglng, errlng, showlng>{langs, arguments} {
 		using namespace str;
 
@@ -16,9 +15,7 @@ namespace cov::app::show {
 		    .arg(rev)  // GCOV_EXCL_LINE[GCC]
 		    .meta(tr_(covlng::REPORT_META))
 		    .help(tr_(showlng::REPORT_DESCRIPTION));
-		parser_.arg(module, "m", "module")
-		    .meta(tr_(showlng::MODULE_META))
-		    .help(tr_(showlng::MODULE_DESCRIPTION));
+		parser_.arg(module, "m", "module").meta(tr_(showlng::MODULE_META)).help(tr_(showlng::MODULE_DESCRIPTION));
 		show.add_args(parser_, tr_, false);
 	}
 
@@ -33,9 +30,7 @@ namespace cov::app::show {
 
 		if (!rev) rev = "HEAD"s;
 		auto pos = rev->find(':');
-		auto revision = pos == std::string::npos
-		                    ? std::string_view{*rev}
-		                    : std::string_view{*rev}.substr(0, pos);
+		auto revision = pos == std::string::npos ? std::string_view{*rev} : std::string_view{*rev}.substr(0, pos);
 		if (pos != std::string::npos) {
 			result.path = rev->substr(pos + 1);
 		}
@@ -49,13 +44,11 @@ namespace cov::app::show {
 	parser::colorizer_t parser::colorizer() const noexcept {
 		auto clr = show.color_type;
 		if (clr == use_feature::automatic) {
-			clr = cov::platform::is_terminal(stdout) ? use_feature::yes
-			                                         : use_feature::no;
+			clr = cov::platform::is_terminal(stdout) ? use_feature::yes : use_feature::no;
 		}
 
-		return clr == use_feature::yes
-		           ? &formatter::shell_colorize
-		           : +[](placeholder::color, void*) { return std::string{}; };
+		return clr == use_feature::yes ? &formatter::shell_colorize
+		                               : +[](placeholder::color, void*) { return std::string{}; };
 	}
 
 	std::string environment::color_for(placeholder::color clr) const {
@@ -63,17 +56,12 @@ namespace cov::app::show {
 		return colorizer(clr, app);
 	}
 
-	std::string format(environment const& env,
-	                   std::string const& display,
-	                   placeholder::color color) {
-		if (display.empty() || color == placeholder::color::normal)
-			return display;
-		return fmt::format("{}{}{}", env.color_for(color), display,
-		                   env.color_for(placeholder::color::reset));
+	std::string format(environment const& env, std::string const& display, placeholder::color color) {
+		if (display.empty() || color == placeholder::color::normal) return display;
+		return fmt::format("{}{}{}", env.color_for(color), display, env.color_for(placeholder::color::reset));
 	}
 
-	std::vector<std::string> environment::add_table_row(
-	    add_table_row_options const& options) const {
+	std::vector<std::string> environment::add_table_row(add_table_row_options const& options) const {
 		std::string display{};
 		auto const pos = options.label.rfind('/');
 		if (pos == std::string_view::npos) {
@@ -81,9 +69,8 @@ namespace cov::app::show {
 		} else {
 			auto const prefix = options.label.substr(0, pos + 1);
 			auto const name = options.label.substr(pos + 1);
-			display = fmt::format(
-			    "{}{}{}{}", color_for(placeholder::color::faint_normal), prefix,
-			    color_for(placeholder::color::reset), name);
+			display = fmt::format("{}{}{}{}", color_for(placeholder::color::faint_normal), prefix,
+			                      color_for(placeholder::color::reset), name);
 		}
 
 		std::vector<std::string> result{};
@@ -93,13 +80,11 @@ namespace cov::app::show {
 		result.push_back(std::move(display));
 
 		static constinit auto const dummy_column =
-		    core::column_info::from<core::col_title::lines_total,
-		                            core::col_priority::supplemental,
+		    core::column_info::from<core::col_title::lines_total, core::col_priority::supplemental,
 		                            core::col_data::counter>();
 		auto it = options.columns.begin();
 		for (auto const& cell : options.cells) {
-			auto const& column =
-			    it != options.columns.end() ? *it++ : dummy_column;
+			auto const& column = it != options.columns.end() ? *it++ : dummy_column;
 
 			if (cell.value.empty() && cell.change.empty()) {
 				result.push_back({});
@@ -109,19 +94,14 @@ namespace cov::app::show {
 
 			using enum core::value_category;
 			using enum core::col_priority;
-			auto color = column.priority == high
-			                 ? cell.category == passing
-			                       ? placeholder::color::bold_green
-			                   : cell.category == incomplete
-			                       ? placeholder::color::bold_yellow
-			                       : placeholder::color::bold_red
-			                 : placeholder::color::normal;
-			auto change_color =
-			    cell.change.empty() ||
-			            column.priority == core::col_priority::supplemental
-			        ? placeholder::color::faint_normal
-			    : cell.change_is_negative ? placeholder::color::faint_red
-			                              : placeholder::color::faint_green;
+			auto color = column.priority == high ? cell.category == passing      ? placeholder::color::bold_green
+			                                       : cell.category == incomplete ? placeholder::color::bold_yellow
+			                                                                     : placeholder::color::bold_red
+			                                     : placeholder::color::normal;
+			auto change_color = cell.change.empty() || column.priority == core::col_priority::supplemental
+			                        ? placeholder::color::faint_normal
+			                    : cell.change_is_negative ? placeholder::color::faint_red
+			                                              : placeholder::color::faint_green;
 
 			result.push_back(format(*this, cell.value, color));
 			result.push_back(format(*this, cell.change, change_color));
@@ -132,8 +112,7 @@ namespace cov::app::show {
 
 	void environment::print_table(std::vector<entry> const& entries) const {
 		auto const [total, flags] = core::stats::calc_stats(entries);
-		auto const projection =
-		    core::stats::project(marks, entries, total, flags);
+		auto const projection = core::stats::project(marks, entries, total, flags);
 
 		data_table table{};
 

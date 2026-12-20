@@ -21,8 +21,7 @@ namespace cell {
 		template <>
 		struct consts<8> {
 			constexpr static const uint_fast64_t prime = 1099511628211llu;
-			constexpr static const uint_fast64_t offset =
-			    14695981039346656037llu;
+			constexpr static const uint_fast64_t offset = 14695981039346656037llu;
 		};
 
 		constexpr inline size_t ce_1a_hash(std::string_view view) {
@@ -31,8 +30,7 @@ namespace cell {
 			constexpr auto FNV_offset = static_cast<size_t>(consts::offset);
 			size_t hash = FNV_offset;
 			for (auto sc : view) {
-				const auto uc =
-				    static_cast<size_t>(static_cast<unsigned char>(sc));
+				const auto uc = static_cast<size_t>(static_cast<unsigned char>(sc));
 				hash ^= uc;
 				hash *= FNV_prime;
 			}
@@ -46,35 +44,26 @@ namespace cell {
 		std::array<element_type, N> items;
 
 		template <typename... Entry>
-		constexpr token_tree(Entry&&... name)
-		    : items{element_type(std::forward<Entry>(name))...} {
-			static_assert(N == sizeof...(Entry),
-			              "All entries must be initialized");
+		constexpr token_tree(Entry&&... name) : items{element_type(std::forward<Entry>(name))...} {
+			static_assert(N == sizeof...(Entry), "All entries must be initialized");
 			sort_impl(0, N);
 		}
 
 		auto begin() const { return items.begin(); }
 		auto end() const { return items.end(); }
 
-		bool has(std::string_view tested) const {
-			return find(tested) != end();
-		}
+		bool has(std::string_view tested) const { return find(tested) != end(); }
 
-		bool has(const element_type& probe) const {
-			return find(probe) != end();
-		}
+		bool has(const element_type& probe) const { return find(probe) != end(); }
 
-		auto find(std::string_view tested) const {
-			return find(element_type(tested));
-		}
+		auto find(std::string_view tested) const { return find(element_type(tested)); }
 
 		auto find(const element_type& probe) const {
 			auto e__ = end();
 			auto it = std::lower_bound(begin(), e__, probe);
-			while (it != e__ && it->hashed == probe.hashed &&
-			       it->key != probe.key) {
+			while (it != e__ && it->hashed == probe.hashed && it->key != probe.key) {
 				++it;  // GCOV_EXCL_LINE
-			}          // GCOV_EXCL_LINE
+			}  // GCOV_EXCL_LINE
 			return (it != e__ && it->hashed == probe.hashed) ? it : e__;
 		}
 
@@ -105,8 +94,7 @@ namespace cell {
 	struct set_entry {
 		size_t hashed{};
 		std::string_view key{};
-		constexpr explicit set_entry(std::string_view v)
-		    : hashed(fnv::ce_1a_hash(v)), key(v) {}
+		constexpr explicit set_entry(std::string_view v) : hashed(fnv::ce_1a_hash(v)), key(v) {}
 		set_entry() = default;
 		set_entry(set_entry&&) = default;
 		set_entry& operator=(set_entry&&) = default;
@@ -127,8 +115,7 @@ namespace cell {
 	template <typename Payload>
 	struct map_entry : set_entry {
 		Payload value{};
-		constexpr explicit map_entry(std::string_view v, Payload payload)
-		    : set_entry(v), value(std::move(payload)) {}
+		constexpr explicit map_entry(std::string_view v, Payload payload) : set_entry(v), value(std::move(payload)) {}
 		constexpr explicit map_entry(std::string_view v) : set_entry(v) {}
 		map_entry() = default;
 		map_entry(map_entry&&) = default;
@@ -155,7 +142,5 @@ namespace cell {
 	};
 
 	template <class _First, class... _Rest>
-	token_map(_First, _Rest...)
-	    -> token_map<1 + sizeof...(_Rest),
-	                 typename remove_map_entry<_First>::type>;
+	token_map(_First, _Rest...) -> token_map<1 + sizeof...(_Rest), typename remove_map_entry<_First>::type>;
 }  // namespace cell

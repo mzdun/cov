@@ -13,10 +13,7 @@ namespace cov::app::web::testing {
 		unsigned width;
 		std::string_view path;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                icon_test const& test) {
-			return out << test.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, icon_test const& test) { return out << test.name; }
 	};
 
 	static constexpr icon_test icons[] = {
@@ -58,8 +55,7 @@ namespace cov::app::web::testing {
 		    "width='{size}' height='{size}' viewBox='0 0 {width} "
 		    "{width}' "
 		    "fill='currentColor'>{path}</svg>",
-		    fmt::arg("width", width), fmt::arg("path", path),
-		    fmt::arg("size", size));
+		    fmt::arg("width", width), fmt::arg("path", path), fmt::arg("size", size));
 
 		ASSERT_EQ(expected, actual);
 	}

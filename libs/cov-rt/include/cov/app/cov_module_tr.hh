@@ -12,6 +12,5 @@ namespace cov::app {
 	using ModuleStrings = str::cov_module::Strings;
 
 	template <>
-	struct lngs_traits<modlng>
-	    : base_lngs_traits<modlng, "cov_module", ModuleStrings> {};
+	struct lngs_traits<modlng> : base_lngs_traits<modlng, "cov_module", ModuleStrings> {};
 }  // namespace cov::app

@@ -14,23 +14,17 @@ namespace git::testing {
 	using ::testing::ValuesIn;
 	using ::testing::WithParamInterface;
 
-	std::string_view view_of(char const* ptr) {
-		return ptr ? ptr : std::string_view{};
-	}
+	std::string_view view_of(char const* ptr) { return ptr ? ptr : std::string_view{}; }
 
 	class base_config_test : public Test {
 	protected:
-		void setup_env(
-		    std::vector<std::pair<std::string_view, std::string_view>> const&
-		        files,
-		    std::vector<std::pair<std::string_view, std::string_view>> const&
-		        env) {
+		void setup_env(std::vector<std::pair<std::string_view, std::string_view>> const& files,
+		               std::vector<std::pair<std::string_view, std::string_view>> const& env) {
 			for (auto const& [filename, contents] : files) {
 				auto const file_path = setup::test_dir() / filename;
 				create_directories(file_path.parent_path());
 				std::ofstream out{file_path};
-				out.write(contents.data(),
-				          static_cast<std::streamsize>(contents.size()));
+				out.write(contents.data(), static_cast<std::streamsize>(contents.size()));
 			}
 
 			for (auto const& [name, value] : env) {
@@ -72,16 +66,14 @@ namespace git::testing {
 	}  // namespace
 
 	std::string get_repo_config(std::string_view path) {
-		return setup::get_path(setup::test_dir() / setup::make_u8path(path) /
-		                       "config"sv);
+		return setup::get_path(setup::test_dir() / setup::make_u8path(path) / "config"sv);
 	}
 
 	struct config_info {
 		std::string_view repo;
 		std::string_view values{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                config_info const& param) {
+		friend std::ostream& operator<<(std::ostream& out, config_info const& param) {
 			return out << "[$REPOS/" << param.repo << "config]";
 		}
 	};
@@ -107,8 +99,7 @@ namespace git::testing {
 
 	TEST(config, unsigned) {
 		auto cfg = git::config::create();
-		auto const repo =
-		    setup::get_path(setup::test_dir() / "config.unsigned");
+		auto const repo = setup::get_path(setup::test_dir() / "config.unsigned");
 		ASSERT_FALSE(cfg.add_file_ondisk(repo.c_str())) << repo;
 		cfg.set_unsigned(test_name, 3456);
 		ASSERT_EQ(3456u, *cfg.get_unsigned(test_name));
@@ -130,13 +121,11 @@ namespace git::testing {
 
 	TEST(config, unsigned_limits) {
 		auto cfg = git::config::create();
-		auto const repo =
-		    setup::get_path(setup::test_dir() / "config.unsigned_limits");
+		auto const repo = setup::get_path(setup::test_dir() / "config.unsigned_limits");
 		ASSERT_FALSE(cfg.add_file_ondisk(repo.c_str())) << repo;
 		cfg.set_string(test_name, "-20");
 		if constexpr (sizeof(int64_t) > sizeof(unsigned)) {
-			constexpr auto value =
-			    static_cast<int64_t>(std::numeric_limits<unsigned>::max()) + 1;
+			constexpr auto value = static_cast<int64_t>(std::numeric_limits<unsigned>::max()) + 1;
 			auto const svalue = std::to_string(value);
 			cfg.set_string(test_name_2, svalue);
 		}
@@ -172,8 +161,7 @@ namespace git::testing {
 
 	TEST(config, string_true) {
 		auto cfg = git::config::create();
-		auto const repo =
-		    setup::get_path(setup::test_dir() / "config.string_true");
+		auto const repo = setup::get_path(setup::test_dir() / "config.string_true");
 		ASSERT_FALSE(cfg.add_file_ondisk(repo.c_str())) << repo;
 		cfg.set_string(test_name, "true"s);
 		ASSERT_FALSE(cfg.get_unsigned(test_name));
@@ -195,8 +183,7 @@ namespace git::testing {
 
 	TEST(config, string_false) {
 		auto cfg = git::config::create();
-		auto const repo =
-		    setup::get_path(setup::test_dir() / "config.string_false");
+		auto const repo = setup::get_path(setup::test_dir() / "config.string_false");
 		ASSERT_FALSE(cfg.add_file_ondisk(repo.c_str())) << repo;
 		cfg.set_string(test_name, "false"s);
 		ASSERT_FALSE(cfg.get_unsigned(test_name));
@@ -274,11 +261,10 @@ namespace git::testing {
 
 		ASSERT_EQ("value 3", *cfg.get_string(test_name));
 		std::vector<std::string> actual{};
-		cfg.get_multivar_foreach(test_name, "^val",
-		                         [&](git_config_entry const* entry) {
-			                         actual.push_back(entry->value);
-			                         return 0;
-		                         });
+		cfg.get_multivar_foreach(test_name, "^val", [&](git_config_entry const* entry) {
+			actual.push_back(entry->value);
+			return 0;
+		});
 		std::vector<std::string> expected{"value 1", "value 2", "value 3"};
 		ASSERT_EQ(expected, actual);
 	}
@@ -294,18 +280,15 @@ namespace git::testing {
 		ASSERT_FALSE(cfg.set_multivar(test_name, "^$", "value 4 here"));
 		ASSERT_FALSE(cfg.set_multivar(test_name, "^$", "value 3"));
 
-		ASSERT_FALSE(
-		    cfg.set_multivar(test_name, "^value [0-9] here$", "value 2"));
+		ASSERT_FALSE(cfg.set_multivar(test_name, "^value [0-9] here$", "value 2"));
 
 		ASSERT_EQ("value 3", *cfg.get_string(test_name));
 		std::vector<std::string> actual{};
-		cfg.get_multivar_foreach(test_name, "^val",
-		                         [&](git_config_entry const* entry) {
-			                         actual.push_back(entry->value);
-			                         return 0;
-		                         });
-		std::vector<std::string> expected{"value 1", "value 2", "value 2",
-		                                  "value 2", "value 3"};
+		cfg.get_multivar_foreach(test_name, "^val", [&](git_config_entry const* entry) {
+			actual.push_back(entry->value);
+			return 0;
+		});
+		std::vector<std::string> expected{"value 1", "value 2", "value 2", "value 2", "value 3"};
 		ASSERT_EQ(expected, actual);
 	}
 
@@ -324,19 +307,17 @@ namespace git::testing {
 
 		ASSERT_EQ("value 3", *cfg.get_string(test_name));
 		std::vector<std::string> actual{};
-		cfg.get_multivar_foreach(test_name, "^val",
-		                         [&](git_config_entry const* entry) {
-			                         actual.push_back(entry->value);
-			                         return 0;
-		                         });
+		cfg.get_multivar_foreach(test_name, "^val", [&](git_config_entry const* entry) {
+			actual.push_back(entry->value);
+			return 0;
+		});
 		std::vector<std::string> expected{"value 1", "value 3"};
 		ASSERT_EQ(expected, actual);
 	}
 
 	TEST(config, delete_entry) {
 		auto cfg = git::config::create();
-		auto const repo =
-		    setup::get_path(setup::test_dir() / "config.delete_entry");
+		auto const repo = setup::get_path(setup::test_dir() / "config.delete_entry");
 		ASSERT_FALSE(cfg.add_file_ondisk(repo.c_str())) << repo;
 		cfg.set_string(test_name, "a value"s);
 		{
@@ -366,8 +347,7 @@ namespace git::testing {
 			actual.push_back(entry->name + "="s + entry->value);
 			return 0;
 		});
-		std::vector<std::string> expected{
-		    "group.key=value 1", "group.key=value 2", "titled.group.param="};
+		std::vector<std::string> expected{"group.key=value 1", "group.key=value 2", "titled.group.param="};
 		ASSERT_EQ(expected, actual);
 	}
 
@@ -406,20 +386,15 @@ submodule.bare.active=true)"sv,
 			bool has_system{true};
 		} expected{};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                config_global_test const& param) {
+		friend std::ostream& operator<<(std::ostream& out, config_global_test const& param) {
 			return out << param.name;
 		}
 	};
 
-	class config_global : public base_config_test,
-	                      public WithParamInterface<config_global_test> {
+	class config_global : public base_config_test, public WithParamInterface<config_global_test> {
 	protected:
-		void setup_env(
-		    std::vector<std::pair<std::string_view, std::string_view>> const&
-		        files,
-		    std::vector<std::pair<std::string_view, std::string_view>> const&
-		        env) {
+		void setup_env(std::vector<std::pair<std::string_view, std::string_view>> const& files,
+		               std::vector<std::pair<std::string_view, std::string_view>> const& env) {
 			remove_all(setup::test_dir() / "test_value"sv);
 			base_config_test::setup_env(files, env);
 		}
@@ -437,8 +412,7 @@ submodule.bare.active=true)"sv,
 		ASSERT_SETUP(files, env);
 
 		std::error_code ec{};
-		auto const cfg = git::config::open_default(setup::test_dir() / sysroot,
-		                                           ".dotfile"sv, "dot"sv, ec);
+		auto const cfg = git::config::open_default(setup::test_dir() / sysroot, ".dotfile"sv, "dot"sv, ec);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(cfg);
 
@@ -453,8 +427,7 @@ submodule.bare.active=true)"sv,
 		ASSERT_SETUP(files, env);
 
 		std::error_code ec{};
-		auto const cfg =
-		    git::config::open_system(setup::test_dir() / sysroot, "dot"sv, ec);
+		auto const cfg = git::config::open_system(setup::test_dir() / sysroot, "dot"sv, ec);
 		if (expected.has_system) {
 			ASSERT_FALSE(ec);
 		}
@@ -478,8 +451,7 @@ submodule.bare.active=true)"sv,
 		ASSERT_SETUP(files, env);
 
 		std::error_code ec{};
-		auto const cfg =
-		    git::config::open_global(".dotfile"sv, "dot"sv, false, ec);
+		auto const cfg = git::config::open_global(".dotfile"sv, "dot"sv, false, ec);
 		if (expected.has_global) {
 			ASSERT_FALSE(ec);
 		}
@@ -502,21 +474,16 @@ submodule.bare.active=true)"sv,
 	static constexpr auto USERPROFILE = "USERPROFILE"sv;
 
 	static constexpr auto from_xdg_config = "[test]\nvalue=from xdg config"sv;
-	static constexpr auto from_home_xdg_config =
-	    "[test]\nvalue=from home/.config config"sv;
-	static constexpr auto from_user_profile =
-	    "[test]\nvalue=from user profile"sv;
+	static constexpr auto from_home_xdg_config = "[test]\nvalue=from home/.config config"sv;
+	static constexpr auto from_user_profile = "[test]\nvalue=from user profile"sv;
 	static constexpr auto from_system_data = "[test]\nvalue=from system data"sv;
 
 	static config_global_test const env[] = {
 	    {
 	        .name = "Windows"sv,
 	        .sysroot = "test-value/data"sv,
-	        .files = {{"test-value/.dotfile"sv, from_user_profile},
-	                  {"test-value/data/.dotfile"sv, from_system_data}},
-	        .env = {{XDG_CONFIG_HOME, ""sv},
-	                {HOME, ""sv},
-	                {USERPROFILE, "test-value"sv}},
+	        .files = {{"test-value/.dotfile"sv, from_user_profile}, {"test-value/data/.dotfile"sv, from_system_data}},
+	        .env = {{XDG_CONFIG_HOME, ""sv}, {HOME, ""sv}, {USERPROFILE, "test-value"sv}},
 	        .expected =
 	            {
 	                .open_default = "from user profile"sv,
@@ -527,27 +494,17 @@ submodule.bare.active=true)"sv,
 	    {
 	        .name = "XDG over $HOME"sv,
 	        .sysroot = "test-value/non-existent"sv,
-	        .files = {{"test-value/actual/.config/dot/config"sv,
-	                   from_xdg_config},
-	                  {"test-value/home/.config/dot/config"sv,
-	                   from_home_xdg_config}},
-	        .env = {{XDG_CONFIG_HOME, "test-value/actual/.config"sv},
-	                {HOME, "test-value/home"sv},
-	                {USERPROFILE, ""sv}},
-	        .expected = {.open_default = "from xdg config"sv,
-	                     .open_global = "from xdg config"sv,
-	                     .has_system = false},
+	        .files = {{"test-value/actual/.config/dot/config"sv, from_xdg_config},
+	                  {"test-value/home/.config/dot/config"sv, from_home_xdg_config}},
+	        .env = {{XDG_CONFIG_HOME, "test-value/actual/.config"sv}, {HOME, "test-value/home"sv}, {USERPROFILE, ""sv}},
+	        .expected = {.open_default = "from xdg config"sv, .open_global = "from xdg config"sv, .has_system = false},
 	    },
 	    {
 	        .name = "$HOME if no XDG"sv,
 	        .sysroot = "test-value/non-existent"sv,
-	        .files = {{"test-value/actual/.config/dot/config"sv,
-	                   from_xdg_config},
-	                  {"test-value/home/.config/dot/config"sv,
-	                   from_home_xdg_config}},
-	        .env = {{XDG_CONFIG_HOME, ""sv},
-	                {HOME, "test-value/home"sv},
-	                {USERPROFILE, ""sv}},
+	        .files = {{"test-value/actual/.config/dot/config"sv, from_xdg_config},
+	                  {"test-value/home/.config/dot/config"sv, from_home_xdg_config}},
+	        .env = {{XDG_CONFIG_HOME, ""sv}, {HOME, "test-value/home"sv}, {USERPROFILE, ""sv}},
 	        .expected = {.open_default = "from home/.config config"sv,
 	                     .open_global = "from home/.config config"sv,
 	                     .has_system = false},

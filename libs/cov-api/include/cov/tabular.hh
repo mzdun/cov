@@ -11,10 +11,7 @@
 
 namespace cov {
 	template <typename Iterator>
-	inline Iterator aligned_format_to(Iterator it,
-	                                  std::string_view label,
-	                                  size_t width,
-	                                  char align = '<') {
+	inline Iterator aligned_format_to(Iterator it, std::string_view label, size_t width, char align = '<') {
 		switch (align) {
 			default:
 			case '<':
@@ -65,10 +62,8 @@ namespace cov {
 		    : label{std::move(label)}, span{span.len}, align{align} {}
 		table_column(std::string const& label, span_t span, char align = '^')
 		    : label{label}, span{span.len}, align{align} {}
-		table_column(std::string&& label, char align)
-		    : label{std::move(label)}, align{align} {}
-		table_column(std::string const& label, char align)
-		    : label{label}, align{align} {}
+		table_column(std::string&& label, char align) : label{std::move(label)}, align{align} {}
+		table_column(std::string const& label, char align) : label{label}, align{align} {}
 	};
 
 	struct data_table {
@@ -93,9 +88,7 @@ namespace cov {
 					auto const& col = *width_it++;
 					*it++ = '|';
 					*it++ = ' ';
-					it = aligned_format_to(it, item.label,
-					                       col.col_widths + col.header_inv,
-					                       item.align);
+					it = aligned_format_to(it, item.label, col.col_widths + col.header_inv, item.align);
 					*it++ = ' ';
 				}
 				*it++ = '|';
@@ -128,9 +121,7 @@ namespace cov {
 		std::vector<header_sizes> calc_headers() const;
 
 		template <typename Iterator>
-		static Iterator sep_format_to(
-		    Iterator it,
-		    std::vector<header_sizes> const& col_widths) {
+		static Iterator sep_format_to(Iterator it, std::vector<header_sizes> const& col_widths) {
 			for (auto const& col : col_widths) {
 				it = fmt::format_to(it, "+{:-<{}}", "", col.col_widths + 2);
 			}
@@ -140,10 +131,9 @@ namespace cov {
 		}
 
 		template <typename Iterator>
-		Iterator row_format_to(
-		    Iterator it,
-		    std::vector<data_cell> const& row,
-		    std::vector<header_sizes> const& col_widths) const {
+		Iterator row_format_to(Iterator it,
+		                       std::vector<data_cell> const& row,
+		                       std::vector<header_sizes> const& col_widths) const {
 			auto has_pipe = false;
 			auto width_it = col_widths.begin();
 
@@ -154,8 +144,7 @@ namespace cov {
 
 				auto width = widths[index];
 				auto align = '<';
-				if (width_it != col_widths.end() &&
-				    width_it->start_col == index) {
+				if (width_it != col_widths.end() && width_it->start_col == index) {
 					has_pipe = true;
 					width = width_it->first_width;
 					align = '>';
@@ -164,9 +153,7 @@ namespace cov {
 					*it++ = ' ';
 					++width_it;
 				}
-				it = aligned_format_to(it, row[index].value,
-				                       width + row[index].invisible.escape_seq,
-				                       align);
+				it = aligned_format_to(it, row[index].value, width + row[index].invisible.escape_seq, align);
 			}
 			if (has_pipe) {
 				*it++ = ' ';

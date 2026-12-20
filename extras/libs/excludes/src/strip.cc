@@ -15,15 +15,12 @@ namespace cov::app::strip {
 	                           std::string_view text) {
 		excludes builder{.path = path, .valid_markers = valid_markers};
 
-		split(text, '\n', [&](unsigned line_no, std::string_view text) {
-			builder.on_line(line_no, text);
-		});
+		split(text, '\n', [&](unsigned line_no, std::string_view text) { builder.on_line(line_no, text); });
 		builder.after_lines();
 		return {std::move(builder.result), std::move(builder.empties)};
 	}
 
-	bool is_line_excluded(unsigned line_no,
-	                      std::span<excl_block const> const& excludes) {
+	bool is_line_excluded(unsigned line_no, std::span<excl_block const> const& excludes) {
 		for (auto const& [start, end] : excludes) {
 			if (start <= line_no && line_no <= end) {
 				return true;
@@ -32,17 +29,13 @@ namespace cov::app::strip {
 		return false;
 	}
 
-	std::vector<exclude_report_line> find_lines(
-	    json::map& line_coverage,
-	    std::span<excl_block const> const& excludes,
-	    std::string_view text) {
+	std::vector<exclude_report_line> find_lines(json::map& line_coverage,
+	                                            std::span<excl_block const> const& excludes,
+	                                            std::string_view text) {
 		std::vector<exclude_report_line> result{};
 
-		size_t size =
-		    std::transform_reduce(excludes.begin(), excludes.end(), size_t{},
-		                          std::plus<>{}, [](auto const& exclude) {
-			                          return exclude.end - exclude.start + 1;
-		                          });
+		size_t size = std::transform_reduce(excludes.begin(), excludes.end(), size_t{}, std::plus<>{},
+		                                    [](auto const& exclude) { return exclude.end - exclude.start + 1; });
 
 		result.reserve(size);
 
@@ -60,8 +53,7 @@ namespace cov::app::strip {
 				if (json_counter) counter = fmt::format("{}", *json_counter);
 			}
 
-			result.emplace_back(line_no, std::move(counter),
-			                    std::string{text.data(), text.size()});
+			result.emplace_back(line_no, std::move(counter), std::string{text.data(), text.size()});
 		});
 
 		std::sort(result.begin(), result.end());
@@ -69,9 +61,7 @@ namespace cov::app::strip {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	static bool erase_line(json::map& line_coverage,
-	                       unsigned line,
-	                       which_lines intensity) {
+	static bool erase_line(json::map& line_coverage, unsigned line, which_lines intensity) {
 		auto const str = fmt::format("{}", line);
 		auto key = to_u8s(str);
 		auto it = line_coverage.find(key);
@@ -125,13 +115,10 @@ namespace cov::app::strip {
 			if (end_line == line) --end_line;
 		}
 
-		return {.start = static_cast<unsigned>(start_line),
-		        .end = static_cast<unsigned>(end_line)};
+		return {.start = static_cast<unsigned>(start_line), .end = static_cast<unsigned>(end_line)};
 	}
 
-	size_t filter_blocks(json::array* array,
-	                     std::span<excl_block const> excludes,
-	                     std::set<unsigned> const& empties) {
+	size_t filter_blocks(json::array* array, std::span<excl_block const> excludes, std::set<unsigned> const& empties) {
 		json::array visible{};
 		size_t counter{};
 		visible.reserve(array->size());

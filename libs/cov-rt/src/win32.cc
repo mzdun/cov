@@ -28,9 +28,7 @@ namespace cov::app::platform {
 			ws.insert(ws.end(), next, next + Length - 1);
 		}
 
-		void append(std::wstring& ws, std::wstring_view next) {
-			ws.append(next);
-		}
+		void append(std::wstring& ws, std::wstring_view next) { ws.append(next); }
 
 		void append(std::wstring& ws, std::string_view next) {
 			ws.reserve(ws.size() + next.size());
@@ -138,11 +136,9 @@ namespace cov::app::platform {
 
 			auto const length = static_cast<int>(arg.size());
 
-			auto size =
-			    MultiByteToWideChar(CP_UTF8, 0, arg.data(), length, nullptr, 0);
+			auto size = MultiByteToWideChar(CP_UTF8, 0, arg.data(), length, nullptr, 0);
 			std::unique_ptr<wchar_t[]> out{new wchar_t[size + 1]};
-			MultiByteToWideChar(CP_UTF8, 0, arg.data(), length, out.get(),
-			                    size + 1);
+			MultiByteToWideChar(CP_UTF8, 0, arg.data(), length, out.get(), size + 1);
 			out[size] = 0;
 			return {out.get(), static_cast<size_t>(size)};
 		}
@@ -154,11 +150,9 @@ namespace cov::app::platform {
 
 			auto const length = static_cast<int>(arg.size());
 
-			auto size = WideCharToMultiByte(CP_UTF8, 0, arg.data(), length,
-			                                nullptr, 0, nullptr, nullptr);
+			auto size = WideCharToMultiByte(CP_UTF8, 0, arg.data(), length, nullptr, 0, nullptr, nullptr);
 			std::unique_ptr<char[]> out{new char[size + 1]};
-			WideCharToMultiByte(CP_UTF8, 0, arg.data(), length, out.get(),
-			                    size + 1, nullptr, nullptr);
+			WideCharToMultiByte(CP_UTF8, 0, arg.data(), length, out.get(), size + 1, nullptr, nullptr);
 			out[size] = 0;
 			return {out.get(), static_cast<size_t>(size)};
 		}
@@ -178,8 +172,7 @@ namespace cov::app::platform {
 
 			bool open(SECURITY_ATTRIBUTES& attrs, bool as_input = false) {
 				return CreatePipe(&read, &write, &attrs, 0) &&
-				       SetHandleInformation(as_input ? write : read,
-				                            HANDLE_FLAG_INHERIT, 0);
+				       SetHandleInformation(as_input ? write : read, HANDLE_FLAG_INHERIT, 0);
 			}
 
 			static constexpr DWORD BUFSIZE = 16384u;
@@ -195,9 +188,7 @@ namespace cov::app::platform {
 					    while (size) {
 						    auto chunk = size;
 						    if (chunk > BUFSIZE) chunk = BUFSIZE;
-						    if (!WriteFile(handle, ptr,
-						                   static_cast<DWORD>(chunk), &written,
-						                   nullptr)) {
+						    if (!WriteFile(handle, ptr, static_cast<DWORD>(chunk), &written, nullptr)) {
 							    // GCOV_EXCL_START
 							    [[unlikely]];
 							    break;
@@ -221,10 +212,7 @@ namespace cov::app::platform {
 					    std::vector<std::byte> buffer(BUFSIZE);
 
 					    for (;;) {
-						    if (!ReadFile(handle, buffer.data(), BUFSIZE, &read,
-						                  nullptr) ||
-						        read == 0)
-							    break;
+						    if (!ReadFile(handle, buffer.data(), BUFSIZE, &read, nullptr) || read == 0) break;
 
 						    auto first = buffer.data();
 						    auto last = first + read;
@@ -281,8 +269,7 @@ namespace cov::app::platform {
 				return true;
 			}
 
-			void io(std::vector<std::byte> const* input_data,
-			        captured_output* output_data) {
+			void io(std::vector<std::byte> const* input_data, captured_output* output_data) {
 				input.close_read();
 				output.close_write();
 				error.close_write();
@@ -293,8 +280,7 @@ namespace cov::app::platform {
 				}
 
 				std::vector<std::thread> threads{};
-				threads.reserve((input_data ? 1u : 0u) +
-				                (output_data ? 2u : 0u));
+				threads.reserve((input_data ? 1u : 0u) + (output_data ? 2u : 0u));
 				if (input_data) {
 					threads.push_back(input.async_write(*input_data));
 				}
@@ -314,12 +300,9 @@ namespace cov::app::platform {
 			std::string script_engine;
 			bool access{true};
 
-			std::wstring command_line(std::wstring const& program,
-			                          args::arglist args) const {
-				auto length = script_engine.empty() ? arg_length(program)
-				                                    : arg_length(script_engine);
-				if (!script_engine.empty())
-					length += 1 + arg_length(program_file.native());
+			std::wstring command_line(std::wstring const& program, args::arglist args) const {
+				auto length = script_engine.empty() ? arg_length(program) : arg_length(script_engine);
+				if (!script_engine.empty()) length += 1 + arg_length(program_file.native());
 				for (unsigned index = 0; index < args.size(); ++index)
 					length += 1 + arg_length(args[index]);
 
@@ -344,9 +327,7 @@ namespace cov::app::platform {
 				return arg_string;
 			}
 
-			LPCWSTR command_file() const {
-				return script_engine.empty() ? program_file.c_str() : nullptr;
-			}
+			LPCWSTR command_file() const { return script_engine.empty() ? program_file.c_str() : nullptr; }
 		};
 		std::wstring env(wchar_t const* name) {
 			wchar_t* env{};
@@ -356,8 +337,7 @@ namespace cov::app::platform {
 			if (!err && env && length) result.assign(env, length - 1);
 			return result;
 		}
-		std::wstring filename(std::wstring_view program,
-		                      std::wstring_view ext) {
+		std::wstring filename(std::wstring_view program, std::wstring_view ext) {
 			std::wstring result{};
 			result.reserve(program.length() + ext.length());
 			result.append(program);
@@ -382,8 +362,7 @@ namespace cov::app::platform {
 
 			for (auto const& dir : dirs) {
 				for (auto const ext : path_ext) {
-					auto path =
-					    std::filesystem::path{dir} / filename(program, ext);
+					auto path = std::filesystem::path{dir} / filename(program, ext);
 					if (file_exists(path)) {
 						return std::filesystem::canonical(path);
 					}
@@ -393,10 +372,9 @@ namespace cov::app::platform {
 			return {};
 		}
 
-		std::filesystem::path extensionless_where(
-		    std::filesystem::path const& bin,
-		    wchar_t const* environment_variable,
-		    std::wstring const& program) {
+		std::filesystem::path extensionless_where(std::filesystem::path const& bin,
+		                                          wchar_t const* environment_variable,
+		                                          std::wstring const& program) {
 			auto path_str = env(environment_variable);
 			auto dirs = split(bin.native(), path_str);
 
@@ -417,15 +395,13 @@ namespace cov::app::platform {
 			scripted_file result{};
 			result.program_file = where(bin, environment_variable, program);
 			if (result.program_file.empty()) {
-				result.program_file =
-				    extensionless_where(bin, environment_variable, program);
+				result.program_file = extensionless_where(bin, environment_variable, program);
 				auto in = io::fopen(result.program_file);
 				if (!in) {
 					result.program_file.clear();
 				} else {
 					auto first_line = in.read_line();
-					if (first_line.starts_with("#!"sv) &&
-					    first_line.find("python"sv) != std::string::npos) {
+					if (first_line.starts_with("#!"sv) && first_line.find("python"sv) != std::string::npos) {
 						result.script_engine.assign("python"sv);
 					} else {
 						result.program_file.clear();
@@ -460,8 +436,7 @@ namespace cov::app::platform {
 				// GCOV_EXCL_STOP
 			}  // GCOV_EXCL_LINE
 
-			SetEnvironmentVariableW(
-			    L"COV_EXE_PATH", app::platform::exec_path().native().c_str());
+			SetEnvironmentVariableW(L"COV_EXE_PATH", app::platform::exec_path().native().c_str());
 
 			STARTUPINFOW si;
 			PROCESS_INFORMATION pi;
@@ -476,16 +451,12 @@ namespace cov::app::platform {
 			}
 			ZeroMemory(&pi, sizeof(pi));
 
-			if (!CreateProcessW(path.command_file(),
-			                    path.command_line(program, args).data(),
-			                    nullptr, nullptr, input != nullptr || capture,
-			                    0, nullptr, cwd ? cwd->c_str() : nullptr, &si,
-			                    &pi)) {
+			if (!CreateProcessW(path.command_file(), path.command_line(program, args).data(), nullptr, nullptr,
+			                    input != nullptr || capture, 0, nullptr, cwd ? cwd->c_str() : nullptr, &si, &pi)) {
 				// GCOV_EXCL_START[WIN32]
 				[[unlikely]];
 				auto const error = GetLastError();
-				if (error == ERROR_FILE_NOT_FOUND ||
-				    error == ERROR_PATH_NOT_FOUND) {
+				if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND) {
 					result.return_code = -ENOENT;
 					return result;
 				}
@@ -515,12 +486,8 @@ namespace cov::app::platform {
 		}
 	}  // namespace
 
-	int run_tool(std::filesystem::path const& tooldir,
-	             std::string_view tool,
-	             args::arglist args) {
-		return execute(tooldir, L"COV_PATH", L"cov-" + from_utf8(tool), args,
-		               nullptr, nullptr, false)
-		    .return_code;
+	int run_tool(std::filesystem::path const& tooldir, std::string_view tool, args::arglist args) {
+		return execute(tooldir, L"COV_PATH", L"cov-" + from_utf8(tool), args, nullptr, nullptr, false).return_code;
 	}
 
 	captured_output run_filter(std::filesystem::path const& filter_dir,
@@ -528,7 +495,6 @@ namespace cov::app::platform {
 	                           std::string_view filter,
 	                           args::arglist args,
 	                           std::vector<std::byte> const& input) {
-		return execute(filter_dir, L"COV_FILTER_PATH", from_utf8(filter), args,
-		               &input, &cwd, true);
+		return execute(filter_dir, L"COV_FILTER_PATH", from_utf8(filter), args, &input, &cwd, true);
 	}
 }  // namespace cov::app::platform

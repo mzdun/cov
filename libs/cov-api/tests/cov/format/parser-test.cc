@@ -19,8 +19,7 @@ namespace cov::testing {
 		std::vector<ph::printable> expected{};
 		std::source_location loc{std::source_location::current()};
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                parser_test const& param) {
+		friend std::ostream& operator<<(std::ostream& out, parser_test const& param) {
 			return print_view(out << param.name << ", ", param.tmplt);
 		}
 	};
@@ -33,28 +32,18 @@ namespace cov::testing {
 			std::ostream& out;
 
 			// std::string, char, color, width, report, commit, person_info
-			std::ostream& operator()(std::string const& s) {
-				return print_view(out, s);
-			}
+			std::ostream& operator()(std::string const& s) { return print_view(out, s); }
 			std::ostream& operator()(char c) { return print_char(out, c); }
 			std::ostream& operator()(ph::color) { return out; }
 			std::ostream& operator()(ph::width const& w) {
-				return out << "%w(" << w.total << ',' << w.indent1 << ','
-				           << w.indent2 << ')';
+				return out << "%w(" << w.total << ',' << w.indent1 << ',' << w.indent2 << ')';
 			}
-			std::ostream& operator()(ph::self s) {
-				return out << "%self{" << static_cast<int>(s) << '}';
-			}
-			std::ostream& operator()(ph::stats s) {
-				return out << "%stats{" << static_cast<int>(s) << '}';
-			}
+			std::ostream& operator()(ph::self s) { return out << "%self{" << static_cast<int>(s) << '}'; }
+			std::ostream& operator()(ph::stats s) { return out << "%stats{" << static_cast<int>(s) << '}'; }
 			std::ostream& operator()(ph::names r) {
-				return out << "%names{" << static_cast<int>(r.type) << ", "
-				           << r.indent << '}';
+				return out << "%names{" << static_cast<int>(r.type) << ", " << r.indent << '}';
 			}
-			std::ostream& operator()(ph::commit c) {
-				return out << "%commit{" << static_cast<int>(c) << '}';
-			}
+			std::ostream& operator()(ph::commit c) { return out << "%commit{" << static_cast<int>(c) << '}'; }
 			std::ostream& operator()(ph::person_info const& pair) {
 				switch (pair.first) {
 					case ph::who::reporter:
@@ -71,16 +60,14 @@ namespace cov::testing {
 			}
 
 			std::ostream& operator()(ph::block const& loop) {
-				out << "%[" << static_cast<int>(loop.type) << ' ' << loop.ref
-				    << '{';
+				out << "%[" << static_cast<int>(loop.type) << ' ' << loop.ref << '{';
 				for (auto const& item : loop.opcodes) {
 					out << visit{item};
 				}
 				return out << "}]";
 			}
 		};
-		friend std::ostream& operator<<(std::ostream& out,
-		                                visit const& visitor) {
+		friend std::ostream& operator<<(std::ostream& out, visit const& visitor) {
 			return std::visit(sub{out}, visitor.value);
 		}
 	};
@@ -105,17 +92,19 @@ namespace cov::testing {
 		auto const& [_, tmplt, expected, loc] = GetParam();
 		auto fmt = formatter::from(tmplt);
 		auto const& actual = fmt.parsed();
-		ASSERT_EQ(expected, actual) << "Expected: " << print{expected}
-		                            << "\nActual:   " << print{actual} << "\n"
+		ASSERT_EQ(expected, actual) << "Expected: " << print{expected} << "\nActual:   " << print{actual} << "\n"
 		                            << loc.file_name() << ":" << loc.line();
 	}
 
 #define MAKE_TEST(NAME, CODE, VALUE) \
-	{ NAME##sv, "pre " CODE " post"sv, {"pre "s, VALUE, " post"s}, }
+	{                                \
+	    NAME##sv,                    \
+	    "pre " CODE " post"sv,       \
+	    {"pre "s, VALUE, " post"s},  \
+	}
 
 #define PERSON_TEST(TEST_NAME, NAME, CODE, SUBCODE, WHO, VALUE) \
-	MAKE_TEST(TEST_NAME " (" NAME ")", "%" CODE SUBCODE,        \
-	          (ph::person_info{WHO, ph::person::VALUE}))
+	MAKE_TEST(TEST_NAME " (" NAME ")", "%" CODE SUBCODE, (ph::person_info{WHO, ph::person::VALUE}))
 
 #define MAKE_DATE_TEST(NAME, CODE, WHO)                                    \
 	PERSON_TEST("date", NAME, CODE, "d", WHO, date),                       \
@@ -125,11 +114,9 @@ namespace cov::testing {
 	    PERSON_TEST("ISO date", NAME, CODE, "I", WHO, date_iso_strict),    \
 	    PERSON_TEST("short date", NAME, CODE, "s", WHO, date_short)
 
-#define MAKE_PERSON_TEST(NAME, CODE, WHO)                              \
-	PERSON_TEST("name", NAME, CODE, "n", WHO, name),                   \
-	    PERSON_TEST("email", NAME, CODE, "e", WHO, email),             \
-	    PERSON_TEST("email local", NAME, CODE, "l", WHO, email_local), \
-	    MAKE_DATE_TEST(NAME, CODE, WHO)
+#define MAKE_PERSON_TEST(NAME, CODE, WHO)                                                               \
+	PERSON_TEST("name", NAME, CODE, "n", WHO, name), PERSON_TEST("email", NAME, CODE, "e", WHO, email), \
+	    PERSON_TEST("email local", NAME, CODE, "l", WHO, email_local), MAKE_DATE_TEST(NAME, CODE, WHO)
 
 #define MAKE_COLOR_TEST(NAME, COLOR) MAKE_TEST(NAME, "%" NAME, COLOR)
 
@@ -224,13 +211,9 @@ namespace cov::testing {
 	    MAKE_TEST("contents hash (abbr)", "%hC", ph::self::primary_hash_abbr),
 	    MAKE_TEST("primary hash (abbr)", "%h1", ph::self::primary_hash_abbr),
 
-	    MAKE_TEST("file list hash (abbr)",
-	              "%hF",
-	              ph::self::secondary_hash_abbr),
+	    MAKE_TEST("file list hash (abbr)", "%hF", ph::self::secondary_hash_abbr),
 	    MAKE_TEST("lines hash (abbr)", "%hL", ph::self::secondary_hash_abbr),
-	    MAKE_TEST("secondary hash (abbr)",
-	              "%h2",
-	              ph::self::secondary_hash_abbr),
+	    MAKE_TEST("secondary hash (abbr)", "%h2", ph::self::secondary_hash_abbr),
 
 	    MAKE_TEST("parent hash (abbr)", "%hP", ph::self::tertiary_hash_abbr),
 	    MAKE_TEST("functions hash (abbr)", "%hf", ph::self::tertiary_hash_abbr),
@@ -242,42 +225,20 @@ namespace cov::testing {
 	    MAKE_TEST("tertiary label", "%L3", ph::self::tertiary_label),
 	    MAKE_TEST("quaternary label", "%L4", ph::self::quaternary_label),
 
-	    MAKE_TEST("git commit hash (abbr)",
-	              "%hG",
-	              ph::self::quaternary_hash_abbr),
-	    MAKE_TEST("branches hash (abbr)",
-	              "%hB",
-	              ph::self::quaternary_hash_abbr),
-	    MAKE_TEST("quaternary hash (abbr)",
-	              "%h4",
-	              ph::self::quaternary_hash_abbr),
+	    MAKE_TEST("git commit hash (abbr)", "%hG", ph::self::quaternary_hash_abbr),
+	    MAKE_TEST("branches hash (abbr)", "%hB", ph::self::quaternary_hash_abbr),
+	    MAKE_TEST("quaternary hash (abbr)", "%h4", ph::self::quaternary_hash_abbr),
 
 	    MAKE_TEST("refs", "%d", (ph::names{ph::name_type::ref_names, 0})),
-	    MAKE_TEST("refs unwrapped",
-	              "%D",
-	              (ph::names{ph::name_type::ref_names_unwrapped, 0})),
-	    MAKE_TEST("magic refs",
-	              "%md",
-	              (ph::names{ph::name_type::magic_ref_names, 0})),
-	    MAKE_TEST("magic refs unwrapped",
-	              "%mD",
-	              (ph::names{ph::name_type::magic_ref_names_unwrapped, 0})),
+	    MAKE_TEST("refs unwrapped", "%D", (ph::names{ph::name_type::ref_names_unwrapped, 0})),
+	    MAKE_TEST("magic refs", "%md", (ph::names{ph::name_type::magic_ref_names, 0})),
+	    MAKE_TEST("magic refs unwrapped", "%mD", (ph::names{ph::name_type::magic_ref_names_unwrapped, 0})),
 	    MAKE_TEST("props", "%z", (ph::names{ph::name_type::props, 0})),
-	    MAKE_TEST("props unwrapped",
-	              "%Z",
-	              (ph::names{ph::name_type::props_unwrapped, 0})),
-	    MAKE_TEST("magic props",
-	              "%mz",
-	              (ph::names{ph::name_type::magic_props, 0})),
-	    MAKE_TEST("magic props unwrapped",
-	              "%mZ",
-	              (ph::names{ph::name_type::magic_props_unwrapped, 0})),
-	    MAKE_TEST("magic props empty",
-	              "%mz()",
-	              (ph::names{ph::name_type::magic_props, 0})),
-	    MAKE_TEST("ref names indented",
-	              "%md(20)",
-	              (ph::names{ph::name_type::magic_ref_names, 20})),
+	    MAKE_TEST("props unwrapped", "%Z", (ph::names{ph::name_type::props_unwrapped, 0})),
+	    MAKE_TEST("magic props", "%mz", (ph::names{ph::name_type::magic_props, 0})),
+	    MAKE_TEST("magic props unwrapped", "%mZ", (ph::names{ph::name_type::magic_props_unwrapped, 0})),
+	    MAKE_TEST("magic props empty", "%mz()", (ph::names{ph::name_type::magic_props, 0})),
+	    MAKE_TEST("ref names indented", "%md(20)", (ph::names{ph::name_type::magic_ref_names, 20})),
 	    MAKE_TEST("subject", "%s", ph::commit::subject),
 	    MAKE_TEST("sanitized subject", "%f", ph::commit::subject_sanitized),
 	    MAKE_TEST("body", "%b", ph::commit::body),
@@ -312,8 +273,7 @@ namespace cov::testing {
 	        "pre %{[ post"sv,
 	        {
 	            "pre "s,
-	            ph::block{.type = ph::block_type::loop_start,
-	                      .opcodes = {" post"s}},
+	            ph::block{.type = ph::block_type::loop_start, .opcodes = {" post"s}},
 	        },
 	    },
 	};

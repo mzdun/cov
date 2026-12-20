@@ -14,14 +14,12 @@ namespace cov::app {
 	namespace {
 		constexpr auto prefix = "alias."sv;
 
-		std::optional<std::string> resolve(git::config const& cfg,
-		                                   std::string_view tool) {
+		std::optional<std::string> resolve(git::config const& cfg, std::string_view tool) {
 			std::optional<std::string> result{};
 
 			cfg.foreach_entry([tool, &result](git_config_entry const* entry) {
 				auto view = std::string_view{entry->name};
-				if (view.starts_with(prefix) &&
-				    view.substr(prefix.length()) == tool) {
+				if (view.starts_with(prefix) && view.substr(prefix.length()) == tool) {
 					result = entry->value;
 				}
 				return GIT_OK;
@@ -44,17 +42,14 @@ namespace cov::app {
 				return builtin.tool(name, args);
 			}  // GCOV_EXCL_LINE[WIN32]
 
-			return platform::run_tool(
-			    weakly_canonical(sysroot / directory_info::core), tool, args);
+			return platform::run_tool(weakly_canonical(sysroot / directory_info::core), tool, args);
 		}
 
 		std::set<std::string> list_tools(tools const& runner,
 		                                 std::string_view group,
 		                                 std::filesystem::path const& sysroot) {
-			if (group == "builtins"sv || group == "builtin"sv)
-				return runner.list_builtins();
-			if (group == "aliases"sv || group == "alias"sv)
-				return runner.list_aliases();
+			if (group == "builtins"sv || group == "builtin"sv) return runner.list_builtins();
+			if (group == "aliases"sv || group == "alias"sv) return runner.list_aliases();
 			if (group == "others"sv) return runner.list_externals(sysroot);
 			return {};
 		}
@@ -78,33 +73,28 @@ namespace cov::app {
 			[[unlikely]];
 			sysroot = directory_info::prefix;
 			ec.clear();
-			if (!is_directory(sysroot / directory_info::core, ec) || ec)
-				sysroot.clear();
+			if (!is_directory(sysroot / directory_info::core, ec) || ec) sysroot.clear();
 			// GCOV_EXCL_STOP
 		}
 
 		return sysroot;
 	}  // GCOV_EXCL_LINE
 
-	git::config tools::cautiously_open_config(
-	    std::filesystem::path const& sysroot,
-	    std::filesystem::path const& current_directory) {
+	git::config tools::cautiously_open_config(std::filesystem::path const& sysroot,
+	                                          std::filesystem::path const& current_directory) {
 		std::error_code ec{};
-		auto result =
-		    git::config::open_default(sysroot, names::dot_config, "cov"sv, ec);
+		auto result = git::config::open_default(sysroot, names::dot_config, "cov"sv, ec);
 		if (ec) {
 			[[unlikely]];      // GCOV_EXCL_LINE
 			result = nullptr;  // GCOV_EXCL_LINE
 			return result;     // GCOV_EXCL_LINE
-		}                      // GCOV_EXCL_LINE
+		}  // GCOV_EXCL_LINE
 
 		// if we are inside a repo, add local config as well...
 		if (!current_directory.empty()) {
 			auto const directory = discover_repository(current_directory, ec);
 			if (!ec) ec = result.add_local_config(directory);
-			if (ec == git::errc::notfound ||
-			    ec == cov::errc::uninitialized_worktree)
-				ec.clear();
+			if (ec == git::errc::notfound || ec == cov::errc::uninitialized_worktree) ec.clear();
 		}
 		if (ec) result = nullptr;
 		return result;
@@ -120,8 +110,7 @@ namespace cov::app {
 
 		for (decltype(args.size()) index = 0; index < args.size(); ++index) {
 			if (args[index] == "-h"sv || args[index] == "--help"sv) {
-				fmt::print(stderr, fmt::runtime(tr(covlng::HELP_ALIAS)), tool,
-				           *cmd);
+				fmt::print(stderr, fmt::runtime(tr(covlng::HELP_ALIAS)), tool, *cmd);
 				return 0;
 			}
 		}
@@ -136,29 +125,23 @@ namespace cov::app {
 				return -EINVAL;
 			}
 			aliased = new_args.front();
-			combined_args.insert(
-			    combined_args.begin(),
-			    std::move_iterator{std::next(new_args.begin())},
-			    std::move_iterator{new_args.end()});
+			combined_args.insert(combined_args.begin(), std::move_iterator{std::next(new_args.begin())},
+			                     std::move_iterator{new_args.end()});
 			tool = aliased;
 
 			cmd = resolve(cfg_, tool);
 			if (!cmd) break;
 		}
 
-		combined_args.insert(combined_args.end(), args.data(),
-		                     args.data() + args.size());
+		combined_args.insert(combined_args.end(), args.data(), args.data() + args.size());
 		std::vector<char*> just_pointers{};
 		just_pointers.reserve(combined_args.size());
 
-		std::transform(combined_args.begin(), combined_args.end(),
-		               std::back_inserter(just_pointers),
+		std::transform(combined_args.begin(), combined_args.end(), std::back_inserter(just_pointers),
 		               [](auto& str) { return str.data(); });
 
-		return handle_resolved(
-		    aliased,
-		    {static_cast<unsigned>(just_pointers.size()), just_pointers.data()},
-		    sysroot, builtins_);
+		return handle_resolved(aliased, {static_cast<unsigned>(just_pointers.size()), just_pointers.data()}, sysroot,
+		                       builtins_);
 	}
 
 	std::set<std::string> tools::list_aliases() const {
@@ -169,8 +152,7 @@ namespace cov::app {
 			if (name.starts_with(prefix)) {
 				auto const view = name.substr(prefix.size());
 				auto it = commands.lower_bound(view);
-				if (it == commands.end() || *it != view)
-					commands.insert(it, std::string{view.data(), view.size()});
+				if (it == commands.end() || *it != view) commands.insert(it, std::string{view.data(), view.size()});
 			}
 			return GIT_OK;
 		});
@@ -186,8 +168,7 @@ namespace cov::app {
 		for (auto const& builtin : builtins_) {
 			auto it = commands.lower_bound(builtin.name);
 			if (it == commands.end() || *it != builtin.name)
-				commands.insert(
-				    it, std::string{builtin.name.data(), builtin.name.size()});
+				commands.insert(it, std::string{builtin.name.data(), builtin.name.size()});
 		}
 
 		std::set<std::string> result{};
@@ -195,8 +176,7 @@ namespace cov::app {
 		return result;
 	}
 
-	std::set<std::string> tools::list_externals(
-	    std::filesystem::path const& sysroot) const {
+	std::set<std::string> tools::list_externals(std::filesystem::path const& sysroot) const {
 		std::set<std::string, std::less<>> commands{};
 
 		static constexpr auto cov_prefix = "cov-"sv;
@@ -228,8 +208,7 @@ namespace cov::app {
 			view = view.substr(cov_prefix.length());
 
 			auto it = commands.lower_bound(view);
-			if (it == commands.end() || *it != view)
-				commands.insert(it, std::string{view.data(), view.size()});
+			if (it == commands.end() || *it != view) commands.insert(it, std::string{view.data(), view.size()});
 		}
 
 		std::set<std::string> result{};
@@ -237,9 +216,7 @@ namespace cov::app {
 		return result;
 	}
 
-	std::set<std::string> tools::list_tools(
-	    std::string_view groups,
-	    std::filesystem::path const& sysroot) const {
+	std::set<std::string> tools::list_tools(std::string_view groups, std::filesystem::path const& sysroot) const {
 		std::set<std::string> result{};
 		auto pos = groups.find(',');
 		while (pos != std::string::npos) {

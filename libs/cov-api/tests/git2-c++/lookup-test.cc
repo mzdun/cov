@@ -86,8 +86,7 @@ namespace git::testing {
 		ASSERT_EQ("bot@ppleseed.com"sv, committer.email);
 		ASSERT_EQ(1657784107s, committer.when.time_since_epoch());
 
-		ASSERT_EQ("Commit with author and commiter differing\n"sv,
-		          std::string_view{obj.message_raw()});
+		ASSERT_EQ("Commit with author and commiter differing\n"sv, std::string_view{obj.message_raw()});
 	}
 
 	TEST(lookup, commit) { do_lookup<git::commit>(setup::hash::commit); }

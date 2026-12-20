@@ -33,10 +33,8 @@ namespace cov::projection {
 			auto const curr = multi_ratio<>::calc(current, digits);
 			auto const prev = multi_ratio<>::calc(previous, digits);
 			return {
-			    .coverage = {.current = curr,
-			                 .diff = multi_ratio<>::diff(curr, prev)},
-			    .stats = {.current = current,
-			              .diff = io::v1::diff(current, previous)},
+			    .coverage = {.current = curr, .diff = multi_ratio<>::diff(curr, prev)},
+			    .stats = {.current = current, .diff = io::v1::diff(current, previous)},
 			};
 		}
 	};
@@ -57,9 +55,7 @@ namespace cov::projection {
 		std::string filter;
 		std::string prefix{filter};
 
-		prefixed(std::string const& filter_value,
-		         std::string_view sep = {"/", 1})
-		    : filter{filter_value} {
+		prefixed(std::string const& filter_value, std::string_view sep = {"/", 1}) : filter{filter_value} {
 			if (filter.ends_with(sep)) {
 				filter = filter.substr(0, filter.length() - sep.length());
 			} else {
@@ -67,9 +63,7 @@ namespace cov::projection {
 			}
 		}
 
-		bool prefixes(std::string_view name) const noexcept {
-			return name.starts_with(prefix) || name == filter;
-		}
+		bool prefixes(std::string_view name) const noexcept { return name.starts_with(prefix) || name == filter; }
 
 		std::string apply_to(std::string_view name) const {
 			if (name.empty()) return filter;
@@ -89,20 +83,15 @@ namespace cov::projection {
 		prefixed module;
 		prefixed fname;
 
-		report_filter(struct modules const* mods,
-		              std::string const& module_filter,
-		              std::string const& fname_filter)
+		report_filter(struct modules const* mods, std::string const& module_filter, std::string const& fname_filter)
 		    : mods{mods}, module{module_filter, sep}, fname{fname_filter} {}
 
-		std::vector<entry> project(std::vector<file_stats> const& report,
-		                           cov::repository const* repo = nullptr) const;
+		std::vector<entry> project(std::vector<file_stats> const& report, cov::repository const* repo = nullptr) const;
 
 	private:
 		std::string_view module_separator() const noexcept;
-		std::vector<file_stats const*> file_projection(
-		    std::vector<file_stats> const& report) const;
-		std::pair<std::map<std::string, std::unordered_set<std::string>>,
-		          std::unordered_set<std::string>>
+		std::vector<file_stats const*> file_projection(std::vector<file_stats> const& report) const;
+		std::pair<std::map<std::string, std::unordered_set<std::string>>, std::unordered_set<std::string>>
 		modules_projection() const;
 	};
 }  // namespace cov::projection

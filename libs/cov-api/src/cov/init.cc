@@ -38,8 +38,7 @@ namespace cov {
 			auto cfg = git::config::create(ec);
 			if (!cfg) return ec;
 
-			if ((ec = cfg.add_file_ondisk(
-			         get_path(cov_dir / names::config).c_str()))) {
+			if ((ec = cfg.add_file_ondisk(get_path(cov_dir / names::config).c_str()))) {
 				// GCOV_EXCL_START -- untestable, git_add_file_ondisk returns
 				// error, if the stat failed, not due to ENOENT/ENOTDIR;
 				// however, this would require messing with covdata directory,
@@ -63,9 +62,7 @@ namespace cov {
 
 			if (!out) {
 				auto const error = errno;
-				return std::make_error_code(error
-				                                ? static_cast<std::errc>(error)
-				                                : std::errc::permission_denied);
+				return std::make_error_code(error ? static_cast<std::errc>(error) : std::errc::permission_denied);
 			}
 
 			out.store(contents.data(), contents.size());
@@ -102,8 +99,7 @@ namespace cov {
 				// GCOV_EXCL_STOP
 			}
 
-			auto const cov_path =
-			    discover_repository(make_path(common_dir), ec);
+			auto const cov_path = discover_repository(make_path(common_dir), ec);
 			if (ec) return result;
 
 			auto const cov_repository = cov::repository::open({}, cov_path, ec);
@@ -124,21 +120,15 @@ namespace cov {
 			if (dirname.filename().empty()) dirname = dirname.parent_path();
 			auto worktree_name = get_path(dirname.filename());
 			result.cov_dir = cov_path / "worktrees"sv / worktree_name;
-			result.commondir = fmt::format(
-			    "{}\n", get_path(rel_path(cov_path, result.cov_dir)));
-			result.covdir = fmt::format(
-			    "{}\n", get_path(rel_path(cov_dir, result.cov_dir)));
-			result.gitdir = fmt::format(
-			    "{}\n", get_path(rel_path(git_dir, result.cov_dir)));
+			result.commondir = fmt::format("{}\n", get_path(rel_path(cov_path, result.cov_dir)));
+			result.covdir = fmt::format("{}\n", get_path(rel_path(cov_dir, result.cov_dir)));
+			result.gitdir = fmt::format("{}\n", get_path(rel_path(git_dir, result.cov_dir)));
 			result.HEAD = fmt::format("{}{}\n", names::ref_prefix, ref->name());
 			return result;
 		}
 	}  // namespace
 
-	path init_repository(path const& cov_dir,
-	                     path const& git_dir,
-	                     std::error_code& ec,
-	                     init_options const& opts) {
+	path init_repository(path const& cov_dir, path const& git_dir, std::error_code& ec, init_options const& opts) {
 		init_transaction tr{cov_dir};
 		path result{};
 
@@ -153,8 +143,7 @@ namespace cov {
 		}
 
 		if (opts.flags & init_options::worktree) {
-			auto linked =
-			    prepare_worktree(cov_dir, git_dir, ec, opts.branch_name);
+			auto linked = prepare_worktree(cov_dir, git_dir, ec, opts.branch_name);
 			if (ec) return result;
 
 			if (is_valid_path(linked.cov_dir)) {
@@ -184,10 +173,8 @@ namespace cov {
 			}
 
 			ec =
-			    touch(cov_dir,
-			          fmt::format("{}{}\n", names::covlink_prefix,
-			                      get_path(std::filesystem::relative(
-			                          linked.cov_dir, cov_dir.parent_path()))));
+			    touch(cov_dir, fmt::format("{}{}\n", names::covlink_prefix,
+			                               get_path(std::filesystem::relative(linked.cov_dir, cov_dir.parent_path()))));
 			if (ec) return result;
 
 			ec.clear();
@@ -196,8 +183,7 @@ namespace cov {
 			return result;
 		}
 
-		for (auto const dirname : {names::objects_pack_dir, names::coverage_dir,
-		                           names::heads_dir, names::tags_dir}) {
+		for (auto const dirname : {names::objects_pack_dir, names::coverage_dir, names::heads_dir, names::tags_dir}) {
 			create_directories(cov_dir / dirname, ec);
 			if (ec) return result;
 		}
@@ -211,15 +197,13 @@ namespace cov {
 		ec = touch(cov_dir / names::HEAD, "ref: refs/heads/main\n"sv);
 		if (ec) return result;
 
-			// TODO: init_hilites
+		// TODO: init_hilites
 
 #ifdef _WIN32
-		if (auto const last = cov_dir.filename();
-		    !last.empty() && *last.c_str() == '.') {
+		if (auto const last = cov_dir.filename(); !last.empty() && *last.c_str() == '.') {
 			auto const prev = GetFileAttributesW(cov_dir.c_str());
 			if (prev != INVALID_FILE_ATTRIBUTES) {
-				SetFileAttributesW(cov_dir.c_str(),
-				                   prev | FILE_ATTRIBUTE_HIDDEN);
+				SetFileAttributesW(cov_dir.c_str(), prev | FILE_ATTRIBUTE_HIDDEN);
 			}
 		}
 #endif

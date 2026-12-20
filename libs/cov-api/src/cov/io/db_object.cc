@@ -6,9 +6,7 @@
 namespace cov::io {
 	db_handler::~db_handler() = default;
 
-	void db_object::add_handler(uint32_t magic,
-	                            std::unique_ptr<db_handler>&& handler,
-	                            uint32_t version) {
+	void db_object::add_handler(uint32_t magic, std::unique_ptr<db_handler>&& handler, uint32_t version) {
 		if (!handler) {
 			remove_handler(magic);
 			return;
@@ -21,9 +19,7 @@ namespace cov::io {
 
 	void db_object::remove_handler(uint32_t magic) { handlers_.erase(magic); }
 
-	ref_ptr<counted> db_object::load(git::oid_view id,
-	                                 read_stream& in,
-	                                 std::error_code& ec) const {
+	ref_ptr<counted> db_object::load(git::oid_view id, read_stream& in, std::error_code& ec) const {
 		auto const error = [&ec](errc code) -> ref_ptr<counted> {
 			ec = make_error_code(code);
 			return {};
@@ -44,15 +40,13 @@ namespace cov::io {
 			return std::pair{version, handler};
 		}();
 
-		if ((hdr.version & VERSION_MAJOR) != (version & VERSION_MAJOR))
-			return error(errc::unsupported_version);
+		if ((hdr.version & VERSION_MAJOR) != (version & VERSION_MAJOR)) return error(errc::unsupported_version);
 		if (!handler) return error(errc::unknown_magic);
 
 		return handler->load(hdr.magic, hdr.version, id, in, ec);
 	}
 
-	bool db_object::store(ref_ptr<counted> const& value,
-	                      write_stream& out) const {
+	bool db_object::store(ref_ptr<counted> const& value, write_stream& out) const {
 		if (!value) return false;
 
 		for (auto const& [magic, pair] : handlers_) {

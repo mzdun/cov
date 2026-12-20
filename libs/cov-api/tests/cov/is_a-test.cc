@@ -152,10 +152,8 @@ namespace cov::testing {
 		}
 	};
 
-#define IS_A_TEST_(test, type1, type2)          \
-	TEST_F(is_a, test##_##type1##_##type2) {    \
-		test<classes::type1, classes::type2>(); \
-	}
+#define IS_A_TEST_(test, type1, type2) \
+	TEST_F(is_a, test##_##type1##_##type2) { test<classes::type1, classes::type2>(); }
 #define IS_A_TEST(test)                   \
 	IS_A_TEST_(test, derived1, derived1); \
 	IS_A_TEST_(test, derived1, derived2); \

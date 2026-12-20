@@ -21,8 +21,7 @@ namespace cov {
 		return std::error_code(static_cast<int>(git_error), cov::category());
 	}
 	inline std::error_condition make_error_condition(errc git_error) {
-		return std::error_condition(static_cast<int>(git_error),
-		                            cov::category());
+		return std::error_condition(static_cast<int>(git_error), cov::category());
 	}
 }  // namespace cov
 

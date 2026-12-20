@@ -57,14 +57,10 @@ namespace cxx_filt {
 		}
 
 		bool starts_with(std::string_view self, std::string_view prefix) {
-			return std::string_view{self.data(),
-			                        std::min(self.size(), prefix.size())} ==
-			       prefix;
+			return std::string_view{self.data(), std::min(self.size(), prefix.size())} == prefix;
 		}
 
-		std::string str(std::string_view view) {
-			return {view.data(), view.size()};
-		}
+		std::string str(std::string_view view) { return {view.data(), view.size()}; }
 	}  // namespace
 
 	Statement Block::to_statement() const { return to_statement(tokens); }
@@ -81,10 +77,8 @@ namespace cxx_filt {
 		auto span = vector_view<TokenType const>{tokens};
 
 		for (size_t index = 0; index < span.size(); ++index) {
-			if (std::holds_alternative<Token>(span[index]) &&
-			    std::get<Token>(span[index]) == Token::COMMA) {
-				result.items.push_back(
-				    to_statement(span.sub_view(prev, index - prev)));
+			if (std::holds_alternative<Token>(span[index]) && std::get<Token>(span[index]) == Token::COMMA) {
+				result.items.push_back(to_statement(span.sub_view(prev, index - prev)));
 				prev = index + 1;
 			}
 		}
@@ -111,26 +105,21 @@ namespace cxx_filt {
 		return false;
 	}
 
-	bool new_expression(Block::TokenType const& prev,
-	                    Block::TokenType const& curr) {
-		return std::visit(
-		    overloaded(
-		        [](auto const&, Block const&) { return false; },
-		        [](std::string const&, std::string const&) { return true; },
-		        [](std::string const&, Token) { return false; },
-		        [](Token tok, std::string const&) { return token_is_cvr(tok); },
-		        [](Token prev_token, Token current_token) {
-			        return token_is_cvr(prev_token) &&
-			               !token_is_cvr(current_token);
-		        },
-		        [](Block const&, std::string const&) { return true; },
-		        [](Block const&, Token) { return false; }),
-		    prev, curr);
+	bool new_expression(Block::TokenType const& prev, Block::TokenType const& curr) {
+		return std::visit(overloaded([](auto const&, Block const&) { return false; },
+		                             [](std::string const&, std::string const&) { return true; },
+		                             [](std::string const&, Token) { return false; },
+		                             [](Token tok, std::string const&) { return token_is_cvr(tok); },
+		                             [](Token prev_token, Token current_token) {
+			                             return token_is_cvr(prev_token) && !token_is_cvr(current_token);
+		                             },
+		                             [](Block const&, std::string const&) { return true; },
+		                             [](Block const&, Token) { return false; }),
+		                  prev, curr);
 	}
 
 	void append(Expression& target, std::string_view str) {
-		if (!target.items.empty() &&
-		    std::holds_alternative<std::string>(target.items.back())) {
+		if (!target.items.empty() && std::holds_alternative<std::string>(target.items.back())) {
 			std::get<std::string>(target.items.back()).append(str);
 			return;
 		}
@@ -191,37 +180,28 @@ namespace cxx_filt {
 		TokenType const* prev = nullptr;
 
 		for (auto const& token : tokens) {
-			if (std::holds_alternative<Token>(token) &&
-			    std::get<Token>(token) == Token::SPACE)
-				continue;
+			if (std::holds_alternative<Token>(token) && std::get<Token>(token) == Token::SPACE) continue;
 			if (result.items.empty()) {
 				result.items.emplace_back();
 			} else {
 				if (prev && new_expression(*prev, token)) {
-					if (current_level.active())
-						result.items.back().cvrs.levels.push_back(
-						    current_level);
+					if (current_level.active()) result.items.back().cvrs.levels.push_back(current_level);
 					result.items.emplace_back();
 				}
 			}
 			prev = &token;
 
-			std::visit(statement_visitor{.target = result.items.back(),
-			                             .current_level = current_level},
-			           token);
+			std::visit(statement_visitor{.target = result.items.back(), .current_level = current_level}, token);
 		}
-		if (current_level.active() && !result.items.empty())
-			result.items.back().cvrs.levels.push_back(current_level);
+		if (current_level.active() && !result.items.empty()) result.items.back().cvrs.levels.push_back(current_level);
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	std::variant<std::monostate, std::string_view, Token>
-	Parser::next() noexcept {
+	std::variant<std::monostate, std::string_view, Token> Parser::next() noexcept {
 		if (data.empty()) return {};
 		while (1) {
 			if (std::isspace(static_cast<unsigned char>(data.front()))) {
-				while (!data.empty() &&
-				       std::isspace(static_cast<unsigned char>(data.front()))) {
+				while (!data.empty() && std::isspace(static_cast<unsigned char>(data.front()))) {
 					data = data.substr(1);
 				}
 
@@ -276,10 +256,7 @@ namespace cxx_filt {
 	struct TokenStream {
 		Parser& self;
 		std::variant<std::monostate, std::string_view, Token> tok = self.next();
-		std::variant<std::monostate, std::string_view, Token>&
-		token() noexcept {
-			return tok;
-		}
+		std::variant<std::monostate, std::string_view, Token>& token() noexcept { return tok; }
 
 		void next() { tok = self.next(); }
 
@@ -306,27 +283,22 @@ namespace cxx_filt {
 				}
 
 				if (token == Token::OPEN_PAREN) {
-					result.tokens.push_back(next_block(
-					    Token::OPEN_PAREN, Token::CLOSE_PAREN, true));
+					result.tokens.push_back(next_block(Token::OPEN_PAREN, Token::CLOSE_PAREN, true));
 					continue;
 				}
 
 				if (token == Token::OPEN_ANGLE_BRACKET) {
-					result.tokens.push_back(
-					    next_block(Token::OPEN_ANGLE_BRACKET,
-					               Token::CLOSE_ANGLE_BRACKET, true));
+					result.tokens.push_back(next_block(Token::OPEN_ANGLE_BRACKET, Token::CLOSE_ANGLE_BRACKET, true));
 					continue;
 				}
 
 				if (token == Token::OPEN_CURLY) {
-					result.tokens.push_back(next_block(
-					    Token::OPEN_CURLY, Token::CLOSE_CURLY, false));
+					result.tokens.push_back(next_block(Token::OPEN_CURLY, Token::CLOSE_CURLY, false));
 					continue;
 				}
 
 				if (token == Token::OPEN_BRACKET) {
-					result.tokens.push_back(next_block(
-					    Token::OPEN_BRACKET, Token::CLOSE_BRACKET, false));
+					result.tokens.push_back(next_block(Token::OPEN_BRACKET, Token::CLOSE_BRACKET, false));
 					continue;
 				}
 
@@ -345,8 +317,7 @@ namespace cxx_filt {
 			}
 
 			auto token = std::get<std::string_view>(stream.token());
-			if (!result.tokens.empty() &&
-			    std::holds_alternative<std::string>(result.tokens.back())) {
+			if (!result.tokens.empty() && std::holds_alternative<std::string>(result.tokens.back())) {
 				std::get<std::string>(result.tokens.back()).append(token);
 			} else {
 				result.tokens.push_back(str(token));
@@ -355,7 +326,5 @@ namespace cxx_filt {
 		return result;
 	}  // GCOV_EXCL_LINE[GCC]
 
-	Statement Parser::statement_from(std::string_view data) {
-		return Parser{.data = data}.block().to_statement();
-	}
+	Statement Parser::statement_from(std::string_view data) { return Parser{.data = data}.block().to_statement(); }
 }  // namespace cxx_filt

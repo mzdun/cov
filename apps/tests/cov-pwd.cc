@@ -7,7 +7,6 @@
 #include <filesystem>
 
 int tool(args::args_view const& arguments) {
-	fmt::print("{}: {}\n", arguments.progname,
-	           cov::app::get_u8path(std::filesystem::current_path()));
+	fmt::print("{}: {}\n", arguments.progname, cov::app::get_u8path(std::filesystem::current_path()));
 	return 0;
 }

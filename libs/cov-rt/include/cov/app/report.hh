@@ -20,8 +20,7 @@ namespace cov::app::report {
 	enum class digest { unknown, md5, sha1 };
 
 	struct file_info {
-		using coverage_info =
-		    std::tuple<std::vector<io::v1::coverage>, io::v1::coverage_stats>;
+		using coverage_info = std::tuple<std::vector<io::v1::coverage>, io::v1::coverage_stats>;
 
 		struct function {
 			std::string name{};
@@ -37,13 +36,9 @@ namespace cov::app::report {
 				// 2. by demangled
 				// 3. by name
 
-				if (auto const cmp = start.line <=> rhs.start.line; cmp != 0)
-					return cmp;
-				if (auto const cmp = end.line <=> rhs.end.line; cmp != 0)
-					return cmp;
-				if (auto const cmp = demangled_name <=> rhs.demangled_name;
-				    cmp != 0)
-					return cmp;
+				if (auto const cmp = start.line <=> rhs.start.line; cmp != 0) return cmp;
+				if (auto const cmp = end.line <=> rhs.end.line; cmp != 0) return cmp;
+				if (auto const cmp = demangled_name <=> rhs.demangled_name; cmp != 0) return cmp;
 				return name <=> rhs.name;
 			}
 		};
@@ -66,8 +61,7 @@ namespace cov::app::report {
 			if (auto const cmp = digest <=> rhs.digest; cmp != 0) {
 				return cmp;
 			}
-			if (auto const cmp = line_coverage <=> rhs.line_coverage;
-			    cmp != 0) {
+			if (auto const cmp = line_coverage <=> rhs.line_coverage; cmp != 0) {
 				return cmp;
 			}
 			return function_coverage <=> rhs.function_coverage;
@@ -105,14 +99,12 @@ namespace cov::app::report {
 
 	constexpr inline text operator|(text lhs, text rhs) {
 		using underlying = std::underlying_type_t<text>;
-		return static_cast<text>(static_cast<underlying>(lhs) |
-		                         static_cast<underlying>(rhs));
+		return static_cast<text>(static_cast<underlying>(lhs) | static_cast<underlying>(rhs));
 	}
 
 	constexpr inline text operator&(text lhs, text rhs) {
 		using underlying = std::underlying_type_t<text>;
-		return static_cast<text>(static_cast<underlying>(lhs) &
-		                         static_cast<underlying>(rhs));
+		return static_cast<text>(static_cast<underlying>(lhs) & static_cast<underlying>(rhs));
 	}
 
 	struct blob_info {
@@ -128,9 +120,7 @@ namespace cov::app::report {
 		std::string message{};
 		git::tree tree{};
 
-		static git_commit load(git::repository_handle repo,
-		                       std::string_view commit_id,
-		                       std::error_code& ec);
+		static git_commit load(git::repository_handle repo, std::string_view commit_id, std::error_code& ec);
 
 		blob_info verify(file_info const& file) const;
 	};

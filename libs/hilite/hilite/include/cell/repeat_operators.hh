@@ -7,8 +7,7 @@
 namespace cell {
 	template <class Subject>
 	struct zero_or_more : unary_parser<zero_or_more, Subject> {
-		constexpr zero_or_more(const Subject& subject)
-		    : unary_parser<cell::zero_or_more, Subject>(subject) {}
+		constexpr zero_or_more(const Subject& subject) : unary_parser<cell::zero_or_more, Subject>(subject) {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -19,15 +18,13 @@ namespace cell {
 	};
 
 	template <class Subject>
-	constexpr inline zero_or_more<as_parser_t<Subject>> operator*(
-	    Subject const& subject) noexcept {
+	constexpr inline zero_or_more<as_parser_t<Subject>> operator*(Subject const& subject) noexcept {
 		return {as_parser(subject)};
 	}
 
 	template <class Subject>
 	struct one_or_more : unary_parser<one_or_more, Subject> {
-		constexpr one_or_more(const Subject& subject)
-		    : unary_parser<cell::one_or_more, Subject>(subject) {}
+		constexpr one_or_more(const Subject& subject) : unary_parser<cell::one_or_more, Subject>(subject) {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -40,15 +37,13 @@ namespace cell {
 	};
 
 	template <class Subject>
-	constexpr inline one_or_more<as_parser_t<Subject>> operator+(
-	    Subject const& subject) noexcept {
+	constexpr inline one_or_more<as_parser_t<Subject>> operator+(Subject const& subject) noexcept {
 		return {as_parser(subject)};
 	}
 
 	template <class Subject>
 	struct zero_or_one : unary_parser<zero_or_one, Subject> {
-		constexpr zero_or_one(const Subject& subject)
-		    : unary_parser<cell::zero_or_one, Subject>(subject) {}
+		constexpr zero_or_one(const Subject& subject) : unary_parser<cell::zero_or_one, Subject>(subject) {}
 
 		template <typename Iterator, typename Context>
 		bool parse(Iterator& first, const Iterator& last, Context& ctx) const {
@@ -58,8 +53,7 @@ namespace cell {
 	};
 
 	template <class Subject>
-	constexpr inline zero_or_one<as_parser_t<Subject>> operator-(
-	    Subject const& subject) noexcept {
+	constexpr inline zero_or_one<as_parser_t<Subject>> operator-(Subject const& subject) noexcept {
 		return {as_parser(subject)};
 	}
 
@@ -111,12 +105,8 @@ namespace cell {
 
 	template <class Subject>
 	struct between : unary_parser<between, Subject> {
-		constexpr between(const Subject& subject,
-		                  std::size_t lower,
-		                  std::size_t upper)
-		    : unary_parser<cell::between, Subject>(subject)
-		    , lower(lower)
-		    , upper(upper) {}
+		constexpr between(const Subject& subject, std::size_t lower, std::size_t upper)
+		    : unary_parser<cell::between, Subject>(subject), lower(lower), upper(upper) {}
 
 		std::size_t lower;
 		std::size_t upper;
@@ -135,15 +125,13 @@ namespace cell {
 	};
 
 	struct between_generator {
-		constexpr between_generator(std::size_t lower, std::size_t upper)
-		    : lower(lower), upper(upper) {}
+		constexpr between_generator(std::size_t lower, std::size_t upper) : lower(lower), upper(upper) {}
 
 		std::size_t lower;
 		std::size_t upper;
 
 		template <typename Subject>
-		constexpr between<as_parser_t<Subject>> operator()(
-		    const Subject& subject) {
+		constexpr between<as_parser_t<Subject>> operator()(const Subject& subject) {
 			return {as_parser(subject), lower, upper};
 		}
 	};
@@ -153,19 +141,9 @@ namespace cell {
 
 	struct repeat_generator {
 		constexpr repeat_generator() = default;
-		constexpr single_repeat_generator<exactly> operator()(
-		    std::size_t count) const {
-			return count;
-		}
-		constexpr single_repeat_generator<at_least> operator()(
-		    std::size_t count,
-		    infinity_tag) const {
-			return count;
-		}
-		constexpr between_generator operator()(std::size_t lower,
-		                                       std::size_t upper) const {
-			return {lower, upper};
-		}
+		constexpr single_repeat_generator<exactly> operator()(std::size_t count) const { return count; }
+		constexpr single_repeat_generator<at_least> operator()(std::size_t count, infinity_tag) const { return count; }
+		constexpr between_generator operator()(std::size_t lower, std::size_t upper) const { return {lower, upper}; }
 	};
 	constexpr auto repeat = repeat_generator{};
 }  // namespace cell

@@ -15,11 +15,9 @@
 namespace cov::app::web {
 	class dir_cache : public mstch::cache {
 	public:
-		explicit dir_cache(std::vector<std::filesystem::path> const& roots,
-		                   std::filesystem::path const& resdir)
+		explicit dir_cache(std::vector<std::filesystem::path> const& roots, std::filesystem::path const& resdir)
 		    : roots_{roots}, res_{resdir} {}
-		std::pair<std::filesystem::file_time_type, std::string> load_ex(
-		    std::string const& partial);
+		std::pair<std::filesystem::file_time_type, std::string> load_ex(std::string const& partial);
 		std::string load(std::string const& partial) override;
 		bool need_update(std::string const& partial) const override;
 		bool is_valid(std::string const& partial) const override;
@@ -72,8 +70,7 @@ namespace cov::app::web {
 		non_owning_ptr<lng_provider> provider_;
 
 	public:
-		lng_callback(non_owning_ptr<lng_provider> provider)
-		    : provider_{provider} {}
+		lng_callback(non_owning_ptr<lng_provider> provider) : provider_{provider} {}
 		mstch::node const& at(std::string const& name) const override;
 		bool has(std::string const& name) const override;
 
@@ -84,9 +81,7 @@ namespace cov::app::web {
 #undef X
 			};
 		}
-		static auto create(non_owning_ptr<lng_provider> provider) {
-			return mk_shared<lng_callback>(provider);
-		}
+		static auto create(non_owning_ptr<lng_provider> provider) { return mk_shared<lng_callback>(provider); }
 	};
 
 	class octicon_callback : public mstch::callback {
@@ -94,13 +89,10 @@ namespace cov::app::web {
 		mutable std::map<std::string, mstch::node> storage_;
 
 	public:
-		octicon_callback(std::filesystem::path const& json_path)
-		    : json_path_{json_path} {}
+		octicon_callback(std::filesystem::path const& json_path) : json_path_{json_path} {}
 		mstch::node const& at(std::string const& name) const override;
 		bool has(std::string const& name) const override;
 		std::vector<std::string> debug_all_keys() const override;
-		static auto create(std::filesystem::path const& json_path) {
-			return mk_shared<octicon_callback>(json_path);
-		}
+		static auto create(std::filesystem::path const& json_path) { return mk_shared<octicon_callback>(json_path); }
 	};
 }  // namespace cov::app::web

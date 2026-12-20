@@ -27,8 +27,7 @@ namespace cov {
 
 		template <typename RandomAccessIterator>
 		void generate(RandomAccessIterator begin, RandomAccessIterator end) {
-			using value_type =
-			    typename std::iterator_traits<RandomAccessIterator>::value_type;
+			using value_type = typename std::iterator_traits<RandomAccessIterator>::value_type;
 			std::uniform_int_distribution<value_type> bits{
 			    (std::numeric_limits<value_type>::min)(),
 			    (std::numeric_limits<value_type>::max)(),

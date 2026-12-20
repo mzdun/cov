@@ -10,8 +10,7 @@
 #include <vector>
 
 namespace cov::core {
-	cxx_filt::Replacements load_replacements(
-	    std::filesystem::path const& system,
-	    cov::repository const& repo,
-	    bool debug = false);
+	cxx_filt::Replacements load_replacements(std::filesystem::path const& system,
+	                                         cov::repository const& repo,
+	                                         bool debug = false);
 };  // namespace cov::core

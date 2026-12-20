@@ -13,8 +13,7 @@ namespace cov::app {
 	using LogFormatStrings = str::log_format::Strings;
 
 	template <>
-	struct lngs_traits<fmtlng>
-	    : base_lngs_traits<fmtlng, "log_format", LogFormatStrings> {};
+	struct lngs_traits<fmtlng> : base_lngs_traits<fmtlng, "log_format", LogFormatStrings> {};
 
 	template <typename... Lambda>
 	struct overloaded : Lambda... {
@@ -31,22 +30,19 @@ namespace cov::app {
 		}
 
 	private:
-		static std::string translate(long long count,
-		                             translatable scale,
-		                             void* app) {
+		static std::string translate(long long count, translatable scale, void* app) {
 			using counted = str::log_format::counted;
 			auto const& impl = *reinterpret_cast<Final const*>(app);
 			auto const& tr = impl.tr();
 
-			auto const str =
-			    overloaded{[&tr](fmtlng id) -> std::string {
-				               auto const view = tr(id);
-				               return {view.data(), view.size()};
-			               },
-			               [&tr](counted id, long long count) -> std::string {
-				               auto const view = tr(id, count);
-				               return fmt::format(fmt::runtime(view), count);
-			               }};
+			auto const str = overloaded{[&tr](fmtlng id) -> std::string {
+				                            auto const view = tr(id);
+				                            return {view.data(), view.size()};
+			                            },
+			                            [&tr](counted id, long long count) -> std::string {
+				                            auto const view = tr(id, count);
+				                            return fmt::format(fmt::runtime(view), count);
+			                            }};
 
 			switch (scale) {
 				case translatable::in_the_future:

@@ -17,16 +17,14 @@
 #include <vector>
 
 namespace cov::app::platform {
-	bool glob_matches(std::filesystem::path const& match,
-	                  std::filesystem::path const name);
+	bool glob_matches(std::filesystem::path const& match, std::filesystem::path const name);
 }  // namespace cov::app::platform
 
 namespace cov::app {
 	enum class command { unspecified, list, create, remove, current };
 	enum class target : bool { tag = false, branch = true };
 
-	using branches_base_parser =
-	    base_parser<errlng, covlng, modlng, loglng, refslng>;
+	using branches_base_parser = base_parser<errlng, covlng, modlng, loglng, refslng>;
 
 	struct params {
 		target tgt;

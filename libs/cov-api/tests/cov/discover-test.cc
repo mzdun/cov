@@ -18,10 +18,7 @@ namespace cov::testing {
 		std::string_view expected;
 		std::vector<path_info> steps;
 
-		friend std::ostream& operator<<(std::ostream& out,
-		                                discover_test const& param) {
-			return out << param.name;
-		}
+		friend std::ostream& operator<<(std::ostream& out, discover_test const& param) { return out << param.name; }
 	};
 
 	class discover : public ::testing::TestWithParam<discover_test> {};
@@ -33,20 +30,17 @@ namespace cov::testing {
 		{
 			std::error_code ec{};
 			path_info::op(steps, ec);
-			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " ("
-			                 << ec.category().name() << ')';
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 		}
 
 		std::error_code ec{};
-		auto const repo = setup::get_path(
-		    discover_repository(setup::test_dir() / location, ec));
+		auto const repo = setup::get_path(discover_repository(setup::test_dir() / location, ec));
 		if (expected.empty()) {
 			ASSERT_TRUE(ec);
 			ASSERT_TRUE(repo.empty());
 		} else {
 			ASSERT_FALSE(ec);
-			ASSERT_EQ(setup::get_path(canonical(setup::test_dir() / expected)),
-			          repo);
+			ASSERT_EQ(setup::get_path(canonical(setup::test_dir() / expected)), repo);
 		}
 	}
 
@@ -55,8 +49,7 @@ namespace cov::testing {
 	        "empty"sv,
 	        "discover"sv,
 	        {},
-	        make_setup(remove_all("discover"sv),
-	                   create_directories("discover"sv)),
+	        make_setup(remove_all("discover"sv), create_directories("discover"sv)),
 	    },
 	    {
 	        "current"sv,
@@ -68,64 +61,57 @@ namespace cov::testing {
 	        "covlink"sv,
 	        "discover"sv,
 	        "actual"sv,
-	        make_setup(
-	            remove_all("discover"sv),
-	            remove_all("actual"sv),
-	            init_repo("actual"sv),
-	            touch("discover/.covdata"sv, "covdata: \t ../actual \t \n"sv)),
+	        make_setup(remove_all("discover"sv),
+	                   remove_all("actual"sv),
+	                   init_repo("actual"sv),
+	                   touch("discover/.covdata"sv, "covdata: \t ../actual \t \n"sv)),
 	    },
 	    {
 	        "broken_covlink"sv,
 	        "discover"sv,
 	        {},
-	        make_setup(remove_all("discover"sv),
-	                   touch("discover/.covdata"sv, "covdat"sv)),
+	        make_setup(remove_all("discover"sv), touch("discover/.covdata"sv, "covdat"sv)),
 	    },
 	    {
 	        "fake_covlink"sv,
 	        "discover"sv,
 	        {},
-	        make_setup(remove_all("discover"sv),
-	                   touch("discover/.covdata"sv, "CovData: ../actual\n"sv)),
+	        make_setup(remove_all("discover"sv), touch("discover/.covdata"sv, "CovData: ../actual\n"sv)),
 	    },
 	    {
 	        "inside_git"sv,
 	        "discover/subdir"sv,
 	        "discover/.git/.covdata"sv,
-	        make_setup(
-	            remove_all("discover"sv),
-	            create_directories("discover/subdir"sv),
-	            create_directories("discover/.git/objects/pack"sv),
-	            create_directories("discover/.git/objects/info"sv),
-	            create_directories("discover/.git/refs/tags"sv),
-	            touch("discover/.git/HEAD"sv),
-	            touch("discover/.git/config"sv),
-	            touch("discover/.git/refs/heads/main"sv),
-	            init_repo("discover/.git/.covdata"sv, "discover/.git/"sv)),
+	        make_setup(remove_all("discover"sv),
+	                   create_directories("discover/subdir"sv),
+	                   create_directories("discover/.git/objects/pack"sv),
+	                   create_directories("discover/.git/objects/info"sv),
+	                   create_directories("discover/.git/refs/tags"sv),
+	                   touch("discover/.git/HEAD"sv),
+	                   touch("discover/.git/config"sv),
+	                   touch("discover/.git/refs/heads/main"sv),
+	                   init_repo("discover/.git/.covdata"sv, "discover/.git/"sv)),
 	    },
 	    {
 	        "inside_git_worktree"sv,
 	        "worktree/subdir"sv,
 	        {},
-	        make_setup(
-	            remove_all("discover"sv),
-	            remove_all("worktree"sv),
-	            create_directories("discover/.git/objects/pack"sv),
-	            create_directories("discover/.git/objects/info"sv),
-	            create_directories("discover/.git/refs/tags"sv),
-	            create_directories("discover/.git/worktrees/worktree"sv),
-	            create_directories("worktree/subdir"sv),
-	            touch("discover/.git/HEAD"sv),
-	            touch("discover/.git/config"sv),
-	            touch("discover/.git/refs/heads/main"sv),
-	            touch("discover/.git/worktrees/worktree/HEAD"sv),
-	            touch("discover/.git/worktrees/worktree/ORIG_HEAD"sv),
-	            touch("discover/.git/worktrees/worktree/commondir"sv,
-	                  "../..\n"sv),
-	            touch("discover/.git/worktrees/worktree/gitdir"sv),
-	            touch("worktree/.git"sv,
-	                  "gitdir: ../discover/.git/worktrees/worktree\n"sv),
-	            init_repo("discover/.git/.covdata"sv, "discover/.git/"sv)),
+	        make_setup(remove_all("discover"sv),
+	                   remove_all("worktree"sv),
+	                   create_directories("discover/.git/objects/pack"sv),
+	                   create_directories("discover/.git/objects/info"sv),
+	                   create_directories("discover/.git/refs/tags"sv),
+	                   create_directories("discover/.git/worktrees/worktree"sv),
+	                   create_directories("worktree/subdir"sv),
+	                   touch("discover/.git/HEAD"sv),
+	                   touch("discover/.git/config"sv),
+	                   touch("discover/.git/refs/heads/main"sv),
+	                   touch("discover/.git/worktrees/worktree/HEAD"sv),
+	                   touch("discover/.git/worktrees/worktree/ORIG_HEAD"sv),
+	                   touch("discover/.git/worktrees/worktree/commondir"sv, "../..\n"sv),
+	                   touch("discover/.git/worktrees/worktree/gitdir"sv),
+	                   touch("worktree/.git"sv, "gitdir: ../discover/.git/worktrees/worktree\n"sv),
+	                   init_repo("discover/.git/.covdata"sv, "discover/.git/"sv)),
 	    },
 	    {
 	        "inside_cov_worktree"sv,
@@ -144,19 +130,14 @@ namespace cov::testing {
 	            touch("discover/.git/refs/heads/main"sv),
 	            touch("discover/.git/worktrees/worktree/HEAD"sv),
 	            touch("discover/.git/worktrees/worktree/ORIG_HEAD"sv),
-	            touch("discover/.git/worktrees/worktree/commondir"sv,
-	                  "../..\n"sv),
+	            touch("discover/.git/worktrees/worktree/commondir"sv, "../..\n"sv),
 	            touch("discover/.git/worktrees/worktree/gitdir"sv),
-	            touch("discover/.git/worktrees/worktree/.covdata"sv,
-	                  "covdata: ../../.covdata/worktrees/worktree\n"sv),
-	            touch("worktree/.git"sv,
-	                  "gitdir: ../discover/.git/worktrees/worktree\n"sv),
+	            touch("discover/.git/worktrees/worktree/.covdata"sv, "covdata: ../../.covdata/worktrees/worktree\n"sv),
+	            touch("worktree/.git"sv, "gitdir: ../discover/.git/worktrees/worktree\n"sv),
 	            init_repo("discover/.git/.covdata"sv, "discover/.git/"sv),
 	            touch("discover/.git/.covdata/worktrees/worktree/HEAD"sv),
-	            touch("discover/.git/.covdata/worktrees/worktree/commondir"sv,
-	                  "../..\n"sv),
-	            touch("discover/.git/.covdata/worktrees/worktree/gitdir"sv,
-	                  "../../../worktrees/worktree\n"sv)),
+	            touch("discover/.git/.covdata/worktrees/worktree/commondir"sv, "../..\n"sv),
+	            touch("discover/.git/.covdata/worktrees/worktree/gitdir"sv, "../../../worktrees/worktree\n"sv)),
 	    },
 	    {
 	        "is_valid_path"sv,
