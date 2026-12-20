@@ -3,6 +3,7 @@
 
 #include <fmt/format.h>
 #include <git2/errors.h>
+#include <git2/sys/errors.h>
 #include <cov/app/checkout.hh>
 #include <cov/app/path.hh>
 #include <cov/app/rt_path.hh>
