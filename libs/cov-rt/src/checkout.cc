@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <git2/errors.h>
 #include <cov/app/checkout.hh>
 #include <cov/app/path.hh>
 #include <cov/app/rt_path.hh>
@@ -163,11 +164,20 @@ namespace cov::app::checkout {
 		std::error_code checkout_orphaned(parser const& p,
 		                                  repository const& repo,
 		                                  std::string_view name) {
+			// The errors below are synthesized here, not reported by libgit2,
+			// so whatever is left in git_error_last() is stale (e.g. libgit2
+			// 1.8+ leaves "could not find '.git/shallow' to stat" after
+			// opening a non-shallow repository). Clear it, so the error
+			// message is built from the error code alone.
 			auto const full_name = fmt::format("refs/heads/{}", name);
-			if (!reference::is_valid_name(full_name))
+			if (!reference::is_valid_name(full_name)) {
+				git_error_clear();
 				return git::make_error_code(git::errc::invalidspec);
-			if (repo.refs()->lookup(full_name))
+			}
+			if (repo.refs()->lookup(full_name)) {
+				git_error_clear();
 				return git::make_error_code(git::errc::exists);
+			}
 
 			return set_head(p, repo, full_name);
 		}
