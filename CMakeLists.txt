@@ -55,7 +55,6 @@ find_package(expat REQUIRED)
 find_package(libzip REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(BZip2 REQUIRED)
-find_package(lzma_sdk REQUIRED)
 
 execute_process(
   COMMAND "${Python3_EXECUTABLE}" -c "import sass; print(sass.libsass_version)"

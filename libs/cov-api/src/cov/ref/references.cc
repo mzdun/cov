@@ -137,7 +137,7 @@ namespace cov {
 			};
 
 			view = strip(view);
-			if (view.length() == GIT_OID_HEXSZ && onlyhex(view)) {
+			if (view.length() == GIT_OID_SHA1_HEXSIZE && onlyhex(view)) {
 				auto self = ref_from_this();  // TODO: ?
 
 				return reference::direct(prefix_info(name),

@@ -70,12 +70,12 @@ namespace cov {
 
 	ref_ptr<object> loose_backend::lookup_object(git::oid_view id_,
 	                                             size_t character_count) const {
-		if (character_count >= GIT_OID_HEXSZ) return lookup_object(id_);
+		if (character_count >= GIT_OID_SHA1_HEXSIZE) return lookup_object(id_);
 
 		if (character_count < GIT_OID_MINPREFIXLEN) return {};
 		static_assert(GIT_OID_MINPREFIXLEN > 2);
 
-		char buffer[GIT_OID_HEXSZ];
+		char buffer[GIT_OID_SHA1_HEXSIZE];
 		if (git_oid_fmt(buffer, id_.ref)) return {};
 		auto view = std::string_view{buffer, character_count};
 		auto dir = view.substr(0, 2);
