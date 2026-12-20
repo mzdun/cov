@@ -38,7 +38,8 @@ namespace cov::app::testing::setup {
 			static constexpr auto playground =
 			    "runtime-tests-9e85987a06593f1112893578b2c8bc701b9d0ad6"sv;
 			std::error_code ec{};
-			auto const temp = std::filesystem::temp_directory_path(ec);
+			auto const temp = std::filesystem::canonical(
+			    std::filesystem::temp_directory_path(ec), ec);
 			if (ec) {
 				printf("Running tests from %.*s\n",
 				       static_cast<int>(playground.length()),

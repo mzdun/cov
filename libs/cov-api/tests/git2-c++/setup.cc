@@ -38,7 +38,8 @@ namespace git::testing::setup {
 			static constexpr auto repos =
 			    "repos-8108d2eb7411beefc3f865a5ef918403cf37e70b"sv;
 			std::error_code ec{};
-			auto const temp = std::filesystem::temp_directory_path(ec);
+			auto const temp = std::filesystem::canonical(
+			    std::filesystem::temp_directory_path(ec), ec);
 			if (ec) {
 				printf("Running tests from %.*s\n",
 				       static_cast<int>(repos.length()), repos.data());
