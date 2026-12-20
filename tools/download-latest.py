@@ -4,16 +4,16 @@
 
 import argparse
 import os
-import sys
 import subprocess
+import sys
 
 from archives import locate_unpack
 from github.api import API
-from github.cmake import get_version
 from github.runner import Environment, print_args
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GITHUB_ORG = "mzdun"
+GITHUB_REPO = "cov"
 
 
 parser = argparse.ArgumentParser(usage="Download the latest release from GitHub")
@@ -27,17 +27,15 @@ parser.add_argument(
 args = parser.parse_args()
 Environment.DRY_RUN = args.dry_run
 
-version_tag = get_version().tag()
-repo_name = get_version().name.value
-api = API(GITHUB_ORG, repo_name)
+api = API(GITHUB_ORG, GITHUB_REPO)
 
 proc = subprocess.run(
     [sys.executable, os.path.join(ROOT, "packages", "system.py"), "platform"],
     shell=False,
     capture_output=True,
+    encoding="UTF-8",
 )
-platform = None if proc.returncode != 0 else proc.stdout.strip().decode("UTF-8")
-
+platform = None if proc.returncode != 0 else proc.stdout.strip()
 
 release = api.get_release(platform=platform)
 

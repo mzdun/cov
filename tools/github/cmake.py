@@ -53,7 +53,10 @@ class Command(NamedTuple):
 
 def _command(cmd: Token, stream: Iterator[Token]):
     result = Command(name=cmd.value, args=[], offset=cmd.offset)
-    if next(stream)[0] != "OPEN":
+    try:
+        if next(stream)[0] != "OPEN":
+            return result
+    except StopIteration:
         return result
     for tok in stream:
         if tok.type == "CLOSE":
@@ -173,4 +176,3 @@ def set_version(ver: str):
         _patch(get_version().stability, stability)
     elif len(get_version().stability.value):
         _patch(get_version().stability, "")
-        
