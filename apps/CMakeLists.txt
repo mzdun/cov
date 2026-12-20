@@ -149,6 +149,9 @@ if (COV_TESTING)
                 --tests "main-set/${TEST_SET}"
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         )
+        # every json-runner run re-installs cov into the shared build/.json-runner;
+        # a parallel run would rewrite files (e.g. etc/covconfig) other tests read
+        set_tests_properties(cov-exec--${TEST_SET} PROPERTIES RESOURCE_LOCK json-runner-install)
     endforeach()
 
     if (NOT cov_COVERALLS)
@@ -159,6 +162,7 @@ if (COV_TESTING)
                 --tests "messages-pl"
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         )
+        set_tests_properties(cov-exec-pl PROPERTIES RESOURCE_LOCK json-runner-install)
     endif()
 
   if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
