@@ -39,7 +39,8 @@ namespace cov::testing::setup {
 			static constexpr auto playground =
 			    "libcov-tests-c1e671e2b66e37396b593fa98488c1656813af29"sv;
 			std::error_code ec{};
-			auto const temp = std::filesystem::temp_directory_path(ec);
+			auto const temp = std::filesystem::canonical(
+			    std::filesystem::temp_directory_path(ec), ec);
 			if (ec) {
 				printf("Running tests from %.*s\n",
 				       static_cast<int>(playground.length()),

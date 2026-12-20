@@ -34,11 +34,13 @@ namespace cov::setup {
 
 			int counter{};
 		};
+
 		std::filesystem::path get_test_dir() {
 			static constexpr auto playground =
 			    "web-tests-57729dbcf389fb590594278b9d0b32c023c53895"sv;
 			std::error_code ec{};
-			auto const temp = std::filesystem::temp_directory_path(ec);
+			auto const temp = std::filesystem::canonical(
+			    std::filesystem::temp_directory_path(ec), ec);
 			if (ec) {
 				printf("Running tests from %.*s\n",
 				       static_cast<int>(playground.length()),
