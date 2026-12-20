@@ -9,6 +9,7 @@
   - [x] `line_coverage` _(0.18.0)_
   - [x] `function_coverage` (_0.20.0_, mzdun/cov#48)
   - [ ] `branch_coverage` (mzdun/cov#61)
+  - [ ] add support for `GIT_OID_SHA256` oid types (mzdun/cov#109)
 - [x] Wrap I/O in Z streams _(0.2.0-alpha)_
 - [x] Idea of references, tags and "branches" _(0.3.0-alpha)_
 - [x] Report format for `log` _(0.4.1-alpha)_
