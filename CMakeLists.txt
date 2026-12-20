@@ -52,9 +52,7 @@ find_package(mbits-args REQUIRED)
 # mbits-lngs comes from external/semver-workaround
 find_package(ctre REQUIRED)
 find_package(expat REQUIRED)
-find_package(libzip REQUIRED)
 find_package(ZLIB REQUIRED)
-find_package(BZip2 REQUIRED)
 
 execute_process(
   COMMAND "${Python3_EXECUTABLE}" -c "import sass; print(sass.libsass_version)"
