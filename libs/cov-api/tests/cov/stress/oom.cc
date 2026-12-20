@@ -120,7 +120,7 @@ namespace cov::testing {
 		    "%Hr%d %pC/%pR %pP (%pr) - from [%Hc] %s <%an %al %ae>%n%B"sv);
 
 		// load the time zone database
-		std::chrono::current_zone();
+		static_cast<void>(std::chrono::current_zone());
 
 		OOM_BEGIN(1024);
 		fmt.format(facade.get(), env);

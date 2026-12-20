@@ -143,7 +143,7 @@ namespace cov::testing {
 			out.write(bytes.subview(bytes.size() / 2));
 			auto const oid = out.finish();
 			std::string actual =
-			    std::string(static_cast<size_t>(GIT_OID_HEXSZ), '\0');
+			    std::string(static_cast<size_t>(GIT_OID_SHA1_HEXSIZE), '\0');
 			git_oid_fmt(actual.data(), &oid.id);
 			ASSERT_EQ(readme_sha, actual);
 		}

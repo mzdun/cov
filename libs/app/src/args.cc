@@ -172,9 +172,11 @@ namespace cov::app {
 	    git::errc ec) {
 		auto const error = git_error_last();
 
-		if (!error || !error->message || !*error->message) {
+		// git_error_last v1.8.0: This function will never return NULL
+		if (error->klass == GIT_ERROR_NONE) {
 			return {nullptr, message_from_errc(tr, ec, git_general_direct)};
 		}
+
 		auto const cat = error->klass;
 		auto message = std::string{error->message};
 

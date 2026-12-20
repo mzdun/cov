@@ -35,7 +35,7 @@ namespace git {
 
 		std::string strid() const noexcept {
 			try {
-				auto out = std::string(size_t{GIT_OID_HEXSZ}, ' ');
+				auto out = std::string(size_t{GIT_OID_SHA1_HEXSIZE}, ' ');
 				git_oid_fmt(out.data(), git_object_id(get_object()));
 				return out;
 			} catch (std::bad_alloc&) {

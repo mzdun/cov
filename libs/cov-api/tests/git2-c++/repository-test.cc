@@ -222,9 +222,9 @@ namespace git::testing {
 		ASSERT_TRUE(resolved);
 
 		auto const sha = [resolved = resolved.raw()] {
-			char buffer[GIT_OID_HEXSZ];
+			char buffer[GIT_OID_SHA1_HEXSIZE];
 			git_oid_fmt(buffer, git_reference_target(resolved));
-			return std::string{buffer, GIT_OID_HEXSZ};
+			return std::string{buffer, GIT_OID_SHA1_HEXSIZE};
 		}();
 
 		ASSERT_EQ(expected.head, sha);

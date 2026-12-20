@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <git2/errors.h>
+#include <git2/sys/errors.h>
 #include <cov/git2/error.hh>
 #include <cov/report.hh>
 #include <cov/repository.hh>

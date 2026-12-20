@@ -13,21 +13,21 @@ namespace git {
 	template <typename Holder>
 	struct basic_oid {
 		std::string str() const {
-			char buffer[GIT_OID_HEXSZ];
+			char buffer[GIT_OID_SHA1_HEXSIZE];
 			git_oid_fmt(buffer, id_());
-			return {buffer, buffer + GIT_OID_HEXSZ};
+			return {buffer, buffer + GIT_OID_SHA1_HEXSIZE};
 		}
 
 		std::string str(unsigned length) const {
-			char buffer[GIT_OID_HEXSZ];
+			char buffer[GIT_OID_SHA1_HEXSIZE];
 			git_oid_nfmt(buffer, length, id_());
 			return {buffer, buffer + length};
 		}
 
 		std::string path() const {
-			char buffer[GIT_OID_HEXSZ + 1];
+			char buffer[GIT_OID_SHA1_HEXSIZE + 1];
 			git_oid_pathfmt(buffer, id_());
-			return {buffer, buffer + GIT_OID_HEXSZ + 1};
+			return {buffer, buffer + GIT_OID_SHA1_HEXSIZE + 1};
 		}
 
 		bool is_zero() const noexcept { return git_oid_is_zero(id_()) != 0; }
@@ -61,10 +61,10 @@ namespace git {
 
 	private:
 		explicit oid(std::string_view view) noexcept {
-			auto const len =
-			    std::min(view.length(), static_cast<size_t>(GIT_OID_HEXSZ));
-			if (len < GIT_OID_HEXSZ) {
-				memset(id.id + len / 2, 0, GIT_OID_RAWSZ - len);
+			auto const len = std::min(
+			    view.length(), static_cast<size_t>(GIT_OID_SHA1_HEXSIZE));
+			if (len < GIT_OID_SHA1_HEXSIZE) {
+				memset(id.id + len / 2, 0, GIT_OID_SHA1_SIZE - len);
 			}
 			git_oid_fromstr(&id, view.data());
 		}
@@ -73,7 +73,7 @@ namespace git {
 	inline namespace literals {
 		inline git::oid operator""_oid(const char* str, size_t len) {
 			git_oid result{};
-			if (len == GIT_OID_HEXSZ) git_oid_fromstr(&result, str);
+			if (len == GIT_OID_SHA1_HEXSIZE) git_oid_fromstr(&result, str);
 			return git::oid{result};
 		}
 	}  // namespace literals

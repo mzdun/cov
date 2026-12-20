@@ -64,7 +64,7 @@ namespace git {
 		template <typename ObjectType>
 		ObjectType lookup(git::oid_view id,
 		                  std::error_code& ec) const noexcept {
-			return lookup<ObjectType>(id, GIT_OID_RAWSZ, ec);
+			return lookup<ObjectType>(id, GIT_OID_SHA1_SIZE, ec);
 		}
 		template <typename ObjectType>
 		ObjectType lookup(git::oid_view id,

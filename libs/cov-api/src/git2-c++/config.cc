@@ -31,12 +31,6 @@ static int _taccess(const wchar_t* pathname, int mode) noexcept {
 }
 #endif
 
-GIT_BEGIN_DECL
-extern int git_config_backend_from_string(git_config_backend** out,
-                                          const char* cfg,
-                                          size_t len);
-GIT_END_DECL
-
 #ifdef __cpp_lib_char8_t
 #define PATH_C_STR(PATH) reinterpret_cast<char const*>((PATH).c_str())
 #define STR_FROM_GENERIC(PATH) \
@@ -212,7 +206,7 @@ namespace git {
 		git_config_backend* mem = nullptr;
 
 		if (git_config_backend_from_string(&mem, contents.data(),
-		                                   contents.size()) < 0) {
+		                                   contents.size(), nullptr) < 0) {
 			// GCOV_EXCL_START
 			[[unlikely]];
 			return as_error(-1);

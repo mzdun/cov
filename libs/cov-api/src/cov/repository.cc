@@ -170,7 +170,8 @@ namespace cov {
 
 	ref_ptr<object> repository::find_partial(std::string_view partial) const {
 		git_oid oid{};
-		auto const length = (std::min)(partial.size(), size_t{GIT_OID_HEXSZ});
+		auto const length =
+		    (std::min)(partial.size(), size_t{GIT_OID_SHA1_HEXSIZE});
 		if (git_oid_fromstrn(&oid, partial.data(), length)) return {};
 		return find_partial(oid, length);
 	}
