@@ -9,7 +9,8 @@
     {"os": "windows", "compiler": "clang"},
     {"os": "windows", "compiler": "gcc"},
     {"os": "ubuntu", "compiler": "msvc"},
-    {"build_type": "Release", "sanitizer": true}
+    {"build_type": "Release", "sanitizer": true},
+    {"os": "windows", "sanitizer": true}
   ],
   "include": [
     {"build_type": "Debug", "preset": "debug", "coverage": true},
