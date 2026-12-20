@@ -11,6 +11,9 @@
 #include <cov/io/report.hh>
 #include <ranges>
 #include <span>
+#include <string>
+#include <tuple>
+#include <vector>
 #include "setup.hh"
 #include "test_stream.hh"
 

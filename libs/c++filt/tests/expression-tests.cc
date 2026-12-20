@@ -5,7 +5,9 @@
 #include <gtest/gtest.h>
 #include <c++filt/expression.hh>
 #include <c++filt/parser.hh>
+#include <string>
 #include <string_view>
+#include <utility>
 
 namespace cxx_filt::testing {
 	using namespace ::std::literals;

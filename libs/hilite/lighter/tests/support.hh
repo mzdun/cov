@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdio>
 #include <hilite/hilite.hh>
 #include <hilite/lighter.hh>
 #include <iostream>
@@ -35,7 +36,7 @@ namespace lighter {
 #define TOKEN_NAME(x) \
 	case hl::x:       \
 		return #x##sv;
-			switch (tok) { HILITE_TOKENS(TOKEN_NAME) }
+			switch (tok) { HILITE_TOKENS(TOKEN_NAME) }  // NOLINT(whitespace/newline)
 			return {};
 #undef TOKEN_NAME
 		}
@@ -186,7 +187,7 @@ namespace lighter::testing {
 #define TOKEN_NAME(x) \
 	case hl::x:       \
 		return #x##sv;
-				switch (static_cast<hl::token>(tok)) { HILITE_TOKENS(TOKEN_NAME) }
+				switch (static_cast<hl::token>(tok)) { HILITE_TOKENS(TOKEN_NAME) }  // NOLINT(whitespace/newline)
 				return {};
 #undef TOKEN_NAME
 			}

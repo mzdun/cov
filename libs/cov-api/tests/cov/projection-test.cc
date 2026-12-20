@@ -8,6 +8,8 @@
 #include <cov/module.hh>
 #include <cov/projection.hh>
 #include <source_location>
+#include <string>
+#include <vector>
 
 using namespace std::literals;
 

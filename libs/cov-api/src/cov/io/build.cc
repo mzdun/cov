@@ -4,6 +4,7 @@
 #include <cov/io/build.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <string>
 
 namespace cov::io::handlers {
 	namespace {

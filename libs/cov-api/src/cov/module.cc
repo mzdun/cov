@@ -5,8 +5,11 @@
 #include <cov/git2/commit.hh>
 #include <cov/module.hh>
 #include <cov/repository.hh>
+#include <functional>
 #include <map>
+#include <string>
 #include <unordered_set>
+#include <vector>
 #include "path-utils.hh"
 
 #define CHECK(EXPR)                            \

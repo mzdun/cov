@@ -6,6 +6,7 @@
 #include <cov/git2/repository.hh>
 #include <cov/init.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <string>
 #include <vector>
 #include "setup.hh"

@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/io/db_object.hh>
+#include <string>
 
 namespace cov::io {
 	namespace {

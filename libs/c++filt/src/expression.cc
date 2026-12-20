@@ -3,6 +3,9 @@
 
 #include <fmt/format.h>
 #include <c++filt/expression.hh>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace std::literals;
 

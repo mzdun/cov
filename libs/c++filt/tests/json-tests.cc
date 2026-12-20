@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 #include <c++filt/json.hh>
+#include <map>
 #include <string_view>
 
 namespace cxx_filt::testing {

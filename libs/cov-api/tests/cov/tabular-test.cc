@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <cov/format.hh>
 #include <cov/tabular.hh>
+#include <string>
 
 using namespace std::literals;
 

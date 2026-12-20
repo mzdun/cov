@@ -8,6 +8,7 @@
 #include <cov/app/cov_module_tr.hh>
 #include <cov/app/errors_tr.hh>
 #include <cov/app/rt_path.hh>
+#include <cstdio>
 
 namespace cov::app::builtin::module {
 	using namespace app::module;

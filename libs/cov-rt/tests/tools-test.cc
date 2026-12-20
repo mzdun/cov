@@ -5,7 +5,10 @@
 #include <cov/app/dirs.hh>
 #include <cov/app/tools.hh>
 #include <cov/git2/global.hh>
+#include <set>
 #include <source_location>
+#include <string>
+#include <utility>
 
 namespace cov::app::testing {
 	using namespace ::std::literals;

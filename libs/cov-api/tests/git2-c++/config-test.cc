@@ -4,6 +4,9 @@
 #include <gtest/gtest.h>
 #include <cov/git2/config.hh>
 #include <fstream>
+#include <limits>
+#include <string>
+#include <vector>
 #include "setup.hh"
 
 namespace git::testing {

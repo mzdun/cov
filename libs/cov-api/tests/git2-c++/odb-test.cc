@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 #include <cov/git2/odb.hh>
+#include <cstdio>
 #include "setup.hh"
 
 namespace git::testing {

@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cov/hash/sha1.hh>
 #include <cov/zstream.hh>
+#include <cstdio>
 #include "print-view.hh"
 
 namespace cov::testing {

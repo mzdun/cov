@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 #include <cctype>
 #include <cov/app/dirs.hh>
+#include <string>
 
 namespace cov::app::testing {
 	using namespace ::std::literals;

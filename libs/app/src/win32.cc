@@ -7,6 +7,8 @@
 #include <errno.h>
 #include <args/parser.hpp>
 #include <filesystem>
+#include <memory>
+#include <string>
 #include <string_view>
 #include <vector>
 #include "fmt/format.h"

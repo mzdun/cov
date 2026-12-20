@@ -3,6 +3,8 @@
 
 #include <cov/io/line_coverage.hh>
 #include <cov/io/types.hh>
+#include <utility>
+#include <vector>
 
 namespace cov::io::handlers {
 	namespace {

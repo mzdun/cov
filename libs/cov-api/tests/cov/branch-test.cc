@@ -2,8 +2,12 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <cov/branch.hh>
 #include <cov/tag.hh>
+#include <cstdio>
+#include <utility>
+#include <vector>
 #include "path-utils.hh"
 
 namespace cov::testing {

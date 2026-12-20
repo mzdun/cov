@@ -4,6 +4,9 @@
 #include <cov/app/config.hh>
 #include <cov/app/rt_path.hh>
 #include <cov/git2/repository.hh>
+#include <cstdio>
+#include <string>
+#include <vector>
 
 namespace cov::app::builtin::config {
 	using namespace app::config;

@@ -4,6 +4,7 @@
 #include <git2/errors.h>
 #include <git2/signature.h>
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <cov/git2/blob.hh>
 #include <cov/git2/commit.hh>
 #include <cov/git2/error.hh>
@@ -13,6 +14,8 @@
 #include <cov/module.hh>
 #include <cov/repository.hh>
 #include <fstream>
+#include <string>
+#include <vector>
 #include "print-view.hh"
 #include "setup.hh"
 

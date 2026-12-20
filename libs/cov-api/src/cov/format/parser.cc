@@ -16,6 +16,9 @@
 #include <cov/format.hh>
 #include <ctime>
 #include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
 #include "../path-utils.hh"
 
 namespace cov {

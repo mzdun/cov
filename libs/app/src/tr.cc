@@ -2,6 +2,8 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/app/tr.hh>
+#include <string>
+#include <utility>
 
 namespace cov::app::str {
 	std::string args_strings::args(::args::lng id, std::string_view arg1, std::string_view arg2) const {

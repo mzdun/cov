@@ -6,8 +6,12 @@
 #include <cov/format.hh>
 #include <cov/io/file.hh>
 #include <cov/module.hh>
+#include <cstdio>
 #include <native/path.hh>
 #include <set>
+#include <string>
+#include <utility>
+#include <vector>
 #include <web/link_service.hh>
 #include "parser.hh"
 #include "stage.hh"

@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <string>
 #include <string_view>
 #include <tuple>
 #include <variant>

@@ -2,11 +2,14 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <cov/app/branches.hh>
 #include <cov/app/path.hh>
 #include <cov/format.hh>
 #include <cov/repository.hh>
 #include <cov/revparse.hh>
+#include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 using namespace std::literals;

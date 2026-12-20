@@ -14,15 +14,19 @@
 #include <cov/git2/blob.hh>
 #include <cov/git2/repository.hh>
 #include <cov/module.hh>
+#include <cstdio>
 #include <hilite/hilite.hh>
 #include <hilite/lighter.hh>
 #include <hilite/none.hh>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
 #include <tuple>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #ifdef _WIN32
 #include <Windows.h>

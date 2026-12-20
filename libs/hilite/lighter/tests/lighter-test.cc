@@ -5,6 +5,7 @@
 
 #include <fmt/format.h>
 #include <gtest/gtest.h>
+#include <iostream>
 #include <limits>
 
 #ifdef __has_include

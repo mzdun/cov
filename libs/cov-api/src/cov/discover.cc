@@ -6,6 +6,8 @@
 #include <cov/git2/repository.hh>
 #include <cov/init.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
+#include <utility>
 #include "path-utils.hh"
 
 #ifdef WIN32

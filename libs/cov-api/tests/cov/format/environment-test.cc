@@ -5,6 +5,8 @@
 #include <cov/format.hh>
 #include <cov/git2/global.hh>
 #include <cov/repository.hh>
+#include <cstdio>
+#include <vector>
 #include "../path-utils.hh"
 #include "../print-view.hh"
 

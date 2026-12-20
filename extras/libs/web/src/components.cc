@@ -1,6 +1,7 @@
 // Copyright (c) 2024 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <c++filt/parser.hh>
 #include <cov/core/cvg_info.hh>
 #include <cov/hash/md5.hh>
@@ -8,7 +9,11 @@
 #include <hilite/lighter.hh>
 #include <hilite/none.hh>
 #include <json/json.hpp>
+#include <map>
 #include <native/path.hh>
+#include <string>
+#include <utility>
+#include <vector>
 #include <web/components.hh>
 #include "../../../cov-api/src/cov/format/internal_environment.hh"
 
@@ -99,8 +104,8 @@ namespace cov::app::web {
 #define TOKEN_NAME(x) \
 	case hl::x:       \
 		return #x##sv;
-			switch (static_cast<hl::token>(tok)) { HILITE_TOKENS(TOKEN_NAME) }
-			return {};  // GCOV_EXCL_LINE[GCC, MSVC]
+			switch (static_cast<hl::token>(tok)) { HILITE_TOKENS(TOKEN_NAME) }  // NOLINT(whitespace/newline)
+			return {};                                                          // GCOV_EXCL_LINE[GCC, MSVC]
 #undef TOKEN_NAME
 		}
 

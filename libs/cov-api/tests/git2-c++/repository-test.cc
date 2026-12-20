@@ -5,6 +5,7 @@
 #include <cov/git2/commit.hh>
 #include <cov/git2/repository.hh>
 #include <filesystem>
+#include <string>
 #include "setup.hh"
 
 namespace git::testing {

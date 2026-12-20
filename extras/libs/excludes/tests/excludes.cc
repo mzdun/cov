@@ -3,7 +3,10 @@
 
 #include <fmt/format.h>
 #include <gtest/gtest.h>
+#include <limits>
 #include <map>
+#include <string>
+#include <vector>
 #include "native/str.hh"
 #include "strip/strip.hh"
 

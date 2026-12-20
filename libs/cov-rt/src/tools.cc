@@ -2,12 +2,18 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <git2/errors.h>
+#include <algorithm>
 #include <cov/app/dirs.hh>
 #include <cov/app/split_command.hh>
 #include <cov/app/tools.hh>
 #include <cov/app/tr.hh>
 #include <cov/discover.hh>
 #include <cov/error.hh>
+#include <functional>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
 #include "../../cov-api/src/cov/path-utils.hh"
 
 namespace cov::app {

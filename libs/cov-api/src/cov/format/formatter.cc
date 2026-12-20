@@ -6,6 +6,10 @@
 #include <cov/repository.hh>
 #include <ctime>
 #include <iostream>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 #include "../path-utils.hh"
 #include "internal_environment.hh"
 

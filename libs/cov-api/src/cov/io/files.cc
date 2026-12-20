@@ -1,11 +1,16 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/git2/blob.hh>
 #include <cov/io/files.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
 #include <cov/repository.hh>
+#include <limits>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cov::io::handlers {
 	namespace {

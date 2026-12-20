@@ -3,9 +3,15 @@
 
 #include "strip/strip.hh"
 #include <fmt/format.h>
+#include <algorithm>
 #include <cov/io/file.hh>
+#include <functional>
 #include <native/str.hh>
 #include <numeric>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace std::literals;
 

@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <args/parser.hpp>
 #include <cov/git2/commit.hh>
 #include <cov/git2/global.hh>
@@ -10,7 +11,9 @@
 #include <cov/git2/tree.hh>
 #include <cov/io/file.hh>
 #include <cov/version.hh>
+#include <cstdio>
 #include <json/json.hpp>
+#include <limits>
 #include <native/path.hh>
 #include <native/platform.hh>
 #include <native/str.hh>
@@ -20,6 +23,7 @@
 #include <string>
 #include <strip/excludes.hh>
 #include <strip/strip.hh>
+#include <vector>
 #include "parser.hh"
 
 using namespace std::literals;

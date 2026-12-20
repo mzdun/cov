@@ -8,6 +8,7 @@
 #include <cov/git2/global.hh>
 #include <cov/init.hh>
 #include <cov/io/file.hh>
+#include <vector>
 #include "path-utils.hh"
 #include "setup.hh"
 

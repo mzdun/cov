@@ -4,6 +4,9 @@
 #include <gtest/gtest.h>
 #include <cov/git2/bytes.hh>
 #include <cov/io/read_stream.hh>
+#include <cstdio>
+#include <string>
+#include <vector>
 #include "setup.hh"
 
 namespace cov::testing {

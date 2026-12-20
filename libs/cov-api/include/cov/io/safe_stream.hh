@@ -8,6 +8,7 @@
 #include <cov/io/file.hh>
 #include <cov/streams.hh>
 #include <cov/zstream.hh>
+#include <cstdio>
 #include <utility>
 
 namespace cov::io {

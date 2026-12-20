@@ -2,9 +2,14 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <cov/app/report.hh>
 #include <cov/git2/global.hh>
+#include <cstdio>
 #include <json/json.hpp>
+#include <limits>
+#include <string>
+#include <vector>
 #include "setup.hh"
 
 namespace cov::testing {

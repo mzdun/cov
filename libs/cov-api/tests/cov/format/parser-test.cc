@@ -4,6 +4,8 @@
 #include <gtest/gtest.h>
 #include <cov/format.hh>
 #include <source_location>
+#include <string>
+#include <vector>
 #include "../path-utils.hh"
 #include "../print-view.hh"
 

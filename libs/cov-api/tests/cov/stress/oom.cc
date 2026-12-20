@@ -10,7 +10,9 @@
 #include <cov/io/strings.hh>
 #include <cov/repository.hh>
 #include <cov/tag.hh>
+#include <cstdio>
 #include <fstream>
+#include <string>
 #include "../setup.hh"
 #include "new.hh"
 

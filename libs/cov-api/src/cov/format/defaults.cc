@@ -14,8 +14,12 @@
 #include <charconv>
 #include <cov/format.hh>
 #include <cov/repository.hh>
+#include <cstdio>
 #include <ctime>
 #include <iostream>
+#include <map>
+#include <string>
+#include <utility>
 #include "../path-utils.hh"
 
 #ifdef _WIN32

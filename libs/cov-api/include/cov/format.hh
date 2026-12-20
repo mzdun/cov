@@ -6,6 +6,7 @@
 #include <cov/format_args.hh>
 #include <cov/reference.hh>
 #include <cov/report.hh>
+#include <cstdio>
 #include <map>
 #include <memory>
 #include <string>

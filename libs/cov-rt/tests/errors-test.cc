@@ -11,6 +11,8 @@
 #include <cov/app/tools.hh>
 #include <cov/git2/error.hh>
 #include <cov/git2/global.hh>
+#include <string>
+#include <vector>
 
 namespace cov::app::testing {
 	using namespace ::std::literals;

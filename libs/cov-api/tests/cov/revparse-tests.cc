@@ -8,6 +8,8 @@
 #include <cov/report.hh>
 #include <cov/repository.hh>
 #include <cov/revparse.hh>
+#include <string>
+#include <utility>
 #include "path-utils.hh"
 #include "print-view.hh"
 

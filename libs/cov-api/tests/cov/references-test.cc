@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 #include <cov/reference.hh>
+#include <cstdio>
+#include <vector>
 #include "path-utils.hh"
 #include "setup.hh"
 

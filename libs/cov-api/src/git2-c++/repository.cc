@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/git2/repository.hh>
+#include <string>
 
 namespace git {
 	namespace {

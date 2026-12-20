@@ -13,6 +13,8 @@
 #include <cov/io/report.hh>
 #include <cov/io/safe_stream.hh>
 #include <cov/zstream.hh>
+#include <cstdio>
+#include <vector>
 #include "path-utils.hh"
 
 namespace cov {

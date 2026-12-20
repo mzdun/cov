@@ -5,6 +5,7 @@
 #include "hilite/hilite_impl.hh"
 
 #include <algorithm>
+#include <cstdio>
 
 namespace hl {
 	namespace {

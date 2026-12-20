@@ -7,7 +7,9 @@
 #include <cov/app/dirs.hh>
 #include <cov/format.hh>
 #include <filesystem>
+#include <memory>
 #include <native/platform.hh>
+#include <string>
 #include <vector>
 #include <web/link_service.hh>
 #include <web/mstch_cache.hh>

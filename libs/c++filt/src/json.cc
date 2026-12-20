@@ -5,6 +5,8 @@
 #include <c++filt/json.hh>
 #include <c++filt/parser.hh>
 #include <json/json.hpp>
+#include <string>
+#include <utility>
 
 namespace cxx_filt {
 	namespace {

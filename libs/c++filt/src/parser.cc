@@ -2,8 +2,10 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <c++filt/expression.hh>
 #include <c++filt/parser.hh>
+#include <string>
 
 using namespace std::literals;
 

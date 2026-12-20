@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 #include <cov/app/split_command.hh>
+#include <string>
+#include <vector>
 
 namespace cov::app::testing {
 	using namespace ::std::literals;

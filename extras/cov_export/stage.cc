@@ -6,6 +6,8 @@
 #include <json/json.hpp>
 #include <native/path.hh>
 #include <set>
+#include <string>
+#include <vector>
 #include <web/components.hh>
 
 using namespace std::literals;

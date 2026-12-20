@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 #include <cov/io/strings.hh>
+#include <utility>
+#include <vector>
 
 namespace cov::testing {
 	using namespace ::std::literals;

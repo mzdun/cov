@@ -2,8 +2,14 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <cov/module.hh>
 #include <cov/projection.hh>
+#include <map>
+#include <string>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace cov::projection {
 	namespace {

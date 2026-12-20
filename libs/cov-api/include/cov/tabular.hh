@@ -4,6 +4,7 @@
 #pragma once
 
 #include <fmt/format.h>
+#include <cstdio>
 #include <string>
 #include <string_view>
 #include <utility>

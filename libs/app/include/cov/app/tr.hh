@@ -6,6 +6,7 @@
 #include <fmt/format.h>
 #include <args/translator.hpp>
 #include <cov/app/strings/args.hh>
+#include <cstdio>
 #include <span>
 #include <string>
 #include <string_view>

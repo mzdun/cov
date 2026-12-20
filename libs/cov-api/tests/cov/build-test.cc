@@ -7,6 +7,7 @@
 #include <cov/io/build.hh>
 #include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
+#include <vector>
 #include "setup.hh"
 
 namespace cov::testing {

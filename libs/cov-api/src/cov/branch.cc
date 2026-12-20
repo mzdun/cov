@@ -3,6 +3,7 @@
 
 #include <cov/branch.hh>
 #include <cov/reference.hh>
+#include <utility>
 #include "branch-tag.hh"
 #include "path-utils.hh"
 
