@@ -39,7 +39,7 @@ if (COV_TESTING)
   add_cov_test(lighter-stress ${STRESS_TEST_SRCS_CC}
     ../../cov-api/tests/git2-c++/stress/new.cc)
 
-  target_link_libraries(lighter-test lighter GTest::gmock_main fmt::fmt)
+  target_link_libraries(lighter-test PRIVATE lighter GTest::gmock_main fmt::fmt)
   target_link_libraries(lighter-stress-test PRIVATE lighter GTest::gmock_main)
   target_include_directories(lighter-stress-test
     PRIVATE
