@@ -6,7 +6,7 @@
     },
     "files": [
         {
-            "digest": "sha1:c2d41d07c18b314be45063cd145ca2f9019fb893",
+            "digest": "sha1:aa57d87d337bf16974bf8be34be8aba588a3a57e",
             "name": "a/b/c/d/file.cc",
             "line_coverage": {
                 "3": 0,

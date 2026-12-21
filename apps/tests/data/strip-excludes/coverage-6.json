@@ -1,0 +1,17 @@
+{
+    "$schema": "https://raw.githubusercontent.com/mzdun/cov/v0.25.0/apps/report-schema.json",
+    "git": {
+        "branch": "main",
+        "head": "f8632047e4ea88f5e30bf57570694e5b145c5c0d"
+    },
+    "files": [
+        {
+            "name": "file.cc",
+            "digest": "sha1:90d32239eecb8ca09e2992d5851ebaaa32efe192",
+            "line_coverage": {
+                "3": 0,
+                "4": 0
+            }
+        }
+    ]
+}

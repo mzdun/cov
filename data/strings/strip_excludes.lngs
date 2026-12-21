@@ -41,4 +41,6 @@
 
     [help("error message for missing JSON key"), id(-1)]
     REPORT_MISSING_KEY = "missing '{}' key in report";
+    [help("error message for source file, which is different from the one used to create the report"), id(-1)]
+    REPORT_DIGEST_MISMATCH = "{}: source file does not match the digest in report";
 }
