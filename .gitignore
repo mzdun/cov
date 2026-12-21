@@ -38,3 +38,5 @@ web.log
 super-linter.log
 *.profraw
 CMakeUserPresets.json
+signature.key
+temp.pfx
