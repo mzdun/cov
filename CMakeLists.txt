@@ -99,6 +99,9 @@ if (COV_TESTING)
   endif()
 endif()
 
+include(conan_fallback_locations)
+conan_set_fallback_locations()
+
 include(output_dirs_setup)
 old_conan_output_dirs_setup()
 
