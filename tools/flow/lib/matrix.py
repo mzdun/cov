@@ -27,6 +27,7 @@ from github.cmake import get_version
 _conan: Optional[conan] = None
 _platform_name, _platform_version, _platform_arch = uname()
 
+_collect_version = (0, 27, 0)
 _report_version = (0, 20, 0)
 _runner_version = (0, 3, 0)
 
@@ -277,7 +278,7 @@ class steps:
         CONAN_PROFILE_GEN = "_profile-build_type"
         profile_gen = f"./{CONAN_DIR}/{CONAN_PROFILE_GEN}-{config['preset']}"
 
-        if config.get("--first-build", False):
+        if config.get("--first-build"):
             runner.refresh_build_dir("conan")
 
         if _conan is None:
@@ -312,8 +313,8 @@ class steps:
     @step_call("CMake")
     def configure_cmake(config: dict):
         runner.refresh_build_dir(config["preset"])
-        cov_COVERALLS = "ON" if config.get("coverage", False) else "OFF"
-        COV_SANITIZE = "ON" if config.get("sanitizer", False) else "OFF"
+        cov_COVERALLS = "ON" if config.get("coverage") else "OFF"
+        COV_SANITIZE = "ON" if config.get("sanitizer") else "OFF"
         COV_CUTDOWN_OS = "ON" if runner.CUTDOWN_OS else "OFF"
         runner.call(
             sys.executable,
@@ -337,7 +338,21 @@ class steps:
     @staticmethod
     @step_call("Test")
     def test(config: dict):
-        if config.get("coverage", False):
+        has_coverage = config.get("coverage")
+        cov_exe = None
+        if has_coverage:
+            cov_exe = steps.get_bin(_collect_version, config)
+
+        if cov_exe is not None:
+            runner.call(cov_exe, "collect", "--clean")
+            runner.call(
+                cov_exe, "collect", "--observe", "ctest", "--preset", config["preset"]
+            )
+            runner.call(cov_exe, "collect")
+            # todo: report coverage to github, somehow
+            return
+
+        if has_coverage:
             runner.call(
                 "cmake",
                 "--build",
@@ -356,8 +371,9 @@ class steps:
                         _append_coverage(GITHUB_STEP_SUMMARY, json.load(f))
                 except KeyError:
                     pass
-        else:
-            runner.call("ctest", "--preset", config["preset"])
+            return
+
+        runner.call("ctest", "--preset", config["preset"])
 
     @staticmethod
     @step_call("Sign", lambda config: config.get("os") == "windows")
@@ -481,7 +497,6 @@ class steps:
             for file in ['coveralls.json', 'collected.json', 'report_answers.txt']:
                 if not os.path.exists(f"build/{preset}/{file}"):
                     continue
-
                 print_args("cp", f"build/{preset}/{file}", f"{output_dir}/{file}")
                 if not runner.DRY_RUN:
                     copy_file(f"build/{preset}/{file}", f"{output_dir}/{file}")
@@ -516,10 +531,12 @@ class steps:
     @step_call(
         "Report",
         flags=step_info.VERBOSE,
-        visible=lambda config: config.get("coverage", False) == True,
+        visible=lambda config: config.get("coverage") == True,
     )
     def report(config: dict):
         reporter = steps.get_bin(_report_version, config)
+        legacy_reporter = os.environ.get("LEGACY_COV")
+        cov_exe = steps.get_bin(_collect_version, config)
 
         try:
             tag_process = subprocess.run([reporter, "tag"], stdout=subprocess.PIPE)
@@ -532,8 +549,8 @@ class steps:
         except:
             tags = ()
         version = get_version()
-        legacy_reporter = os.environ.get("LEGACY_COV")
-        report = f"build/{config['preset']}/coveralls.json"
+        report = f"build/{config['preset']}/collected.json"
+        coveralls = f"build/{config['preset']}/coveralls.json"
         response = f"build/{config['preset']}/report_answers.txt"
         intermediate = f"build/{config['preset']}/coveralls-collected.json"
         at_args = []
@@ -542,10 +559,12 @@ class steps:
         at_args.append("--")
         at_args.append("-v")
         at_args.append(f"--compiler={config['compiler'][0]}")
-        runner.call(reporter, "report", "--filter", "coveralls", report, "-o", intermediate)
-        runner.call(reporter, "report", "--filter", "strip-excludes", intermediate, *at_args)
+        if cov_exe is None:
+            runner.call(reporter, "report", "--filter", "coveralls", coveralls, "-o", intermediate)
+            report = intermediate
+        runner.call(reporter, "report", "--filter", "strip-excludes", report, *at_args)
         if legacy_reporter is not None:
-            runner.call(legacy_reporter, "import", "--in", report, "--amend")
+            runner.call(legacy_reporter, "import", "--in", coveralls, "--amend")
         if version.tag() in tags:
             runner.call(
                 reporter,
