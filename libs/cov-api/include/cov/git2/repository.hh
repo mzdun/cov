@@ -24,6 +24,8 @@ namespace git {
 		reference resolve(std::error_code& ec) const noexcept {
 			return git::create_handle<reference>(ec, git_reference_resolve, this->get());
 		}
+
+		char const* shorthand() const noexcept { return git_reference_shorthand(this->get()); }
 	};
 
 	template <class Holder>
