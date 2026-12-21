@@ -1,5 +1,6 @@
 add_subdirectory(libs)
 add_subdirectory(cov_export)
+add_subdirectory(tests)
 
 set(NATIVE_FILTERS
     strip-excludes
