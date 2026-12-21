@@ -141,6 +141,7 @@ if (COV_TESTING)
         015-worktree
         016-report-C
         017-export
+        018-collect
     )
         add_test(
             NAME cov-exec--${TEST_SET}
