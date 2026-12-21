@@ -4,6 +4,8 @@
         2,
         "",
         [
+            "strip-excludes: missing 'files[0]/name' key in report",
+            "strip-excludes: nothing was excluded.",
             "cov report: /files[0]/name: undefined",
             "cov report: error: there were issues with $DATA/extensions/report-broken-A.json processed by strip-excludes filter\n"
         ]

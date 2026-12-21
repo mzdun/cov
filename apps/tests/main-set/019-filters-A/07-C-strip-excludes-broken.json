@@ -4,6 +4,8 @@
         2,
         "",
         [
+            "strip-excludes: missing 'files[0]/line_coverage' key in report",
+            "strip-excludes: nothing was excluded.",
             "cov report: /files[0]/line_coverage (main.cc): undefined",
             "cov report: error: there were issues with $DATA/extensions/report-broken-C.json processed by strip-excludes filter\n"
         ]

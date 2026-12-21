@@ -3,7 +3,10 @@
     "expected": [
         1,
         "",
-        "cov report: error: cannot find no-such-file.cc\n"
+        [
+            "strip-excludes: nothing was excluded.",
+            "cov report: error: cannot find no-such-file.cc\n"
+        ]
     ],
     "prepare": [
         "unpack $DATA/extensions.tar $TMP",

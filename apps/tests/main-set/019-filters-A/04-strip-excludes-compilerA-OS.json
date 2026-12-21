@@ -1,8 +1,6 @@
 {
     "args": "report -f strip-excludes '$DATA/extensions/report-strip.json' -- --os OS --compiler compilerA",
-    "post": [
-        "show HEAD:main.cc"
-    ],
+    "post": ["show HEAD:main.cc"],
     "expected": [
         0,
         [
@@ -17,12 +15,6 @@
             "functions 14f0e1233783a10d5073ddcd060500201cf35c29",
             "lines 901e3f666456f35c146cbd93cb9b95b2ad1fa5c0",
             "stats 40 7 2, 4 1, 0 0",
-            "",
-            "+-----------+--------------+---------+--------------+---------+----------+---------+------------+",
-            "| Name      |   % Funcs    | Missing |   % Lines    | Visited | Relevant | Missing | Line count |",
-            "+-----------+--------------+---------+--------------+---------+----------+---------+------------+",
-            "|   main.cc | 25.00 +25.00 |    3 +3 | 28.57 +28.57 |    2 +2 |     7 +7 |    5 +5 |     40 +40 |",
-            "+-----------+--------------+---------+--------------+---------+----------+---------+------------+",
             "",
             "  1 |    |  module;",
             "  2 |    |  import std;",
@@ -56,7 +48,7 @@
             " 26 |    |  ",
             "\n"
         ],
-        "strip-excludes: excluded 18 lines, 2 functions\n"
+        "strip-excludes: excluded 18 lines and 2 functions.\n"
     ],
     "prepare": [
         "unpack $DATA/extensions.tar $TMP",
