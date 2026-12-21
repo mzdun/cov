@@ -28,6 +28,9 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             },
+            "environment": {
+                "CMAKE_CONFIGURATION_TYPES": "Release"
+            },
             "binaryDir": "${sourceDir}/build/release"
         },
         {
@@ -44,6 +47,9 @@
             "hidden": true,
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
+            },
+            "environment": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug"
             },
             "binaryDir": "${sourceDir}/build/debug"
         },
