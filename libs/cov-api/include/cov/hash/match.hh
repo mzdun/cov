@@ -1,0 +1,31 @@
+// Copyright (c) 2026 Marcin Zdun
+// This code is licensed under MIT license (see LICENSE for details)
+
+#pragma once
+#include <cov/git2/bytes.hh>
+#include <string_view>
+
+namespace hash {
+	enum class algorithm {
+		unknown,
+		md5,
+		sha1,
+	};
+
+	enum class matching {
+		none,
+		exactly,
+		with_different_newlines,
+	};
+
+	// "md5", "sha" or "sha1"; anything else is algorithm::unknown
+	algorithm algorithm_from(std::string_view name) noexcept;
+
+	// Checks the data against hex-encoded hash, first as-is, then with
+	// "\n" replaced by "\r\n" and finally with "\r\n" replaced by "\n"
+	matching match(algorithm type, std::string_view hex, git::bytes data);
+
+	// Same as above, with digest in "<algorithm>:<hex>" form, as used by the
+	// coverage reports
+	matching match(std::string_view digest, git::bytes data);
+}  // namespace hash

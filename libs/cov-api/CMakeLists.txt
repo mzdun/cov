@@ -43,6 +43,7 @@ set(COV_SOURCES
   src/cov/format/formatter.cc
   src/cov/format/parser.cc
   src/cov/format/tabular.cc
+  src/cov/hash/match.cc
   src/cov/hash/md5.cc
   src/cov/hash/sha1.cc
   src/cov/init.cc
@@ -78,6 +79,7 @@ set(COV_SOURCES
   include/cov/format_args.hh
   include/cov/format.hh
   include/cov/hash/hash.hh
+  include/cov/hash/match.hh
   include/cov/hash/md5.hh
   include/cov/hash/sha1.hh
   include/cov/init.hh

@@ -7,8 +7,7 @@
 #include <cov/app/path.hh>
 #include <cov/app/report.hh>
 #include <cov/git2/commit.hh>
-#include <cov/hash/md5.hh>
-#include <cov/hash/sha1.hh>
+#include <cov/hash/match.hh>
 #include <cov/io/file.hh>
 #include <cstdio>
 #include <json/json.hpp>
@@ -93,109 +92,14 @@ namespace cov::app::report {
 			return {.name = stored(sign.name), .mail = stored(sign.email)};
 		}
 
-		enum class matching {
-			none,
-			exactly,
-			with_different_newlines,
-		};
-
-		unsigned nybble(char c) {
-			switch (c) {
-				case '0':
-				case '1':
-				case '2':
-				case '3':
-				case '4':
-				case '5':
-				case '6':
-				case '7':
-				case '8':
-				case '9':
-					return static_cast<unsigned>(c - '0');
-				case 'a':
-				case 'b':
-				case 'c':
-				case 'd':
-				case 'e':
-				case 'f':
-					return static_cast<unsigned>(c - 'a' + 10);
-				case 'A':
-				case 'B':
-				case 'C':
-				case 'D':
-				case 'E':
-				case 'F':
-					return static_cast<unsigned>(c - 'A' + 10);
-				default:
-					return 16;
-			}
-		}
-
-		template <typename Digest>
-		matching match_(std::string_view hash, git::bytes data) {
-			using digest_type = typename Digest::digest_type;
-			static constexpr auto digest_byte_size = Digest::digest_byte_size;
-
-			if (hash.size() != digest_byte_size * 2) return matching::none;
-			digest_type expected{};
-			for (size_t index = 0; index < digest_byte_size; ++index) {
-				auto const upper = nybble(hash[index * 2]);
-				auto const lower = nybble(hash[index * 2 + 1]);
-				if (upper > 15 || lower > 15) return matching::none;
-				expected.data[index] = static_cast<std::byte>((upper << 4) | lower);
-			}
-
-			if (Digest::once(data) == expected) return matching::exactly;
-
-			{
-				// 2. replace \n with \r\n
-				Digest calc{};
-				auto chars = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
-				auto pos = chars.find('\n');
-				while (pos != std::string_view::npos) {
-					if (!pos || chars[pos - 1] != '\r') {
-						auto const chunk = chars.substr(0, pos);
-
-						if (chunk.size()) calc.update(git::bytes{chunk});
-						calc.update(git::bytes{"\r\n"sv});
-
-						chars = chars.substr(pos + 1);
-						pos = chars.find('\n');
-						continue;
-					}
-					pos = chars.find('\n', pos + 1);
-				}
-				if (chars.size()) calc.update(git::bytes{chars});
-				if (calc.finalize() == expected) return matching::with_different_newlines;
-			}
-
-			{
-				// 3. replace \r\n with \n
-				Digest calc{};
-				auto chars = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
-				auto pos = chars.find("\r\n"sv);
-				while (pos != std::string_view::npos) {
-					auto const chunk = chars.substr(0, pos);
-
-					if (chunk.size()) calc.update(git::bytes{chunk});
-					calc.update(git::bytes{"\n"sv});
-
-					chars = chars.substr(pos + 2);
-					pos = chars.find("\r\n"sv);
-				}
-				if (chars.size()) calc.update(git::bytes{chars});
-				if (calc.finalize() == expected) return matching::with_different_newlines;
-			}
-
-			return matching::none;
-		}
+		using ::hash::matching;
 
 		matching match(digest type, std::string_view hash, git::bytes data) {
 			switch (type) {
 				case digest::md5:
-					return match_<hash::md5>(hash, data);
+					return ::hash::match(::hash::algorithm::md5, hash, data);
 				case digest::sha1:
-					return match_<hash::sha1>(hash, data);
+					return ::hash::match(::hash::algorithm::sha1, hash, data);
 				default:
 					break;
 			}
