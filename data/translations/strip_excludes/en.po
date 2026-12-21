@@ -94,3 +94,8 @@ msgstr ", "
 msgctxt "REPORT_MISSING_KEY"
 msgid "missing '{}' key in report"
 msgstr "missing '{}' key in report"
+
+#. error message for source file, which is different from the one used to create the report
+msgctxt "REPORT_DIGEST_MISMATCH"
+msgid "{}: source file does not match the digest in report"
+msgstr "{}: source file does not match the digest in report"

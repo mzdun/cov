@@ -9,6 +9,7 @@
 #include <cov/git2/odb.hh>
 #include <cov/git2/repository.hh>
 #include <cov/git2/tree.hh>
+#include <cov/hash/match.hh>
 #include <cov/io/file.hh>
 #include <cov/version.hh>
 #include <cstdio>
@@ -29,34 +30,14 @@
 using namespace std::literals;
 
 namespace cov::app::strip {
-	exclude_result find_excl_blocks(std::span<std::string_view const> valid_markers,
-	                                std::string_view path,
-	                                std::filesystem::path src_dir) {
-		std::error_code ec{};
-
-		auto const full_path = src_dir / make_u8path(path);
-		auto const opened = io::fopen(full_path, "rb");
-		if (opened) {
-			auto stg = opened.read();
-			auto const chars = std::string_view{reinterpret_cast<char const*>(stg.data()), stg.size()};
-			return find_blocks(get_u8path(full_path), valid_markers, chars);
-		}
-
-		return {};
+	std::optional<std::vector<std::byte>> read_source(std::string_view path, std::filesystem::path const& src_dir) {
+		auto const opened = io::fopen(src_dir / make_u8path(path), "rb");
+		if (!opened) return std::nullopt;
+		return opened.read();
 	}
 
-	std::vector<exclude_report_line> find_lines(json::map& line_coverage,
-	                                            std::span<excl_block const> const& excludes,
-	                                            std::string_view path,
-	                                            std::filesystem::path src_dir) {
-		auto const full_path = src_dir / make_u8path(path);
-		auto const opened = io::fopen(full_path, "rb");
-		if (!opened) return {};
-
-		auto stg = opened.read();
-		auto const chars = std::string_view{reinterpret_cast<char const*>(stg.data()), stg.size()};
-
-		return find_lines(line_coverage, excludes, chars);
+	std::string_view as_chars(std::vector<std::byte> const& stg) {
+		return {reinterpret_cast<char const*>(stg.data()), stg.size()};
 	}
 
 	template <typename T>
@@ -83,6 +64,10 @@ namespace cov::app::strip {
 
 	void missing_key(ExcludesStrings const& tr, std::string_view key) {
 		fmt::print(stderr, "strip-excludes: {}\n", fmt::format(fmt::runtime(tr(ExcludesLng::REPORT_MISSING_KEY)), key));
+	}
+
+	void digest_mismatch(ExcludesStrings const& tr, std::string_view path) {
+		fmt::print(stderr, "strip-excludes: {}\n", fmt::format(fmt::runtime(tr(ExcludesLng::REPORT_DIGEST_MISMATCH)), path));
 	}
 
 	int tool(args::args_view const& arguments) {
@@ -136,6 +121,7 @@ namespace cov::app::strip {
 			excluded_lines.reserve(files->size());
 		}
 
+		auto mismatched = false;
 		auto file_node_counter = std::numeric_limits<unsigned>::max();
 		for (auto& file_node : *files) {
 			++file_node_counter;
@@ -160,13 +146,26 @@ namespace cov::app::strip {
 			}
 
 			auto const file_name = from_u8s(*json_file_name);
-			auto [excludes, empties] = find_excl_blocks(valid_markers, file_name, src_dir);
+			auto const source = read_source(file_name, src_dir);
+			if (!source) continue;
+
+			// markers are looked up by line number, so the file on disk must
+			// be the very file the coverage was collected for
+			if (::hash::match(from_u8s(*json_file_digest), {source->data(), source->size()}) ==
+			    ::hash::matching::none) {
+				digest_mismatch(p.tr(), file_name);
+				mismatched = true;
+				continue;
+			}
+
+			auto const chars = as_chars(*source);
+			auto [excludes, empties] = find_blocks(get_u8path(src_dir / make_u8path(file_name)), valid_markers, chars);
 			if (excludes.empty() && empties.empty()) continue;
 
 			std::sort(excludes.begin(), excludes.end());
 
 			if (p.verbose > detail::stats && !excludes.empty()) {
-				excluded_lines.emplace_back(file_name, find_lines(*json_file_lines, excludes, file_name, src_dir));
+				excluded_lines.emplace_back(file_name, find_lines(*json_file_lines, excludes, chars));
 			}
 
 			line_counter += erase_lines(*json_file_lines, excludes, empties);
@@ -175,6 +174,8 @@ namespace cov::app::strip {
 				fn_counter += filter_blocks(json_array, excludes, empties);
 			}
 		}
+
+		if (mismatched) return 1;
 
 		// VERBOSE
 		// ===========================================================

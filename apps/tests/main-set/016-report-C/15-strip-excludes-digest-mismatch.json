@@ -1,0 +1,19 @@
+{
+    "args": "report $DATA/strip-excludes/coverage-1.json -f strip-excludes -o-",
+    "expected": [
+        1,
+        "",
+        [
+            "strip-excludes: file.cc: source file does not match the digest in report",
+            "cov report: error: filter strip-excludes exited with return code 1\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd repo",
+        "cov init",
+        "cp '$DATA/strip-excludes/file-2' 'file.cc'"
+    ]
+}
