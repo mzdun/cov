@@ -33,4 +33,8 @@ target_sources(strip-excludes PRIVATE
 )
 target_link_libraries(strip-excludes PRIVATE app_main excludes ext_platform)
 
+add_cov_ext(collect)
+add_win32_icon(cov-collect "plugin.ico")
+target_link_libraries(cov-collect PRIVATE collect-api)
+
 set_parent_scope()
