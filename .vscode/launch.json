@@ -32,13 +32,19 @@
         {
             "type": "cppdbg",
             "request": "launch",
-            "name": "Launch cov export",
+            "name": "Launch cov collect (gdb)",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/build/debug/libexec/cov/cov-export",
-            "args": [
-                "--html",
-                "./build/html"
-            ],
+            "program": "${workspaceFolder}/build/debug/libexec/cov/cov-collect",
+            "args": [ ],
+            "preLaunchTask": "CMake: build (debug)"
+        },
+        {
+            "type": "cppvsdbg",
+            "request": "launch",
+            "name": "Launch cov collect (vs)",
+            "cwd": "${workspaceFolder}",
+            "program": "${workspaceFolder}/build/debug/libexec/cov/cov-collect",
+            "args": [ ],
             "preLaunchTask": "CMake: build (debug)"
         }
     ]
