@@ -142,6 +142,7 @@ if (COV_TESTING)
         016-report-C
         017-export
         018-collect
+        019-filters-A
     )
         add_test(
             NAME cov-exec--${TEST_SET}
