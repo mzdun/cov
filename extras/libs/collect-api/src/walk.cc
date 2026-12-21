@@ -6,6 +6,8 @@
 #include <fmt/format.h>
 #include <cov/app/path.hh>
 #include <string>
+#include <system_error>
+#include <vector>
 
 #ifdef WIN32
 #include <shlwapi.h>

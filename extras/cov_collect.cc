@@ -5,6 +5,7 @@
 #include <fmt/format.h>
 #include <git2/errors.h>
 #include <args/parser.hpp>
+#include <chrono>
 #include <concepts>
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
@@ -14,13 +15,19 @@
 #include <cov/hash/sha1.hh>
 #include <cov/io/file.hh>
 #include <cov/version.hh>
+#include <cstdio>
+#include <filesystem>
 #include <json/json.hpp>
 #include <map>
 #include <memory>
 #include <native/str.hh>
+#include <optional>
 #include <report.hh>
 #include <string>
+#include <string_view>
+#include <system_error>
 #include <toolkit.hh>
+#include <type_traits>
 
 using namespace std::literals;
 using namespace cov::app;
@@ -95,14 +102,14 @@ params parse_arguments(args::args_view const& arguments) {
 	return result;
 }
 
-std::filesystem::path workdir(git::repository const& repo) {
-	auto const dir_view = repo.workdir();
+std::filesystem::path work_dir(git::repository const& repo) {
+	auto const dir_view = repo.work_dir();
 	if (!dir_view) return std::filesystem::current_path();
 	return make_u8path(*dir_view);
 }
 
 void find_config(git::repository const& repo, std::optional<std::string>& config) {
-	auto root = workdir(repo);
+	auto root = work_dir(repo);
 
 	for (auto const& dirname : {"build/debug"sv, "build"sv, "debug"sv, ""sv}) {
 		auto path = root / dirname / ".covcollect"sv;

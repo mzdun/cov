@@ -3,8 +3,10 @@
 
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <queue.hh>
+#include <stop_token>
 #include <thread>
 #include <vector>
 

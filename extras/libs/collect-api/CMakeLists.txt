@@ -19,6 +19,6 @@ set(SOURCES
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SOURCES})
 
 add_cov_library(collect-api ${SOURCES})
-target_link_libraries(collect-api PUBLIC ext_native)
+target_link_libraries(collect-api PUBLIC app_main ext_native mbits::args fmt::fmt)
 
 set_parent_scope()

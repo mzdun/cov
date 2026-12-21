@@ -4,6 +4,7 @@
 #include "task_watcher.hh"
 #include <fmt/chrono.h>
 #include <fmt/format.h>
+#include <cstdio>
 
 using namespace std::literals;
 

@@ -6,15 +6,21 @@
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <native/str.hh>
 #include <occ_xml.hh>
+#include <string>
 #include <string_view>
+#include <system_error>
 #include <task_watcher.hh>
 #include <thread>
 #include <thread_pool.hh>
 #include <toolkit.hh>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 #include <walk.hh>
 
 using namespace std::literals;
