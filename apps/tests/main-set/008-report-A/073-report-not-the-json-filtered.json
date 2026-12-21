@@ -4,7 +4,8 @@
         2,
         "",
         [
-            "cov report: /git: undefined",
+            "cov report: /git/branch: undefined",
+            "cov report: /git/head: undefined",
             "cov report: /files: undefined",
             "cov report: error: there were issues with $DATA/invalid-coverage.json processed by echo-to-stdout filter\n"
         ]
