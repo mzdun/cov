@@ -2,19 +2,31 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <atomic>
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
+#include <cstddef>
+#include <cstdio>
 #include <ctre.hpp>
+#include <filesystem>
 #include <json/json.hpp>
+#include <limits>
+#include <memory>
 #include <native/str.hh>
+#include <span>
+#include <string>
 #include <string_view>
 #include <task_watcher.hh>
 #include <thread>
 #include <thread_pool.hh>
 #include <toolkit.hh>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <variant>
+#include <vector>
 #include <walk.hh>
 
 using namespace std::literals;

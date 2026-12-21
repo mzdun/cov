@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <args/parser.hpp>
 #include <filesystem>
+#include <iterator>
 #include <memory>
 #include <span>
 #include <string>

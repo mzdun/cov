@@ -2,10 +2,15 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include "occ_xml.hh"
+#include <charconv>
 #include <cov/app/path.hh>
 #include <cov/io/file.hh>
+#include <cstddef>
+#include <cstdio>
 #include <memory>
+#include <optional>
 #include <stack>
+#include <system_error>
 #include <utility>
 
 // define DEBUG_IGNORE

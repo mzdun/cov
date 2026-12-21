@@ -8,9 +8,12 @@
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
+#include <memory>
 #include <native/str.hh>
 #include <string>
+#include <system_error>
 #include <utility>
+#include <vector>
 #include <walk.hh>
 
 using namespace std::literals;

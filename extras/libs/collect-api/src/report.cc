@@ -8,9 +8,15 @@
 #include <cov/hash/sha1.hh>
 #include <cov/io/file.hh>
 #include <cov/version.hh>
+#include <cstddef>
+#include <cstdio>
+#include <iterator>
+#include <memory>
 #include <native/str.hh>
 #include <string>
+#include <tuple>
 #include <utility>
+#include <vector>
 
 using namespace std::literals;
 
@@ -112,10 +118,10 @@ namespace cov::app::collect {
 		    {u8"count"s, count},
 		    {u8"start_line"s, start.line},
 		};
-		if (start.col) item[u8"start_column"s] = start.col;
-		if (stop.line) item[u8"end_line"s] = stop.line;
-		if (stop.col) item[u8"end_column"s] = stop.col;
-		if (!demangled.empty()) item[u8"demangled"s] = to_u8s(demangled);
+		if (start.col) item.set(u8"start_column"s, start.col);
+		if (stop.line) item.set(u8"end_line"s, stop.line);
+		if (stop.col) item.set(u8"end_column"s, stop.col);
+		if (!demangled.empty()) item.set(u8"demangled"s, to_u8s(demangled));
 		return {std::move(item)};
 	}
 
@@ -159,7 +165,7 @@ namespace cov::app::collect {
 		json::map result{
 		    {u8"name"s, to_u8s(filename)}, {u8"digest"s, to_u8s(hash_)}, {u8"line_coverage"s, get_lines()}};
 		if (!functions_.empty()) {
-			result[u8"functions"s] = get_functions();
+			result.set(u8"functions"s, get_functions());
 		}
 
 		return {std::move(result)};
@@ -168,7 +174,7 @@ namespace cov::app::collect {
 	json::node report::file::get_lines() const {
 		json::map result{};
 		for (auto const& [line, count] : lines_) {
-			result[to_u8s(fmt::format("{}", line))] = count;
+			result.set(to_u8s(fmt::format("{}", line)), count);
 		}
 		return {std::move(result)};
 	}

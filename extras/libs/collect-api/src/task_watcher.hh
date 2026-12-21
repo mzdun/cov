@@ -3,10 +3,14 @@
 
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
+#include <functional>
 #include <mutex>
 #include <stop_token>
+#include <thread>
 #include <thread_pool.hh>
 #include <toolkit.hh>
 

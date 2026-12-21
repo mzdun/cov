@@ -2,6 +2,8 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <atomic>
+#include <chrono>
 #include <thread_pool.hh>
 
 using namespace std::literals;

@@ -4,9 +4,12 @@
 #pragma once
 
 #include <args/parser.hpp>
+#include <cstddef>
 #include <filesystem>
+#include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace cov::app::platform {

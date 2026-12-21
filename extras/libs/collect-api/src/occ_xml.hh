@@ -3,9 +3,11 @@
 
 #pragma once
 
+#include <filesystem>
 #include <memory>
 #include <native/expat.hh>
 #include <string>
+#include <string_view>
 #include <toolkit.hh>
 #include <utility>
 

@@ -3,17 +3,29 @@
 
 #include <fmt/format.h>
 #include <stdlib.h>
+#include <algorithm>
+#include <array>
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <ctre.hpp>
+#include <filesystem>
 #include <json/json.hpp>
+#include <limits>
+#include <memory>
 #include <native/str.hh>
+#include <optional>
 #include <set>
+#include <span>
+#include <string>
 #include <string_view>
+#include <system_error>
 #include <task_watcher.hh>
 #include <toolkit.hh>
+#include <utility>
+#include <vector>
 #include <walk.hh>
 
 #include <iostream>
