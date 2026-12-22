@@ -6,6 +6,7 @@
 #include <git2/errors.h>
 #include <args/parser.hpp>
 #include <chrono>
+#include <cmake_profiles.hh>
 #include <concepts>
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
@@ -74,6 +75,7 @@ using cmd_val = std::integral_constant<command, Cmd>;
 
 struct params {
 	std::optional<std::string> config{std::nullopt};
+	std::optional<std::string> preset{std::nullopt};
 	command cmd{command::collect};
 	args::args_view observed;
 };
@@ -84,6 +86,7 @@ params parse_arguments(args::args_view const& arguments) {
 	args::null_translator tr{};
 	args::parser p{{}, arguments, &tr};
 	p.arg(result.config, "c", "config").opt();
+	p.arg(result.preset, "preset").opt();
 	p.set<cmd_val<command::clean>>(result.cmd, "clean").opt();
 	p.set<cmd_val<command::observe>>(result.cmd, "observe").opt();
 
@@ -102,22 +105,33 @@ params parse_arguments(args::args_view const& arguments) {
 	return result;
 }
 
-std::filesystem::path work_dir(git::repository const& repo) {
+std::filesystem::path work_dir(git::repository_handle const& repo) {
 	auto const dir_view = repo.work_dir();
 	if (!dir_view) return std::filesystem::current_path();
 	return make_u8path(*dir_view);
 }
 
-void find_config(git::repository const& repo, std::optional<std::string>& config) {
+std::optional<std::string> find_config(git::repository const& repo) {
 	auto root = work_dir(repo);
 
 	for (auto const& dirname : {"build/debug"sv, "build"sv, "debug"sv, ""sv}) {
 		auto path = root / dirname / ".covcollect"sv;
 		if (std::filesystem::is_regular_file(path)) {
-			config = get_u8path(path);
-			return;
+			return get_u8path(path);
 		}
 	}
+	return std::nullopt;
+}
+
+std::optional<std::string> config_from_preset(git::repository const& repo, std::string_view config_preset) {
+	auto root_dir = work_dir(repo);
+	auto const bin_dir = cmake::get_binary_dir(root_dir, config_preset);
+	if (!bin_dir) return std::nullopt;
+	auto path = make_u8path(*bin_dir) / ".covcollect"sv;
+	if (std::filesystem::is_regular_file(path)) {
+		return get_u8path(path);
+	}
+	return std::nullopt;
 }
 
 template <std::invocable<> Callback>
@@ -148,7 +162,12 @@ int tool(args::args_view const& arguments) {
 	if (!repo_head(repo, branch, ref)) return 1;
 
 	if (!params.config) {
-		find_config(repo, params.config);
+		if (params.preset) {
+			params.config = config_from_preset(repo, *params.preset);
+		}
+		if (!params.config) {
+			params.config = find_config(repo);
+		}
 		if (!params.config) return 1;
 	}
 
