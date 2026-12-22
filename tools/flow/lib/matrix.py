@@ -3,20 +3,20 @@
 
 import json
 import os
-import subprocess
 import shutil
+import subprocess
 import sys
 import textwrap
 from typing import Dict, List, Optional, Tuple
 
 from .runner import (
+    conan,
+    conan_api,
     copy_file,
     print_args,
     runner,
     step_call,
     step_info,
-    conan,
-    conan_api,
 )
 from .uname import uname
 
@@ -27,7 +27,7 @@ from github.cmake import get_version
 _conan: Optional[conan] = None
 _platform_name, _platform_version, _platform_arch = uname()
 
-_collect_version = (0, 27, 0)
+_collect_version = (0, 26, 0)
 _report_version = (0, 20, 0)
 _runner_version = (0, 3, 0)
 
@@ -56,7 +56,7 @@ def arch_ext(config: dict):
     return None
 
 
-def package_name_(config: dict, group: str, ext: str):
+def package_name_(config: dict, group: str, ext: str | None):
     debug = "-dbg" if config.get("build_type", "").lower() == "debug" else ""
     pkg = get_version().pkg()
     if ext is None:
@@ -256,9 +256,7 @@ def _append_coverage(GITHUB_STEP_SUMMARY: str, coveralls: dict):
             SPAN = (
                 SPAN_GREEN
                 if ratio <= 0.1
-                else SPAN_ORANGE
-                if ratio <= 0.25
-                else SPAN_RED
+                else SPAN_ORANGE if ratio <= 0.25 else SPAN_RED
             )
             code_name = "_unknown_" if name is None else f"`{name}`"
             print(
@@ -288,12 +286,10 @@ class steps:
             os.makedirs(CONAN_DIR, exist_ok=True)
             with open(profile_gen, "w", encoding="UTF-8") as profile:
                 print(
-                    textwrap.dedent(
-                        f"""\
+                    textwrap.dedent(f"""\
                         include({CONAN_PROFILE})
 
-                        [settings]"""
-                    ),
+                        [settings]"""),
                     file=profile,
                 )
 
@@ -346,7 +342,14 @@ class steps:
         if cov_exe is not None:
             runner.call(cov_exe, "collect", "--clean")
             runner.call(
-                cov_exe, "collect", "--observe", "ctest", "--preset", config["preset"]
+                cov_exe,
+                "collect",
+                "--preset",
+                config["preset"],
+                "--observe",
+                "ctest",
+                "--preset",
+                config["preset"],
             )
             runner.call(cov_exe, "collect")
             # todo: report coverage to github, somehow
@@ -456,6 +459,7 @@ class steps:
         if not runner.DRY_RUN:
             comp_filename = package_name_(config, "apps", "")
             main_filename = package_name_(config, "", "")
+            extensions = []
             for _, dirnames, filenames in os.walk(packages_dir):
                 dirnames[:] = []
                 extensions = [
@@ -494,7 +498,7 @@ class steps:
         if config.get("coverage", False):
             with_sanitizer = "-sanitizer" if config.get("sanitizer", False) else ""
             output_dir = f"build/artifacts/coverage/{config['report_os']}-{config['report_compiler']}-{config['build_type']}{with_sanitizer}"
-            for file in ['coveralls.json', 'collected.json', 'report_answers.txt']:
+            for file in ["coveralls.json", "collected.json", "report_answers.txt"]:
                 if not os.path.exists(f"build/{preset}/{file}"):
                     continue
                 print_args("cp", f"build/{preset}/{file}", f"{output_dir}/{file}")
@@ -539,7 +543,11 @@ class steps:
         cov_exe = steps.get_bin(_collect_version, config)
 
         try:
-            tag_process = subprocess.run([reporter, "tag"], stdout=subprocess.PIPE)
+            if reporter is None:
+                raise FileNotFoundError("no suitable cov binary for report")
+            tag_process = subprocess.run(
+                [reporter, "tag"], shell=False, stdout=subprocess.PIPE
+            )
             tags = (
                 tag_process.stdout.decode("UTF-8")
                 .replace("\r\n", "\n")
@@ -559,8 +567,17 @@ class steps:
         at_args.append("--")
         at_args.append("-v")
         at_args.append(f"--compiler={config['compiler'][0]}")
+        print(version.tag(), tags)
         if cov_exe is None:
-            runner.call(reporter, "report", "--filter", "coveralls", coveralls, "-o", intermediate)
+            runner.call(
+                reporter,
+                "report",
+                "--filter",
+                "coveralls",
+                coveralls,
+                "-o",
+                intermediate,
+            )
             report = intermediate
         runner.call(reporter, "report", "--filter", "strip-excludes", report, *at_args)
         if legacy_reporter is not None:
@@ -573,9 +590,13 @@ class steps:
                 "--abbrev-hash",
                 f"{version.tag()}..",
             )
+            if cov_exe:
+                runner.call(
+                    cov_exe, "export", "--html", "build/html", f"{version.tag()}.."
+                )
 
     @staticmethod
-    def get_bin(version: Tuple[int], config: dict):
+    def get_bin(version: tuple[int, int, int], config: dict):
         ext = ".exe" if os.name == "nt" else ""
         for dirname in ["latest", "release", config["preset"]]:
             path = f"build/{dirname}/bin/cov{ext}"
