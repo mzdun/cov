@@ -70,25 +70,32 @@ namespace hl::cxx::parser::callbacks {
 #pragma warning(disable : 4307)  // C4307: '*': integral constant overflow
 #endif
 
+	// clang-format off
 	constexpr static auto keywords = cell::token_set{
-	    "alignas"sv,      "alignof"sv,   "asm"sv,       "auto"sv,      "bool"sv,         "break"sv,
-	    "case"sv,         "catch"sv,     "char"sv,      "char16_t"sv,  "char32_t"sv,     "char8_t"sv,
-	    "class"sv,        "co_await"sv,  "co_return"sv, "co_yield"sv,  "concept"sv,      "const_cast"sv,
-	    "const"sv,        "consteval"sv, "constexpr"sv, "constinit"sv, "continue"sv,     "decltype"sv,
-	    "default"sv,      "delete"sv,    "do"sv,        "double"sv,    "dynamic_cast"sv, "else"sv,
-	    "enum"sv,         "explicit"sv,  "export"sv,    "extern"sv,    "false"sv,        "float"sv,
-	    "for"sv,          "friend"sv,    "goto"sv,      "if"sv,        "inline"sv,       "int"sv,
-	    "long"sv,         "mutable"sv,   "namespace"sv, "new"sv,       "noexcept"sv,     "nullptr"sv,
-	    "operator"sv,     "private"sv,   "protected"sv, "public"sv,    "register"sv,     "reinterpret_cast"sv,
-	    "requires"sv,     "return"sv,    "short"sv,     "signed"sv,    "sizeof"sv,       "static_assert"sv,
-	    "static_cast"sv,  "static"sv,    "struct"sv,    "switch"sv,    "template"sv,     "this"sv,
-	    "thread_local"sv, "throw"sv,     "true"sv,      "try"sv,       "typedef"sv,      "typeid"sv,
-	    "typename"sv,     "union"sv,     "unsigned"sv,  "using"sv,     "virtual"sv,      "void"sv,
-	    "volatile"sv,     "wchar_t"sv,   "while"sv};
+	    "alignas"sv,          "alignof"sv,      "asm"sv,       "auto"sv,      "bool"sv,     "break"sv,
+	    "case"sv,             "catch"sv,        "char"sv,      "char16_t"sv,  "char32_t"sv, "char8_t"sv,
+	    "class"sv,            "co_await"sv,     "co_return"sv, "co_yield"sv,  "concept"sv,  "const_cast"sv,
+	    "const"sv,            "consteval"sv,    "constexpr"sv, "constinit"sv, "continue"sv, "contract_assert"sv,
+	    "decltype"sv,         "default"sv,      "delete"sv,    "do"sv,        "double"sv,   "dynamic_cast"sv,
+	    "else"sv,             "enum"sv,         "explicit"sv,  "export"sv,    "extern"sv,   "false"sv,
+	    "float"sv,            "for"sv,          "friend"sv,    "goto"sv,      "if"sv,       "inline"sv,
+	    "int"sv,              "long"sv,         "mutable"sv,   "namespace"sv, "new"sv,      "noexcept"sv,
+	    "nullptr"sv,          "operator"sv,     "private"sv,   "protected"sv, "public"sv,   "register"sv,
+	    "reinterpret_cast"sv, "requires"sv,     "return"sv,    "short"sv,     "signed"sv,   "sizeof"sv,
+	    "static_assert"sv,    "static_cast"sv,  "static"sv,    "struct"sv,    "switch"sv,   "template"sv,
+	    "this"sv,             "thread_local"sv, "throw"sv,     "true"sv,      "try"sv,      "typedef"sv,
+	    "typeid"sv,           "typename"sv,     "union"sv,     "unsigned"sv,  "using"sv,    "virtual"sv,
+	    "void"sv,             "volatile"sv,     "wchar_t"sv,   "while"sv};
+	// clang-format on
 
 	constexpr static auto replacements =
 	    cell::token_set{"and"sv,   "and_eq"sv, "bitand"sv, "bitor"sv, "compl"sv, "not"sv,
 	                    "or_eq"sv, "xor_eq"sv, "not_eq"sv, "or"sv,    "xor"sv};
+
+	// C++26: standard #embed parameters (P1967)
+	constexpr static auto embed_params =
+	    cell::token_set{"limit"sv,     "prefix"sv,     "suffix"sv,     "if_empty"sv,
+	                    "__limit__"sv, "__prefix__"sv, "__suffix__"sv, "__if_empty__"sv};
 
 	constexpr static auto cstdint = cell::token_set{
 	    "int8_t"sv,         "int16_t"sv,        "int32_t"sv,        "int64_t"sv,       "uint8_t"sv,
@@ -102,308 +109,551 @@ namespace hl::cxx::parser::callbacks {
 
 	    "intmax_t"sv,       "uintmax_t"sv,
 
+	    "float16_t"sv,      "float32_t"sv,      "float64_t"sv,      "float128_t"sv,    "bfloat16_t"sv,
+
 	    "size_t"sv,         "ptrdiff_t"sv,      "nullptr_t"sv,      "max_align_t"sv,   "byte"sv,
 	    "declval"sv  // to allow for bold inside decltype-type of expressions
 	};
 
-	constexpr static auto stl = cell::token_set{"allocator"sv,
-	                                            "polymorphic_allocator"sv,
-	                                            "numeric_limits"sv,
-	                                            "type_info"sv,
-	                                            "initializer_list"sv,
-	                                            "path"sv,
-	                                            "directory_entry"sv,
-	                                            "directory_iterator"sv,
-	                                            "recursive_directory_iterator"sv,
-	                                            "unique_ptr"sv,
-	                                            "shared_ptr"sv,
-	                                            "weak_ptr"sv,
-	                                            "optional"sv,
-	                                            "nullopt_t"sv,
-	                                            "variant"sv,
-	                                            "monostate"sv,
-	                                            "in_place_type"sv,
-	                                            "any"sv,
-	                                            "pair"sv,
-	                                            "tuple"sv,
-	                                            "integer_sequence"sv,
-	                                            "index_sequence"sv,
-	                                            "type_index"sv,
+	constexpr static auto stl = cell::token_set{
+	    "allocator"sv,
+	    "polymorphic_allocator"sv,
+	    "numeric_limits"sv,
+	    "type_info"sv,
+	    "initializer_list"sv,
+	    "path"sv,
+	    "directory_entry"sv,
+	    "directory_iterator"sv,
+	    "recursive_directory_iterator"sv,
+	    "file_status"sv,
+	    "file_type"sv,
+	    "perms"sv,
+	    "space_info"sv,
+	    "unique_ptr"sv,
+	    "shared_ptr"sv,
+	    "weak_ptr"sv,
+	    "optional"sv,
+	    "nullopt_t"sv,
+	    "variant"sv,
+	    "monostate"sv,
+	    "in_place_type"sv,
+	    "any"sv,
+	    "pair"sv,
+	    "tuple"sv,
+	    "integer_sequence"sv,
+	    "index_sequence"sv,
+	    "type_index"sv,
+	    "reference_wrapper"sv,
+	    "hash"sv,
+	    "default_delete"sv,
+	    "enable_shared_from_this"sv,
+	    "in_place_t"sv,
+	    "in_place_index"sv,
+	    "piecewise_construct_t"sv,
+	    "allocator_traits"sv,
+	    "memory_resource"sv,
+	    "tuple_size"sv,
+	    "tuple_element"sv,
+	    "variant_size"sv,
+	    "variant_alternative"sv,
+	    "bitset"sv,
+	    "valarray"sv,
+	    "ratio"sv,
 
-	                                            "bad_typeid"sv,
-	                                            "bad_cast"sv,
-	                                            "bad_optional_access"sv,
-	                                            "bad_variant_access"sv,
-	                                            "bad_any_cast"sv,
-	                                            "bad_week_ptr"sv,
+	    "bad_typeid"sv,
+	    "bad_cast"sv,
+	    "bad_optional_access"sv,
+	    "bad_variant_access"sv,
+	    "bad_any_cast"sv,
+	    "exception"sv,
+	    "logic_error"sv,
+	    "runtime_error"sv,
+	    "invalid_argument"sv,
+	    "out_of_range"sv,
+	    "length_error"sv,
+	    "domain_error"sv,
+	    "range_error"sv,
+	    "overflow_error"sv,
+	    "underflow_error"sv,
+	    "system_error"sv,
+	    "error_code"sv,
+	    "error_condition"sv,
+	    "error_category"sv,
+	    "bad_alloc"sv,
+	    "bad_array_new_length"sv,
+	    "bad_function_call"sv,
+	    "exception_ptr"sv,
+	    "nested_exception"sv,
+	    "future_error"sv,
+	    "filesystem_error"sv,
+	    "bad_weak_ptr"sv,
 
-	                                            "is_void"sv,
-	                                            "is_null_pointer"sv,
-	                                            "is_integral"sv,
-	                                            "is_floating_point"sv,
-	                                            "is_array"sv,
-	                                            "is_enum"sv,
-	                                            "is_union"sv,
-	                                            "is_class"sv,
-	                                            "is_function"sv,
-	                                            "is_pointer"sv,
-	                                            "is_lvalue_reference"sv,
-	                                            "is_rvalue_reference"sv,
-	                                            "is_member_object_pointer"sv,
-	                                            "is_member_function_pointer"sv,
-	                                            "is_fundamental"sv,
-	                                            "is_arithmetic"sv,
-	                                            "is_scalar"sv,
-	                                            "is_object"sv,
-	                                            "is_compound"sv,
-	                                            "is_reference"sv,
-	                                            "is_member_pointer"sv,
-	                                            "is_const"sv,
-	                                            "is_volatile"sv,
-	                                            "is_trivial"sv,
-	                                            "is_trivially_copyable"sv,
-	                                            "is_standard_layout"sv,
-	                                            "is_pod"sv,
-	                                            "is_literal_type"sv,
-	                                            "has_unique_object_representations"sv,
-	                                            "is_empty"sv,
-	                                            "is_polymorphic"sv,
-	                                            "is_abstract"sv,
-	                                            "is_final"sv,
-	                                            "is_aggregate"sv,
-	                                            "is_signed"sv,
-	                                            "is_unsigned"sv,
-	                                            "is_constructible"sv,
-	                                            "is_trivially_constructible"sv,
-	                                            "is_nothrow_constructible"sv,
-	                                            "is_default_constructible"sv,
-	                                            "is_trivially_default_constructible"sv,
-	                                            "is_nothrow_default_constructible"sv,
-	                                            "is_copy_constructible"sv,
-	                                            "is_trivially_copy_constructible"sv,
-	                                            "is_nothrow_copy_constructible"sv,
-	                                            "is_move_constructible"sv,
-	                                            "is_trivially_move_constructible"sv,
-	                                            "is_nothrow_move_constructible"sv,
-	                                            "is_assignable"sv,
-	                                            "is_trivially_assignable"sv,
-	                                            "is_nothrow_assignable"sv,
-	                                            "is_copy_assignable"sv,
-	                                            "is_trivially_copy_assignable"sv,
-	                                            "is_nothrow_copy_assignable"sv,
-	                                            "is_move_assignable"sv,
-	                                            "is_trivially_move_assignable"sv,
-	                                            "is_nothrow_move_assignable"sv,
-	                                            "is_destructible"sv,
-	                                            "is_trivially_destructible"sv,
-	                                            "is_nothrow_destructible"sv,
-	                                            "has_virtual_destructor"sv,
-	                                            "is_swappable_with"sv,
-	                                            "is_swappable"sv,
-	                                            "is_nothrow_swappable_with"sv,
-	                                            "is_nothrow_swappable"sv,
-	                                            "alignment_of"sv,
-	                                            "rank"sv,
-	                                            "extent"sv,
-	                                            "is_same"sv,
-	                                            "is_base_of"sv,
-	                                            "is_convertible"sv,
-	                                            "is_nothrow_convertible"sv,
-	                                            "is_invocable"sv,
-	                                            "is_invocable_r"sv,
-	                                            "is_nothrow_invocable"sv,
-	                                            "is_nothrow_invocable_r"sv,
+	    "is_void"sv,
+	    "is_null_pointer"sv,
+	    "is_integral"sv,
+	    "is_floating_point"sv,
+	    "is_array"sv,
+	    "is_enum"sv,
+	    "is_union"sv,
+	    "is_class"sv,
+	    "is_function"sv,
+	    "is_pointer"sv,
+	    "is_lvalue_reference"sv,
+	    "is_rvalue_reference"sv,
+	    "is_member_object_pointer"sv,
+	    "is_member_function_pointer"sv,
+	    "is_fundamental"sv,
+	    "is_arithmetic"sv,
+	    "is_scalar"sv,
+	    "is_object"sv,
+	    "is_compound"sv,
+	    "is_reference"sv,
+	    "is_member_pointer"sv,
+	    "is_const"sv,
+	    "is_volatile"sv,
+	    "is_trivial"sv,
+	    "is_trivially_copyable"sv,
+	    "is_standard_layout"sv,
+	    "is_pod"sv,
+	    "is_literal_type"sv,
+	    "has_unique_object_representations"sv,
+	    "is_empty"sv,
+	    "is_polymorphic"sv,
+	    "is_abstract"sv,
+	    "is_final"sv,
+	    "is_aggregate"sv,
+	    "is_signed"sv,
+	    "is_unsigned"sv,
+	    "is_constructible"sv,
+	    "is_trivially_constructible"sv,
+	    "is_nothrow_constructible"sv,
+	    "is_default_constructible"sv,
+	    "is_trivially_default_constructible"sv,
+	    "is_nothrow_default_constructible"sv,
+	    "is_copy_constructible"sv,
+	    "is_trivially_copy_constructible"sv,
+	    "is_nothrow_copy_constructible"sv,
+	    "is_move_constructible"sv,
+	    "is_trivially_move_constructible"sv,
+	    "is_nothrow_move_constructible"sv,
+	    "is_assignable"sv,
+	    "is_trivially_assignable"sv,
+	    "is_nothrow_assignable"sv,
+	    "is_copy_assignable"sv,
+	    "is_trivially_copy_assignable"sv,
+	    "is_nothrow_copy_assignable"sv,
+	    "is_move_assignable"sv,
+	    "is_trivially_move_assignable"sv,
+	    "is_nothrow_move_assignable"sv,
+	    "is_destructible"sv,
+	    "is_trivially_destructible"sv,
+	    "is_nothrow_destructible"sv,
+	    "has_virtual_destructor"sv,
+	    "is_swappable_with"sv,
+	    "is_swappable"sv,
+	    "is_nothrow_swappable_with"sv,
+	    "is_nothrow_swappable"sv,
+	    "alignment_of"sv,
+	    "rank"sv,
+	    "extent"sv,
+	    "is_same"sv,
+	    "is_base_of"sv,
+	    "is_convertible"sv,
+	    "is_nothrow_convertible"sv,
+	    "is_invocable"sv,
+	    "is_invocable_r"sv,
+	    "is_nothrow_invocable"sv,
+	    "is_nothrow_invocable_r"sv,
 
-	                                            "remove_cv"sv,
-	                                            "remove_cv_t"sv,
-	                                            "remove_const"sv,
-	                                            "remove_const_t"sv,
-	                                            "remove_volatile"sv,
-	                                            "remove_volatile_t"sv,
-	                                            "add_cv"sv,
-	                                            "add_cv_t"sv,
-	                                            "add_const"sv,
-	                                            "add_const_t"sv,
-	                                            "add_volatile"sv,
-	                                            "add_volatile_t"sv,
-	                                            "remove_reference"sv,
-	                                            "remove_reference_t"sv,
-	                                            "add_lvalue_reference"sv,
-	                                            "add_lvalue_reference_t"sv,
-	                                            "add_rvalue_reference"sv,
-	                                            "add_rvalue_reference_t"sv,
-	                                            "remove_pointer"sv,
-	                                            "remove_pointer_t"sv,
-	                                            "add_pointer"sv,
-	                                            "add_pointer_t"sv,
-	                                            "make_signed"sv,
-	                                            "make_signed_t"sv,
-	                                            "make_unsigned"sv,
-	                                            "make_unsigned_t"sv,
-	                                            "remove_extent"sv,
-	                                            "remove_extent_t"sv,
-	                                            "remove_all_extents"sv,
-	                                            "remove_all_extents_t"sv,
-	                                            "aligned_storage"sv,
-	                                            "aligned_storage_t"sv,
-	                                            "aligned_union"sv,
-	                                            "aligned_union_t"sv,
-	                                            "decay"sv,
-	                                            "decay_t"sv,
-	                                            "remove_cvref"sv,
-	                                            "remove_cvref_t"sv,
-	                                            "enable_if"sv,
-	                                            "enable_if_t"sv,
-	                                            "conditional"sv,
-	                                            "conditional_t"sv,
-	                                            "common_type"sv,
-	                                            "common_type_t"sv,
-	                                            "common_reference"sv,
-	                                            "common_reference_t"sv,
-	                                            "basic_common_reference"sv,
-	                                            "basic_common_reference_t"sv,
-	                                            "underlying_type"sv,
-	                                            "underlying_type_t"sv,
-	                                            "result_of"sv,
-	                                            "result_of_t"sv,
-	                                            "invoke_result"sv,
-	                                            "invoke_result_t"sv,
-	                                            "type_identity"sv,
-	                                            "type_identity_t"sv,
-	                                            "conjunction"sv,
-	                                            "conjunction_t"sv,
-	                                            "disjunction"sv,
-	                                            "disjunction_t"sv,
-	                                            "negation"sv,
-	                                            "negation_t"sv,
+	    "remove_cv"sv,
+	    "remove_cv_t"sv,
+	    "remove_const"sv,
+	    "remove_const_t"sv,
+	    "remove_volatile"sv,
+	    "remove_volatile_t"sv,
+	    "add_cv"sv,
+	    "add_cv_t"sv,
+	    "add_const"sv,
+	    "add_const_t"sv,
+	    "add_volatile"sv,
+	    "add_volatile_t"sv,
+	    "remove_reference"sv,
+	    "remove_reference_t"sv,
+	    "add_lvalue_reference"sv,
+	    "add_lvalue_reference_t"sv,
+	    "add_rvalue_reference"sv,
+	    "add_rvalue_reference_t"sv,
+	    "remove_pointer"sv,
+	    "remove_pointer_t"sv,
+	    "add_pointer"sv,
+	    "add_pointer_t"sv,
+	    "make_signed"sv,
+	    "make_signed_t"sv,
+	    "make_unsigned"sv,
+	    "make_unsigned_t"sv,
+	    "remove_extent"sv,
+	    "remove_extent_t"sv,
+	    "remove_all_extents"sv,
+	    "remove_all_extents_t"sv,
+	    "aligned_storage"sv,
+	    "aligned_storage_t"sv,
+	    "aligned_union"sv,
+	    "aligned_union_t"sv,
+	    "decay"sv,
+	    "decay_t"sv,
+	    "remove_cvref"sv,
+	    "remove_cvref_t"sv,
+	    "enable_if"sv,
+	    "enable_if_t"sv,
+	    "conditional"sv,
+	    "conditional_t"sv,
+	    "common_type"sv,
+	    "common_type_t"sv,
+	    "common_reference"sv,
+	    "common_reference_t"sv,
+	    "basic_common_reference"sv,
+	    "basic_common_reference_t"sv,
+	    "underlying_type"sv,
+	    "underlying_type_t"sv,
+	    "result_of"sv,
+	    "result_of_t"sv,
+	    "invoke_result"sv,
+	    "invoke_result_t"sv,
+	    "type_identity"sv,
+	    "type_identity_t"sv,
+	    "conjunction"sv,
+	    "conjunction_t"sv,
+	    "disjunction"sv,
+	    "disjunction_t"sv,
+	    "negation"sv,
+	    "negation_t"sv,
+	    "is_bounded_array"sv,
+	    "is_unbounded_array"sv,
+	    "unwrap_reference"sv,
+	    "is_layout_compatible"sv,
+	    "is_pointer_interconvertible_base_of"sv,
+	    "is_scoped_enum"sv,
+	    "is_implicit_lifetime"sv,
+	    "is_virtual_base_of"sv,
 
-	                                            "integral_constant"sv,
-	                                            "bool_constant"sv,
-	                                            "true_type"sv,
-	                                            "false_type"sv,
-	                                            "endian"sv,
-	                                            "void_t"sv,
+	    "integral_constant"sv,
+	    "bool_constant"sv,
+	    "true_type"sv,
+	    "false_type"sv,
+	    "endian"sv,
+	    "void_t"sv,
 
-	                                            "array"sv,
-	                                            "vector"sv,
-	                                            "deque"sv,
-	                                            "forward_list"sv,
-	                                            "list"sv,
-	                                            "set"sv,
-	                                            "map"sv,
-	                                            "multiset"sv,
-	                                            "multimap"sv,
-	                                            "unordered_set"sv,
-	                                            "unordered_map"sv,
-	                                            "unordered_multiset"sv,
-	                                            "unordered_multimap"sv,
-	                                            "stack"sv,
-	                                            "queue"sv,
-	                                            "priority_queue"sv,
-	                                            "span"sv,
-	                                            "iterator"sv,
-	                                            "const_iterator"sv,
-	                                            "reverse_iterator"sv,
-	                                            "const_reverse_iterator"sv,
+	    "array"sv,
+	    "vector"sv,
+	    "deque"sv,
+	    "forward_list"sv,
+	    "list"sv,
+	    "set"sv,
+	    "map"sv,
+	    "multiset"sv,
+	    "multimap"sv,
+	    "unordered_set"sv,
+	    "unordered_map"sv,
+	    "unordered_multiset"sv,
+	    "unordered_multimap"sv,
+	    "stack"sv,
+	    "queue"sv,
+	    "priority_queue"sv,
+	    "span"sv,
+	    "flat_map"sv,
+	    "flat_set"sv,
+	    "flat_multimap"sv,
+	    "flat_multiset"sv,
+	    "inplace_vector"sv,
+	    "hive"sv,
+	    "mdspan"sv,
+	    "extents"sv,
+	    "dextents"sv,
+	    "layout_left"sv,
+	    "layout_right"sv,
+	    "layout_stride"sv,
+	    "default_accessor"sv,
+	    "basic_simd"sv,
+	    "basic_simd_mask"sv,
+	    "iterator"sv,
+	    "const_iterator"sv,
+	    "reverse_iterator"sv,
+	    "const_reverse_iterator"sv,
+	    "iterator_traits"sv,
+	    "back_insert_iterator"sv,
+	    "insert_iterator"sv,
+	    "move_iterator"sv,
+	    "istream_iterator"sv,
+	    "ostream_iterator"sv,
 
-	                                            "basic_string"sv,
-	                                            "basic_string_view"sv,
-	                                            "string"sv,
-	                                            "string_view"sv,
-	                                            "wstring"sv,
-	                                            "wstring_view"sv,
-	                                            "u16string"sv,
-	                                            "u16string_view"sv,
-	                                            "u32string"sv,
-	                                            "u32string_view"sv,
-	                                            "char_traits"sv,
+	    "basic_string"sv,
+	    "basic_string_view"sv,
+	    "string"sv,
+	    "string_view"sv,
+	    "wstring"sv,
+	    "wstring_view"sv,
+	    "u16string"sv,
+	    "u16string_view"sv,
+	    "u32string"sv,
+	    "u32string_view"sv,
+	    "u8string"sv,
+	    "u8string_view"sv,
+	    "char_traits"sv,
+	    "formatter"sv,
+	    "format_context"sv,
+	    "format_args"sv,
+	    "basic_format_string"sv,
+	    "format_string"sv,
 
-	                                            "system_clock"sv,
-	                                            "steady_clock"sv,
-	                                            "high_resolution_clock"sv,
-	                                            "utc_clock"sv,
-	                                            "tai_clock"sv,
-	                                            "gps_clock"sv,
-	                                            "file_clock"sv,
-	                                            "time_point"sv,
-	                                            "duration"sv,
-	                                            "nanoseconds"sv,
-	                                            "microseconds"sv,
-	                                            "milliseconds"sv,
-	                                            "seconds"sv,
-	                                            "minutes"sv,
-	                                            "hours"sv,
+	    "thread"sv,
+	    "mutex"sv,
+	    "recursive_mutex"sv,
+	    "timed_mutex"sv,
+	    "shared_mutex"sv,
+	    "lock_guard"sv,
+	    "unique_lock"sv,
+	    "shared_lock"sv,
+	    "scoped_lock"sv,
+	    "condition_variable"sv,
+	    "once_flag"sv,
+	    "atomic"sv,
+	    "atomic_flag"sv,
+	    "future"sv,
+	    "shared_future"sv,
+	    "promise"sv,
+	    "packaged_task"sv,
+	    "jthread"sv,
+	    "stop_token"sv,
+	    "stop_source"sv,
+	    "stop_callback"sv,
+	    "counting_semaphore"sv,
+	    "binary_semaphore"sv,
+	    "latch"sv,
+	    "barrier"sv,
+	    "atomic_ref"sv,
+	    "hazard_pointer"sv,
+	    "rcu_domain"sv,
+	    "rcu_obj_base"sv,
+	    "coroutine_handle"sv,
+	    "coroutine_traits"sv,
+	    "noop_coroutine_handle"sv,
+	    "suspend_always"sv,
+	    "suspend_never"sv,
+	    "generator"sv,
+	    "stacktrace"sv,
+	    "basic_stacktrace"sv,
+	    "stacktrace_entry"sv,
 
-	                                            "weak_equality"sv,
-	                                            "strong_equality"sv,
-	                                            "partial_ordering"sv,
-	                                            "weak_ordering"sv,
-	                                            "strong_ordering"sv,
-	                                            "function"sv,
-	                                            "complex"sv,
+	    "basic_regex"sv,
+	    "regex"sv,
+	    "match_results"sv,
+	    "smatch"sv,
+	    "cmatch"sv,
+	    "sub_match"sv,
+	    "regex_iterator"sv,
+	    "mt19937"sv,
+	    "mt19937_64"sv,
+	    "random_device"sv,
+	    "uniform_int_distribution"sv,
+	    "uniform_real_distribution"sv,
+	    "normal_distribution"sv,
+	    "philox_engine"sv,
 
-	                                            "ios_base"sv,
-	                                            "basic_ios"sv,
-	                                            "basic_streambuf"sv,
-	                                            "basic_ostream"sv,
-	                                            "basic_istream"sv,
-	                                            "basic_iostream"sv,
-	                                            "basic_filebuf"sv,
-	                                            "basic_ifstream"sv,
-	                                            "basic_ofstream"sv,
-	                                            "basic_fstream"sv,
-	                                            "basic_stringbuf"sv,
-	                                            "basic_istringstream"sv,
-	                                            "basic_ostringstream"sv,
-	                                            "basic_stringstream"sv,
-	                                            "strstreambuf"sv,
-	                                            "istrstream"sv,
-	                                            "ostrstream"sv,
-	                                            "strstream"sv,
-	                                            "basic_syncbuf"sv,
-	                                            "basic_osyncstream"sv,
-	                                            "ios"sv,
-	                                            "wios"sv,
-	                                            "streambuf"sv,
-	                                            "wstreambuf"sv,
-	                                            "filebuf"sv,
-	                                            "wfilebuf"sv,
-	                                            "stringbuf"sv,
-	                                            "wstringbuf"sv,
-	                                            "syncbuf"sv,
-	                                            "wsyncbuf"sv,
-	                                            "istream"sv,
-	                                            "wistream"sv,
-	                                            "ostream"sv,
-	                                            "wostream"sv,
-	                                            "iostream"sv,
-	                                            "wiostream"sv,
-	                                            "ifstream"sv,
-	                                            "wifstream"sv,
-	                                            "ofstream"sv,
-	                                            "wofstream"sv,
-	                                            "fstream"sv,
-	                                            "wfstream"sv,
-	                                            "istringstream"sv,
-	                                            "wistringstream"sv,
-	                                            "ostringstream"sv,
-	                                            "wostringstream"sv,
-	                                            "stringstream"sv,
-	                                            "wstringstream"sv,
-	                                            "osyncstream"sv,
-	                                            "wosyncstream"sv,
-	                                            "cin"sv,
-	                                            "wcin"sv,
-	                                            "cout"sv,
-	                                            "cerr"sv,
-	                                            "wcerr"sv,
-	                                            "clog"sv,
-	                                            "wclog"sv,
-	                                            "streamoff"sv,
-	                                            "streamsize"sv,
-	                                            "fpos"sv,
-	                                            "streampos"sv,
-	                                            "wstreampos"sv};
+	    "system_clock"sv,
+	    "steady_clock"sv,
+	    "high_resolution_clock"sv,
+	    "utc_clock"sv,
+	    "tai_clock"sv,
+	    "gps_clock"sv,
+	    "file_clock"sv,
+	    "time_point"sv,
+	    "duration"sv,
+	    "nanoseconds"sv,
+	    "microseconds"sv,
+	    "milliseconds"sv,
+	    "seconds"sv,
+	    "minutes"sv,
+	    "hours"sv,
+	    "year_month_day"sv,
+	    "year_month"sv,
+	    "month_day"sv,
+	    "weekday"sv,
+	    "time_zone"sv,
+	    "zoned_time"sv,
+	    "sys_time"sv,
+	    "sys_days"sv,
+	    "local_time"sv,
+
+	    "partial_ordering"sv,
+	    "weak_ordering"sv,
+	    "strong_ordering"sv,
+	    "compare_three_way"sv,
+	    "compare_three_way_result"sv,
+	    "source_location"sv,
+	    "unexpected"sv,
+	    "unexpect_t"sv,
+	    "bad_expected_access"sv,
+	    "move_only_function"sv,
+	    "copyable_function"sv,
+	    "function_ref"sv,
+	    "nontype_t"sv,
+	    "constant_wrapper"sv,
+	    "out_ptr_t"sv,
+	    "inout_ptr_t"sv,
+	    "indirect"sv,
+	    "polymorphic"sv,
+	    "text_encoding"sv,
+	    "function"sv,
+	    "complex"sv,
+
+	    "ios_base"sv,
+	    "basic_ios"sv,
+	    "basic_streambuf"sv,
+	    "basic_ostream"sv,
+	    "basic_istream"sv,
+	    "basic_iostream"sv,
+	    "basic_filebuf"sv,
+	    "basic_ifstream"sv,
+	    "basic_ofstream"sv,
+	    "basic_fstream"sv,
+	    "basic_stringbuf"sv,
+	    "basic_istringstream"sv,
+	    "basic_ostringstream"sv,
+	    "basic_stringstream"sv,
+	    "strstreambuf"sv,
+	    "istrstream"sv,
+	    "ostrstream"sv,
+	    "strstream"sv,
+	    "basic_syncbuf"sv,
+	    "basic_osyncstream"sv,
+	    "ios"sv,
+	    "wios"sv,
+	    "streambuf"sv,
+	    "wstreambuf"sv,
+	    "filebuf"sv,
+	    "wfilebuf"sv,
+	    "stringbuf"sv,
+	    "wstringbuf"sv,
+	    "syncbuf"sv,
+	    "wsyncbuf"sv,
+	    "istream"sv,
+	    "wistream"sv,
+	    "ostream"sv,
+	    "wostream"sv,
+	    "iostream"sv,
+	    "wiostream"sv,
+	    "ifstream"sv,
+	    "wifstream"sv,
+	    "ofstream"sv,
+	    "wofstream"sv,
+	    "fstream"sv,
+	    "wfstream"sv,
+	    "istringstream"sv,
+	    "wistringstream"sv,
+	    "ostringstream"sv,
+	    "wostringstream"sv,
+	    "stringstream"sv,
+	    "wstringstream"sv,
+	    "osyncstream"sv,
+	    "wosyncstream"sv,
+	    "cin"sv,
+	    "wcin"sv,
+	    "cout"sv,
+	    "cerr"sv,
+	    "wcerr"sv,
+	    "clog"sv,
+	    "wclog"sv,
+	    "streamoff"sv,
+	    "streamsize"sv,
+	    "fpos"sv,
+	    "streampos"sv,
+	    "wstreampos"sv,
+	    "basic_spanbuf"sv,
+	    "spanbuf"sv,
+	    "basic_ispanstream"sv,
+	    "ispanstream"sv,
+	    "basic_ospanstream"sv,
+	    "ospanstream"sv,
+	    "basic_spanstream"sv,
+	    "spanstream"sv,
+	};
+
+	// standard library concepts; generic range and view left out, they are common variable names
+	constexpr static auto library_concepts = cell::token_set{
+	    "same_as"sv,
+	    "derived_from"sv,
+	    "convertible_to"sv,
+	    "common_reference_with"sv,
+	    "common_with"sv,
+	    "integral"sv,
+	    "signed_integral"sv,
+	    "unsigned_integral"sv,
+	    "floating_point"sv,
+	    "assignable_from"sv,
+	    "swappable"sv,
+	    "swappable_with"sv,
+	    "destructible"sv,
+	    "constructible_from"sv,
+	    "default_initializable"sv,
+	    "move_constructible"sv,
+	    "copy_constructible"sv,
+	    "equality_comparable"sv,
+	    "equality_comparable_with"sv,
+	    "totally_ordered"sv,
+	    "totally_ordered_with"sv,
+	    "movable"sv,
+	    "copyable"sv,
+	    "semiregular"sv,
+	    "regular"sv,
+	    "invocable"sv,
+	    "regular_invocable"sv,
+	    "predicate"sv,
+	    "relation"sv,
+	    "equivalence_relation"sv,
+	    "strict_weak_order"sv,
+	    "three_way_comparable"sv,
+	    "three_way_comparable_with"sv,
+	    "indirectly_readable"sv,
+	    "indirectly_writable"sv,
+	    "weakly_incrementable"sv,
+	    "incrementable"sv,
+	    "input_or_output_iterator"sv,
+	    "sentinel_for"sv,
+	    "sized_sentinel_for"sv,
+	    "input_iterator"sv,
+	    "output_iterator"sv,
+	    "forward_iterator"sv,
+	    "bidirectional_iterator"sv,
+	    "random_access_iterator"sv,
+	    "contiguous_iterator"sv,
+	    "indirectly_unary_invocable"sv,
+	    "indirectly_regular_unary_invocable"sv,
+	    "indirect_unary_predicate"sv,
+	    "indirect_binary_predicate"sv,
+	    "indirect_equivalence_relation"sv,
+	    "indirect_strict_weak_order"sv,
+	    "indirectly_movable"sv,
+	    "indirectly_movable_storable"sv,
+	    "indirectly_copyable"sv,
+	    "indirectly_copyable_storable"sv,
+	    "indirectly_swappable"sv,
+	    "indirectly_comparable"sv,
+	    "permutable"sv,
+	    "mergeable"sv,
+	    "sortable"sv,
+	    "borrowed_range"sv,
+	    "sized_range"sv,
+	    "input_range"sv,
+	    "output_range"sv,
+	    "forward_range"sv,
+	    "bidirectional_range"sv,
+	    "random_access_range"sv,
+	    "contiguous_range"sv,
+	    "common_range"sv,
+	    "viewable_range"sv,
+	    "constant_range"sv,
+	    "uniform_random_bit_generator"sv,
+	};
 
 #ifdef _MSC_VER
 #pragma warning(pop)
@@ -425,10 +675,16 @@ namespace hl::cxx::parser::callbacks {
 		return matched ? pos : std::string_view::npos;
 	}
 
+	constexpr bool is_splice_space(char c) noexcept { return c == ' ' || c == '\t' || c == '\v' || c == '\f'; }
+
 	size_t find_del_eol_in_ident(const std::string_view& sv, size_t pos = 0) {
 		auto slash = sv.find('\\', pos);
 		if (slash == std::string_view::npos) return std::string_view::npos;
-		return find_eol_end(sv, slash + 1);
+		// since C++23, whitespace between the backslash and the newline still makes a splice
+		auto eol = slash + 1;
+		while (eol < sv.size() && is_splice_space(sv[eol]))
+			++eol;
+		return find_eol_end(sv, eol);
 	}
 
 	std::string remove_deleted_eols_in_ident(const std::string_view& sv) {
@@ -469,7 +725,19 @@ namespace hl::cxx::parser::callbacks {
 
 		if (stl.has(ident)) return _emit(context, token::known_ident_stl);
 
+		if (library_concepts.has(ident)) return _emit(context, token::known_ident_concepts);
+
 		_emit(context, token::identifier);
+	}
+
+	RULE_MAP(embed_param) {
+		auto ident_view = _view(context);
+
+		const auto ident_str = remove_deleted_eols_in_ident(ident_view);
+		if (!ident_str.empty()) ident_view = ident_str;
+
+		if (embed_params.has(cell::set_entry{ident_view})) return _emit(context, token::preproc_identifier);
+		on_identifier(context);
 	}
 }  // namespace hl::cxx::parser::callbacks
 
@@ -521,9 +789,24 @@ namespace hl::cxx::parser {
 	  +SP_char
 	  ;
 
+	// C++23: delimited escapes (P2290) and named characters (P2071)
+	constexpr auto delimited_xdigits =
+	  '{' >> +xdigit >> '}'
+	  ;
+
+	constexpr auto delimited_odigits =
+	  '{' >> +odigit >> '}'
+	  ;
+
+	constexpr auto character_name =
+	  '{' >> +(alnum | ch(" -")) >> '}'
+	  ;
+
 	constexpr auto UCN_value =
-	  ('u' >> repeat(4)(xdigit))
+	  ('u' >> delimited_xdigits)
+	  | ('u' >> repeat(4)(xdigit))
 	  | ('U' >> repeat(8)(xdigit))
+	  | ('N' >> character_name)
 	  ;
 
 	constexpr auto nondigit =
@@ -599,34 +882,32 @@ namespace hl::cxx::parser {
 			auto const escaped_ch = *first;
 			++first;
 
+			auto const emit = [&](auto const& callback) {
+				if (cell::action_state::enabled()) {
+					_setrange(save, first, ctx);
+					callback(ctx);
+				}
+				return true;
+			};
+
 			switch (escaped_ch) {
 				case 'u':
-					if (repeat(4)(xdigit).parse(first, last, ctx)) {
-						if (cell::action_state::enabled()) {
-							_setrange(save, first, ctx);
-							on_ucn(ctx);
-						}
-						return true;
-					}
+					if (delimited_xdigits.parse(first, last, ctx) || repeat(4)(xdigit).parse(first, last, ctx))
+						return emit(on_ucn);
 					break;
 				case 'U':
-					if (repeat(8)(xdigit).parse(first, last, ctx)) {
-						if (cell::action_state::enabled()) {
-							_setrange(save, first, ctx);
-							on_ucn(ctx);
-						}
-						return true;
-					}
+					if (repeat(8)(xdigit).parse(first, last, ctx)) return emit(on_ucn);
 					break;
+				case 'N':
+					if (character_name.parse(first, last, ctx)) return emit(on_ucn);
+					return emit(on_escaped);
 				case 'x':
-					if ((+xdigit).parse(first, last, ctx)) {
-						if (cell::action_state::enabled()) {
-							_setrange(save, first, ctx);
-							on_escaped(ctx);
-						}
-						return true;
-					}
+					if (delimited_xdigits.parse(first, last, ctx) || (+xdigit).parse(first, last, ctx))
+						return emit(on_escaped);
 					break;
+				case 'o':
+					(void)delimited_odigits.parse(first, last, ctx);
+					return emit(on_escaped);
 				case '0':
 				case '1':
 				case '2':
@@ -636,17 +917,9 @@ namespace hl::cxx::parser {
 				case '6':
 				case '7':
 					repeat(0, 2)(odigit).parse(first, last, ctx);
-					if (cell::action_state::enabled()) {
-						_setrange(save, first, ctx);
-						on_escaped(ctx);
-					}
-					return true;
+					return emit(on_escaped);
 				default:
-					if (cell::action_state::enabled()) {
-						_setrange(save, first, ctx);
-						on_escaped(ctx);
-					}
-					return true;
+					return emit(on_escaped);
 			}
 
 			first = save;
@@ -849,10 +1122,30 @@ namespace hl::cxx::parser {
 	  >> ')'
 	  ;
 
+	// tokens following the resource name in #embed and __has_embed
+	constexpr auto embed_token =
+	  character_literal                        [on_character_literal]
+	  | string_literal                         [on_string_literal]
+	  | identifier                             [on_embed_param]
+	  | pp_number                              [on_pp_number]
+	  | operators                              [on_punctuator]
+	  ;
+
+	constexpr auto __has_embed_token =
+	  "__has_embed"_ident
+	  >> SP
+	  >> '('
+	  >> SP >> (header_name | header_name_tokens)
+	  >> SP
+	  >> *((embed_token - ')') >> SP)
+	  >> ')'
+	  ;
+
 	constexpr auto constant_expression =
 	  +(
 	    (
 	      __has_include_token
+	      | __has_embed_token
 	      | preprocessing_token
 	      )
 	    >> SP
@@ -916,6 +1209,16 @@ namespace hl::cxx::parser {
 		  "include"_pp_ident
 		  >> SP
 		  >> +((header_name | preprocessing_token) >> SP);
+		return (grammar);
+	});
+
+	constexpr auto pp_embed = wrap([] {
+		static constexpr auto grammar =
+		  "embed"_pp_ident
+		  >> SP
+		  >> (header_name | preprocessing_token)
+		  >> SP
+		  >> *(embed_token >> SP);
 		return (grammar);
 	});
 
@@ -990,6 +1293,7 @@ namespace hl::cxx::parser {
 	struct shorter_typename : cell::parser<shorter_typename> {
 		static constexpr auto parser =
 		  pp_include
+		  | pp_embed
 		  | pp_define
 		  | pp_undef
 		  | pp_ifdef
@@ -1002,6 +1306,7 @@ namespace hl::cxx::parser {
 		  | "endif"_pp_ident >> SP
 		  | ("line"_pp_ident >> mSP >> +(preprocessing_token >> SP))
 		  | ("error"_pp_ident >> opt_pp_tokens)
+		  | ("warning"_pp_ident >> opt_pp_tokens)
 		  | ("pragma"_pp_ident >> opt_pp_tokens)
 		  | opt_pp_tokens
 		  ;
@@ -1081,6 +1386,9 @@ namespace hl::cxx::parser {
 			auto const emit0 = first;
 			if (first != last && *first == '\\') {
 				++first;
+				// since C++23, whitespace between the backslash and the newline still makes a splice
+				while (first != last && is_splice_space(*first))
+					++first;
 				auto const emit1 = first;
 				if (eol.parse(first, last, ctx)) {
 					if (cell::action_state::enabled()) {
@@ -1092,6 +1400,7 @@ namespace hl::cxx::parser {
 					}
 					return true;
 				}
+				first = emit0;
 			}
 			return false;
 		}

@@ -31,9 +31,10 @@ namespace hl::cxx {
 #undef LIST_TOKENS
 		preproc = meta,
 		preproc_identifier = meta_identifier,
-		known_ident_op_replacement = known_ident_1,
-		known_ident_cstdint = known_ident_2,
-		known_ident_stl = known_ident_3,
+		known_ident_op_replacement = punctuator,
+		known_ident_stl = known_ident_1,
+		known_ident_concepts = known_ident_2,
+		known_ident_cstdint = known_ident_3,
 	};
 	// clang-format on
 
