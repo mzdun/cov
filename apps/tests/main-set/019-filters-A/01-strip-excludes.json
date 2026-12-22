@@ -1,8 +1,6 @@
 {
     "args": "report -f strip-excludes '$DATA/extensions/report-strip.json'",
-    "post": [
-        "show HEAD:main.cc"
-    ],
+    "post": ["show HEAD:main.cc"],
     "patches": {
         "\u001b\\[31m\\[main [0-9a-fA-F]+\\]\u001b\\[m (.*)": "\u001b[31m[main $REPORT]\u001b[m \\1",
         " \u001b\\[2;37mcontains [0-9a-fA-F]+:\u001b\\[m (.+)": " \u001b[2;37mcontains $BUILD:\u001b[m \\1"
@@ -11,16 +9,16 @@
         0,
         [
             "\u001b[31m[main $REPORT]\u001b[m Commit \"extensions\"",
-            " one file, \u001b[31m 33%\u001b[m (5/15, -10), Fn\u001b[31m 40%\u001b[m (2/5)",
+            " one file, \u001b[31m 38%\u001b[m (5/13, -8), Fn\u001b[31m 40%\u001b[m (2/5)",
             " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
             " parent $PARENT",
-            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 33%\u001b[m",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 38%\u001b[m",
             "",
             "file main.cc",
             "blob 8413b254a0751500a3f50ecb1dd93ae4fbf12658",
             "functions 2efee5e14da1591abe9e2af91e246c6e38199117",
-            "lines 6277d9678915703ea7af2326a3e214fc053e8cb6",
-            "stats 40 15 5, 5 2, 0 0",
+            "lines 2c67b3da13be0e08785c1060ab9070355990767d",
+            "stats 40 13 5, 5 2, 0 0",
             "",
             "  1 |    |  module;",
             "  2 |    |  import std;",
@@ -32,7 +30,7 @@
             "  7 | 0x | -    line2();",
             "  8 | 0x | -    line3();",
             "  9 | 0x | -    line4();",
-            " 10 | 0x | -}",
+            " 10 |    |  }",
             " 11 |    |  ",
             " 12 |    |  // GCOV_EXCL_STOP",
             " 13 |    |  ",
@@ -47,14 +45,13 @@
             " 20 |    |  // GCOV_EXCL_STOP",
             " 21 | 0x | -    line3();",
             " 22 | 0x | -    line4();",
-            " 23 | 0x | -}",
+            " 23 |    |  }",
             " 24 |    |  ",
             "      1x | sep2",
             " 25 | 5x | +void sep2() {}",
-            " 26 |    |  ",
             "\n"
         ],
-        "strip-excludes: excluded 10 lines and one function.\n"
+        "strip-excludes: excluded 12 lines and one function.\n"
     ],
     "prepare": [
         "unpack $DATA/extensions.tar $TMP",
