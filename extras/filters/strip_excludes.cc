@@ -67,7 +67,8 @@ namespace cov::app::strip {
 	}
 
 	void digest_mismatch(ExcludesStrings const& tr, std::string_view path) {
-		fmt::print(stderr, "strip-excludes: {}\n", fmt::format(fmt::runtime(tr(ExcludesLng::REPORT_DIGEST_MISMATCH)), path));
+		fmt::print(stderr, "strip-excludes: {}\n",
+		           fmt::format(fmt::runtime(tr(ExcludesLng::REPORT_DIGEST_MISMATCH)), path));
 	}
 
 	int tool(args::args_view const& arguments) {

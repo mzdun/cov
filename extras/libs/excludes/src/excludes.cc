@@ -41,10 +41,14 @@ namespace cov::app::strip {
 	}
 
 	void excludes::on_line(unsigned line_no, std::string_view text) {
-		if (trim(text).empty()) {
+		auto const trimmed = trim(text);
+		if (trimmed.empty()) {
 			empties.insert(line_no);
 			return;
 		}
+		// a lone closing brace is soft-erasable, but must still take part
+		// in an active GCOV_EXCL_START/STOP block
+		if (trimmed == "}"sv) empties.insert(line_no);
 
 		if (auto const has_tags = matches_tags(text); has_tags) {
 			auto tags = has_tags.get<1>().to_view();

@@ -1,22 +1,20 @@
 {
     "args": "report -f strip-excludes '$DATA/extensions/report-strip.json' -- --os OS",
-    "post": [
-        "show HEAD:main.cc"
-    ],
+    "post": ["show HEAD:main.cc"],
     "expected": [
         0,
         [
             "\u001b[31m[main $REPORT]\u001b[m Commit \"extensions\"",
-            " one file, \u001b[31m 50%\u001b[m (5/10, -5), Fn\u001b[31m 40%\u001b[m (2/5)",
+            " one file, \u001b[31m 56%\u001b[m (5/9, -4), Fn\u001b[31m 40%\u001b[m (2/5)",
             " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
             " parent $PARENT",
-            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 50%\u001b[m",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 56%\u001b[m",
             "",
             "file main.cc",
             "blob 8413b254a0751500a3f50ecb1dd93ae4fbf12658",
             "functions 2efee5e14da1591abe9e2af91e246c6e38199117",
-            "lines b0815db9957ba028c131708a2bb7df42d5084aaf",
-            "stats 40 10 5, 5 2, 0 0",
+            "lines 17443781e1bc18132cede6b517584f8c83178b09",
+            "stats 40 9 5, 5 2, 0 0",
             "",
             "  1 |    |  module;",
             "  2 |    |  import std;",
@@ -43,14 +41,13 @@
             " 20 |    |  // GCOV_EXCL_STOP",
             " 21 | 0x | -    line3();",
             " 22 | 0x | -    line4();",
-            " 23 | 0x | -}",
+            " 23 |    |  }",
             " 24 |    |  ",
             "      1x | sep2",
             " 25 | 5x | +void sep2() {}",
-            " 26 |    |  ",
             "\n"
         ],
-        "strip-excludes: excluded 15 lines and one function.\n"
+        "strip-excludes: excluded 16 lines and one function.\n"
     ],
     "prepare": [
         "unpack $DATA/extensions.tar $TMP",

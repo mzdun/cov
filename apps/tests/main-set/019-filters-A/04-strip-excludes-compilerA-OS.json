@@ -5,16 +5,16 @@
         0,
         [
             "\u001b[31m[main $REPORT]\u001b[m Commit \"extensions\"",
-            " one file, \u001b[31m 29%\u001b[m (2/7, -5), Fn\u001b[31m 25%\u001b[m (1/4)",
+            " one file, \u001b[31m 33%\u001b[m (2/6, -4), Fn\u001b[31m 25%\u001b[m (1/4)",
             " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
             " parent $PARENT",
-            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 29%\u001b[m",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 33%\u001b[m",
             "",
             "file main.cc",
             "blob 8413b254a0751500a3f50ecb1dd93ae4fbf12658",
             "functions 14f0e1233783a10d5073ddcd060500201cf35c29",
-            "lines 901e3f666456f35c146cbd93cb9b95b2ad1fa5c0",
-            "stats 40 7 2, 4 1, 0 0",
+            "lines 9bed51dbef43319a3d6f999947823306c3f013b6",
+            "stats 40 6 2, 4 1, 0 0",
             "",
             "  1 |    |  module;",
             "  2 |    |  import std;",
@@ -41,14 +41,13 @@
             " 20 |    |  // GCOV_EXCL_STOP",
             " 21 | 0x | -    line3();",
             " 22 | 0x | -    line4();",
-            " 23 | 0x | -}",
+            " 23 |    |  }",
             " 24 |    |  ",
             "      1x | sep2",
             " 25 | 5x | +void sep2() {}",
-            " 26 |    |  ",
             "\n"
         ],
-        "strip-excludes: excluded 18 lines and 2 functions.\n"
+        "strip-excludes: excluded 19 lines and 2 functions.\n"
     ],
     "prepare": [
         "unpack $DATA/extensions.tar $TMP",
