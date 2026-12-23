@@ -30,7 +30,11 @@ namespace cov::app::collect {
 	toolkit::~toolkit() = default;
 
 	bool toolkit::needs_preprocess() const { return false; }
+	// GCOV_EXCL_START
+	// classes overriding needs_preprocess() override also this, classes leaving
+	// needs_preprocess() as is will not have this method called
 	int toolkit::preprocess(config const&) { return 0; }
+	// GCOV_EXCL_STOP
 
 	bool toolkit::find_tool(std::filesystem::path& dst,
 	                        std::filesystem::path const& hint,

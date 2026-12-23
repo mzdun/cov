@@ -20,7 +20,7 @@ namespace cov::app {
 		return {reinterpret_cast<char8_t const*>(str.data()), str.size()};
 	}
 
-	// GCOV_EXCL_START[msvc, clang]
+	// GCOV_EXCL_START
 	inline std::string_view from_u8(std::u8string_view str) {
 		return {reinterpret_cast<char const*>(str.data()), str.size()};
 	}

@@ -192,6 +192,37 @@ namespace cov::app::collect::testing {
 		EXPECT_EQ(3, *line_3);
 	}
 
+	// <line> and <source> take no children of their own; anything nested in
+	// them, like Cobertura's branch <conditions>, is skipped without losing
+	// the element itself
+	TEST(occ_xml, children_of_leaf_elements) {
+		temp_dir dir{"occ-leaf-children"sv};
+		auto const xml = fmt::format(
+		    R"(<coverage><sources><source>{}<unexpected /></source></sources><packages><package><classes>)"
+		    R"(<class filename="a.cc"><lines>)"
+		    R"xml(<line number="5" hits="2" branch="true" condition-coverage="50% (1/2)">)xml"
+		    R"(<conditions><condition number="0" type="jump" coverage="50%" /></conditions>)"
+		    R"(</line>)"
+		    R"(<line number="6" hits="1" />)"
+		    R"(</lines></class>)"
+		    R"(</classes></package></packages></coverage>)",
+		    dir.root().generic_string());
+		auto const filename = dir.write("coverage.xml"sv, xml);
+
+		config const cfg{};
+		recorder cvg{};
+		ASSERT_TRUE(occ_load(filename, cfg, cvg));
+
+		auto const a_cc = native(dir / "a.cc"sv);
+		std::vector<std::string> const asked{a_cc};
+		EXPECT_EQ(asked, cvg.asked);
+
+		std::map<std::string, std::map<unsigned, unsigned>> const expected{
+		    {a_cc, {{5, 2}, {6, 1}}},
+		};
+		EXPECT_EQ(expected, cvg.files);
+	}
+
 	TEST(occ_xml, missing_file) {
 		temp_dir dir{"occ-missing"sv};
 		config const cfg{};

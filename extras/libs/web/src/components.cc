@@ -427,8 +427,11 @@ namespace cov::app::web {
 		report_ctx = mstch::map{
 		    {"report-id", report->oid().str()},
 		    {"base",
+		     // GCOV_EXCL_START[GCC]
+		     // exception cleanup of temporary map
 		     mstch::map{
-		         {"present", !from.is_zero()},  // GCOV_EXCL_LINE[GCC]
+		         // GCOV_EXCL_STOP
+		         {"present", !from.is_zero()},  // GCOV_EXCL_LINE[GCC] -- cleanup of partially built initializer list
 		         {"id", from.str()},
 		         {"label", label},
 		         {"is-tag", base_ref_is_tag},

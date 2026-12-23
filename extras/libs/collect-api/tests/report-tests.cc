@@ -125,6 +125,55 @@ namespace cov::app::collect::testing {
 		EXPECT_EQ(expected, json::node{*files}) << to_string(*files);
 	}
 
+	// Template instantiations share their position and differ only by name,
+	// so ordering has to fall through every field of a function: start and
+	// stop, each by line and then by column, count, name and demangled name.
+	TEST(report, functions_sorted_by_every_field) {
+		temp_dir dir{"report-function-order"sv};
+		dir.write("src/a.cc"sv, "abc"sv);
+		auto const cfg = make_config(dir);
+		report cvg{cfg};
+
+		{
+			auto file = cvg.get_file_mt(native(dir / "src/a.cc"sv));
+			ASSERT_TRUE(file);
+			file->on_function({.line = 10, .col = 5}, {.line = 20, .col = 1}, 1, "_Z1hIiEvv", "void h<int>() const");
+			file->on_function({.line = 10, .col = 5}, {.line = 20, .col = 1}, 1, "_Z1hIiEvv", "void h<int>()");
+			file->on_function({.line = 10, .col = 5}, {.line = 20, .col = 1}, 1, "_Z1hIcEvv", "void h<char>()");
+			file->on_function({.line = 10, .col = 5}, {.line = 20, .col = 1}, 0, "_Z1hIsEvv", "void h<short>()");
+			file->on_function({.line = 10, .col = 5}, {.line = 18, .col = 3}, 1, "_Z1hIjEvv", "void h<unsigned>()");
+			file->on_function({.line = 10, .col = 5}, {.line = 18, .col = 1}, 1, "_Z1hIlEvv", "void h<long>()");
+			file->on_function({.line = 10, .col = 1}, {.line = 12, .col = 1}, 1, "_Z1fv", "f()");
+			cvg.handover_mt(std::move(file));
+		}
+		cvg.post_process();
+
+		auto const json = cvg.get_json(u8"main"s, git::oid{});
+		auto const files = json::cast<json::array>(json, u8"files");
+		ASSERT_TRUE(files);
+		ASSERT_EQ(1u, files->size());
+		auto const functions = json::cast<json::array>(files->front(), u8"functions");
+		ASSERT_TRUE(functions);
+
+		auto const expected = parse(R"json([
+			{"name": "_Z1fv", "demangled": "f()", "count": 1,
+			 "start_line": 10, "start_column": 1, "end_line": 12, "end_column": 1},
+			{"name": "_Z1hIlEvv", "demangled": "void h<long>()", "count": 1,
+			 "start_line": 10, "start_column": 5, "end_line": 18, "end_column": 1},
+			{"name": "_Z1hIjEvv", "demangled": "void h<unsigned>()", "count": 1,
+			 "start_line": 10, "start_column": 5, "end_line": 18, "end_column": 3},
+			{"name": "_Z1hIsEvv", "demangled": "void h<short>()", "count": 0,
+			 "start_line": 10, "start_column": 5, "end_line": 20, "end_column": 1},
+			{"name": "_Z1hIcEvv", "demangled": "void h<char>()", "count": 1,
+			 "start_line": 10, "start_column": 5, "end_line": 20, "end_column": 1},
+			{"name": "_Z1hIiEvv", "demangled": "void h<int>()", "count": 1,
+			 "start_line": 10, "start_column": 5, "end_line": 20, "end_column": 1},
+			{"name": "_Z1hIiEvv", "demangled": "void h<int>() const", "count": 1,
+			 "start_line": 10, "start_column": 5, "end_line": 20, "end_column": 1}
+		])json"sv);
+		EXPECT_EQ(expected, json::node{*functions}) << to_string(*functions);
+	}
+
 	TEST(report, file_without_functions) {
 		temp_dir dir{"report-no-functions"sv};
 		dir.write("include/a.hh"sv, ""sv);
