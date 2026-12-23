@@ -96,7 +96,7 @@ namespace cov {
 						if (!device) {
 							device = current_device;
 						} else if (*device != *current_device) {
-							return {};  // GCOV_EXCL_LINE -- untestable
+							break;  // GCOV_EXCL_LINE -- untestable
 						}  // GCOV_EXCL_LINE
 					}
 				}
