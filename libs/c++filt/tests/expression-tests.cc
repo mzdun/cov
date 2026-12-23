@@ -177,6 +177,33 @@ namespace cxx_filt::testing {
 		ASSERT_EQ("? const"sv, actual.str());
 	}
 
+	TEST(expression, replaced_after_prefix_match) {
+		auto const matcher = Parser::statement_from("foo<$1>").items.front();
+		auto const replacement = Parser::statement_from("baz<$1>").items.front();
+		auto expr = Parser::statement_from("foo<int>::bar").items.front();
+		ASSERT_EQ(3u, expr.items.size());
+
+		ASSERT_FALSE(matcher.matches(expr, 0));
+		ASSERT_TRUE(matcher.matches_prefix(expr, 0));
+
+		ASSERT_TRUE(expr.replaced_after_matching(matcher, replacement, 0));
+		ASSERT_EQ("baz<int>::bar"sv, expr.str());
+	}
+
+	TEST(expression, prefix_and_suffix_bounds) {
+		auto const expr = Parser::statement_from("foo<int>::bar").items.front();
+		ASSERT_EQ(3u, expr.items.size());
+
+		EXPECT_TRUE(expr.prefix(0).items.empty());
+		EXPECT_EQ(expr.str(), expr.prefix(3).str());
+		EXPECT_EQ(expr.str(), expr.prefix(10).str());
+		EXPECT_EQ(2u, expr.prefix(2).items.size());
+
+		EXPECT_EQ(3u, expr.suffix(0).size());
+		EXPECT_TRUE(expr.suffix(3).empty());
+		EXPECT_EQ(1u, expr.suffix(2).size());
+	}
+
 	static constexpr expression_test string[] = {
 	    {.input{}, .expected{.str{}, .repr{}, .simplified{}}},
 
