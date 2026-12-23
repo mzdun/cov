@@ -31,6 +31,10 @@ if (COV_TESTING)
 
   add_cov_test(collect-api ${COLLECT_TEST_SRCS_CC} tests/temp_dir.hh)
   target_link_libraries(collect-api-test PRIVATE collect-api testing-lib)
+  # toolkit-tests.cc stages these mock compilers and tools, see extras/tests
+  add_dependencies(collect-api-test
+    mock-gcc mock-gcov mock-clang mock-llvm-cov mock-llvm-profdata mock-cl mock-occ mock-echo
+  )
 
   add_test(NAME collect-api COMMAND collect-api-test "--gtest_output=xml:${TEST_REPORT_DIR}/libcollect-api/${TEST_REPORT_FILE}")
 
