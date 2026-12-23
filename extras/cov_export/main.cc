@@ -29,7 +29,7 @@ namespace cov::app::report_export {
 				files = info.repo.lookup<cov::files>(build->file_list_id(), ec2);
 			}
 			if (!ec2 && files) {
-				std::vector<file_stats> result{};
+				std::vector<file_stats> result{};  // GCOV_EXCL_LINE -- NRVO exception cleanup
 				result.reserve(files->entries().size());
 				for (auto const& entry : files->entries()) {
 					auto const path_view = entry->path();
