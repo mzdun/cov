@@ -32,7 +32,7 @@ namespace cov::app {
 			});
 
 			return result;
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		int handle_resolved(std::string_view tool,
 		                    args::arglist args,
@@ -46,7 +46,7 @@ namespace cov::app {
 				name.append(tool_prefix);
 				name.append(tool);
 				return builtin.tool(name, args);
-			}  // GCOV_EXCL_LINE[WIN32]
+			}
 
 			return platform::run_tool(weakly_canonical(sysroot / directory_info::core), tool, args);
 		}
@@ -84,7 +84,7 @@ namespace cov::app {
 		}
 
 		return sysroot;
-	}  // GCOV_EXCL_LINE
+	}
 
 	git::config tools::cautiously_open_config(std::filesystem::path const& sysroot,
 	                                          std::filesystem::path const& current_directory) {
@@ -94,7 +94,7 @@ namespace cov::app {
 			[[unlikely]];      // GCOV_EXCL_LINE
 			result = nullptr;  // GCOV_EXCL_LINE
 			return result;     // GCOV_EXCL_LINE
-		}  // GCOV_EXCL_LINE
+		}
 
 		// if we are inside a repo, add local config as well...
 		if (!current_directory.empty()) {
@@ -104,7 +104,7 @@ namespace cov::app {
 		}
 		if (ec) result = nullptr;
 		return result;
-	}  // GCOV_EXCL_LINE
+	}
 
 	int tools::handle(std::string_view tool,
 	                  std::string& aliased,

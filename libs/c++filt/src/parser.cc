@@ -90,7 +90,7 @@ namespace cxx_filt {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	bool token_is_cvr(Token tok) {
 		switch (tok) {
@@ -197,7 +197,7 @@ namespace cxx_filt {
 		}
 		if (current_level.active() && !result.items.empty()) result.items.back().cvrs.levels.push_back(current_level);
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::variant<std::monostate, std::string_view, Token> Parser::next() noexcept {
 		if (data.empty()) return {};
@@ -326,7 +326,7 @@ namespace cxx_filt {
 			}
 		}
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	Statement Parser::statement_from(std::string_view data) { return Parser{.data = data}.block().to_statement(); }
 }  // namespace cxx_filt

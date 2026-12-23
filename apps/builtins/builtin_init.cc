@@ -31,7 +31,7 @@ namespace cov::app::builtin::init {
 			if (!repo) {
 				[[unlikely]];   // GCOV_EXCL_LINE
 				return common;  // GCOV_EXCL_LINE
-			}  // GCOV_EXCL_LINE
+			}
 
 			auto const workdir = repo.work_dir();
 			if (workdir) {
@@ -40,7 +40,7 @@ namespace cov::app::builtin::init {
 				if (ec) {
 					[[unlikely]];   // GCOV_EXCL_LINE
 					return common;  // GCOV_EXCL_LINE
-				}  // GCOV_EXCL_LINE
+				}
 				return result;
 			}
 
@@ -121,7 +121,7 @@ namespace cov::app::builtin::init {
 			// GCOV_EXCL_STOP
 
 			error(tr_.format(cov_init::lng::NOT_GIT, arg_git_dir));
-		}  // GCOV_EXCL_LINE
+		}
 
 		result.directory = result.git_dir / ".covdata"sv;
 
@@ -142,7 +142,7 @@ namespace cov::app::builtin::init {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE
+	}
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
@@ -179,5 +179,5 @@ namespace cov::app::builtin::init {
 		// GCOV_EXCL_STOP
 		std::fputc('\n', stdout);
 		p.error(ec, p.tr());
-	}  // GCOV_EXCL_LINE[WIN32]
+	}
 }  // namespace cov::app::builtin::init

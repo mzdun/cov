@@ -91,7 +91,7 @@ namespace cov::io {
 			auto offset = new_length + 1;
 			std::fseek(get(), to_long(pos + offset), SEEK_SET);
 			break;
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		return out;
 	}

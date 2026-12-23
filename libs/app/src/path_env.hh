@@ -52,7 +52,7 @@ namespace cov::app::platform {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 	template <typename Char>
 	std::vector<std::basic_string_view<Char>> split(std::basic_string<Char>&& list, Char sep = pathsep) = delete;
 }  // namespace cov::app::platform

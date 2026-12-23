@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/branch.hh>
 #include <cov/git2/blob.hh>
 #include <cov/git2/commit.hh>
@@ -10,7 +11,6 @@
 #include <cov/report.hh>
 #include <cov/repository.hh>
 #include <cov/tag.hh>
-#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <memory>
@@ -42,7 +42,7 @@ namespace cov {
 			if (!ec) ec = result.add_local_config(common);
 			if (ec) result = nullptr;
 			return result;
-		}  // GCOV_EXCL_LINE[GCC] -- oom.open_config fires inside here...
+		}
 
 		git::repository open_companion_git(std::filesystem::path const& cov_dir,
 		                                   git::config const& cfg,
@@ -135,7 +135,7 @@ namespace cov {
 		if (peeled->direct_target()) return {.tip = *peeled->direct_target(), .ref = peeled};
 
 		return {.ref = peeled};
-	}  // GCOV_EXCL_LINE[WIN32]
+	}
 
 	bool repository::update_current_head(git::oid_view ref, current_head_type const& known) const {
 		if (known != current_head()) return false;
@@ -380,7 +380,7 @@ namespace cov {
 
 		std::stable_sort(result.begin(), result.end(), path_sort_less);
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::vector<file_stats> repository::diff_betwen_reports(ref_ptr<report> const& newer,
 	                                                        ref_ptr<report> const& older,

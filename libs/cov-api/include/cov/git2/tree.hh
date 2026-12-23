@@ -47,7 +47,7 @@ namespace git {
 				return out;
 			} catch (std::bad_alloc&) {
 				return {};
-			}  // GCOV_EXCL_LINE[WIN32]
+			}
 		}
 
 		std::string_view name() const noexcept { return git_tree_entry_name(this->get()); }

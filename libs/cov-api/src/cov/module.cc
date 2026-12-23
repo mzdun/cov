@@ -76,7 +76,7 @@ namespace cov {
 				std::erase_if(result, [](auto const& view) { return view.items.empty(); });
 
 				return result;
-			}  // GCOV_EXCL_LINE[GCC]
+			}
 
 			std::vector<module_view> filter(std::span<files::entry const*> const& files) const override {
 				return filter_impl(files, [](files::entry const* ptr) { return ptr; });
@@ -101,7 +101,7 @@ namespace cov {
 					}
 					entry.prefixes.push_back(path);
 					return mod_errc::needs_update;
-				}  // GCOV_EXCL_LINE[WIN32]
+				}
 				entries_.push_back({mod, {path}});
 				return mod_errc::needs_update;
 			}
@@ -149,7 +149,7 @@ namespace cov {
 				if (ec) {
 					[[unlikely]];  // GCOV_EXCL_LINE
 					return ec;     // GCOV_EXCL_LINE
-				}  // GCOV_EXCL_LINE
+				}
 
 				std::unordered_set<std::string> to_remove{};
 				CHECK(cfg.foreach_entry([&](git_config_entry const* entry) {
@@ -282,7 +282,7 @@ namespace cov {
 		if (HEAD_reported(handle, report->commit_id())) {
 			auto result = modules_from_workdir(handle);
 			if (result) return result;
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 		return from_commit(report->commit_id(), handle, ec);
 	}
 

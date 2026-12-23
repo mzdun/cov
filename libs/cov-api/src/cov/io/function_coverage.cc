@@ -220,5 +220,5 @@ namespace cov {
 		auto entries = std::move(entries_);
 		entries_.clear();
 		return entries;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 }  // namespace cov

@@ -124,5 +124,5 @@ namespace cov {
 		}
 
 		return col_widths;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 }  // namespace cov

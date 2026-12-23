@@ -57,14 +57,14 @@ namespace cov::app::root {
 			p.short_help();
 			args::printer{stdout}.format_list(commands);
 			std::exit(0);
-		}  // GCOV_EXCL_LINE[WIN32] -- covered in oom.cov_help
+		}
 
 		[[noreturn]] void show_version(args::parser& p) {
 			//
 			fmt::print(fmt::runtime(parser::tr(p)(covlng::VERSION_IS)), cov::version::ui);
 			std::fputc('\n', stdout);
 			std::exit(0);
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		void change_dir(args::parser& p, std::string const& dirname_str) {
 			std::error_code ec;
@@ -77,7 +77,7 @@ namespace cov::app::root {
 			for (auto const& cmd : commands)
 				std::puts(cmd.c_str());
 			std::exit(0);
-		}  // GCOV_EXCL_LINE -- covered in oom.cov_list_commands
+		}
 
 	}  // namespace
 
@@ -104,7 +104,7 @@ namespace cov::app::root {
 		    .meta(tr_(covlng::SPECS_MULTI_META))
 		    .help(tr_(covlng::LIST_CMDS_DESCRIPTION))
 		    .opt();
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	args::args_view parser::parse() {
 		auto const unparsed = parser_.parse(args::parser::allow_subcommands);

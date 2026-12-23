@@ -110,7 +110,7 @@ namespace git {
 			std::get<0>(result) = get_path_([&] { return std::get<0>(result); });
 			std::get<1>(result) = get_path_([&] { return std::get<1>(result); });
 			return result;
-		}  // GCOV_EXCL_LINE
+		}
 
 		static inline bool accessible(std::filesystem::path const& path, int mode) {
 			return !path.empty() && !_taccess(path.c_str(), mode);

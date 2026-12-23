@@ -101,7 +101,7 @@ namespace cov::core {
 			}
 
 			return result;
-		}  // GCOV_EXCL_LINE
+		}
 	}  // namespace
 
 	std::pair<entry_stats, with> stats::calc_stats(std::vector<projection::entry> const& entries) {

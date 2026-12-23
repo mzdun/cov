@@ -93,7 +93,7 @@ namespace cov::app::builtin::report {
 				if (file) file.store(text.data(), text.size());
 			}
 			std::exit(0);
-		}  // GCOV_EXCL_LINE[GCC, MSVC]
+		}
 
 		if (!result.report.load_from_text(report_contents(result.repo.git(), rest))) {
 			if (filter_) {
@@ -105,7 +105,7 @@ namespace cov::app::builtin::report {
 		}
 		result.props = cov::report::builder::properties(props_);
 		return result;
-	}  // GCOV_EXCL_LINE[GCC] -- and now it wants to throw something...
+	}
 
 	std::string parser::report_contents(git::repository_handle repo, ::args::arglist args) const {
 		auto source = io::fopen(make_u8path(report_));
@@ -196,7 +196,7 @@ namespace cov::app::builtin::report {
 					if (HEAD_2.tip) result.tip = *HEAD_2.tip;
 					result.same_report = true;
 					break;
-				}  // GCOV_EXCL_LINE[WIN32]
+				}
 			}
 
 			auto const report_obj = cov::report::create(
@@ -222,10 +222,10 @@ namespace cov::app::builtin::report {
 				}
 				break;
 			}
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	void parser::print_report(std::string_view local_branch,
 	                          size_t files,
@@ -320,7 +320,7 @@ namespace cov::app::builtin::report {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	void stored_file::store(cov::repository& repo, file_info const& info, parser const& p) {
 		if (!store_coverage(repo, info)) {

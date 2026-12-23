@@ -54,7 +54,7 @@ namespace cov::app::builtin::branch {
 			auto prn = args::printer{stdout};
 			prn.format_list(args);
 			std::exit(0);
-		}  // GCOV_EXCL_LINE
+		}
 	}  // namespace
 
 	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
@@ -91,17 +91,17 @@ namespace cov::app::builtin::branch {
 			if (ec == cov::errc::current_branch) {
 				auto fmt = p.tr()(str::errors::lng::BRANCH_NOT_DELETABLE);
 				error(fmt::format(fmt::runtime(fmt), p.params.names.front(), get_u8path(repo.cov_dir())));
-			}  // GCOV_EXCL_LINE
+			}
 
 			if (ec == git::errc::exists) {
 				auto fmt = p.tr()(str::errors::lng::BRANCH_EXISTS);
 				error(fmt::format(fmt::runtime(fmt), p.params.names.front()));
-			}  // GCOV_EXCL_LINE
+			}
 
 			if (ec == git::errc::invalidspec) {
 				auto fmt = p.tr()(str::errors::lng::BRANCH_NAME_INVALID);
 				error(fmt::format(fmt::runtime(fmt), p.params.names.front()));
-			}  // GCOV_EXCL_LINE
+			}
 
 			p.error(ec, p.tr());
 		}

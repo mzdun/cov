@@ -205,7 +205,7 @@ namespace cov::app::platform {
 							    [[unlikely]];
 							    break;
 							    // GCOV_EXCL_STOP
-						    }  // GCOV_EXCL_LINE
+						    }
 						    ptr += written;
 						    size -= static_cast<size_t>(written);
 					    }
@@ -268,7 +268,7 @@ namespace cov::app::platform {
 						[[unlikely]];
 						return false;
 						// GCOV_EXCL_STOP
-					}  // GCOV_EXCL_LINE
+					}
 				}
 				if (with_output) {
 					if (!output.open(saAttr) || !error.open(saAttr)) {
@@ -276,7 +276,7 @@ namespace cov::app::platform {
 						[[unlikely]];
 						return false;
 						// GCOV_EXCL_STOP
-					}  // GCOV_EXCL_LINE
+					}
 				}
 				return true;
 			}
@@ -462,7 +462,7 @@ namespace cov::app::platform {
 				result.return_code = 128;
 				return result;
 				// GCOV_EXCL_STOP
-			}  // GCOV_EXCL_LINE
+			}
 
 			SetEnvironmentVariableW(L"COV_EXE_PATH", app::platform::exec_path().native().c_str());
 
@@ -492,7 +492,7 @@ namespace cov::app::platform {
 				result.return_code = 128;
 				return result;
 				// GCOV_EXCL_STOP[WIN32]
-			}  // GCOV_EXCL_LINE
+			}
 
 			pipes.io(input, &result);
 
@@ -504,7 +504,7 @@ namespace cov::app::platform {
 				result.return_code = 128;
 				return result;
 				// GCOV_EXCL_STOP[WIN32]
-			}  // GCOV_EXCL_LINE
+			}
 
 			CloseHandle(pi.hProcess);
 			CloseHandle(pi.hThread);

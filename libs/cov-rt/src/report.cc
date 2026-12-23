@@ -162,7 +162,7 @@ namespace cov::app::report {
 		});
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	bool report_info::load_from_text(std::string_view u8_encoded) {
 		git = {};
@@ -318,7 +318,7 @@ namespace cov::app::report {
 		    .message = stored(rstrip(commit.message_raw())),
 		    .tree = std::move(tree),
 		};
-	}  // GCOV_EXCL_LINE[WIN32]
+	}
 
 	blob_info git_commit::verify(file_info const& file) const {
 		std::error_code ec{};
@@ -354,6 +354,6 @@ namespace cov::app::report {
 		                                      : text::in_fs | text::different_newline;
 		auto const lines = result == matching::none ? size_t{} : lines_in({stg.data(), stg.size()});
 		return {.flags = flags, .lines = lines};
-	}  // GCOV_EXCL_LINE[WIN32]
+	}
 
 }  // namespace cov::app::report

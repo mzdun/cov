@@ -49,7 +49,7 @@ namespace cxx_filt {
 			result.append(str_from_token(args.stop));
 
 			return result;
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		Expression expand(Expression& result, std::span<Expression::Union const> suffix_items) {
 			result.items.insert(result.items.end(), suffix_items.begin(), suffix_items.end());
@@ -106,7 +106,7 @@ namespace cxx_filt {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	ArgumentList ArgumentList::simplified(Replacements const& replacements, int debug_level) const {
 		auto result = *this;
@@ -115,7 +115,7 @@ namespace cxx_filt {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::string Expression::str() const {
 		std::string result{};
@@ -133,7 +133,7 @@ namespace cxx_filt {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::string Expression::repr() const {
 		std::string result{};
@@ -155,7 +155,7 @@ namespace cxx_filt {
 		}
 		result.push_back('}');
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	bool Expression::matches(Expression const& oth, Refs& refs, cvr_eq cvr_eq_policy, int debug_level) const noexcept {
 		if (items.size() == 1 && std::holds_alternative<Reference>(items.front())) {
@@ -217,7 +217,7 @@ namespace cxx_filt {
 			}
 
 			return false;
-		}  // GCOV_EXCL_LINE[MSVC]
+		}
 		return true;
 	}
 
@@ -331,11 +331,11 @@ namespace cxx_filt {
 					modified = true;
 					break;
 				}
-			}  // GCOV_EXCL_LINE[MSVC]
+			}
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	Expression Expression::prefix(size_t length) const {
 		auto const diff = static_cast<difference_type>(length);
@@ -373,7 +373,7 @@ namespace cxx_filt {
 			result.append(expr.str());
 		}
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::string Statement::repr() const {
 		std::string result{};
@@ -383,7 +383,7 @@ namespace cxx_filt {
 			result.append(expr.repr());
 		}
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	bool Statement::matches(Statement const& oth, Refs& refs, int debug_level) const noexcept {
 		if (items.size() != oth.items.size()) {
@@ -411,7 +411,7 @@ namespace cxx_filt {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	Statement Statement::simplified(Replacements const& replacements, int debug_level) const {
 		auto result = *this;
@@ -420,6 +420,6 @@ namespace cxx_filt {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 }  // namespace cxx_filt

@@ -36,7 +36,7 @@ namespace cov::app {
 		    requires std::derived_from<Strings, str::errors::Strings> && std::derived_from<Strings, str::args::Strings>
 		[[noreturn]] void error(std::error_code const& ec, Strings const& str) const {
 			error(ec, str, str);
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 		[[noreturn]] void error(std::error_code const& ec,
 		                        str::errors::Strings const&,
 		                        str::args::Strings const&) const;
@@ -205,7 +205,7 @@ namespace cov::app {
 			if (is_optional) stg = fmt::format("[{}]", stg);
 
 			return stg;
-		}  // GCOV_EXCL_LINE
+		}
 	};
 
 	template <typename... Enum>

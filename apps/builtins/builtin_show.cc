@@ -69,7 +69,7 @@ namespace cov::app::builtin::show {
 				files = info.repo.lookup<cov::files>(build->file_list_id(), ec2);
 			}
 			if (!ec2 && files) {
-				std::vector<file_stats> result{};
+				std::vector<file_stats> result{};  // GCOV_EXCL_LINE -- next line is visited
 				result.reserve(files->entries().size());
 				for (auto const& entry : files->entries()) {
 					auto const path_view = entry->path();
@@ -119,7 +119,7 @@ namespace cov::app::builtin::show {
 
 		if (auto files = as_a<cov::files>(generic); files) {
 			return files;
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		// The only objects coming here are those above...
 		[[unlikely]];  // GCOV_EXCL_LINE
@@ -143,7 +143,7 @@ namespace cov::app::builtin::show {
 				mods = cov::modules::make_modules("/"s, {});
 			} else {                  // GCOV_EXCL_LINE
 				p.error(ec, p.tr());  // GCOV_EXCL_LINE
-			}  // GCOV_EXCL_LINE
+			}
 		}
 
 		auto view = projection::report_filter{mods.get(), p.module.value_or(std::string{}), info.path};

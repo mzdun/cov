@@ -13,9 +13,7 @@ namespace cov::app::platform {
 
 	template <typename Final>
 	struct sys_provider : locale_dir_provider {
-		static std::filesystem::path locale_dir() {
-			return locale_dir_provider::locale_dir_inside(Final::sys_root());
-		}  // GCOV_EXCL_LINE
+		static std::filesystem::path locale_dir() { return locale_dir_provider::locale_dir_inside(Final::sys_root()); }
 	};
 
 	struct filters : sys_provider<filters> {
