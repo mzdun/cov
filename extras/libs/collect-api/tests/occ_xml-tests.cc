@@ -1,0 +1,202 @@
+// Copyright (c) 2026 Marcin Zdun
+// This code is licensed under MIT license (see LICENSE for details)
+
+#include <fmt/format.h>
+#include <gtest/gtest.h>
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <cov/git2/oid.hh>
+#include <json/json.hpp>
+#include <occ_xml.hh>
+#include <report.hh>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+#include "temp_dir.hh"
+
+namespace cov::app::collect::testing {
+	using namespace ::std::literals;
+
+	namespace {
+		// remembers everything handed over, accepts only paths under `accepted`
+		struct recorder : coverage {
+			struct file : coverage_file {
+				std::string path;
+				std::map<unsigned, unsigned> lines{};
+				explicit file(std::string_view path) : path{path} {}
+
+				void on_visited(unsigned line, unsigned count) override { lines[line] += count; }
+				void on_function(text_pos const&, text_pos const&, unsigned, std::string const&,
+				                 std::string const&) override {}
+			};
+
+			std::string accepted{};
+			std::vector<std::string> asked{};
+			std::map<std::string, std::map<unsigned, unsigned>> files{};
+
+			std::unique_ptr<coverage_file> get_file_mt(std::string_view path) override {
+				asked.emplace_back(path);
+				if (!path.starts_with(accepted)) return {};
+				return std::make_unique<file>(path);
+			}
+
+			void handover_mt(std::unique_ptr<coverage_file>&& returned) override {
+				auto const* src = static_cast<file const*>(returned.get());
+				auto& dst = files[src->path];
+				for (auto const& [line, count] : src->lines)
+					dst[line] += count;
+			}
+		};
+	}  // namespace
+
+	TEST(occ_xml, load) {
+		temp_dir dir{"occ-load"sv};
+		auto const source = dir.root().generic_string();
+
+		auto const xml = fmt::format(R"(<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.5" version="1.9">
+  <sources>
+    <source>{}</source>
+  </sources>
+  <packages>
+    <package name="app.exe">
+      <classes>
+        <class name="a_cc" filename="src/a.cc" line-rate="0.5">
+          <methods />
+          <lines>
+            <line number="1" hits="3" />
+            <line hits="0" number="2" />
+            <line number="not-a-number" hits="1" />
+            <line number="4" />
+            <unknown><line number="99" hits="99" /></unknown>
+          </lines>
+        </class>
+        <class name="b_cc" filename="ext/b.cc">
+          <lines>
+            <line number="1" hits="1" />
+          </lines>
+        </class>
+        <class name="a_cc_again" filename="src/a.cc">
+          <lines>
+            <line number="1" hits="2" />
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>
+)",
+		                             source);
+		auto const filename = dir.write("coverage.xml"sv, xml);
+
+		config const cfg{};
+		recorder cvg{};
+		cvg.accepted = native(dir / "src"sv);
+		ASSERT_TRUE(occ_load(filename, cfg, cvg));
+
+		auto const a_cc = native(dir / "src/a.cc"sv);
+		auto const b_cc = native(dir / "ext/b.cc"sv);
+
+		std::vector<std::string> const asked{a_cc, b_cc, a_cc};
+		EXPECT_EQ(asked, cvg.asked);
+
+		std::map<std::string, std::map<unsigned, unsigned>> const expected{
+		    {a_cc, {{1, 5}, {2, 0}}},
+		};
+		EXPECT_EQ(expected, cvg.files);
+	}
+
+	TEST(occ_xml, source_with_trailing_slash) {
+		temp_dir dir{"occ-slash"sv};
+		auto const xml = fmt::format(
+		    R"(<coverage><sources><source>{}/</source></sources><packages><package><classes>)"
+		    R"(<class filename="a.cc"><lines><line number="10" hits="1"/></lines></class>)"
+		    R"(</classes></package></packages></coverage>)",
+		    dir.root().generic_string());
+		auto const filename = dir.write("coverage.xml"sv, xml);
+
+		config const cfg{};
+		recorder cvg{};
+		ASSERT_TRUE(occ_load(filename, cfg, cvg));
+
+		std::vector<std::string> const asked{native(dir / "a.cc"sv)};
+		EXPECT_EQ(asked, cvg.asked);
+	}
+
+	// OpenCppCoverage puts a file shared between executables under each
+	// executable's package, marking each visited line with hits="1". The
+	// report must merge the copies: a line is visited if any executable
+	// visited it, and its count is the number of executables visiting it.
+	TEST(occ_xml, same_file_in_three_executables) {
+		temp_dir dir{"occ-three-exes"sv};
+		dir.write("src/shared.cc"sv, "shared\n"sv);
+
+		static constexpr auto package = R"(
+    <package name="{exe}">
+      <classes>
+        <class name="shared_cc" filename="src/shared.cc">
+          <methods />
+          <lines>
+            <line number="1" hits="{hits}" />
+            <line number="2" hits="0" />
+            <line number="3" hits="1" />
+          </lines>
+        </class>
+      </classes>
+    </package>)"sv;
+
+		// line 1: not visited by first.exe, visited by the other two
+		auto const xml = fmt::format(
+		    R"(<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.5" version="1.9">
+  <sources>
+    <source>{}</source>
+  </sources>
+  <packages>{}{}{}
+  </packages>
+</coverage>
+)",
+		    dir.root().generic_string(), fmt::format(package, fmt::arg("exe", "first.exe"), fmt::arg("hits", 0)),
+		    fmt::format(package, fmt::arg("exe", "second.exe"), fmt::arg("hits", 1)),
+		    fmt::format(package, fmt::arg("exe", "third.exe"), fmt::arg("hits", 1)));
+		auto const filename = dir.write("coverage.xml"sv, xml);
+
+		config const cfg{.src_dir = dir.root(), .include = {"src"}};
+		report cvg{cfg};
+		ASSERT_TRUE(occ_load(filename, cfg, cvg));
+		cvg.post_process();
+
+		auto const stats = cvg.summary();
+		EXPECT_EQ(1u, stats.lines_total);  // reused as the file count
+		EXPECT_EQ(3u, stats.lines.relevant);
+		EXPECT_EQ(2u, stats.lines.visited);
+
+		auto const json = cvg.get_json(u8"main"s, git::oid{});
+		auto const files = json::cast<json::array>(json, u8"files");
+		ASSERT_TRUE(files);
+		ASSERT_EQ(1u, files->size());
+
+		auto const lines = json::cast<json::map>(files->front(), u8"line_coverage");
+		ASSERT_TRUE(lines);
+		auto const line_1 = json::cast<long long>(*lines, u8"1"s);
+		auto const line_2 = json::cast<long long>(*lines, u8"2"s);
+		auto const line_3 = json::cast<long long>(*lines, u8"3"s);
+		ASSERT_TRUE(line_1);
+		ASSERT_TRUE(line_2);
+		ASSERT_TRUE(line_3);
+		EXPECT_EQ(2, *line_1);
+		EXPECT_EQ(0, *line_2);
+		EXPECT_EQ(3, *line_3);
+	}
+
+	TEST(occ_xml, missing_file) {
+		temp_dir dir{"occ-missing"sv};
+		config const cfg{};
+		recorder cvg{};
+		ASSERT_FALSE(occ_load(dir / "missing.xml"sv, cfg, cvg));
+		ASSERT_TRUE(cvg.asked.empty());
+	}
+}  // namespace cov::app::collect::testing

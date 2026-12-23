@@ -23,4 +23,22 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SOURCES})
 add_cov_library(collect-api ${SOURCES})
 target_link_libraries(collect-api PUBLIC app_main ext_native mbits::args fmt::fmt)
 
+if (COV_TESTING)
+  enable_testing()
+
+  file(GLOB COLLECT_TEST_SRCS_CC tests/*.cc)
+  source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/tests FILES ${COLLECT_TEST_SRCS_CC} tests/temp_dir.hh)
+
+  add_cov_test(collect-api ${COLLECT_TEST_SRCS_CC} tests/temp_dir.hh)
+  target_link_libraries(collect-api-test PRIVATE collect-api testing-lib)
+
+  add_test(NAME collect-api COMMAND collect-api-test "--gtest_output=xml:${TEST_REPORT_DIR}/libcollect-api/${TEST_REPORT_FILE}")
+
+  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
+    add_dependencies(cov_coveralls_test
+      collect-api-test
+    )
+  endif()
+endif()
+
 set_parent_scope()
