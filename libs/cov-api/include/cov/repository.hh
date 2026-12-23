@@ -98,7 +98,19 @@ namespace cov {
 	struct commit_file_diff {
 		std::string previous_name{};
 		file_diff::kind diff_kind{};
+
+		bool operator==(commit_file_diff const&) const noexcept = default;
 	};
+
+	struct files;
+
+	// Pairs entries of two file lists, using `renames` (keyed by the path in
+	// `newer`, as returned by repository::diff_betwen_commits) to follow files
+	// across name changes. Every entry of `older` not paired with anything is
+	// reported as deleted. Result is sorted by filename, then previous_name.
+	std::vector<file_stats> diff_file_lists(files const& newer,
+	                                        files const& older,
+	                                        std::map<std::string, commit_file_diff> const& renames);
 
 	struct current_head_type {
 		std::string branch{};
@@ -170,6 +182,13 @@ namespace cov {
 		bool write(git::oid&, ref_ptr<object> const&);
 		bool write(git::oid& out, git::bytes const& bytes) { return git_.write(out, bytes); }
 
+		// Renames and copies (keyed by the path in `newer`) between two commits.
+		// When `older` is a first-parent ancestor of `newer` (within
+		// max_rename_walk commits), the renames are followed commit by commit,
+		// so chains of renames survive even if the end points are too far
+		// apart for a single diff to see them. Otherwise, a single tree-to-tree
+		// diff is used.
+		static constexpr size_t max_rename_walk = 100;
 		std::map<std::string, commit_file_diff> diff_betwen_commits(git::oid_view newer,
 		                                                            git::oid_view older,
 		                                                            std::error_code& ec,
