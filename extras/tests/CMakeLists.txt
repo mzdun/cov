@@ -27,6 +27,18 @@ if (COV_TESTING)
     mock(llvm-profdata llvm-profdata-17)
     mock(cl cl)
     mock(occ OpenCppCoverage)
+    mock(echo echo-input)
 
     set_target_properties(mock-cl PROPERTIES SUFFIX ".exe")
+
+  enable_testing()
+
+  set(TEST_SRCS
+    run-test.cc
+  )
+  source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${TEST_SRCS})
+
+  add_cov_test(mocks ${TEST_SRCS})
+  target_link_libraries(mocks-test PRIVATE ext_native app testing-lib)
+  add_test(NAME mocks-run COMMAND mocks-test "--gtest_output=xml:${TEST_REPORT_DIR}/mocks/${TEST_REPORT_FILE}")
 endif()
