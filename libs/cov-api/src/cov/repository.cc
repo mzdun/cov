@@ -10,9 +10,11 @@
 #include <cov/report.hh>
 #include <cov/repository.hh>
 #include <cov/tag.hh>
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -181,144 +183,204 @@ namespace cov {
 		return db_->write(out, obj);
 	}
 
+	namespace {
+		using renames_map = std::map<std::string, commit_file_diff>;
+
+		struct tree_step {
+			renames_map renames{};
+			std::vector<std::string> deleted{};
+		};
+
+		// Folds one commit's renames into the renames collected so far.
+		// `composed` maps a name in the commit just processed to the name
+		// it had in the oldest commit of the walk.
+		void compose(renames_map& composed, tree_step const& step) {
+			auto const before = composed;
+
+			for (auto const& path : step.deleted) {
+				composed.erase(path);
+			}
+
+			for (auto const& [_, info] : step.renames) {
+				if (info.diff_kind == file_diff::renamed) composed.erase(info.previous_name);
+			}
+
+			for (auto const& [to, info] : step.renames) {
+				auto origin = info.previous_name;
+				auto kind = info.diff_kind;
+				if (auto const it = before.find(info.previous_name); it != before.end()) {
+					origin = it->second.previous_name;
+					if (it->second.diff_kind == file_diff::copied) kind = file_diff::copied;
+				}
+
+				if (origin == to) {
+					// renamed back to the original name
+					composed.erase(to);
+					continue;
+				}
+
+				composed[to] = {.previous_name = std::move(origin), .diff_kind = kind};
+			}
+		}
+	}  // namespace
+
 	std::map<std::string, commit_file_diff> repository::diff_betwen_commits(git::oid_view new_commit,
 	                                                                        git::oid_view old_commit,
 	                                                                        std::error_code& ec,
 	                                                                        git_diff_find_options const* opts) const {
-		auto const newer = git::commit::lookup(git_.repo(), new_commit, ec);
-		if (ec) return {};
-		auto const new_tree = newer.tree(ec);
-		if (ec) return {};
+		auto const step = [&, this](git::oid_view from, git::oid_view to) -> tree_step {
+			auto const older = git::commit::lookup(git_.repo(), from, ec);
+			if (ec) return {};
+			auto const old_tree = older.tree(ec);
+			if (ec) return {};
 
-		auto const older = git::commit::lookup(git_.repo(), old_commit, ec);
-		if (ec) return {};
-		auto const old_tree = older.tree(ec);
-		if (ec) return {};
+			auto const newer = git::commit::lookup(git_.repo(), to, ec);
+			if (ec) return {};
+			auto const new_tree = newer.tree(ec);
+			if (ec) return {};
 
-		auto const diff = old_tree.diff_to(new_tree, git_.repo(), ec);
-		if (ec) return {};
+			auto const diff = old_tree.diff_to(new_tree, git_.repo(), ec);
+			if (ec) return {};
 
-		ec = diff.find_similar(opts);
-		if (ec) return {};
+			ec = diff.find_similar(opts);
+			if (ec) return {};
 
-		std::map<std::string, commit_file_diff> result{};
-		for (auto const& delta : diff.deltas()) {
-			if (delta.status != GIT_DELTA_RENAMED && delta.status != GIT_DELTA_COPIED) {
-				continue;
+			tree_step result{};
+			for (auto const& delta : diff.deltas()) {
+				switch (delta.status) {
+					case GIT_DELTA_RENAMED:
+					case GIT_DELTA_COPIED:
+						result.renames[delta.new_file.path] = {
+						    .previous_name = delta.old_file.path,
+						    .diff_kind = delta.status == GIT_DELTA_RENAMED ? file_diff::renamed : file_diff::copied,
+						};
+						break;
+					case GIT_DELTA_DELETED:
+						result.deleted.emplace_back(delta.old_file.path);
+						break;
+					default:
+						break;
+				}
 			}
-			auto const kind = delta.status == GIT_DELTA_RENAMED ? file_diff::renamed : file_diff::copied;
-			result[delta.new_file.path] = {.previous_name = delta.old_file.path, .diff_kind = kind};
+			return result;
+		};
+
+		// First-parent path from new_commit back to old_commit, newest first.
+		std::vector<git::oid> path{new_commit.oid()};
+		bool reached = false;
+		while (path.size() <= max_rename_walk + 1) {
+			if (old_commit == path.back()) {
+				reached = true;
+				break;
+			}
+
+			std::error_code ignore{};
+			auto const commit = git::commit::lookup(git_.repo(), path.back(), ignore);
+			if (ignore || git_commit_parentcount(commit.raw()) == 0) break;
+			path.push_back(git::oid{*git_commit_parent_id(commit.raw(), 0)});
 		}
-		return result;
+
+		if (!reached) {
+			auto result = step(old_commit, new_commit);
+			if (ec) return {};
+			return std::move(result.renames);
+		}
+
+		renames_map composed{};
+		for (auto index = path.size() - 1; index > 0; --index) {
+			auto const next = step(path[index], path[index - 1]);
+			if (ec) return {};
+			compose(composed, next);
+		}
+
+		return composed;
 	}
 
 	static bool path_sort_less(file_stats const& left, file_stats const& right) {
 		if (auto cmp = left.filename <=> right.filename; cmp != 0) {
 			return cmp < 0;
 		}
-		// GCOV_EXCL_START
-		[[unlikely]];
-		if (auto cmp = left.previous_name <=> right.previous_name; cmp != 0) {
-			return cmp < 0;
-		}
-		// equivalent:
-		return false;
-	}  // GCOV_EXCL_STOP
+		return left.previous_name < right.previous_name;
+	}
 
-	struct file_pool {
-		struct file_info {
-			io::v1::coverage_stats stats;
-			git::oid functions;
-			bool used;
+	std::vector<file_stats> diff_file_lists(files const& newer,
+	                                        files const& older,
+	                                        std::map<std::string, commit_file_diff> const& renames) {
+		struct prev_info {
+			io::v1::coverage_stats stats{};
+			git::oid functions{};
+			bool used{false};
 		};
-		std::map<std::string, file_info> items{};
 
-		static file_pool from(std::span<std::unique_ptr<cov::files::entry> const> const& old_entries) {
-			file_pool result{};
-
-			for (auto const& entry : old_entries) {
-				auto const path = entry->path();
-				result.items[{path.data(), path.size()}] = {entry->stats(), entry->function_coverage(), false};
-			}
-
-			return result;
-		}  // GCOV_EXCL_LINE[GCC]
-
-		void apply(std::span<std::unique_ptr<cov::files::entry> const> const& new_entries,
-		           std::map<std::string, cov::commit_file_diff> const& renames,
-		           std::vector<file_stats>& result) {
-			for (auto const& entry : new_entries) {
-				auto const path_view = entry->path();
-				auto path = std::string{path_view.data(), path_view.size()};
-				auto it = renames.find(path);
-				if (it != renames.end()) {
-					// this is the name and kind to use for pool lookup...
-					result.push_back(match(it->second.previous_name, std::move(path), entry,
-					                       [it](cov::file_stats& next, cov::file_diff::kind) {
-						                       next.previous_name = it->second.previous_name;
-						                       next.diff_kind = it->second.diff_kind;
-					                       }));
-					continue;
-				}
-
-				{
-					auto copy = path;
-					result.push_back(match(copy, std::move(path), entry,
-					                       [](file_stats& info,        // GCOV_EXCL_LINE
-					                          file_diff::kind kind) {  // GCOV_EXCL_LINE
-						                       info.diff_kind = kind;
-					                       }));
-				}
-			}
+		std::map<std::string, prev_info, std::less<>> pool{};
+		for (auto const& entry : older.entries()) {
+			pool[std::string{entry->path()}] = {.stats = entry->stats(), .functions = entry->function_coverage()};
 		}
 
-		void get_deleted(std::map<std::string, cov::commit_file_diff> const& renames, std::vector<file_stats>& result) {
-			for (auto const& [path, info] : items) {
-				auto const& [stats, prev_oid, used] = info;
-				if (used) continue;
-
-				auto const it = renames.find(path);
-				if (it != renames.end()) {
-					fmt::print("{}: warning: both renamed (from {}) and deleted\n", path, it->second.previous_name);
-					continue;
-				}
-
-				result.push_back({
-				    .filename = path,
-				    .current = {},
-				    .previous = stats,
-				    .previous_name = {},
-				    .diff_kind = file_diff::deleted,
-				});
-			}
+		// Names a file was renamed away from; a file found under such a name
+		// in the newer list is a new file, not the old one.
+		std::set<std::string_view, std::less<>> moved_away{};
+		for (auto const& [_, info] : renames) {
+			if (info.diff_kind == file_diff::renamed) moved_away.insert(info.previous_name);
 		}
 
-		template <typename Callback>
-		file_stats match(std::string const& key,
-		                 std::string&& path,
-		                 std::unique_ptr<cov::files::entry> const& entry,
-		                 Callback&& get_prev) {
-			file_stats result{
-			    .filename = std::move(path),
+		auto const take = [&pool](std::string_view path) -> prev_info const* {
+			auto const it = pool.find(path);
+			if (it == pool.end()) return nullptr;
+			it->second.used = true;
+			return &it->second;
+		};
+
+		std::vector<file_stats> result{};
+		result.reserve(newer.entries().size() + pool.size());
+
+		for (auto const& entry : newer.entries()) {
+			auto const path = entry->path();
+			file_stats stats{
+			    .filename = std::string{path},
 			    .current = entry->stats(),
-			    .previous = {},
 			    .current_functions = entry->function_coverage(),
-			    .previous_functions = {},
 			};
 
-			auto kind = file_diff::added;
-
-			auto prev = items.find(key);
-			if (prev != items.end()) {
-				prev->second.used = true;
-				result.previous = prev->second.stats;
-				result.previous_functions = prev->second.functions;
-				kind = file_diff::normal;
+			prev_info const* prev = nullptr;
+			if (auto const it = renames.find(stats.filename); it != renames.end()) {
+				prev = take(it->second.previous_name);
+				if (prev) {
+					stats.previous_name = it->second.previous_name;
+					stats.diff_kind = it->second.diff_kind;
+				}
+			} else if (!moved_away.contains(path)) {
+				prev = take(path);
+				if (prev) stats.diff_kind = file_diff::normal;
 			}
-			get_prev(result, kind);
-			return result;
-		}  // GCOV_EXCL_LINE[GCC]
-	};
+
+			if (prev) {
+				stats.previous = prev->stats;
+				stats.previous_functions = prev->functions;
+			} else {
+				stats.diff_kind = file_diff::added;
+			}
+
+			result.push_back(std::move(stats));
+		}
+
+		for (auto const& [path, info] : pool) {
+			if (info.used) continue;
+
+			result.push_back({
+			    .filename = path,
+			    .current = {},
+			    .previous = info.stats,
+			    .previous_name = {},
+			    .diff_kind = file_diff::deleted,
+			    .current_functions = {},
+			    .previous_functions = info.functions,
+			});
+		}
+
+		std::stable_sort(result.begin(), result.end(), path_sort_less);
+		return result;
+	}  // GCOV_EXCL_LINE[GCC]
 
 	std::vector<file_stats> repository::diff_betwen_reports(ref_ptr<report> const& newer,
 	                                                        ref_ptr<report> const& older,
@@ -334,14 +396,7 @@ namespace cov {
 		auto const old_files = lookup<cov::files>(older->file_list_id(), ec);
 		if (ec) return {};
 
-		std::vector<file_stats> result{};
-
-		auto pool = file_pool::from(old_files->entries());
-		pool.apply(new_files->entries(), renames, result);
-		pool.get_deleted(renames, result);
-
-		std::stable_sort(result.begin(), result.end(), path_sort_less);
-		return result;
+		return diff_file_lists(*new_files, *old_files, renames);
 	}
 
 	std::vector<file_stats> repository::diff_with_parent(ref_ptr<report> const& current,
