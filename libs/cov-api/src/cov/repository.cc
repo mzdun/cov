@@ -251,7 +251,7 @@ namespace cov {
 					case GIT_DELTA_RENAMED:
 					case GIT_DELTA_COPIED:
 						result.renames[delta.new_file.path] = {
-						    .previous_name = delta.old_file.path,
+						    .previous_name = delta.old_file.path,  // GCOV_EXCL_LINE -- next line is visited
 						    .diff_kind = delta.status == GIT_DELTA_RENAMED ? file_diff::renamed : file_diff::copied,
 						};
 						break;
@@ -337,7 +337,7 @@ namespace cov {
 		for (auto const& entry : newer.entries()) {
 			auto const path = entry->path();
 			file_stats stats{
-			    .filename = std::string{path},
+			    .filename = std::string{path},  // GCOV_EXCL_LINE -- next line is visited
 			    .current = entry->stats(),
 			    .current_functions = entry->function_coverage(),
 			};
