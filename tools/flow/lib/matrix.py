@@ -27,7 +27,7 @@ from github.cmake import get_version
 _conan: Optional[conan] = None
 _platform_name, _platform_version, _platform_arch = uname()
 
-_collect_version = (0, 26, 0)
+_collect_version = (0, 27, 0)
 _report_version = (0, 20, 0)
 _runner_version = (0, 3, 0)
 
@@ -567,7 +567,6 @@ class steps:
         at_args.append("--")
         at_args.append("-v")
         at_args.append(f"--compiler={config['compiler'][0]}")
-        print(version.tag(), tags)
         if cov_exe is None:
             runner.call(
                 reporter,
