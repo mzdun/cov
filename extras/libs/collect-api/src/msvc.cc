@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
@@ -164,6 +165,11 @@ namespace cov::app::collect {
 		auto const ver_text = trim({reinterpret_cast<char const*>(proc.output.data()), proc.output.size()});
 		auto const ver_lines = split(ver_text, '\n');
 		auto const first_line = trim(ver_lines.front());
+		if (first_line.empty() ||
+		    !std::all_of(first_line.begin(), first_line.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+			fmt::print(stderr, "[msvc] cannot read _MSC_VER from `{}`\n", get_u8path(cfg.compiler));
+			return false;
+		}
 
 		auto major = first_line.substr(0, 2);
 		auto minor = first_line.size() > 2 ? first_line.substr(2) : "00"sv;
