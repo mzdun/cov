@@ -17,14 +17,14 @@ namespace cxx_filt {
 			auto stmt_from = Parser::statement_from(from);
 			auto stmt_to = Parser::statement_from(to);
 			if (stmt_from.items.size() != 1) {
-				fmt::print(stderr,
+				fmt::print(stderr,  // GCOV_EXCL_LINE[gcc] -- the closing bracket line is visited
 				           "Expected to get exactly one expression from "
 				           "'{}', got {}\n",
 				           from, stmt_from.items.size());
 				return;
 			}
 			if (stmt_to.items.size() != 1) {
-				fmt::print(stderr,
+				fmt::print(stderr,  // GCOV_EXCL_LINE[gcc] -- the closing bracket line is visited
 				           "Expected to get exactly one expression from "
 				           "'{}', got {}\n",
 				           to, stmt_to.items.size());
