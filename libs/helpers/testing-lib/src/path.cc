@@ -28,4 +28,6 @@ namespace testing::path {
 #endif
 }  // namespace testing::path
 
+// GCOV_EXCL_START
 void PrintTo(std::filesystem::path const& path, ::std::ostream* os) { *os << testing::path::get_path(path); }
+// GCOV_EXCL_STOP
