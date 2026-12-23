@@ -57,7 +57,7 @@ namespace cov::io {
 			file_header hdr{.magic = magic, .version = version};
 			if (!out.store(hdr)) return false;
 			return handler->store(value, out);
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		return false;
 	}

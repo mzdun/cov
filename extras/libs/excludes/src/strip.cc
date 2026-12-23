@@ -65,7 +65,7 @@ namespace cov::app::strip {
 		std::sort(result.begin(), result.end());
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	static bool erase_line(json::map& line_coverage, unsigned line, which_lines intensity) {
 		auto const str = fmt::format("{}", line);
@@ -78,7 +78,7 @@ namespace cov::app::strip {
 			}
 		}
 		return false;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	unsigned erase_lines(json::map& line_coverage,
 	                     std::span<excl_block const> excludes,

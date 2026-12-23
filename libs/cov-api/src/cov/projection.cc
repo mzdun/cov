@@ -38,7 +38,7 @@ namespace cov::projection {
 				it = modules.erase(it);
 				end = modules.end();
 				// GCOV_EXCL_STOP
-			}  // GCOV_EXCL_LINE[MSVC]
+			}
 		}
 
 		struct dir_entry;
@@ -336,7 +336,7 @@ namespace cov::projection {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::pair<std::map<std::string, std::unordered_set<std::string>>, std::unordered_set<std::string>>
 	report_filter::modules_projection() const {
@@ -357,5 +357,5 @@ namespace cov::projection {
 		}
 
 		return results;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 }  // namespace cov::projection

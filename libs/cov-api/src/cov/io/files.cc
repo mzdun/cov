@@ -275,5 +275,5 @@ namespace cov {
 		               std::back_inserter(entries), [](auto&& pair) { return std::move(pair.second); });
 		entries_.clear();
 		return entries;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 }  // namespace cov

@@ -90,7 +90,7 @@ namespace cov::app::module {
 
 			prn.format_list(args);
 			std::exit(0);
-		}  // GCOV_EXCL_LINE
+		}
 
 		ref_ptr<modules> make_empty() { return cov::modules::make_modules({}, {}); }
 
@@ -172,7 +172,7 @@ namespace cov::app::module {
 		if (ec) {
 			[[unlikely]];    // GCOV_EXCL_LINE
 			error(ec, tr_);  // GCOV_EXCL_LINE
-		}  // GCOV_EXCL_LINE
+		}
 		auto const covdir = cov::repository::discover(cwd, ec);
 		if (!covdir.empty()) {
 			ec.clear();
@@ -182,23 +182,23 @@ namespace cov::app::module {
 				if (gitdir) {
 					auto git_repo = git::repository::open(covdir / *gitdir, ec);
 					if (git_repo && !ec) return git_repo;
-				}  // GCOV_EXCL_LINE[WIN32]
-			}  // GCOV_EXCL_LINE[WIN32]
-		}  // GCOV_EXCL_LINE[WIN32]
+				}
+			}
+		}
 
 		ec.clear();
 		auto const gitdir = git::repository::discover(cwd, ec);
 		if (!gitdir.empty()) {
 			auto git_repo = git::repository::open(gitdir, ec);
 			if (git_repo && !ec) return git_repo;
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		ec.clear();
 		auto git_repo = git::repository::open(cwd, ec);
 		if (git_repo && !ec) return git_repo;
 
 		error(tr_.format(str::args::lng::CANNOT_FIND_GIT, get_u8path(cwd)));
-	}  // GCOV_EXCL_LINE[WIN32]
+	}
 
 	ref_ptr<modules> parser::open_modules(git::repository_handle repo, std::vector<std::string> const& args) const {
 		if (args.empty()) return open_from_workdir(repo);
@@ -214,7 +214,7 @@ namespace cov::app::module {
 		if (ec || !mods) {
 			[[unlikely]];         // GCOV_EXCL_LINE
 			mods = make_empty();  // GCOV_EXCL_LINE
-		}  // GCOV_EXCL_LINE
+		}
 		return mods;
 	}
 
@@ -238,7 +238,7 @@ namespace cov::app::module {
 		if (ec || !mods) {
 			[[unlikely]];         // GCOV_EXCL_LINE
 			mods = make_empty();  // GCOV_EXCL_LINE
-		}  // GCOV_EXCL_LINE
+		}
 		return mods;
 	}
 

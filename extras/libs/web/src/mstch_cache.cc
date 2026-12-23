@@ -114,7 +114,7 @@ namespace cov::app::web {
 
 		if constexpr (!std::is_same_v<decltype(size_maxint), size_t>) {
 			if (size_maxint >= std::numeric_limits<size_t>::max()) return result;
-		}  // GCOV_EXCL_LINE[CLANG]
+		}
 
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic push
@@ -265,7 +265,7 @@ namespace cov::app::web {
 			}
 			std::sort(result.begin(), result.end());
 			return result;
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		std::string build(std::string const& key) const {
 			auto it = icons_.find(key);

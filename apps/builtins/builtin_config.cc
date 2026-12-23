@@ -25,7 +25,7 @@ namespace cov::app::builtin::config {
 						std::puts(value->c_str());
 					}
 					break;
-				}  // GCOV_EXCL_LINE[WIN32]
+				}
 				case command::get_all:
 					cfg.get_multivar_foreach(args[0].c_str(), nullptr, [](git_config_entry const* entry) {
 						puts(entry->value);
@@ -70,5 +70,5 @@ namespace cov::app::builtin::config {
 		if (!ec) ec = handle(cfg, p.cmd, p.args);
 		if (ec) p.error(ec, p.tr());
 		return 0;
-	}  // GCOV_EXCL_LINE[WIN32]
+	}
 }  // namespace cov::app::builtin::config

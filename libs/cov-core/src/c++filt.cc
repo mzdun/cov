@@ -40,7 +40,7 @@ namespace cov::core {
 				if (entry.is_regular_file() && entry.path().extension() == ".json"sv) {
 					result.push_back(entry.path());
 				}
-			}  // GCOV_EXCL_LINE
+			}
 
 			std::sort(result.begin(), result.end());
 			return result;
@@ -113,7 +113,7 @@ namespace cov::core {
 			}
 
 			return result;
-		}  // GCOV_EXCL_LINE
+		}
 	}  // namespace
 
 	cxx_filt::Replacements load_replacements(std::filesystem::path const& system,
@@ -130,6 +130,6 @@ namespace cov::core {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE
+	}
 
 };  // namespace cov::core

@@ -161,7 +161,7 @@ namespace cov::core::line_printer {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	struct shell_paint {
 		shell_paint(bool use_color) : use_color{use_color} {};

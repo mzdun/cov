@@ -35,7 +35,7 @@ namespace cov::app::platform {
 
 	std::filesystem::path locale_dir_provider::locale_dir_inside(std::filesystem::path const& sys_root) {
 		return sys_root / directory_info::share / "locale"sv;
-	}  // GCOV_EXCL_LINE
+	}
 
 	std::filesystem::path const& filters::sys_root() {
 		// share/cov-XY/filters
@@ -56,5 +56,5 @@ namespace cov::app::platform {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE
+	}
 };  // namespace cov::app::platform

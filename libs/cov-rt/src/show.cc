@@ -42,7 +42,7 @@ namespace cov::app::show {
 		if (ec) error(ec, tr_);
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	parser::colorizer_t parser::colorizer() const noexcept {
 		auto clr = show.color_type;

@@ -76,7 +76,7 @@ namespace cov::app {
 		std::fputs(msg.c_str(), stderr);
 		std::fputc('\n', stderr);
 		std::exit(2);
-	}  // GCOV_EXCL_LINE
+	}
 
 	[[noreturn]] void parser_holder::error(std::error_code const& ec,
 	                                       str::errors::Strings const& tr,
@@ -85,7 +85,7 @@ namespace cov::app {
 		std::fputs(msg.c_str(), stderr);
 		std::fputc('\n', stderr);
 		std::exit(2);
-	}  // GCOV_EXCL_LINE
+	}
 
 	std::string parser_holder::message(std::error_code const& ec,
 	                                   str::errors::Strings const& tr,
@@ -100,7 +100,7 @@ namespace cov::app {
 				auto fmt = args(str::args::lng::ERROR_MSG);
 				return fmt::format(fmt::runtime(fmt), parser_.program(), message);
 			}
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		if (ec.category() == cov::category()) {
 			auto message = message_from_cov_api(tr, static_cast<cov::errc>(ec.value()));
@@ -108,7 +108,7 @@ namespace cov::app {
 				auto fmt = args(str::args::lng::ERROR_MSG);
 				return fmt::format(fmt::runtime(fmt), parser_.program(), message);
 			}
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		auto cat_name = ec.category().name();
 		auto fmt = tr(str::errors::lng::DOMAIN_ERROR_MSG);
@@ -149,7 +149,7 @@ namespace cov::app {
 			if (err != ec) continue;
 			auto const view = tr(id);
 			return {view.data(), view.size()};
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		return {};
 	}
@@ -173,29 +173,29 @@ namespace cov::app {
 				if (msg != message) continue;
 				auto const view = tr(id);
 				return {group.domain, {view.data(), view.size()}};
-			}  // GCOV_EXCL_LINE[WIN32]
+			}
 
 			for (auto const& [id, regex] : group.regex) {
 				bool matches = false;
 				auto result = from_regex(tr, id, regex, message, matches);
 				if (matches) return {group.domain, std::move(result)};
-			}  // GCOV_EXCL_LINE[WIN32]
+			}
 
 			return {group.domain, std::move(message)};
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		for (auto const& [id, err, _] : git_general_direct) {
 			if (err != ec) continue;
 			auto const view = tr(id);
 			return {nullptr, {view.data(), view.size()}};
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		for (auto const& [id, err, regex] : git_general_regex) {
 			if (err != ec) continue;
 			bool matches = false;
 			auto result = from_regex(tr, id, regex, message, matches);
 			if (matches) return {nullptr, std::move(result)};
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		return {nullptr, std::move(message)};
 	}

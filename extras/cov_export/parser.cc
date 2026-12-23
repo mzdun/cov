@@ -63,6 +63,6 @@ namespace cov::app::report_export {
 		if (ec) error(ec, tr_);
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 }  // namespace cov::app::report_export

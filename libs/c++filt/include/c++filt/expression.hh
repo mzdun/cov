@@ -112,7 +112,7 @@ namespace cxx_filt {
 		auto copy = *this;
 		copy.cvrs.merge(external);
 		return copy;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	inline Expression Expression::prefix_with_length_from(Expression const& length_from) const {
 		return prefix(length_from.items.size());

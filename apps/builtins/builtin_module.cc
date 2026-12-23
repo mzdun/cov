@@ -77,7 +77,7 @@ namespace cov::app::builtin::module {
 			if (result == mod_errc::duplicate)
 				p.error(p.tr().format(modlng::ERROR_ADD_DUPLICATE, op.args[0], op.args[1]));
 			if (result == mod_errc::no_module) p.error(p.tr().format(modlng::ERROR_REMOVE_NO_MODULE, op.args[0]));
-		}  // GCOV_EXCL_LINE
+		}
 
 		if (modified) {
 			auto const cfg_path = p.workdir_path(git_repo);

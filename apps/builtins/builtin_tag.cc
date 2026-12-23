@@ -53,7 +53,7 @@ namespace cov::app::builtin::tag {
 			auto prn = args::printer{stdout};
 			prn.format_list(args);
 			std::exit(0);
-		}  // GCOV_EXCL_LINE
+		}
 	}  // namespace
 
 	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
@@ -89,12 +89,12 @@ namespace cov::app::builtin::tag {
 			if (ec == git::errc::exists) {
 				auto fmt = p.tr()(str::errors::lng::TAG_EXISTS);
 				error(fmt::format(fmt::runtime(fmt), p.params.names.front()));
-			}  // GCOV_EXCL_LINE
+			}
 
 			if (ec == git::errc::invalidspec) {
 				auto fmt = p.tr()(str::errors::lng::TAG_NAME_INVALID);
 				error(fmt::format(fmt::runtime(fmt), p.params.names.front()));
-			}  // GCOV_EXCL_LINE
+			}
 
 			p.error(ec, p.tr());
 		}

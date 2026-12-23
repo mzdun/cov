@@ -114,7 +114,7 @@ namespace cov::app::report_export {
 				ec = std::make_error_code(error ? static_cast<std::errc>(error) : std::errc::permission_denied);
 				logger.error(p, ec);
 				// GCOV_EXCL_STOP
-			}  // GCOV_EXCL_LINE[Clang]
+			}
 
 			out.store(page_text.c_str(), page_text.size());
 		}
@@ -134,7 +134,7 @@ namespace cov::app::report_export {
 				mods = cov::modules::make_modules("/"s, {});
 			} else {                  // GCOV_EXCL_LINE
 				p.error(ec, p.tr());  // GCOV_EXCL_LINE
-			}  // GCOV_EXCL_LINE
+			}
 		}
 
 		if (info.only_json) {

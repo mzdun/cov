@@ -59,7 +59,7 @@ namespace cov::app::builtin::log {
 		if (ec) error(ec, tr_);
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;

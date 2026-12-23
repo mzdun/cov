@@ -66,7 +66,7 @@ namespace cov::app::web {
 			return {{"name", str(person.name)},  // GCOV_EXCL_LINE[GCC]
 			        {"email", str(person.email)},
 			        {"hash", hash::md5::once({person.email.data(), person.email.length()}).str()}};
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		std::string formatted(placeholder::git_person const& person,
 		                      placeholder::internal_environment& env,
@@ -75,7 +75,7 @@ namespace cov::app::web {
 			auto out = std::back_inserter(result);
 			person.format(out, env, fld);
 			return result;
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		std::string date_relative(placeholder::git_person const& person, placeholder::internal_environment& env) {
 			return formatted(person, env, placeholder::person::date_relative);
@@ -90,7 +90,7 @@ namespace cov::app::web {
 				result.erase(std::next(result.begin(), static_cast<std::ptrdiff_t>(max_length)), result.end());
 			}
 			return result;
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		using namespace ::lighter;
 
@@ -254,7 +254,7 @@ namespace cov::app::web {
 			    .out = result,
 			}(contents);
 			return result;
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		ref_ptr<cov::files> get_files(git::oid_view id, cov::repository const& repo) {
 			std::error_code ec{};
@@ -275,7 +275,7 @@ namespace cov::app::web {
 
 			if (auto files = as_a<cov::files>(generic); files) {
 				return files;
-			}  // GCOV_EXCL_LINE[MSVC]
+			}
 
 			// The only objects coming here are those above...
 			[[unlikely]];  // GCOV_EXCL_LINE
@@ -961,7 +961,7 @@ namespace cov::app::web {
 				ctx.clear();
 				return true;
 				// GCOV_EXCL_STOP
-			}  // GCOV_EXCL_LINE[CLANG]
+			}
 		}
 
 		if (with_json_context) {

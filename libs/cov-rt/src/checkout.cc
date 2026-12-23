@@ -103,7 +103,7 @@ namespace cov::app::checkout {
 
 			prn.format_list(args);
 			std::exit(0);
-		}  // GCOV_EXCL_LINE
+		}
 
 		template <typename Reference>
 		std::error_code set_head(parser const& p, repository const& repo, Reference const& full_name_or_oid) {

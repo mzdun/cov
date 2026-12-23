@@ -44,7 +44,7 @@ namespace cov::core {
 		}
 
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	void cvg_info::add_functions(cov::function_coverage const& input) { functions = input.merge_aliases(); }
 
@@ -135,7 +135,7 @@ namespace cov::core {
 			}
 		}
 		return result;
-	}  // GCOV_EXCL_LINE[GCC]
+	}
 
 	std::string cvg_info::to_string(aliased_name const& fn,
 	                                view_columns const& widths,

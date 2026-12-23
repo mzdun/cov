@@ -71,7 +71,7 @@ namespace cov::app::builtin::report {
 		{
 			data_msg(str::args::lng::ERROR_MSG, id, std::forward<Args>(args)...);
 			std::exit(1);
-		}  // GCOV_EXCL_LINE[WIN32]
+		}
 
 		template <typename Enum, typename... Args>
 		void data_warning(Enum id, Args&&... args) const
@@ -102,7 +102,7 @@ namespace cov::app::builtin::report {
 			fmt::detail::is_utf8() ? fmt::vprint(stderr, format, vargs1)
 			                       : fmt::detail::vprint_mojibake(stderr, format, vargs1);
 			std::fputc('\n', stderr);
-		}  // GCOV_EXCL_LINE[GCC]
+		}
 
 		std::string quoted_list(std::span<std::string_view const> names);
 

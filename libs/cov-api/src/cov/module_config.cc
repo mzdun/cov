@@ -206,6 +206,6 @@ namespace cov {
 				text.lines[index].print(view, file);
 				continue;
 			}
-		}  // GCOV_EXCL_LINE
+		}
 	}
 }  // namespace cov
