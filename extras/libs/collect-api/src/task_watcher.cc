@@ -38,6 +38,9 @@ namespace cov::app::collect {
 	}
 
 	void task_watcher::abort() {
+		// Both under the lock: wait() cannot see the stop request (and let the
+		// owner destroy this object) before notify_one() is done with cv_.
+		std::lock_guard lock{m_};
 		run_all_.request_stop();
 		cv_.notify_one();
 	}
