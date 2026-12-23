@@ -539,7 +539,6 @@ class steps:
     )
     def report(config: dict):
         reporter = steps.get_bin(_report_version, config)
-        legacy_reporter = os.environ.get("LEGACY_COV")
         cov_exe = steps.get_bin(_collect_version, config)
 
         try:
@@ -579,8 +578,6 @@ class steps:
             )
             report = intermediate
         runner.call(reporter, "report", "--filter", "strip-excludes", report, *at_args)
-        if legacy_reporter is not None:
-            runner.call(legacy_reporter, "import", "--in", coveralls, "--amend")
         if version.tag() in tags:
             runner.call(
                 reporter,
