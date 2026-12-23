@@ -26,13 +26,7 @@
 using namespace std::literals;
 
 namespace cov::app::collect {
-	std::string dos_path(std::filesystem::path const& path) {
-		auto copy = path;
-		copy.make_preferred();
-		return get_u8path(copy);
-	}
-
-	std::string dos_path(std::filesystem::path&& path) {
+	std::string dos_path(std::filesystem::path path) {
 		path.make_preferred();
 		return get_u8path(path);
 	}

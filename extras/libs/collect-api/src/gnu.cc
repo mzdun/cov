@@ -31,13 +31,14 @@
 
 using namespace std::literals;
 
-// Alpine: g++ (GCC) 13.1.1 20230429
-// Jammy: g++ (Ubuntu 12.1.0-2ubuntu1~22.04) 12.1.0
-// MINGW-w64: g++.exe (Rev7, Built by MSYS2 project) 13.1.0
 #define GXX "g\\+\\+"
 #define WORD "[a-zA-Z0-9_]"
 #define COMMENT R"(\([^)]+\))"
 #define VERSION "[0-9.]+"
+
+// Alpine: g++ (GCC) 13.1.1 20230429
+// Jammy: g++ (Ubuntu 12.1.0-2ubuntu1~22.04) 12.1.0
+// MINGW-w64: g++.exe (Rev7, Built by MSYS2 project) 13.1.0
 static constexpr auto GNU = ctre::match<"^(?:" GXX "(?:.exe)?|" WORD "+-" WORD "+-" WORD "+-" GXX "(?:-" VERSION
                                         ")?) " COMMENT " (" VERSION ")(?: [0-9]+)?$">;
 
