@@ -72,6 +72,9 @@ if (COV_TESTING)
   add_test(NAME cov-rt COMMAND cov-rt-test "--gtest_output=xml:${TEST_REPORT_DIR}/libcov-rt/${TEST_REPORT_FILE}")
   add_test(NAME cov-rt-stress COMMAND cov-rt-stress-test "--gtest_output=xml:${TEST_REPORT_DIR}/libcov-rt-stress/${TEST_REPORT_FILE}")
 
+  # both share one playground in the temp dir (see tests/setup.cc)
+  set_tests_properties(cov-rt cov-rt-stress PROPERTIES RESOURCE_LOCK libcov-rt-playground)
+
   if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
     add_dependencies(cov_coveralls_test
       cov-rt-test cov-rt-stress-test
