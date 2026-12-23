@@ -71,9 +71,10 @@ namespace cov::app::platform {
 
 			setpgid(0, 0);
 
+			auto const arg0 = program_path.filename();
 			std::vector<char*> argv;
 			argv.reserve(2 + args.size());  // arg0 and NULL
-			argv.push_back(const_cast<char*>(program_path.filename().c_str()));
+			argv.push_back(const_cast<char*>(arg0.c_str()));
 			for (unsigned i = 0; i < args.size(); ++i)
 				argv.push_back(const_cast<char*>(args[i].data()));
 			argv.push_back(nullptr);
