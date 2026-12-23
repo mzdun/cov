@@ -78,6 +78,15 @@ endif()
 
 set_target_properties(app app_main PROPERTIES FOLDER libs)
 
+# src/posix/run.cc flushes coverage counters in the forked child before exec
+if (cov_COVERALLS)
+  if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(app PRIVATE -DRUNNING_GCOV=1)
+  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    target_compile_options(app PRIVATE -DRUNNING_LLVM_COV=1)
+  endif()
+endif()
+
 foreach(STRING_FILE ${STRINGS})
   set(__LNGS_FILE "${LNGS_DIR}/${STRING_FILE}.lngs")
 
