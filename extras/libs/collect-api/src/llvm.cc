@@ -32,15 +32,38 @@
 
 using namespace std::literals;
 
-// Ubuntu clang version <version> (<meta>)
-// clang version <version> -- on windows
+// Numbat: Ubuntu clang version <version> (<meta>)
+// Windows: clang version <version>
 static constexpr auto CLANG = ctre::match<R"(^(?:\w+ )?(?:clang|LLVM) \w+ ([0-9.]+).*$)">;
+static constexpr auto INSTALLED_DIR = "\nInstalledDir:"sv;
 
 #ifdef _WIN32
 int setenv(const char* name, const char* value, int) { return _putenv_s(name, value); }
 #endif
 
 namespace cov::app::collect {
+	namespace {
+		inline std::string_view lstrip(std::string_view view) {
+			while (!view.empty() && isspace(view.front()))
+				view = view.substr(1);
+			return view;
+		}
+
+		inline std::string_view rstrip(std::string_view view) {
+			// GCOV_EXCL_START
+			while (!view.empty() && isspace(view.back())) {
+				// `git commit` strips the commit message, so this seems to be
+				// untestable
+				view = view.substr(0, view.length() - 1);
+			}
+			// GCOV_EXCL_STOP
+
+			return view;
+		}
+
+		inline std::string_view strip(std::string_view view) { return rstrip(lstrip(view)); }
+	}  // namespace
+
 	struct execution {
 		unsigned line;
 		std::optional<unsigned> count;
@@ -175,7 +198,7 @@ namespace cov::app::collect {
 
 		bool load_config(config const& settings);
 		bool find_tools() {
-			auto const hint = compiler_.parent_path();
+			auto const hint = hint_();
 			auto const ver = split(ver_, '.');
 			return find_tool(merger_, hint, "llvm-profdata"sv, ver) && find_tool(exporter_, hint, "llvm-cov"sv, ver);
 		}
@@ -230,6 +253,27 @@ namespace cov::app::collect {
 		int report_exe(config const& cfg, coverage& cvg, std::filesystem::path const& exe);
 
 	private:
+		std::filesystem::path hint_() const {
+			std::vector args{"--version"s};
+			auto const version = platform::run(compiler_, arguments{args});
+
+			if (!version.return_code) {
+				auto view =
+				    std::string_view{reinterpret_cast<char const*>(version.output.data()), version.output.size()};
+
+				auto pos = view.find(INSTALLED_DIR);
+				if (pos != std::string::npos) {
+					pos += INSTALLED_DIR.size();
+					view = strip(view.substr(pos).substr(0, view.find('\n')));
+
+					return std::filesystem::path{
+					    std::u8string_view{reinterpret_cast<char8_t const*>(view.data()), view.size()}};
+				}
+			}
+
+			return compiler_.parent_path();
+		}
+
 		std::string ver_;
 		std::filesystem::path compiler_;
 		std::filesystem::path merger_;
