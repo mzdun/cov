@@ -220,6 +220,16 @@ namespace cov::app::collect::testing {
 		EXPECT_NE(std::string::npos, out.find("[cov]   "s + get_u8path(bin() / exe("llvm-cov-17"sv)))) << out;
 	}
 
+	TEST_F(toolkit_test, does_not_recognize_llvm_18) {
+		stage("clang++-18"sv, "clang++-18"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-18"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-18"sv);
+		auto const cfg = make_config(compiler("clang++-18"sv));
+
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_FALSE(tk) << err;
+	}
+
 	TEST_F(toolkit_test, recognizes_msvc) {
 		stage("cl.exe"sv, "cl.exe"sv);
 		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
@@ -371,8 +381,8 @@ namespace cov::app::collect::testing {
 
 	TEST_P(toolkit_banner, select) {
 		auto const& param = GetParam();
-		for (auto const tool : {"gcov"sv, "x86_64-linux-gnu-gcov"sv, "x86_64-w64-mingw32-gcov"sv, "llvm-profdata"sv,
-		                        "llvm-cov"sv}) {
+		for (auto const tool :
+		     {"gcov"sv, "x86_64-linux-gnu-gcov"sv, "x86_64-w64-mingw32-gcov"sv, "llvm-profdata"sv, "llvm-cov"sv}) {
 			stage("hal9000-lcars-GLaDOS-gcov-17"sv, tool);
 		}
 		// never started: the banner is given; the toolkits only need the
@@ -415,8 +425,7 @@ namespace cov::app::collect::testing {
 	    {"not_a_banner"sv, "1701"sv},
 	};
 
-	INSTANTIATE_TEST_SUITE_P(banners,
-	                         toolkit_banner,
-	                         ::testing::ValuesIn(banners),
-	                         [](auto const& info) { return std::string{info.param.name}; });
+	INSTANTIATE_TEST_SUITE_P(banners, toolkit_banner, ::testing::ValuesIn(banners), [](auto const& info) {
+		return std::string{info.param.name};
+	});
 }  // namespace cov::app::collect::testing

@@ -9,7 +9,7 @@ macro(mock_ex name source linkname)
         set_target_properties(
             mock-${name}
             PROPERTIES
-                RUNTIME_OUTPUT_DIRECTORY_${BUILD_TYPE} "${CMAKE_BINARY_DIR}/mocks"
+            RUNTIME_OUTPUT_DIRECTORY_${BUILD_TYPE} "${CMAKE_BINARY_DIR}/mocks"
         )
     endforeach()
 endmacro()
@@ -19,10 +19,11 @@ macro(mock name linkname)
     mock_ex(${name} ${SAFE} ${linkname})
 endmacro()
 
-if (COV_TESTING)
+if(COV_TESTING)
     mock(gcc hal9000-lcars-GLaDOS-g++-17)
     mock(gcov hal9000-lcars-GLaDOS-gcov-17)
     mock(clang clang++-17)
+    mock(clang_2 clang++-18)
     mock(llvm-cov llvm-cov-17)
     mock(llvm-profdata llvm-profdata-17)
     mock(cl cl)
@@ -31,14 +32,14 @@ if (COV_TESTING)
 
     set_target_properties(mock-cl PROPERTIES SUFFIX ".exe")
 
-  enable_testing()
+    enable_testing()
 
-  set(TEST_SRCS
-    run-test.cc
-  )
-  source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${TEST_SRCS})
+    set(TEST_SRCS
+        run-test.cc
+    )
+    source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${TEST_SRCS})
 
-  add_cov_test(mocks ${TEST_SRCS})
-  target_link_libraries(mocks-test PRIVATE ext_native app testing-lib)
-  add_test(NAME mocks-run COMMAND mocks-test "--gtest_output=xml:${TEST_REPORT_DIR}/mocks/${TEST_REPORT_FILE}")
+    add_cov_test(mocks ${TEST_SRCS})
+    target_link_libraries(mocks-test PRIVATE ext_native app testing-lib)
+    add_test(NAME mocks-run COMMAND mocks-test "--gtest_output=xml:${TEST_REPORT_DIR}/mocks/${TEST_REPORT_FILE}")
 endif()

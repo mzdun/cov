@@ -35,7 +35,7 @@ using namespace std::literals;
 // Numbat: Ubuntu clang version <version> (<meta>)
 // Windows: clang version <version>
 static constexpr auto CLANG = ctre::match<R"(^(?:\w+ )?(?:clang|LLVM) \w+ ([0-9.]+).*$)">;
-static constexpr auto INSTALLED_DIR = "\nInstalledDir:"sv;
+static constexpr auto INSTALLED_DIR = "InstalledDir:"sv;
 
 #ifdef _WIN32
 int setenv(const char* name, const char* value, int) { return _putenv_s(name, value); }
@@ -193,12 +193,15 @@ namespace cov::app::collect {
 	};
 
 	struct llvm_toolkit : toolkit {
-		llvm_toolkit(std::filesystem::path const& compiler, std::string&& ver)
-		    : ver_{std::move(ver)}, compiler_{compiler} {}
+		llvm_toolkit(std::filesystem::path const& compiler,
+		             std::optional<std::filesystem::path> installed_dir,
+		             std::string&& ver)
+		    : ver_{std::move(ver)}, compiler_{compiler}, installed_dir_{std::move(installed_dir)} {}
 
 		bool load_config(config const& settings);
 		bool find_tools() {
-			auto const hint = hint_();
+			auto const parent_dir = compiler_.parent_path();
+			auto const& hint = installed_dir_ ? *installed_dir_ : parent_dir;
 			auto const ver = split(ver_, '.');
 			return find_tool(merger_, hint, "llvm-profdata"sv, ver) && find_tool(exporter_, hint, "llvm-cov"sv, ver);
 		}
@@ -253,31 +256,11 @@ namespace cov::app::collect {
 		int report_exe(config const& cfg, coverage& cvg, std::filesystem::path const& exe);
 
 	private:
-		std::filesystem::path hint_() const {
-			std::vector args{"--version"s};
-			auto const version = platform::run(compiler_, arguments{args});
-
-			if (!version.return_code) {
-				auto view =
-				    std::string_view{reinterpret_cast<char const*>(version.output.data()), version.output.size()};
-
-				auto pos = view.find(INSTALLED_DIR);
-				if (pos != std::string::npos) {
-					pos += INSTALLED_DIR.size();
-					view = strip(view.substr(pos).substr(0, view.find('\n')));
-
-					return std::filesystem::path{
-					    std::u8string_view{reinterpret_cast<char8_t const*>(view.data()), view.size()}};
-				}
-			}
-
-			return compiler_.parent_path();
-		}
-
 		std::string ver_;
 		std::filesystem::path compiler_;
 		std::filesystem::path merger_;
 		std::filesystem::path exporter_;
+		std::optional<std::filesystem::path> installed_dir_;
 		std::vector<std::filesystem::path> exec_;
 		std::filesystem::path prof_data_dir_;
 		std::string raw_ext_;
@@ -285,7 +268,16 @@ namespace cov::app::collect {
 
 	std::unique_ptr<toolkit> llvm(config const& cfg, std::span<std::string_view const> lines) {
 		if (auto matched = CLANG(lines[0]); matched) {
-			auto tk = std::make_unique<llvm_toolkit>(cfg.compiler, matched.get<1>().to_string());
+			std::optional<std::filesystem::path> installed_dir;
+			for (auto const& line : lines) {
+				if (line.starts_with(INSTALLED_DIR)) {
+					auto const path = strip(line.substr(INSTALLED_DIR.size()));
+					installed_dir = std::u8string_view{reinterpret_cast<char8_t const*>(path.data()), path.size()};
+					break;
+				}
+			}
+			auto tk =
+			    std::make_unique<llvm_toolkit>(cfg.compiler, std::move(installed_dir), matched.get<1>().to_string());
 			if (!tk->load_config(cfg) || !tk->find_tools()) {
 				fmt::print(stderr, "[clang] cannot configure the toolkit\n");
 				tk.reset();
