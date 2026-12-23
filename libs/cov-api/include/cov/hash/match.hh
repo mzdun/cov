@@ -4,6 +4,7 @@
 #pragma once
 #include <cov/git2/bytes.hh>
 #include <string_view>
+#include <utility>
 
 namespace hash {
 	enum class algorithm {
@@ -20,6 +21,8 @@ namespace hash {
 
 	// "md5", "sha" or "sha1"; anything else is algorithm::unknown
 	algorithm algorithm_from(std::string_view name) noexcept;
+
+	std::pair<algorithm, std::string_view> parse_digest(std::string_view digest) noexcept;
 
 	// Checks the data against hex-encoded hash, first as-is, then with
 	// "\n" replaced by "\r\n" and finally with "\r\n" replaced by "\n"
