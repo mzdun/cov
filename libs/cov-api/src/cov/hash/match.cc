@@ -83,6 +83,15 @@ namespace hash {
 		return algorithm::unknown;
 	}
 
+	std::pair<algorithm, std::string_view> parse_digest(std::string_view digest) noexcept {
+		auto const pos = digest.find(':');
+		if (pos == std::string_view::npos) {
+			return {algorithm::unknown, digest};
+		}
+
+		return {algorithm_from(digest.substr(0, pos)), digest.substr(pos + 1)};
+	}
+
 	matching match(algorithm type, std::string_view hex, git::bytes data) {
 		switch (type) {
 			case algorithm::md5:
@@ -96,8 +105,8 @@ namespace hash {
 	}
 
 	matching match(std::string_view digest, git::bytes data) {
-		auto const pos = digest.find(':');
-		if (pos == std::string_view::npos) return matching::none;
-		return match(algorithm_from(digest.substr(0, pos)), digest.substr(pos + 1), data);
+		auto const [alg, hex] = parse_digest(digest);
+		if (alg == algorithm::unknown) return matching::none;
+		return match(alg, hex, data);
 	}
 }  // namespace hash
