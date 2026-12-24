@@ -712,9 +712,14 @@ namespace cov::app::collect::testing {
 		// keeps a copy installed on this machine out of the picture
 		dir_.write("project/.covcollect"sv, "[msvc]\n\tocc-dir = ../empty-path\n"sv);
 
-		auto const [tk, err] = recognize(make_config(compiler("cl.exe"sv)));
-		EXPECT_FALSE(tk);
-		EXPECT_NE(std::string::npos, err.find("[msvc] cannot configure the toolkit"sv)) << err;
+		// without OpenCppCoverage, observe() runs the app as-is and report() still reads the XML
+		auto const cfg = make_config(compiler("cl.exe"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+		EXPECT_EQ("MSVC"sv, tk->label());
+		EXPECT_EQ(std::string::npos, err.find("[msvc] cannot configure the toolkit"sv)) << err;
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("  [occ] <not found>\n"sv)) << out;
 	}
 
 	TEST_F(toolkit_test, msvc_missing_cl) {
