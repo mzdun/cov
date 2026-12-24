@@ -2,6 +2,8 @@
 # Copyright (c) 2023 Marcin Zdun
 # This code is licensed under MIT license (see LICENSE for details)
 
+"""Downloads the latest cov release for this platform into build/latest."""
+
 import argparse
 import os
 import subprocess
@@ -32,6 +34,7 @@ api = API(GITHUB_ORG, GITHUB_REPO)
 proc = subprocess.run(
     [sys.executable, os.path.join(ROOT, "packages", "system.py"), "platform"],
     shell=False,
+    check=False,
     capture_output=True,
     encoding="UTF-8",
 )

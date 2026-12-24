@@ -119,11 +119,10 @@ class API:
             print(stdout)
         return json.loads(stdout)
 
-    def first_from(self, res: str, root_name: None = None, **filter):
-        default = [] if root_name is None else {}
-        data: Union[dict, list] = self.json_from(res, default=default)
-        if root_name is not None:
-            data = data.get(root_name, [])
+    def first_from(self, res: str, root_name: Optional[str] = None, **filter):
+        default: Union[dict, list] = [] if root_name is None else {}
+        found = self.json_from(res, default=default)
+        data: list = found if root_name is None else found.get(root_name, [])
 
         for item in data:
             sel = True
@@ -142,6 +141,10 @@ class API:
         self.remote = locate_remote(owner, repo)
 
     def release(self, gh_release: dict) -> dict:
+        if self.remote is None:
+            raise RuntimeError(
+                f"no git remote points to github.com/{self.owner}/{self.repo}"
+            )
         checked(
             "git", "push", self.remote, "main", "--follow-tags", "--force-with-lease"
         )
@@ -246,7 +249,7 @@ class API:
         if errors is not None:
             raise RuntimeError(json.dumps(errors))
 
-    def upload_assets(self, tag_name: int, paths: List[str]):
+    def upload_assets(self, tag_name: str, paths: List[str]):
         checked("gh", "release", "upload", tag_name, *paths, "--clobber")
 
     def publish_release(self, release_id: int) -> Optional[str]:

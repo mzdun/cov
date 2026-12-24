@@ -183,14 +183,14 @@ def format_changelog(
         lines.extend(_show_links(github_link, type_section, show_breaking, for_github))
         breaking.extend(_find_breaking_notes(type_section))
 
-    for section in sorted(log.keys()):
-        if section in KNOWN_TYPES:
+    for section_key in sorted(log.keys()):
+        if section_key in KNOWN_TYPES:
             continue
-        type_section = log[section]
+        type_section = log[section_key]
         try:
-            section_header = ALL_TYPES[section]
+            section_header = ALL_TYPES[section_key]
         except KeyError:
-            section_header = section
+            section_header = section_key
 
         lines.extend([f"### {section_header}", ""])
         lines.extend(_show_links(github_link, type_section, True, for_github))
