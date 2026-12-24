@@ -212,7 +212,7 @@ namespace cov::app::collect {
 		void hello(config const&) const override {
 			fmt::print(stderr, "  [merge] {}\n", get_u8path(merger_));
 			fmt::print(stderr, "  [cov]   {}\n", get_u8path(exporter_));
-			if (!raw_ext_.empty()) fmt::print(stderr, "  [raw]   {}\n", raw_ext_);
+			fmt::print(stderr, "  [raw]   {}\n", raw_ext_);
 			if (!prof_data_dir_.empty()) fmt::print(stderr, "  [data]  {}\n", get_u8path(prof_data_dir_));
 			if (!exec_.empty()) {
 				fmt::print(stderr, "  [exe]\n");
@@ -316,6 +316,9 @@ namespace cov::app::collect {
 			}
 			return 0;
 		});
+
+		// an empty extension would turn "**/*" + raw_ext_ into every file under bin_dir
+		if (raw_ext_.empty()) raw_ext_ = ".profraw"s;
 
 		prof_data_dir_ = std::filesystem::weakly_canonical(prof_data_dir_.empty() ? settings.bin_dir / "llvm"sv
 		                                                                          : settings.bin_dir / prof_data_dir_);
