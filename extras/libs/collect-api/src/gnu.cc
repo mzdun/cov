@@ -69,8 +69,10 @@ namespace cov::app::collect {
 		int report(config const& cfg, coverage& cvg) override {
 			using namespace std::filesystem;
 			std::unordered_map<path, std::unordered_set<path>> paths;
-			walk(cfg.bin_dir / "**/*.gcno",
-			     [&](std::filesystem::path const& path) { paths[path.parent_path()].insert(path.filename()); });
+			walk(cfg.bin_dir / "**/*.gcno", [&](std::filesystem::path const& path) {
+				// to separate walk() from callback
+				paths[path.parent_path()].insert(path.filename());
+			});  // GCOV_EXCL_LINE -- exceptional paths from inserts into map and list above
 
 			closure state{.cfg = cfg, .cvg = cvg};
 
