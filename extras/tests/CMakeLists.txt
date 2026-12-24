@@ -42,5 +42,6 @@ if(COV_TESTING)
 
     add_cov_test(mocks ${TEST_SRCS})
     target_link_libraries(mocks-test PRIVATE ext_native app testing-lib)
+    add_dependencies(mocks-test mock-echo mock-observable)
     add_test(NAME mocks-run COMMAND mocks-test "--gtest_output=xml:${TEST_REPORT_DIR}/mocks/${TEST_REPORT_FILE}")
 endif()

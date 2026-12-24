@@ -8,6 +8,9 @@
 #include <cstdint>
 #include <format>
 #include <path.hh>
+#include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #ifdef WIN32
@@ -92,4 +95,27 @@ namespace cov::app::testing {
 		auto const echo = platform::find_program(std::array{"echo-input-too"s}, mocks_dir());
 		ASSERT_FALSE(echo);
 	}
+
+	// platform::call does not capture anything, so whatever the child prints
+	// must end up in our own stderr, even when it is not a console
+	class call_stderr : public ::testing::TestWithParam<std::string_view> {};
+
+	TEST_P(call_stderr, reaches_parent) {
+		auto const observable = platform::find_program(std::array{"ctest"s}, mocks_dir());
+		ASSERT_TRUE(observable);
+		// not a real ctest from the PATH
+		ASSERT_EQ(observable->parent_path(), mocks_dir());
+
+		auto const bytes = std::as_bytes(std::span{GetParam()});
+		std::vector<std::byte> const input{bytes.begin(), bytes.end()};
+
+		::testing::internal::CaptureStderr();
+		auto const retval = platform::call(*observable, {}, input);
+		auto const err = ::testing::internal::GetCapturedStderr();
+
+		EXPECT_EQ(retval, 0);
+		EXPECT_NE(err.find("Inside observable"sv), std::string::npos) << "stderr: `" << err << "`";
+	}
+
+	INSTANTIATE_TEST_SUITE_P(input, call_stderr, ::testing::Values(""sv, "ala ma kota"sv));
 }  // namespace cov::app::testing
