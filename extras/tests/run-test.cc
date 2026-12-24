@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <array>
 #include <cov/app/dirs.hh>
 #include <cov/app/run.hh>

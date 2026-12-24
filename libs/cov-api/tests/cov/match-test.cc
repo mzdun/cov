@@ -7,6 +7,7 @@
 #include <cov/hash/md5.hh>   //*
 #include <cov/hash/sha1.hh>  //*
 #include <string_view>
+#include <utility>
 #include <print>  //*
 
 using namespace std::literals;

@@ -47,7 +47,7 @@ namespace cov::app::strip {
 			return;
 		}
 		// a lone closing brace is soft-erasable, but must still take part
-		// in an active GCOV_EXCL_START/STOP block
+		// in an active GCOV_EXCL_(START/STOP) block
 		if (trimmed == "}"sv) empties.insert(line_no);
 
 		if (auto const has_tags = matches_tags(text); has_tags) {

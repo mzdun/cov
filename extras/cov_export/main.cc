@@ -1,6 +1,7 @@
 // Copyright (c) 2024 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/core/c++filt.hh>
 #include <cov/core/report_stats.hh>
 #include <cov/format.hh>

@@ -4,8 +4,10 @@
 #include <cmake_profiles.hh>
 #include <cov/app/path.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <functional>
 #include <json/json.hpp>
 #include <map>
 #include <optional>
@@ -13,6 +15,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 using namespace std::literals;
@@ -207,13 +210,17 @@ namespace cov::app::cmake {
 		// combined environment blocks of the ancestors; earlier parents win
 		std::optional<env_entry> find_in_ancestors(configure_preset const& preset, std::string_view name) {
 			for (auto const* parent : preset.parents) {
-				if (auto entry = find_env(*parent, name); entry) return entry;
+				if (auto entry = find_env(*parent, name); entry) {
+					return entry;
+				}
 			}
 			return std::nullopt;
 		}
 
 		std::optional<std::string> process_env(std::string const& name) {
-			if (auto const value = std::getenv(name.c_str()); value) return value;
+			if (auto const value = std::getenv(name.c_str()); value) {
+				return value;
+			}
 			return std::nullopt;
 		}
 

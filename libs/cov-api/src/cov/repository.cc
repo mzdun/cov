@@ -12,6 +12,7 @@
 #include <cov/repository.hh>
 #include <cov/tag.hh>
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
