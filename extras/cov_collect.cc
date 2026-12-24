@@ -120,7 +120,10 @@ std::optional<std::string> find_config(git::repository const& repo) {
 			return get_u8path(path);
 		}
 	}
+	// GCOV_EXCL_START
+	[[unlikely]];
 	return std::nullopt;
+	// GCOV_EXCL_STOP
 }
 
 std::optional<std::string> config_from_preset(git::repository const& repo, std::string_view config_preset) {
