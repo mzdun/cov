@@ -28,6 +28,7 @@ if(COV_TESTING)
     mock(llvm-profdata llvm-profdata-17)
     mock(cl cl)
     mock(occ OpenCppCoverage)
+    mock(observable ctest)
     mock(echo echo-input)
 
     set_target_properties(mock-cl PROPERTIES SUFFIX ".exe")

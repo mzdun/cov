@@ -1,4 +1,13 @@
 // Copyright (c) 2023 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-int main() {}
+#include <fmt/format.h>
+
+int main(int argc, char* argv[]) {
+	fmt::print(stderr,
+	           "Inside OCC mock\n"
+	           "arguments:\n");
+	for (int i = 1; i < argc; ++i) {
+		fmt::print(stderr, "  - {}\n", argv[i]);
+	}
+}
