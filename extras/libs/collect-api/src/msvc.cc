@@ -24,9 +24,38 @@
 #include <vector>
 #include <walk.hh>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+// must come after Windows.h
+#include <KnownFolders.h>
+#include <ShlObj.h>
+#endif
+
 using namespace std::literals;
 
 namespace cov::app::collect {
+	namespace {
+		std::filesystem::path program_files() {
+#ifdef _WIN32
+			PWSTR known{};
+			auto const hr = SHGetKnownFolderPath(FOLDERID_ProgramFilesX64, KF_FLAG_DEFAULT, nullptr, &known);
+			// needs to be freed, even if the call failed
+			std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> const guard{known, CoTaskMemFree};
+			if (SUCCEEDED(hr)) return known;
+			// GCOV_EXCL_START -- 32-bit processes have no access to this folder
+			[[unlikely]];
+#endif
+			return "C:/Program Files"sv;
+			// GCOV_EXCL_STOP
+		}
+	}  // namespace
+
+	// default location used by the 64-bit OpenCppCoverage installer
+	std::filesystem::path default_occ_install_dir() { return program_files() / "OpenCppCoverage"sv; }
+
 	std::string dos_path(std::filesystem::path path) {
 		path.make_preferred();
 		return get_u8path(path);
@@ -38,9 +67,7 @@ namespace cov::app::collect {
 		bool load_config(config const& settings);
 		bool get_version(config const& cfg);
 		bool find_tools() {
-			auto const hint = compiler_.parent_path();
-			auto const ver = split(ver_, '.');
-			if (!find_tool(occ_, "C:/Program Files/OpenCppCoverage"sv, "OpenCppCoverage"sv, {})) return false;
+			if (!find_tool(occ_, occ_install_dir_, "OpenCppCoverage"sv, {})) return false;
 			occ_.make_preferred();
 			return true;
 		}
@@ -104,6 +131,7 @@ namespace cov::app::collect {
 		std::string ver_;
 		std::filesystem::path compiler_;
 		std::filesystem::path occ_;
+		std::filesystem::path occ_install_dir_{};
 		std::filesystem::path occ_dir_{"OpenCppCoverage"sv};
 		std::string occ_filter_{"cobertura"sv};
 		std::filesystem::path occ_output_{"cobertura.xml"sv};
@@ -131,7 +159,9 @@ namespace cov::app::collect {
 			if (!name.starts_with(prefix)) return 0;
 			auto key = name.substr(prefix.length());
 
-			if (key == "output-dir"sv) {
+			if (key == "occ-dir"sv) {
+				occ_install_dir_ = make_u8path(entry->value);
+			} else if (key == "output-dir"sv) {
 				occ_dir_ = make_u8path(entry->value);
 			} else if (key == "filter"sv) {
 				occ_filter_ = entry->value;
@@ -141,6 +171,9 @@ namespace cov::app::collect {
 			return 0;
 		});
 
+		if (occ_install_dir_.empty()) occ_install_dir_ = default_occ_install_dir();
+		// relative paths start at the directory with .covcollect
+		occ_install_dir_ = (settings.cfg_dir / occ_install_dir_).lexically_normal();
 		if (occ_dir_.empty()) occ_dir_ = "OpenCppCoverage"sv;
 		if (occ_filter_.empty()) occ_filter_ = "cobertura"sv;
 		if (occ_output_.empty()) occ_output_ = "cobertura.xml"sv;

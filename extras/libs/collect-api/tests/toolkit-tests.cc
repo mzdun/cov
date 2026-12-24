@@ -29,6 +29,7 @@ namespace cov::app::collect {
 	std::unique_ptr<toolkit> llvm(config const& cfg, std::span<std::string_view const> lines);
 	std::unique_ptr<toolkit> gnu(config const& cfg, std::span<std::string_view const> lines);
 	std::unique_ptr<toolkit> msvc(config const& cfg);
+	std::filesystem::path default_occ_install_dir();
 }  // namespace cov::app::collect
 
 namespace cov::app::collect::testing {
@@ -101,6 +102,14 @@ namespace cov::app::collect::testing {
 			std::optional<std::string> saved_;
 		};
 
+		// Without msvc.occ-dir, the MSVC toolkit checks the default install
+		// directory before the PATH, so path_override cannot hide a copy
+		// installed there.
+		fs::path const& installed_occ() {
+			static auto const path = (default_occ_install_dir() / "OpenCppCoverage.exe"sv).make_preferred();
+			return path;
+		}
+
 		struct recognized {
 			std::unique_ptr<toolkit> tk;
 			std::string err;
@@ -129,6 +138,10 @@ namespace cov::app::collect::testing {
 		}
 
 		fs::path bin() const { return dir_ / "bin"sv; }
+		// the OpenCppCoverage picked without msvc.occ-dir: installed or, without one, staged
+		fs::path expected_occ() const {
+			return fs::exists(installed_occ()) ? installed_occ() : bin() / exe("OpenCppCoverage"sv);
+		}
 		fs::path compiler(std::string_view name) const { return bin() / make_u8path(exe(name)); }
 
 		config make_config(fs::path const& compiler) const {
@@ -310,7 +323,7 @@ namespace cov::app::collect::testing {
 		EXPECT_TRUE(fs::is_regular_file(cfg.bin_dir / "OpenCppCoverage"sv / "msc_ver.c"sv));
 
 		auto const out = hello(*tk, cfg);
-		EXPECT_NE(std::string::npos, out.find("[occ] "s + get_u8path(bin() / exe("OpenCppCoverage"sv)))) << out;
+		EXPECT_NE(std::string::npos, out.find("[occ] "s + get_u8path(expected_occ()))) << out;
 		EXPECT_NE(std::string::npos, out.find("[filter] cobertura\n"sv)) << out;
 		EXPECT_NE(std::string::npos,
 		          out.find("[outfile] "s + get_u8path(fs::path{"<bin>"sv} / "OpenCppCoverage"sv / "cobertura.xml"sv)))
@@ -320,11 +333,12 @@ namespace cov::app::collect::testing {
 	TEST_F(toolkit_test, msvc_config_with_msvc_section) {
 		stage("cl.exe"sv, "cl.exe"sv);
 		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
-		path_override path{bin()};
+		// PATH stays empty: only occ-dir leads to the staged copy
 		dir_.write("project/.covcollect"sv,
 		           "[collect]\n"
 		           "\toutput = report.json\n"
 		           "[msvc]\n"
+		           "\tocc-dir = ../bin\n"
 		           "\toutput-dir = occ\n"
 		           "\tfilter = html\n"
 		           "\toutput = report.xml\n"
@@ -349,6 +363,7 @@ namespace cov::app::collect::testing {
 		path_override path{bin()};
 		dir_.write("project/.covcollect"sv,
 		           "[msvc]\n"
+		           "\tocc-dir =\n"
 		           "\toutput-dir =\n"
 		           "\tfilter =\n"
 		           "\toutput =\n"sv);
@@ -360,6 +375,7 @@ namespace cov::app::collect::testing {
 		EXPECT_TRUE(fs::is_regular_file(cfg.bin_dir / "OpenCppCoverage"sv / "msc_ver.c"sv));
 
 		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[occ] "s + get_u8path(expected_occ()))) << out;
 		EXPECT_NE(std::string::npos, out.find("[filter] cobertura\n"sv)) << out;
 		EXPECT_NE(std::string::npos,
 		          out.find("[outfile] "s + get_u8path(fs::path{"<bin>"sv} / "OpenCppCoverage"sv / "cobertura.xml"sv)))
@@ -692,11 +708,9 @@ namespace cov::app::collect::testing {
 	}
 
 	TEST_F(toolkit_test, msvc_without_occ) {
-		if (fs::exists("C:/Program Files/OpenCppCoverage/OpenCppCoverage.exe"sv)) {
-			GTEST_SKIP() << "OpenCppCoverage is installed on this machine";
-		}
 		stage("cl.exe"sv, "cl.exe"sv);
-		path_override path{bin()};
+		// keeps a copy installed on this machine out of the picture
+		dir_.write("project/.covcollect"sv, "[msvc]\n\tocc-dir = ../empty-path\n"sv);
 
 		auto const [tk, err] = recognize(make_config(compiler("cl.exe"sv)));
 		EXPECT_FALSE(tk);
