@@ -149,7 +149,7 @@ jobs:
       if: ${{ matrix.windows && matrix.build_type == 'Debug' }}
 
     - name: Get latest archive from GitHub
-      run: python ./tools/download-latest.py
+      run: python ./tools/download_latest.py
 
 #     ########  ########   #######        ## ########  ######  ########
 #     ##     ## ##     ## ##     ##       ## ##       ##    ##    ##

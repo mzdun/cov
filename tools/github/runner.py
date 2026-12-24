@@ -4,7 +4,7 @@
 import shlex
 import subprocess
 import sys
-from typing import List, Optional, Tuple
+from typing import List, Optional, Sequence
 
 
 class Environment:
@@ -33,14 +33,14 @@ def _print_arg(arg: str):
     return f"{color}{arg}\033[m"
 
 
-def print_args(args: Tuple[str]):
+def print_args(args: Sequence[str]):
     if not Environment.USE_COLOR:
         print(shlex.join(_hide(arg) for arg in args))
         return
 
     cmd = shlex.join([args[0]])
-    args = " ".join([_print_arg(arg) for arg in args[1:]])
-    print(f"\033[33m{cmd}\033[m {args}", file=sys.stderr)
+    rest = " ".join([_print_arg(arg) for arg in args[1:]])
+    print(f"\033[33m{cmd}\033[m {rest}", file=sys.stderr)
 
 
 def run(*args: str, **kwargs) -> subprocess.CompletedProcess:
@@ -48,7 +48,7 @@ def run(*args: str, **kwargs) -> subprocess.CompletedProcess:
     return subprocess.run(args, shell=False, **kwargs)
 
 
-def checked(*args: str, **kwargs) -> Optional[subprocess.CompletedProcess]:
+def checked(*args: str, **kwargs) -> Optional[int]:
     print_args(args)
     if Environment.DRY_RUN:
         return None
@@ -64,5 +64,5 @@ def checked_capture(
     return subprocess.run(args, shell=False, capture_output=True, check=True, **kwargs)
 
 
-def capture(*args: List[str], **kwargs):
+def capture(*args: str, **kwargs) -> subprocess.CompletedProcess:
     return run(*args, capture_output=True, **kwargs)
