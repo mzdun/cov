@@ -2,27 +2,22 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 :root {
-  --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+  --font-family-sans-serif: -apple-system, blinkmacsystemfont, "Segoe UI",
+    roboto, "Helvetica Neue", arial, "Noto Sans", sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas,
+  --font-family-monospace: sfmono-regular, menlo, monaco, consolas,
     "Liberation Mono", "Courier New", monospace;
-
   --text: #212529;
   --background: #fffefe;
-  --card-background: #ffffff;
+  --card-background: #fff;
   --link: #007bff;
-
   --head-text: #fffefe;
   --head-background: #212529;
-
   --cov-failing: #74141d;
   --cov-failing-bg: #dc354620;
   --cov-down: #dc3545;
-
   --cov-incomplete: #873e01;
   --cov-incomplete-bg: #fd7e1420;
-
   --cov-passing: #145322;
   --cov-passing-bg: #28a74520;
   --cov-up: #28a745;
@@ -34,10 +29,8 @@
     --background: #212529;
     --card-background: #191c1f;
     --link: #6eb4ff;
-
     --head-text: #ccc;
     --head-background: #71808e4d;
-
     --cov-incomplete: #e46701;
     --cov-passing: #29a847;
     --cov-up: #1e7b34;
@@ -79,11 +72,6 @@ h4,
 h5,
 h6 {
   overflow-wrap: break-word;
-}
-
-#root,
-#__next {
-  isolation: isolate;
 }
 
 a {

@@ -1,10 +1,10 @@
 :root {
-  --hl-comment: #008800;
-  --hl-keyword: #000088;
-  --hl-meta-default: #444444;
+  --hl-comment: #080;
+  --hl-keyword: #008;
+  --hl-meta-default: #444;
   --hl-string: #a31515;
   --hl-string-escape: #b676fb;
-  --hl-string-delimiter: #ff0000;
+  --hl-string-delimiter: #f00;
   --hl-macro: #ffa500;
 }
 
@@ -65,15 +65,19 @@
 .hl-meta .hl-macro-name {
   font-style: italic;
 }
+
 .hl-meta .hl-macro-arg-list {
   color: var(--hl-macro);
 }
+
 .hl-meta .hl-macro-arg {
   color: var(--hl-macro);
 }
+
 .hl-meta .hl-macro-va-args {
   color: var(--hl-macro);
 }
+
 .hl-meta .hl-macro-replacement {
   color: var(--hl-macro);
 }
