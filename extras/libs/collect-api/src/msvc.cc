@@ -66,17 +66,20 @@ namespace cov::app::collect {
 
 		bool load_config(config const& settings);
 		bool get_version(config const& cfg);
-		bool find_tools() {
-			if (!find_tool(occ_, occ_install_dir_, "OpenCppCoverage"sv, {})) return false;
-			occ_.make_preferred();
-			return true;
+		// a missing OpenCppCoverage is not an error: observe() runs the app without coverage
+		// and report() only needs the XML it left behind
+		void find_tools() {
+			if (find_tool(occ_, occ_install_dir_, "OpenCppCoverage"sv, {})) occ_.make_preferred();
 		}
 
 		std::string_view label() const noexcept override { return "MSVC"sv; }
 		std::string_view version() const noexcept override { return ver_; }
 
 		void hello(config const&) const override {
-			fmt::print(stderr, "  [occ] {}\n", get_u8path(occ_));
+			if (occ_.empty())
+				fmt::print(stderr, "  [occ] <not found>\n");
+			else
+				fmt::print(stderr, "  [occ] {}\n", get_u8path(occ_));
 			fmt::print(stderr, "  [filter] {}\n", occ_filter_);
 			fmt::print(stderr, "  [outfile] {}\n", get_u8path("<bin>" / occ_dir_ / occ_output_));
 		}
@@ -88,13 +91,14 @@ namespace cov::app::collect {
 
 		int observe(config const& cfg, std::string_view command, ::args::arglist args) const override {
 			if (occ_.empty()) {
+				fmt::print(stderr, "[msvc] OpenCppCoverage not found, running without coverage\n");
 				return platform::call(make_u8path(command), args);
 			}
 
 			std::vector occ_args{
 			    "-q"s,
 			    "--working_dir"s,
-			    dos_path(cfg.src_dir),
+			    dos_path(cfg.src_dir),  // GCOV_EXCL_LINE
 			    "--export_type"s,
 			    fmt::format("{}:{}", occ_filter_, dos_path(cfg.bin_dir / occ_dir_ / occ_output_)),
 			};
@@ -113,7 +117,7 @@ namespace cov::app::collect {
 
 			std::filesystem::path cmd{};
 			if (!find_tool(cmd, {}, command, {})) {
-				cmd = make_u8path(command);
+				cmd = make_u8path(command);  // GCOV_EXCL_LINE -- in testing env the observable just is
 			}
 			cmd.make_preferred();
 			occ_args.push_back(get_u8path(cmd));
@@ -139,10 +143,12 @@ namespace cov::app::collect {
 
 	std::unique_ptr<toolkit> msvc(config const& cfg) {
 		auto tk = std::make_unique<msvc_toolkit>(cfg.compiler);
-		if (!tk->load_config(cfg) || !tk->get_version(cfg) || !tk->find_tools()) {
+		if (!tk->load_config(cfg) || !tk->get_version(cfg)) {
 			fmt::print(stderr, "[msvc] cannot configure the toolkit\n");
 			tk.reset();
+			return tk;
 		}
+		tk->find_tools();
 		return tk;
 	}
 
