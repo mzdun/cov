@@ -50,10 +50,14 @@ namespace cov::app::collect {
 
 		void hello(config const&) const override {
 			fmt::print(stderr, "  [occ] {}\n", get_u8path(occ_));
+			fmt::print(stderr, "  [filter] {}\n", occ_filter_);
 			fmt::print(stderr, "  [outfile] {}\n", get_u8path("<bin>" / occ_dir_ / occ_output_));
 		}
 
-		void clean(config const&) const override {}
+		void clean(config const& cfg) const override {
+			std::error_code ignore{};
+			std::filesystem::remove_all(cfg.bin_dir / occ_dir_ / occ_output_, ignore);
+		}
 
 		int observe(config const& cfg, std::string_view command, ::args::arglist args) const override {
 			if (occ_.empty()) {
@@ -183,8 +187,11 @@ namespace cov::app::collect {
 				return true;
 			}
 		}
+		// GCOV_EXCL_START -- true cl.exe supports both macros, mock will just write two lines
+		[[unlikely]];
 		ver_ = fmt::format("{}.{}", major, minor);
 		return true;
+		// GCOV_EXCL_STOP
 	}
 
 	int msvc_toolkit::report(config const& cfg, coverage& cvg) {
