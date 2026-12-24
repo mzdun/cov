@@ -70,7 +70,10 @@
       color: var(--source-text-failing);
     }
 
-    &:hover .file-line-copy {
+    &:hover .file-line-copy,
+    // reached with Tab: visible while focused, and while showing the outcome
+    .file-line-copy:focus-visible,
+    .file-line-copy[data-feedback] {
       opacity: 1;
     }
 

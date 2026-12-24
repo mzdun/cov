@@ -1,11 +1,49 @@
+:root {
+  --copy-hover-background: rgba(0, 0, 0, 0.07);
+  --copy-ok: #1e7b34;
+  --copy-fail: #c42132;
+  --copy-bubble-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --copy-hover-background: rgba(255, 255, 255, 0.1);
+    --copy-ok: #3fb950;
+    --copy-fail: #f85149;
+    --copy-bubble-text: #0d1117;
+  }
+}
+
 .copy {
   appearance: none;
   border: none;
   background: none;
-  outline: none;
   margin: 0 0.5em;
   padding: 0;
   cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  border-radius: 6px;
+  transition:
+    opacity 150ms ease-in-out,
+    background-color 150ms ease-in-out,
+    transform 100ms ease-in-out;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 1px;
+  }
+
+  &:active {
+    transform: scale(0.9);
+  }
 
   .pos {
     position: relative;
@@ -14,17 +52,31 @@
   }
 
   .copy-icon {
-    --color-ok: #28a745;
-    --color-fail: #dc3545;
+    --color-ok: var(--copy-ok);
+    --color-fail: var(--copy-fail);
     --color-normal: inherit;
 
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
+    // inline SVGs sit on the text baseline; centre them in the box instead
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: transparent;
-    transition: all 300ms ease-in-out;
+    transform: scale(0.6);
+    transition:
+      color 200ms ease-in-out,
+      transform 200ms ease-in-out;
+
+    svg {
+      display: block;
+    }
+  }
+
+  &.ready > .pos > .copy-icon.ready,
+  &.ok > .pos > .copy-icon.ok,
+  &.failed > .pos > .copy-icon.failed {
+    transform: scale(1);
   }
 
   &.ready > .pos > .copy-icon.ready {
@@ -35,5 +87,68 @@
   }
   &.failed > .pos > .copy-icon.failed {
     color: var(--color-fail);
+  }
+
+  // "Copied" / "Copy failed", set by copy.js for a moment after a click
+  &::after {
+    content: attr(data-feedback);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-family: var(--font-family-sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--copy-bubble-text);
+    background: var(--copy-ok);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity 150ms ease-in-out,
+      transform 150ms ease-in-out;
+    z-index: 1;
+  }
+
+  &.failed::after {
+    background: var(--copy-fail);
+  }
+
+  &[data-feedback]::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+// next to the file name: a real, if quiet, icon button
+.breadcrumbs .copy {
+  margin: 0 0 0 0.25em;
+  padding: 0.3em;
+  opacity: 0.6;
+
+  &:hover,
+  &:focus-visible,
+  &.ok,
+  &.failed {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: var(--copy-hover-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy,
+  .copy .copy-icon,
+  .copy::after {
+    transition: none;
+  }
+
+  .copy:active {
+    transform: none;
   }
 }
