@@ -1,23 +1,44 @@
+:root {
+  --hl-comment: #008800;
+  --hl-keyword: #000088;
+  --hl-meta-default: #444444;
+  --hl-string: #a31515;
+  --hl-string-escape: #b676fb;
+  --hl-string-delimiter: #ff0000;
+  --hl-macro: #ffa500;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    // readable on the plain page and on passing/failing lines alike
+    --hl-comment: #7cb872;
+    --hl-keyword: #6ca7ff;
+    --hl-meta-default: #a8a8a8;
+    --hl-string: #f0a080;
+    --hl-string-escape: #c9a0ff;
+    --hl-string-delimiter: #e88a8a;
+    --hl-macro: #ffb340;
+  }
+}
+
 .hl-block-comment,
 .hl-line-comment {
-  color: #080;
+  color: var(--hl-comment);
 }
 
 .hl-keyword,
+.hl-meta,
 .hl-meta .hl-meta-identifier {
-  color: #008;
+  color: var(--hl-keyword);
 }
 
-.hl-meta {
-  color: #008;
-}
 .hl-meta span {
-  color: #444;
+  color: var(--hl-meta-default);
 }
 
 .hl-meta .hl-system-header-name,
 .hl-meta .hl-local-header-name {
-  color: #800;
+  color: var(--hl-string);
 }
 
 .hl-char-encoding,
@@ -27,32 +48,32 @@
 .hl-character,
 .hl-string,
 .hl-raw-string {
-  color: #a31515;
+  color: var(--hl-string);
 }
 
 .hl-char-delim,
 .hl-string-delim {
-  color: #f00;
+  color: var(--hl-string-delimiter);
 }
 
 .hl-escape-sequence,
 .hl-character .hl-universal-character-name,
 .hl-string .hl-universal-character-name {
-  color: #b676fb;
+  color: var(--hl-string-escape);
 }
 
 .hl-meta .hl-macro-name {
   font-style: italic;
 }
 .hl-meta .hl-macro-arg-list {
-  color: orange;
+  color: var(--hl-macro);
 }
 .hl-meta .hl-macro-arg {
-  color: orange;
+  color: var(--hl-macro);
 }
 .hl-meta .hl-macro-va-args {
-  color: orange;
+  color: var(--hl-macro);
 }
 .hl-meta .hl-macro-replacement {
-  color: orange;
+  color: var(--hl-macro);
 }
