@@ -225,10 +225,11 @@ namespace cov::app::cmake::testing {
 	    },
 	    {
 	        .name = "user_presets_include_project"sv,
-	        .files = {{"CMakePresets.json"sv,
-	                   R"({"version": 6, "configurePresets": [{"name": "base", "binaryDir": "build/${presetName}"}]})"sv},
-	                  {"CMakeUserPresets.json"sv,
-	                   R"({"version": 6, "configurePresets": [{"name": "mine", "inherits": "base"}]})"sv}},
+	        .files =
+	            {{"CMakePresets.json"sv,
+	              R"({"version": 6, "configurePresets": [{"name": "base", "binaryDir": "build/${presetName}"}]})"sv},
+	             {"CMakeUserPresets.json"sv,
+	              R"({"version": 6, "configurePresets": [{"name": "mine", "inherits": "base"}]})"sv}},
 	        .preset = "mine"sv,
 	        .expected = "build/mine"sv,
 	    },
@@ -266,8 +267,7 @@ namespace cov::app::cmake::testing {
 	    },
 	    {
 	        .name = "no_version"sv,
-	        .files = {{"CMakePresets.json"sv,
-	                   R"({"configurePresets": [{"name": "debug", "binaryDir": "build"}]})"sv}},
+	        .files = {{"CMakePresets.json"sv, R"({"configurePresets": [{"name": "debug", "binaryDir": "build"}]})"sv}},
 	        .preset = "debug"sv,
 	        .expected = std::nullopt,
 	    },
@@ -286,8 +286,9 @@ namespace cov::app::cmake::testing {
 	    },
 	    {
 	        .name = "missing_parent"sv,
-	        .files = {{"CMakePresets.json"sv,
-	                   R"({"version": 6, "configurePresets": [{"name": "p", "inherits": "nobody", "binaryDir": "x"}]})"sv}},
+	        .files =
+	            {{"CMakePresets.json"sv,
+	              R"({"version": 6, "configurePresets": [{"name": "p", "inherits": "nobody", "binaryDir": "x"}]})"sv}},
 	        .preset = "p"sv,
 	        .expected = std::nullopt,
 	    },

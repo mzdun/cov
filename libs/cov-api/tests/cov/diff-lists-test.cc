@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <fmt/format.h>
 #include <git2/blob.h>
 #include <git2/commit.h>
 #include <git2/errors.h>
@@ -13,7 +14,6 @@
 #include <cov/git2/tree.hh>
 #include <cov/report.hh>
 #include <cov/repository.hh>
-#include <fmt/format.h>
 #include <map>
 #include <memory>
 #include <string>
@@ -187,8 +187,8 @@ namespace cov::testing {
 		std::string lines(std::string_view tag, size_t from, size_t to) {
 			std::string result{};
 			for (auto index = from; index < to; ++index) {
-				result += fmt::format("int {}_{}(int arg) {{ return arg * {} + {}; }}\n", tag, index, index + 3,
-				                      index * 7);
+				result +=
+				    fmt::format("int {}_{}(int arg) {{ return arg * {} + {}; }}\n", tag, index, index + 3, index * 7);
 			}
 			return result;
 		}
@@ -201,8 +201,8 @@ namespace cov::testing {
 				std::filesystem::remove_all(root, ec);
 				git_ = git::repository::init(root, false, ec);
 				if (ec) return ec;
-				cov_ = std::make_unique<cov::repository>(
-				    cov::repository::init(setup::test_dir() / "sysroot"sv, root / ".git/.covdata"sv, root / ".git"sv, ec));
+				cov_ = std::make_unique<cov::repository>(cov::repository::init(
+				    setup::test_dir() / "sysroot"sv, root / ".git/.covdata"sv, root / ".git"sv, ec));
 				return ec;
 			}
 
@@ -273,9 +273,9 @@ namespace cov::testing {
 		}
 	}  // namespace
 
-#define COMMIT(VAR, ...)                                \
+#define COMMIT(VAR, ...)                           \
 	auto const VAR = repo.commit(__VA_ARGS__, ec); \
-	ASSERT_FALSE(ec) << message{ec}
+	ASSERT_FALSE(ec) << message { ec }
 
 	TEST(diff_commits, single_rename) {
 		git::init memory{};
