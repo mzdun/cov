@@ -4,6 +4,7 @@
 #include <cov/hash/match.hh>
 #include <cov/hash/md5.hh>
 #include <cov/hash/sha1.hh>
+#include <utility>
 
 using namespace std::literals;
 

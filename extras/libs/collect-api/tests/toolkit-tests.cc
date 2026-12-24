@@ -14,6 +14,7 @@
 #include <string>
 #include <string_view>
 #include <toolkit.hh>
+#include <utility>
 #include <vector>
 #include "temp_dir.hh"
 
@@ -293,7 +294,9 @@ namespace cov::app::collect::testing {
 		           "\traw = .profraw\n"
 		           "\texec = apps/*\n"
 		           "\tunknown = ignored\n"sv);
-		auto const app = dir_.write("project/build/apps/app" EXE_EXT, "\x7f" "ELF"sv);
+		auto const app = dir_.write("project/build/apps/app" EXE_EXT,
+		                            "\x7f"
+		                            "ELF"sv);
 		// shorter than a hash-bang: still an executable
 		auto const tiny = dir_.write("project/build/apps/tiny" EXE_EXT, "x"sv);
 		// scripts are not instrumented, so are never reported
@@ -399,12 +402,8 @@ namespace cov::app::collect::testing {
 		    "project/build/lib/src/deep/file.gcda"sv,
 		};
 		static constexpr std::string_view kept[] = {
-		    "project/build/main.gcno"sv,
-		    "project/build/main.o"sv,
-		    "project/build/lib/src/deep/file.gcno"sv,
-		    "project/build/dir.gcda/keep.txt"sv,
-		    "project/outside.gcda"sv,
-		    "bin/outside.gcda"sv,
+		    "project/build/main.gcno"sv,         "project/build/main.o"sv, "project/build/lib/src/deep/file.gcno"sv,
+		    "project/build/dir.gcda/keep.txt"sv, "project/outside.gcda"sv, "bin/outside.gcda"sv,
 		};
 		for (auto const rel : removed)
 			dir_.write(rel);
@@ -443,18 +442,13 @@ namespace cov::app::collect::testing {
 		ASSERT_TRUE(tk) << err;
 
 		static constexpr std::string_view removed[] = {
-		    "project/build/default.profraw"sv,
-		    "project/build/tests/deep/1701.profraw"sv,
-		    "project/build/profiles/merged.db"sv,
-		    "project/build/profiles/raw/1701.profraw"sv,
+		    "project/build/default.profraw"sv,       "project/build/tests/deep/1701.profraw"sv,
+		    "project/build/profiles/merged.db"sv,    "project/build/profiles/raw/1701.profraw"sv,
 		    "project/build/profiles/leftover.txt"sv,
 		};
 		static constexpr std::string_view kept[] = {
-		    "project/build/default.profdata"sv,
-		    "project/build/app"sv,
-		    "project/build/tests/deep/test.o"sv,
-		    "project/outside.profraw"sv,
-		    "bin/outside.profraw"sv,
+		    "project/build/default.profdata"sv, "project/build/app"sv,   "project/build/tests/deep/test.o"sv,
+		    "project/outside.profraw"sv,        "bin/outside.profraw"sv,
 		};
 		for (auto const rel : removed)
 			dir_.write(rel);

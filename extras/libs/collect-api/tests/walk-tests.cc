@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 #include <filesystem>
+#include <memory>
 #include <set>
 #include <string>
 #include <string_view>
@@ -81,10 +82,10 @@ namespace cov::app::collect::testing {
 	class walk_tree : public ::testing::Test {
 	protected:
 		void SetUp() override {
-			dir = std::make_unique<temp_dir>("walk-" + std::string{
-			                                               ::testing::UnitTest::GetInstance()->current_test_info()->name()});
-			for (auto const rel : {"a.gcda"sv, "a.gcno"sv, "sub/b.gcda"sv, "sub/deep/c.gcda"sv, "other/d.gcda"sv,
-			                       "other/e.txt"sv}) {
+			dir = std::make_unique<temp_dir>(
+			    "walk-" + std::string{::testing::UnitTest::GetInstance()->current_test_info()->name()});
+			for (auto const rel :
+			     {"a.gcda"sv, "a.gcno"sv, "sub/b.gcda"sv, "sub/deep/c.gcda"sv, "other/d.gcda"sv, "other/e.txt"sv}) {
 				dir->write(rel, rel);
 			}
 			dir->mkdir("empty"sv);
