@@ -5,7 +5,6 @@
 
 :root {
   --color-icon-directory: #54aeff;
-
   --cov-hover: #00000020;
   --cov-hover-foot: #00000040;
 }
@@ -13,7 +12,6 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-icon-directory: #005aa8;
-
     --cov-hover: #71808e20;
     --cov-hover-foot: #71808e40;
   }
@@ -23,6 +21,7 @@
   width: 100%;
   padding: 0 1rem;
   justify-content: stretch;
+
   @include flex(0.5rem);
 
   &.dir > svg {

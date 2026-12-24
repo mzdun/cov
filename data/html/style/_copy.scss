@@ -2,7 +2,7 @@
   --copy-hover-background: rgba(0, 0, 0, 0.07);
   --copy-ok: #1e7b34;
   --copy-fail: #c42132;
-  --copy-bubble-text: #ffffff;
+  --copy-bubble-text: #fff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -82,9 +82,11 @@
   &.ready > .pos > .copy-icon.ready {
     color: var(--color-normal);
   }
+
   &.ok > .pos > .copy-icon.ok {
     color: var(--color-ok);
   }
+
   &.failed > .pos > .copy-icon.failed {
     color: var(--color-fail);
   }
