@@ -29,7 +29,7 @@ jobs:
 
     - name: Find builds
       id: flow
-      run: python ./flow.py run --github --matrix >> $GITHUB_OUTPUT
+      run: python ./flow.py run --github --matrix >> "$GITHUB_OUTPUT"
 
   build:
     needs: M
@@ -126,7 +126,7 @@ jobs:
     - name: Check C++ binary
       if: ${{ matrix.ubuntu }}
       run: |
-        realpath `which c++`
+        realpath "$(which c++)"
         c++ --version
         sudo locale-gen pl_PL.UTF-8 en_US.UTF-8 en_GB.UTF-8
 
