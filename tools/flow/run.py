@@ -33,7 +33,8 @@ cmd = os.path.splitext(os.path.basename(sys.argv[0]))[0]
 _ubuntu_lts = ["ubuntu-22.04", "ubuntu-24.04"]
 
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 @contextmanager
 def cd(path):
@@ -64,10 +65,15 @@ def _boolean(value: str):
 _TRUE = {"true", "on", "yes", "1", "with-sanitizer"}
 _TYPES = {"compiler": _compiler, "sanitizer": _boolean}
 
+
 def _exluded_ubuntu(config: dict) -> bool:
     if config["github_os"] == "ubuntu-24.04":
-        return config.get("sanitizer") == True or config.get("compiler", "").lower() == "clang"
+        return (
+            config.get("sanitizer") == True
+            or config.get("compiler", "").lower() == "clang"
+        )
     return False
+
 
 def _postprocess(array: List[dict]) -> List[dict]:
     return [item for item in array if not _exluded_ubuntu(item)]
@@ -252,6 +258,7 @@ parser.add_argument(
     help="cut matrix to minimal set of builds",
 )
 
+
 def _turn_one(config: dict, github_os: str, os_in_name: str):
     build_name = f"{config['build_type']} with {config['compiler']} on {os_in_name}"
     if config["sanitizer"]:
@@ -259,13 +266,22 @@ def _turn_one(config: dict, github_os: str, os_in_name: str):
     config["github_os"] = github_os
     config["build_name"] = build_name
     os_ver = github_os.split("-")[1]
-    config["needs_gcc_ppa"] = os_ver != "latest" and config["os"] == "ubuntu" and int(os_ver.split(".")[0]) < 24
+    config["needs_gcc_ppa"] = (
+        os_ver != "latest"
+        and config["os"] == "ubuntu"
+        and int(os_ver.split(".")[0]) < 26
+    )
     return config
+
 
 def _turn(config: dict, spread_lts: bool):
     if config["os"] == "ubuntu" and spread_lts:
-        return [_turn_one({key: config[key] for key in config}, lts, lts) for lts in _ubuntu_lts]
+        return [
+            _turn_one({key: config[key] for key in config}, lts, lts)
+            for lts in _ubuntu_lts
+        ]
     return [_turn_one(config, f"{config['os']}-latest", config["os"])]
+
 
 def main():
     args = parser.parse_args()
@@ -302,11 +318,15 @@ def main():
         paths.append(os.path.join(root, "flow.official.json"))
     configs, keys = matrix.load_matrix(*paths)
 
-    usable = _postprocess(_flatten([
-        _turn(config, args.matrix)
-        for config in configs
-        if len(args.configs) == 0 or matrix.matches_any(config, args.configs)
-    ]))
+    usable = _postprocess(
+        _flatten(
+            [
+                _turn(config, args.matrix)
+                for config in configs
+                if len(args.configs) == 0 or matrix.matches_any(config, args.configs)
+            ]
+        )
+    )
 
     if args.matrix:
         if "GITHUB_ACTIONS" in os.environ:
