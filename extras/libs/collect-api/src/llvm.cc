@@ -150,7 +150,7 @@ namespace cov::app::collect {
 			}
 
 			auto const start_of_skipped_region =
-			    (!line_segments.empty() && line_segments[0]->has_count && line_segments[0]->is_entry);
+			    (!line_segments.empty() && !line_segments[0]->has_count && line_segments[0]->is_entry);
 
 			auto mapped =
 			    !start_of_skipped_region && ((wrapped_segment && wrapped_segment->has_count) || (min_region_count > 0));
@@ -159,7 +159,7 @@ namespace cov::app::collect {
 			if (wrapped_segment) result.count = wrapped_segment->count;
 
 			for (auto const& segment : line_segments) {
-				if (segment->is_start_of_region()) result.count = std::max(*result.count, segment->count);
+				if (segment->is_start_of_region()) result.count = std::max(result.count.value_or(0u), segment->count);
 			}
 
 			return result;
@@ -354,8 +354,11 @@ namespace cov::app::collect {
 		if (ec) return 1;
 		remove(db, ec);
 		if (ec) {
+			// GCOV_EXCL_START
+			[[unlikely]];
 			std::cerr << "error: " << ec.message() << '\n';
 			return 1;
+			// GCOV_EXCL_STOP
 		}
 
 		std::vector<std::string> stg{"merge"s, "-sparse"s};
@@ -385,6 +388,7 @@ namespace cov::app::collect {
 
 		{
 			auto root_version = cast<json::string>(root_map, u8"version");
+			if (!root_version) return 1;
 			auto version = split(from_u8(*root_version), '.');
 			if (version.empty() || version[0] != "2"sv) return 1;
 		}
