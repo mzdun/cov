@@ -1,0 +1,18 @@
+{
+    "args": "collect observable -C Debug",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov-collect [-h] [-c ARG] [--preset ARG] [--clean] [--observe]",
+            "cov-collect: error: unrecognized argument: observable\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/args'",
+        "cd '$TMP/args'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty"
+    ]
+}

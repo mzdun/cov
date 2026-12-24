@@ -1,0 +1,5 @@
+{"format_version": "1", "gcc_version": "17.0.1", "current_working_directory": "$DIR/../..", "data_file": "generated.gcda", "files": [
+  {"file": "../src/generated.cc", "functions": [], "lines": [
+    {"line_number": 1, "count": 1, "unexecuted_block": false, "branches": []}
+  ]}
+]}

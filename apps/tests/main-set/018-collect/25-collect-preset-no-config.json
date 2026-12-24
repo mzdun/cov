@@ -1,0 +1,17 @@
+{
+    "args": "collect --preset debug",
+    "expected": [
+        1,
+        "",
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/preset'",
+        "cd '$TMP/preset'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "cp '$DATA/covcollect/presets/out.json' CMakePresets.json",
+        "mkdirs out/debug"
+    ]
+}

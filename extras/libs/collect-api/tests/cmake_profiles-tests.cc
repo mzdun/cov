@@ -31,6 +31,18 @@ namespace cov::app::cmake::testing {
 			friend std::ostream& operator<<(std::ostream& out, preset_test const& test) { return out << test.name; }
 		};
 
+// what CMake itself gives for ${hostSystemName} and ${pathListSep}
+#if defined(_WIN32)
+#define HOST_SYSTEM_NAME "Windows"
+#define PATH_LIST_SEP ";"
+#elif defined(__APPLE__)
+#define HOST_SYSTEM_NAME "Darwin"
+#define PATH_LIST_SEP ":"
+#else
+#define HOST_SYSTEM_NAME "Linux"
+#define PATH_LIST_SEP ":"
+#endif
+
 		void set_env(char const* name, char const* value) {
 #ifdef _WIN32
 			_putenv_s(name, value ? value : "");
@@ -141,6 +153,21 @@ namespace cov::app::cmake::testing {
 	                   R"({"version": 6, "configurePresets": [{"name": "p", "binaryDir": "a${dollar}b"}]})"sv}},
 	        .preset = "p"sv,
 	        .expected = "a$b"sv,
+	    },
+	    {
+	        .name = "host_system_name"sv,
+	        .files = {{"CMakePresets.json"sv,
+	                   R"({"version": 6, "configurePresets": [
+	                       {"name": "p", "binaryDir": "${sourceDir}/build/${hostSystemName}"}]})"sv}},
+	        .preset = "p"sv,
+	        .expected = "build/" HOST_SYSTEM_NAME ""sv,
+	    },
+	    {
+	        .name = "path_list_sep"sv,
+	        .files = {{"CMakePresets.json"sv,
+	                   R"({"version": 6, "configurePresets": [{"name": "p", "binaryDir": "a${pathListSep}b"}]})"sv}},
+	        .preset = "p"sv,
+	        .expected = "a" PATH_LIST_SEP "b"sv,
 	    },
 	    {
 	        .name = "own_env"sv,

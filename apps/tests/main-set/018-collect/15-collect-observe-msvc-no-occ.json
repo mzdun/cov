@@ -1,0 +1,28 @@
+{
+    "args": "collect --observe observable -C Debug",
+    "env": {
+        "PATH": ["$TMP/mocks"]
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "[msvc] OpenCppCoverage not found, running without coverage",
+            "Inside observable (CTest stand-in)",
+            "arguments:",
+            "  - -C",
+            "  - Debug\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/dir'",
+        "cd '$TMP/dir'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "mkdirs no-occ",
+        "mock cl.exe cl.exe",
+        "mock ctest observable",
+        "generate '$DATA/covcollect/ini-occ-dir' .covcollect 'COMPILER=$TMP/mocks/cl.exe' 'OCC_DIR=no-occ'"
+    ]
+}

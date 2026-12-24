@@ -1,0 +1,57 @@
+{
+    "args": "collect",
+    "patches": {
+        "\\[([^\\]]+)\\] [0-9.]+ s": "[\\1] #.## s",
+        "(.+)\\.exe": "\\1",
+        "  \\[occ\\] .*": "  [occ] <path>",
+        "  \\[outfile\\] <bin>[\\\\/]OpenCppCoverage[\\\\/]cobertura\\.xml": "  [outfile] <bin>/OpenCppCoverage/cobertura.xml"
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "[toolkit] MSVC 17.01.74656 (from $TMP/msvc/.covcollect)",
+            "  [occ] <path>",
+            "  [filter] cobertura",
+            "  [outfile] <bin>/OpenCppCoverage/cobertura.xml",
+            "[report] start...",
+            "[report] #.## s",
+            "[files] 3",
+            "[lines] 10 / 13",
+            "[functions] 0 / 0",
+            "[i/o] $TMP/msvc/build/cov-collect.json\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/msvc'",
+        "cd '$TMP/msvc'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        [
+            "touch",
+            "src/main.cc",
+            "#include <lib/strings.hh>\n#include <cstdio>\n\nint main(int argc, char**) {\n\tauto const name = lib::upper(\"world\");\n\tif (argc > 1) {\n\t\treturn 1;\n\t}\n\tstd::printf(\"hello, %s\\n\", name.c_str());\n}\n"
+        ],
+        [
+            "touch",
+            "src/lib/strings.cc",
+            "#include <lib/strings.hh>\n#include <cctype>\n\nnamespace lib {\n\tstd::string upper(std::string s) {\n\t\tfor (auto& c : s)\n\t\t\tc = static_cast<char>(std::toupper(c));\n\t\treturn s;\n\t}\n\n\tstd::string lower(std::string s) {\n\t\tfor (auto& c : s)\n\t\t\tc = static_cast<char>(std::tolower(c));\n\t\treturn s;\n\t}\n}  // namespace lib\n"
+        ],
+        [
+            "touch",
+            "include/lib/strings.hh",
+            "#pragma once\n\n#include <string>\n\nnamespace lib {\n\tstd::string upper(std::string);\n\tstd::string lower(std::string);\n\n\tinline bool empty(std::string const& s) { return s.empty(); }\n\n\tinline bool is_empty_upper(std::string const& s) {\n\t\treturn empty(upper(s));\n\t}\n}  // namespace lib\n"
+        ],
+        [
+            "touch",
+            "src/test/strings-test.cc",
+            "#include <lib/strings.hh>\n\nint main() {\n\tif (lib::upper(\"a\") != \"A\") return 1;\n\treturn lib::empty(lib::lower(\"\")) ? 0 : 1;\n}\n"
+        ],
+        "mkdirs build/OpenCppCoverage",
+        "mkdirs no-occ",
+        "mock cl.exe cl.exe",
+        "generate '$DATA/covcollect/ini-occ-dir' .covcollect 'COMPILER=$TMP/mocks/cl.exe' 'OCC_DIR=no-occ'",
+        "generate '$DATA/covcollect/OpenCppCoverage-full.xml' build/OpenCppCoverage/cobertura.xml 'SOURCES=$TMP/msvc'"
+    ]
+}

@@ -1,0 +1,8 @@
+[collect]
+    compiler = $COMPILER
+    bin-dir = build/
+    src-dir = .
+    output = $OUTPUT
+    include = src
+    include = include
+    exclude = src/test

@@ -1,0 +1,25 @@
+{"version": "2.0.1", "type": "llvm.coverage.json.export", "data": [{
+  "files": [
+    {"filename": "$DIR/../../src/test/strings-test.cc", "segments": [
+      [3, 16, 1, true, true, false],
+      [6, 2, 0, false, false, false]
+    ], "branches": [], "expansions": [], "summary": {}},
+    {"filename": "$DIR/../../src/lib/strings.cc", "segments": [
+      [5, 38, 1, true, true, false],
+      [9, 2, 0, false, false, false],
+      [11, 38, 3, true, true, false],
+      [15, 2, 0, false, false, false]
+    ], "branches": [], "expansions": [], "summary": {}},
+    {"filename": "$DIR/../../include/lib/strings.hh", "segments": [
+      [9, 51, 3, true, true, false],
+      [9, 64, 0, false, false, false]
+    ], "branches": [], "expansions": [], "summary": {}}
+  ],
+  "functions": [
+    {"name": "main", "count": 1, "regions": [[3, 16, 6, 2, 1, 0, 0, 0]], "filenames": ["$DIR/../../src/test/strings-test.cc"], "branches": []},
+    {"name": "_ZN3lib5upperENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE", "count": 1, "regions": [[5, 38, 9, 2, 1, 0, 0, 0]], "filenames": ["$DIR/../../src/lib/strings.cc"], "branches": []},
+    {"name": "_ZN3lib5lowerENSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE", "count": 3, "regions": [[11, 38, 15, 2, 3, 0, 0, 0]], "filenames": ["$DIR/../../src/lib/strings.cc"], "branches": []},
+    {"name": "_ZN3lib5emptyERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE", "count": 3, "regions": [[9, 51, 9, 64, 3, 0, 0, 0]], "filenames": ["$DIR/../../include/lib/strings.hh"], "branches": []}
+  ],
+  "totals": {}
+}]}

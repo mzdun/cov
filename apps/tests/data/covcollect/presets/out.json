@@ -1,0 +1,9 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "debug",
+            "binaryDir": "${sourceDir}/out/${presetName}"
+        }
+    ]
+}
