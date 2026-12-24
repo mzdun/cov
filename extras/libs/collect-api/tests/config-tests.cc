@@ -76,8 +76,9 @@ namespace cov::app::collect::testing {
 	TEST(config, reload_clears_previous_values) {
 		git::init memory{};
 		temp_dir dir{"config-reload"sv};
-		auto const first = dir.write("first/.covcollect"sv,
-		                             "[collect]\n\tcompiler = cc\n\tinclude = src\n\texclude = gen\n\toutput = a.json\n"sv);
+		auto const first =
+		    dir.write("first/.covcollect"sv,
+		              "[collect]\n\tcompiler = cc\n\tinclude = src\n\texclude = gen\n\toutput = a.json\n"sv);
 		auto const second = dir.write("second/.covcollect"sv, "[collect]\n"sv);
 
 		config cfg{};

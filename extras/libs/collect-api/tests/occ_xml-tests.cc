@@ -3,12 +3,12 @@
 
 #include <fmt/format.h>
 #include <gtest/gtest.h>
+#include <cov/git2/oid.hh>
 #include <filesystem>
+#include <json/json.hpp>
 #include <map>
 #include <memory>
 #include <mutex>
-#include <cov/git2/oid.hh>
-#include <json/json.hpp>
 #include <occ_xml.hh>
 #include <report.hh>
 #include <string>
@@ -29,7 +29,10 @@ namespace cov::app::collect::testing {
 				explicit file(std::string_view path) : path{path} {}
 
 				void on_visited(unsigned line, unsigned count) override { lines[line] += count; }
-				void on_function(text_pos const&, text_pos const&, unsigned, std::string const&,
+				void on_function(text_pos const&,
+				                 text_pos const&,
+				                 unsigned,
+				                 std::string const&,
 				                 std::string const&) override {}
 			};
 
@@ -111,11 +114,10 @@ namespace cov::app::collect::testing {
 
 	TEST(occ_xml, source_with_trailing_slash) {
 		temp_dir dir{"occ-slash"sv};
-		auto const xml = fmt::format(
-		    R"(<coverage><sources><source>{}/</source></sources><packages><package><classes>)"
-		    R"(<class filename="a.cc"><lines><line number="10" hits="1"/></lines></class>)"
-		    R"(</classes></package></packages></coverage>)",
-		    dir.root().generic_string());
+		auto const xml = fmt::format(R"(<coverage><sources><source>{}/</source></sources><packages><package><classes>)"
+		                             R"(<class filename="a.cc"><lines><line number="10" hits="1"/></lines></class>)"
+		                             R"(</classes></package></packages></coverage>)",
+		                             dir.root().generic_string());
 		auto const filename = dir.write("coverage.xml"sv, xml);
 
 		config const cfg{};
@@ -197,16 +199,16 @@ namespace cov::app::collect::testing {
 	// the element itself
 	TEST(occ_xml, children_of_leaf_elements) {
 		temp_dir dir{"occ-leaf-children"sv};
-		auto const xml = fmt::format(
-		    R"(<coverage><sources><source>{}<unexpected /></source></sources><packages><package><classes>)"
-		    R"(<class filename="a.cc"><lines>)"
-		    R"xml(<line number="5" hits="2" branch="true" condition-coverage="50% (1/2)">)xml"
-		    R"(<conditions><condition number="0" type="jump" coverage="50%" /></conditions>)"
-		    R"(</line>)"
-		    R"(<line number="6" hits="1" />)"
-		    R"(</lines></class>)"
-		    R"(</classes></package></packages></coverage>)",
-		    dir.root().generic_string());
+		auto const xml =
+		    fmt::format(R"(<coverage><sources><source>{}<unexpected /></source></sources><packages><package><classes>)"
+		                R"(<class filename="a.cc"><lines>)"
+		                R"xml(<line number="5" hits="2" branch="true" condition-coverage="50% (1/2)">)xml"
+		                R"(<conditions><condition number="0" type="jump" coverage="50%" /></conditions>)"
+		                R"(</line>)"
+		                R"(<line number="6" hits="1" />)"
+		                R"(</lines></class>)"
+		                R"(</classes></package></packages></coverage>)",
+		                dir.root().generic_string());
 		auto const filename = dir.write("coverage.xml"sv, xml);
 
 		config const cfg{};
