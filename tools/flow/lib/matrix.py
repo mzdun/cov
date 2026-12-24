@@ -340,7 +340,7 @@ class steps:
             cov_exe = steps.get_bin(_collect_version, config)
 
         if cov_exe is not None:
-            runner.call(cov_exe, "collect", "--clean")
+            runner.call(cov_exe, "collect", "--preset", config["preset"], "--clean")
             runner.call(
                 cov_exe,
                 "collect",
@@ -351,7 +351,7 @@ class steps:
                 "--preset",
                 config["preset"],
             )
-            runner.call(cov_exe, "collect")
+            runner.call(cov_exe, "collect", "--preset", config["preset"])
             # todo: report coverage to github, somehow
             return
 
