@@ -5,6 +5,18 @@
 
 :root {
   --color-icon-directory: #54aeff;
+
+  --cov-hover: #00000020;
+  --cov-hover-foot: #00000040;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-icon-directory: #005aa8;
+
+    --cov-hover: #71808e20;
+    --cov-hover-foot: #71808e40;
+  }
 }
 
 .label {
@@ -26,8 +38,8 @@ tr {
   .stats thead > & > td,
   .stats thead > & > td:first-child {
     text-align: center;
-    color: var(--background);
-    background-color: var(--text);
+    color: var(--head-text);
+    background-color: var(--head-background);
     padding-left: 1rem;
     padding-right: 1rem;
     font-weight: 700;
@@ -40,11 +52,11 @@ tr {
 
   .stats tbody > &:hover,
   .stats tfoot > & {
-    background-color: #00000020;
+    background-color: var(--cov-hover);
   }
 
   .stats tfoot > &:hover {
-    background-color: #00000040;
+    background-color: var(--cov-hover-foot);
   }
 
   .stats tfoot > &,

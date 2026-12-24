@@ -10,15 +10,40 @@
 
   --text: #212529;
   --background: #fffefe;
+  --card-background: #ffffff;
+  --link: #007bff;
+
+  --head-text: #fffefe;
+  --head-background: #212529;
 
   --cov-failing: #74141d;
-  --cov-incomplete: #873e01;
-  --cov-passing: #145322;
   --cov-failing-bg: #dc354620;
+  --cov-down: #dc3545;
+
+  --cov-incomplete: #873e01;
   --cov-incomplete-bg: #fd7e1420;
+
+  --cov-passing: #145322;
   --cov-passing-bg: #28a74520;
   --cov-up: #28a745;
-  --cov-down: #dc3545;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #ccc;
+    --background: #212529;
+    --card-background: #191c1f;
+    --link: #6eb4ff;
+
+    --head-text: #ccc;
+    --head-background: #71808e4d;
+
+    --cov-incomplete: #e46701;
+    --cov-passing: #29a847;
+    --cov-up: #1e7b34;
+    --cov-failing: #de3b4b;
+    --cov-down: #c42132;
+  }
 }
 
 *,
@@ -62,11 +87,7 @@ h6 {
 }
 
 a {
-  color: #007bff;
+  color: var(--link);
   text-decoration: none;
   background-color: transparent;
-
-  > svg {
-    color: #0063cc;
-  }
 }

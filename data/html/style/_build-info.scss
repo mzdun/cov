@@ -1,3 +1,17 @@
+:root {
+  --column-divider: #eee;
+
+  --accent-passing: #28a745;
+  --accent-incomplete: #fd7e14;
+  --accent-failing: #dc3545;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --column-divider: #292e33;
+  }
+}
+
 .build {
   font-size: 0.9rem;
   margin-top: 1em;
@@ -6,8 +20,8 @@
     to right,
     var(--accent) 0,
     var(--accent) 10px,
-    white 10px,
-    white 100%
+    var(--card-background) 10px,
+    var(--card-background) 100%
   );
   display: flex;
   justify-content: flex-start;
@@ -18,15 +32,15 @@
   }
 
   &.build-passing {
-    --accent: #28a745;
+    --accent: var(--accent-passing);
   }
 
   &.build-incomplete {
-    --accent: #fd7e14;
+    --accent: var(--accent-incomplete);
   }
 
   &.build-failing {
-    --accent: #dc3545;
+    --accent: var(--accent-failing);
   }
 
   .build-state-icon {
@@ -144,7 +158,7 @@
       padding-top: 0;
     }
     .build-column:first-child {
-      border-right: solid 1px #eee;
+      border-right: solid 1px var(--column-divider);
       flex: 0 0 calc(50%);
     }
     .build-column:last-child {

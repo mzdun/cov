@@ -1,3 +1,22 @@
+:root {
+  --source-text: #666;
+  --source-text-passing: #464;
+  --source-text-failing: #422;
+  --source-background-passing: rgba(0, 255, 0, 0.06);
+  --source-background-failing: rgba(255, 0, 0, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    // all text below keeps at least 4.5:1 against its line, over --background
+    --source-text: #a0a6ad;
+    --source-text-passing: #a5d6a7;
+    --source-text-failing: #ffb4ae;
+    --source-background-passing: rgba(46, 160, 67, 0.15);
+    --source-background-failing: rgba(248, 81, 73, 0.15);
+  }
+}
+
 .file {
   width: 100%;
   min-width: 100%;
@@ -10,7 +29,7 @@
 
   .file-line {
     td {
-      color: #666;
+      color: var(--source-text);
       font-family: monospace, monospace;
     }
 
@@ -40,15 +59,15 @@
     .file-line-copy {
       opacity: 0;
       transition: opacity 300ms ease-in-out;
-      color: #666;
+      color: var(--source-text);
     }
 
     &.file-line-mark-passing .file-line-copy {
-      color: #464;
+      color: var(--source-text-passing);
     }
 
     &.file-line-mark-failing .file-line-copy {
-      color: #422;
+      color: var(--source-text-failing);
     }
 
     &:hover .file-line-copy {
@@ -56,15 +75,15 @@
     }
 
     &.file-line-mark-passing td {
-      background: rgba(0, 255, 0, 0.06);
-      color: #464;
-      border-bottom: solid 1px rgba(0, 255, 0, 0.06);
+      background: var(--source-background-passing);
+      color: var(--source-text-passing);
+      border-bottom: solid 1px var(--source-background-passing);
     }
 
     &.file-line-mark-failing td {
-      background: rgba(255, 0, 0, 0.06);
-      color: #422;
-      border-bottom: solid 1px rgba(255, 0, 0, 0.06);
+      background: var(--source-background-failing);
+      color: var(--source-text-failing);
+      border-bottom: solid 1px var(--source-background-failing);
     }
 
     &.file-line-mark-passing:hover td {
