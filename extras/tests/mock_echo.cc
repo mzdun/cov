@@ -1,18 +1,10 @@
 // Copyright (c) 2026 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <charconv>
-#include <generator>
 #include <iostream>
 #include <string_view>
 
 using namespace std::literals;
-
-std::generator<std::string_view> args(int argc, char** argv) {
-	for (int arg = 1; arg < argc; ++arg) {
-		co_yield std::string_view{argv[arg]};
-	}
-}
 
 struct params {
 	bool use_cerr{false};
@@ -22,7 +14,8 @@ struct params {
 params params_from(int argc, char** argv) {
 	params result{};
 
-	for (auto const arg : args(argc, argv)) {
+	for (int argn = 1; argn < argc; ++argn) {
+		auto const arg = std::string_view{argv[argn]};
 		if (arg == "--stderr"sv) {
 			result.use_cerr = true;
 			continue;
