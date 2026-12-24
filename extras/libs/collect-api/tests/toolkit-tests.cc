@@ -248,6 +248,379 @@ namespace cov::app::collect::testing {
 	}
 
 	// ---------------------------------------------------------------------
+	// Toolkit sections of .covcollect
+	// ---------------------------------------------------------------------
+
+	TEST_F(toolkit_test, llvm_config_without_clang_section) {
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv, "[collect]\n\toutput = report.json\n\tinclude = src\n"sv);
+		auto const cfg = make_config(compiler("clang++-17"sv));
+
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[data]  "s + get_u8path(cfg.bin_dir / "llvm"sv))) << out;
+		EXPECT_NE(std::string::npos, out.find("[raw]   .profraw\n"sv)) << out;
+		EXPECT_EQ(std::string::npos, out.find("[exe]"sv)) << out;
+	}
+
+	TEST_F(toolkit_test, llvm_config_with_clang_section) {
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv,
+		           "[collect]\n"
+		           "\toutput = report.json\n"
+		           "[clang]\n"
+		           "\tprofdata = profiles\n"
+		           "\traw = .profraw\n"
+		           "\texec = apps/*\n"
+		           "\tunknown = ignored\n"sv);
+		auto const app = dir_.write("project/build/apps/app" EXE_EXT, "\x7f" "ELF"sv);
+		// shorter than a hash-bang: still an executable
+		auto const tiny = dir_.write("project/build/apps/tiny" EXE_EXT, "x"sv);
+		// scripts are not instrumented, so are never reported
+		dir_.write("project/build/apps/script" EXE_EXT, "#!/bin/sh\n"sv);
+		auto const cfg = make_config(compiler("clang++-17"sv));
+
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[raw]   .profraw"sv)) << out;
+		EXPECT_NE(std::string::npos, out.find("[data]  "s + get_u8path(cfg.bin_dir / "profiles"sv))) << out;
+		EXPECT_NE(std::string::npos, out.find("[exe]"sv)) << out;
+		EXPECT_NE(std::string::npos, out.find("   - "s + get_u8path(fs::weakly_canonical(app)))) << out;
+		EXPECT_NE(std::string::npos, out.find("   - "s + get_u8path(fs::weakly_canonical(tiny)))) << out;
+		EXPECT_EQ(std::string::npos, out.find("script"sv)) << out;
+	}
+
+	TEST_F(toolkit_test, msvc_config_without_msvc_section) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		dir_.write("project/.covcollect"sv, "[collect]\n\toutput = report.json\n\tinclude = src\n"sv);
+		auto const cfg = make_config(compiler("cl.exe"sv));
+
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+		EXPECT_TRUE(fs::is_regular_file(cfg.bin_dir / "OpenCppCoverage"sv / "msc_ver.c"sv));
+
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[occ] "s + get_u8path(bin() / exe("OpenCppCoverage"sv)))) << out;
+		EXPECT_NE(std::string::npos, out.find("[filter] cobertura\n"sv)) << out;
+		EXPECT_NE(std::string::npos,
+		          out.find("[outfile] "s + get_u8path(fs::path{"<bin>"sv} / "OpenCppCoverage"sv / "cobertura.xml"sv)))
+		    << out;
+	}
+
+	TEST_F(toolkit_test, msvc_config_with_msvc_section) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		dir_.write("project/.covcollect"sv,
+		           "[collect]\n"
+		           "\toutput = report.json\n"
+		           "[msvc]\n"
+		           "\toutput-dir = occ\n"
+		           "\tfilter = html\n"
+		           "\toutput = report.xml\n"
+		           "\tunknown = ignored\n"sv);
+		auto const cfg = make_config(compiler("cl.exe"sv));
+
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+		EXPECT_TRUE(fs::is_regular_file(cfg.bin_dir / "occ"sv / "msc_ver.c"sv));
+
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[occ] "s + get_u8path(bin() / exe("OpenCppCoverage"sv)))) << out;
+		EXPECT_NE(std::string::npos, out.find("[filter] html\n"sv)) << out;
+		EXPECT_NE(std::string::npos,
+		          out.find("[outfile] "s + get_u8path(fs::path{"<bin>"sv} / "occ"sv / "report.xml"sv)))
+		    << out;
+	}
+
+	TEST_F(toolkit_test, msvc_config_with_empty_values) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		dir_.write("project/.covcollect"sv,
+		           "[msvc]\n"
+		           "\toutput-dir =\n"
+		           "\tfilter =\n"
+		           "\toutput =\n"sv);
+		auto const cfg = make_config(compiler("cl.exe"sv));
+
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+		// empty values fall back to the defaults
+		EXPECT_TRUE(fs::is_regular_file(cfg.bin_dir / "OpenCppCoverage"sv / "msc_ver.c"sv));
+
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[filter] cobertura\n"sv)) << out;
+		EXPECT_NE(std::string::npos,
+		          out.find("[outfile] "s + get_u8path(fs::path{"<bin>"sv} / "OpenCppCoverage"sv / "cobertura.xml"sv)))
+		    << out;
+	}
+
+	// ---------------------------------------------------------------------
+	// Cleaning up after previous runs
+	// ---------------------------------------------------------------------
+
+	TEST_F(toolkit_test, gnu_clean) {
+		stage("hal9000-lcars-GLaDOS-g++-17"sv, "g++"sv);
+		stage("hal9000-lcars-GLaDOS-gcov-17"sv, "gcov"sv);
+		auto const cfg = make_config(compiler("g++"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		static constexpr std::string_view removed[] = {
+		    "project/build/main.gcda"sv,
+		    "project/build/lib/src/deep/file.gcda"sv,
+		};
+		static constexpr std::string_view kept[] = {
+		    "project/build/main.gcno"sv,
+		    "project/build/main.o"sv,
+		    "project/build/lib/src/deep/file.gcno"sv,
+		    "project/build/dir.gcda/keep.txt"sv,
+		    "project/outside.gcda"sv,
+		    "bin/outside.gcda"sv,
+		};
+		for (auto const rel : removed)
+			dir_.write(rel);
+		for (auto const rel : kept)
+			dir_.write(rel);
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+
+		for (auto const rel : removed)
+			EXPECT_FALSE(fs::exists(dir_ / rel)) << rel;
+		for (auto const rel : kept)
+			EXPECT_TRUE(fs::exists(dir_ / rel)) << rel;
+		// a directory named like a data file is not a data file
+		EXPECT_TRUE(fs::is_directory(dir_ / "project/build/dir.gcda"sv));
+	}
+
+	TEST_F(toolkit_test, gnu_clean_without_bin_dir) {
+		stage("hal9000-lcars-GLaDOS-g++-17"sv, "g++"sv);
+		stage("hal9000-lcars-GLaDOS-gcov-17"sv, "gcov"sv);
+		auto cfg = make_config(compiler("g++"sv));
+		cfg.bin_dir = dir_ / "project/missing"sv;
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+		EXPECT_FALSE(fs::exists(cfg.bin_dir));
+	}
+
+	TEST_F(toolkit_test, llvm_clean) {
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv, "[clang]\n\tprofdata = profiles\n\traw = .profraw\n"sv);
+		auto const cfg = make_config(compiler("clang++-17"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		static constexpr std::string_view removed[] = {
+		    "project/build/default.profraw"sv,
+		    "project/build/tests/deep/1701.profraw"sv,
+		    "project/build/profiles/merged.db"sv,
+		    "project/build/profiles/raw/1701.profraw"sv,
+		    "project/build/profiles/leftover.txt"sv,
+		};
+		static constexpr std::string_view kept[] = {
+		    "project/build/default.profdata"sv,
+		    "project/build/app"sv,
+		    "project/build/tests/deep/test.o"sv,
+		    "project/outside.profraw"sv,
+		    "bin/outside.profraw"sv,
+		};
+		for (auto const rel : removed)
+			dir_.write(rel);
+		for (auto const rel : kept)
+			dir_.write(rel);
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+
+		for (auto const rel : removed)
+			EXPECT_FALSE(fs::exists(dir_ / rel)) << rel;
+		for (auto const rel : kept)
+			EXPECT_TRUE(fs::exists(dir_ / rel)) << rel;
+		// the profile directory is emptied, but stays ready for the next run
+		auto const profiles = cfg.bin_dir / "profiles"sv;
+		EXPECT_TRUE(fs::is_directory(profiles));
+		EXPECT_TRUE(fs::is_empty(profiles));
+	}
+
+	// clean() removes "**/*" + raw extension, so without a default for the
+	// extension it would remove every single file under bin_dir
+	struct default_raw {
+		std::string_view name;
+		std::string_view covcollect;
+
+		friend std::ostream& operator<<(std::ostream& out, default_raw const& param) { return out << param.name; }
+	};
+
+	class toolkit_llvm_default_raw : public toolkit_test, public ::testing::WithParamInterface<default_raw> {};
+
+	TEST_P(toolkit_llvm_default_raw, clean) {
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv, GetParam().covcollect);
+		auto const cfg = make_config(compiler("clang++-17"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+		EXPECT_NE(std::string::npos, hello(*tk, cfg).find("[raw]   .profraw\n"sv));
+
+		static constexpr std::string_view removed[] = {
+		    "project/build/default.profraw"sv,
+		    "project/build/tests/deep/1701.profraw"sv,
+		    "project/build/llvm/merged.db"sv,
+		};
+		static constexpr std::string_view kept[] = {
+		    "project/build/CMakeCache.txt"sv,
+		    "project/build/app"sv,
+		    "project/build/tests/deep/test.o"sv,
+		    "project/build/tests/deep/1701.raw"sv,
+		};
+		for (auto const rel : removed)
+			dir_.write(rel);
+		for (auto const rel : kept)
+			dir_.write(rel);
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+
+		for (auto const rel : removed)
+			EXPECT_FALSE(fs::exists(dir_ / rel)) << rel;
+		for (auto const rel : kept)
+			EXPECT_TRUE(fs::exists(dir_ / rel)) << rel;
+	}
+
+	static default_raw const default_raw_configs[] = {
+	    {"no_clang_section"sv, "[collect]\n\toutput = report.json\n"sv},
+	    {"no_raw"sv, "[clang]\n\tprofdata = llvm\n"sv},
+	    {"empty_raw"sv, "[clang]\n\traw =\n"sv},
+	};
+
+	INSTANTIATE_TEST_SUITE_P(configs,
+	                         toolkit_llvm_default_raw,
+	                         ::testing::ValuesIn(default_raw_configs),
+	                         [](auto const& info) { return std::string{info.param.name}; });
+
+	TEST_F(toolkit_test, llvm_clean_without_bin_dir) {
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv, "[clang]\n\traw = .profraw\n"sv);
+		auto cfg = make_config(compiler("clang++-17"sv));
+		cfg.bin_dir = dir_ / "project/missing"sv;
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+		EXPECT_TRUE(fs::is_directory(cfg.bin_dir / "llvm"sv));
+	}
+
+	TEST_F(toolkit_test, msvc_clean) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		auto const cfg = make_config(compiler("cl.exe"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		dir_.write("project/build/OpenCppCoverage/cobertura.xml"sv, "<coverage/>"sv);
+		dir_.write("project/build/OpenCppCoverage/other.xml"sv, "<coverage/>"sv);
+		dir_.write("project/build/cobertura.xml"sv, "<coverage/>"sv);
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+
+		EXPECT_FALSE(fs::exists(cfg.bin_dir / "OpenCppCoverage/cobertura.xml"sv));
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "OpenCppCoverage/other.xml"sv));
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "OpenCppCoverage/msc_ver.c"sv));
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "cobertura.xml"sv));
+	}
+
+	TEST_F(toolkit_test, msvc_clean_configured_output) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		dir_.write("project/.covcollect"sv, "[msvc]\n\toutput-dir = occ\n\toutput = other.xml\n"sv);
+		auto const cfg = make_config(compiler("cl.exe"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		dir_.write("project/build/occ/cobertura.xml"sv, "<coverage/>"sv);
+		dir_.write("project/build/occ/other.xml"sv, "<coverage/>"sv);
+		dir_.write("project/build/OpenCppCoverage/other.xml"sv, "<coverage/>"sv);
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+
+		EXPECT_FALSE(fs::exists(cfg.bin_dir / "occ/other.xml"sv));
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "occ/cobertura.xml"sv));
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "OpenCppCoverage/other.xml"sv));
+	}
+
+	TEST_F(toolkit_test, msvc_clean_html_output) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		dir_.write("project/.covcollect"sv, "[msvc]\n\tfilter = html\n\toutput = html\n"sv);
+		auto const cfg = make_config(compiler("cl.exe"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		// the html export is a directory, not a single file
+		dir_.write("project/build/OpenCppCoverage/html/index.html"sv, "<html/>"sv);
+		dir_.write("project/build/OpenCppCoverage/html/Modules/app.html"sv, "<html/>"sv);
+		dir_.write("project/build/OpenCppCoverage/cobertura.xml"sv, "<coverage/>"sv);
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+
+		EXPECT_FALSE(fs::exists(cfg.bin_dir / "OpenCppCoverage/html"sv));
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "OpenCppCoverage/cobertura.xml"sv));
+	}
+
+	TEST_F(toolkit_test, msvc_clean_without_output_dir) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		auto const cfg = make_config(compiler("cl.exe"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		// recognition left msc_ver.c behind; start from no OpenCppCoverage dir at all
+		std::error_code ec{};
+		fs::remove_all(cfg.bin_dir / "OpenCppCoverage"sv, ec);
+		ASSERT_FALSE(ec) << ec.message();
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+		EXPECT_FALSE(fs::exists(cfg.bin_dir / "OpenCppCoverage"sv));
+		EXPECT_TRUE(fs::is_directory(cfg.bin_dir));
+	}
+
+	TEST_F(toolkit_test, msvc_clean_without_bin_dir) {
+		stage("cl.exe"sv, "cl.exe"sv);
+		stage("OpenCppCoverage"sv, "OpenCppCoverage"sv);
+		path_override path{bin()};
+		auto const cfg = make_config(compiler("cl.exe"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		std::error_code ec{};
+		fs::remove_all(cfg.bin_dir, ec);
+		ASSERT_FALSE(ec) << ec.message();
+
+		ASSERT_NO_THROW(tk->clean(cfg));
+		EXPECT_FALSE(fs::exists(cfg.bin_dir));
+	}
+
+	// ---------------------------------------------------------------------
 	// Compilers no toolkit understands
 	// ---------------------------------------------------------------------
 
