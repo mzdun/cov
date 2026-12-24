@@ -1,6 +1,6 @@
 # Using cov in a project
 
-There are three phases to 
+There are three phases to
 
 ```plain
 cov collect
@@ -46,24 +46,25 @@ cov show / export / serve
 ### MSVC
 
 ## Clear any old performance counters
+
 ```plain
-cov collect --clear
+cov collect --preset debug --clear
 ```
 
 ## Observe inspected behavior
 
 ```plain
-cov collect --observe <tested-program>
+cov collect --preset debug --observe <tested-program>
 ```
 
 ```plain
-cov collect --observe ctest --preset debug
+cov collect --preset debug --observe ctest --preset debug
 ```
 
 ## Collect data from performance counters
 
 ```plain
-cov collect
+cov collect --preset debug
 ```
 
 ## Report collected data
