@@ -1,0 +1,14 @@
+{"format_version": "1", "gcc_version": "17.0.1", "current_working_directory": "$DIR/../..", "data_file": "main.gcda", "files": [
+  {"file": "$DIR/../../src/main.cc", "functions": [
+    {"name": "main", "demangled_name": "main", "start_line": 4, "start_column": 5, "end_line": 9, "end_column": 1, "blocks": 4, "blocks_executed": 3, "execution_count": 1}
+  ], "lines": [
+    {"line_number": 4, "function_name": "main", "count": 1, "unexecuted_block": false, "branches": []},
+    {"line_number": 5, "function_name": "main", "count": 1, "unexecuted_block": false, "branches": []},
+    {"line_number": 6, "function_name": "main", "count": 1, "unexecuted_block": true, "branches": []},
+    {"line_number": 7, "function_name": "main", "count": 0, "unexecuted_block": true, "branches": []},
+    {"line_number": 8, "function_name": "main", "count": 1, "unexecuted_block": false, "branches": []}
+  ]},
+  {"file": "/usr/include/c++/17/iostream", "functions": [], "lines": [
+    {"line_number": 78, "count": 1, "unexecuted_block": false, "branches": []}
+  ]}
+]}

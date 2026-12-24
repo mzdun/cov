@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <report.hh>
 #include <span>
 #include <string>
 #include <string_view>
@@ -818,6 +819,136 @@ namespace cov::app::collect::testing {
 	};
 
 	INSTANTIATE_TEST_SUITE_P(banners, toolkit_banner, ::testing::ValuesIn(banners), [](auto const& info) {
+		return std::string{info.param.name};
+	});
+
+	// ---------------------------------------------------------------------
+	// Reporting through tools that fail, or that print nonsense
+	// ---------------------------------------------------------------------
+
+	namespace {
+		struct report_run {
+			int ret;
+			std::string err;
+			unsigned files;
+		};
+
+		report_run run_report(toolkit& tk, config const& cfg) {
+			report cvg{cfg};
+			::testing::internal::CaptureStderr();
+			auto const ret = tk.report(cfg, cvg);
+			auto err = ::testing::internal::GetCapturedStderr();
+			cvg.post_process();
+			return {ret, std::move(err), cvg.summary().lines_total};
+		}
+	}  // namespace
+
+	TEST_F(toolkit_test, gnu_report_gcov_fails) {
+		stage("hal9000-lcars-GLaDOS-g++-17"sv, "g++"sv);
+		stage("failing-tool"sv, "gcov"sv);
+		dir_.write("project/build/main.gcno"sv);
+		auto const cfg = make_config(compiler("g++"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out, files] = run_report(*tk, cfg);
+		EXPECT_EQ(3, ret);
+		// gcov's stderr is shown only when it fails
+		EXPECT_NE(std::string::npos, out.find("simulated failure"sv)) << out;
+	}
+
+	TEST_F(toolkit_test, llvm_report_llvm_cov_fails) {
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("failing-tool"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv, "[clang]\n\texec = app\n"sv);
+		dir_.write("project/build/" + exe("app"sv));
+		auto const cfg = make_config(compiler("clang++-17"sv));
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out, files] = run_report(*tk, cfg);
+		EXPECT_EQ(3, ret);
+		EXPECT_NE(std::string::npos, out.find("simulated failure"sv)) << out;
+	}
+
+	struct llvm_export {
+		std::string_view name;
+		// what the llvm-cov mock prints for the executable, see extras/tests/mock_replay.hh
+		std::string_view json;
+		int expected;
+		// files with coverage the report keeps
+		unsigned files{0};
+	};
+
+	class toolkit_llvm_export : public toolkit_test, public ::testing::WithParamInterface<llvm_export> {};
+
+	TEST_P(toolkit_llvm_export, report) {
+		auto const& [_, json, expected, expected_files] = GetParam();
+		stage("clang++-17"sv, "clang++-17"sv);
+		stage("llvm-profdata-17"sv, "llvm-profdata-17"sv);
+		stage("llvm-cov-17"sv, "llvm-cov-17"sv);
+		dir_.write("project/.covcollect"sv, "[clang]\n\texec = app\n"sv);
+		dir_.write("project/build/" + exe("app"sv), json);
+		dir_.write("project/src/a.cc"sv, "int main() {}\n"sv);
+		auto cfg = make_config(compiler("clang++-17"sv));
+		cfg.include.push_back("src"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out, files] = run_report(*tk, cfg);
+		EXPECT_EQ(expected, ret) << out;
+		EXPECT_EQ(expected_files, files);
+	}
+
+	static llvm_export const exports[] = {
+	    {"not_json"sv, "this is not JSON"sv, 1},
+	    {"not_an_object"sv, R"([{"version": "2.0.1"}])"sv, 1},
+	    {"no_version"sv, R"({"data": []})"sv, 1},
+	    {"version_not_a_string"sv, R"({"version": 2, "data": []})"sv, 1},
+	    {"empty_version"sv, R"({"version": "", "data": []})"sv, 1},
+	    {"wrong_major"sv, R"({"version": "3.0.0", "data": []})"sv, 1},
+	    {"segment_not_an_array"sv,
+	     R"({"version": "2.0.1", "data": [{"files": [
+	         {"filename": "$DIR/../src/a.cc", "segments": [42]}]}]})"sv,
+	     1},
+	    {"segment_too_short"sv,
+	     R"({"version": "2.0.1", "data": [{"files": [
+	         {"filename": "$DIR/../src/a.cc", "segments": [[1, 1, 1, true, true]]}]}]})"sv,
+	     1},
+	    {"segment_wrong_type"sv,
+	     R"({"version": "2.0.1", "data": [{"files": [
+	         {"filename": "$DIR/../src/a.cc", "segments": [[1, 1, 1, true, "yes", false]]}]}]})"sv,
+	     1},
+	    // everything below is skipped, not reported as an error
+	    {"tolerated"sv,
+	     R"({"version": "2.0.1", "data": [
+	         "not a map",
+	         {"files": "not an array", "functions": "not an array"},
+	         {"files": [
+	             "not a map",
+	             {"segments": []},
+	             {"filename": "$DIR/../src/a.cc"},
+	             {"filename": "$DIR/../outside.cc", "segments": [[1, 1, 1, true, true, false]]},
+	             {"filename": "$DIR/../src/a.cc", "branches": []}
+	         ]},
+	         {"functions": [
+	             "not a map",
+	             {"name": "no_filenames", "count": 1, "regions": [[1, 1, 1, 13, 1, 0, 0, 0]]},
+	             {"name": "empty_filenames", "count": 1, "filenames": [], "regions": [[1, 1, 1, 13, 1, 0, 0, 0]]},
+	             {"name": "no_regions", "count": 1, "filenames": ["$DIR/../src/a.cc"]},
+	             {"name": "short_region", "count": 1, "filenames": ["$DIR/../src/a.cc"], "regions": [[1, 1, 1]]},
+	             {"name": "other_file_only", "count": 1, "filenames": ["$DIR/../src/a.cc"], "regions": [[1, 1, 1, 13, 1, 1, 0, 0]]},
+	             {"name": "outside", "count": 1, "filenames": ["$DIR/../outside.cc"], "regions": [[1, 1, 1, 13, 1, 0, 0, 0]]},
+	             {"count": 1, "filenames": ["$DIR/../src/a.cc"], "regions": [[1, 1, 1, 13, 1, 0, 0, 0]]}
+	         ]}
+	     ]})"sv,
+	     0,
+	     // a.cc, from the entry with branches and no segments: a file without lines
+	     1},
+	};
+
+	INSTANTIATE_TEST_SUITE_P(exports, toolkit_llvm_export, ::testing::ValuesIn(exports), [](auto const& info) {
 		return std::string{info.param.name};
 	});
 }  // namespace cov::app::collect::testing

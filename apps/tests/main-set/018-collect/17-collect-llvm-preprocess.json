@@ -1,0 +1,48 @@
+{
+    "args": "collect",
+    "patches": {
+        "\\[([^\\]]+)\\] [0-9.]+ s": "[\\1] #.## s",
+        "(.+)\\.exe": "\\1",
+        "  - \\$TMP[\\\\/]+clang[\\\\/]+build[\\\\/]+llvm[\\\\/]+raw[\\\\/]+1234\\.profraw": "  - $TMP/clang/build/llvm/raw/1234.profraw",
+        "  - \\$TMP[\\\\/]+clang[\\\\/]+build[\\\\/]+llvm[\\\\/]+merged\\.db": "  - $TMP/clang/build/llvm/merged.db"
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "[toolkit] LLVM 17.0.1 (from $TMP/clang/.covcollect)",
+            "  [merge] $TMP/mocks/llvm-profdata-17",
+            "  [cov]   $TMP/mocks/llvm-cov-17",
+            "  [raw]   .profraw",
+            "  [data]  $TMP/clang/build/llvm",
+            "[preprocess] start...",
+            "Inside llvm-profdata mock",
+            "arguments:",
+            "  - merge",
+            "  - -sparse",
+            "  - $TMP/clang/build/llvm/raw/1234.profraw",
+            "  - -o",
+            "  - $TMP/clang/build/llvm/merged.db",
+            "[preprocess] #.## s",
+            "[report] start...",
+            "[0/0] finished        ",
+            "[report] #.## s",
+            "[files] 0",
+            "[lines] 0 / 0",
+            "[functions] 0 / 0",
+            "[i/o] $TMP/clang/build/cov-collect.json\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/clang'",
+        "cd '$TMP/clang'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "touch build/llvm/raw/1234.profraw",
+        "mock clang++-17 clang++-17",
+        "mock llvm-cov-17 llvm-cov-17",
+        "mock llvm-profdata-17 llvm-profdata-17",
+        "generate '$DATA/covcollect/ini' .covcollect 'COMPILER=$TMP/mocks/clang++-17'"
+    ]
+}

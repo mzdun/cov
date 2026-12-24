@@ -1,0 +1,17 @@
+{
+    "args": "collect",
+    "expected": [
+        1,
+        "",
+        "[git] called on unborn branch\n"
+    ],
+    "prepare": [
+        "mkdirs '$TMP/unborn'",
+        "cd '$TMP/unborn'",
+        "git init",
+        "cov init",
+        "mock hal9000-lcars-GLaDOS-g++-17 g++",
+        "mock hal9000-lcars-GLaDOS-gcov-17 gcov",
+        "generate '$DATA/covcollect/ini' .covcollect 'COMPILER=$TMP/mocks/g++'"
+    ]
+}

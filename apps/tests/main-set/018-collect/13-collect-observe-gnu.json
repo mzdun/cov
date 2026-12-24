@@ -1,0 +1,27 @@
+{
+    "args": "collect --observe observable -C Debug",
+    "env": {
+        "PATH": ["$TMP/mocks"]
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "Inside observable (CTest stand-in)",
+            "arguments:",
+            "  - -C",
+            "  - Debug\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/observe'",
+        "cd '$TMP/observe'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "mock hal9000-lcars-GLaDOS-g++-17 g++",
+        "mock hal9000-lcars-GLaDOS-gcov-17 gcov",
+        "mock ctest observable",
+        "generate '$DATA/covcollect/ini' .covcollect 'COMPILER=$TMP/mocks/g++'"
+    ]
+}

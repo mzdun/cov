@@ -30,6 +30,7 @@ if(COV_TESTING)
     mock(occ OpenCppCoverage)
     mock(observable ctest)
     mock(echo echo-input)
+    mock(failing failing-tool)
 
     set_target_properties(mock-cl PROPERTIES SUFFIX ".exe")
 

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.6" branch-rate="0" complexity="0" branches-covered="0" branches-valid="0" timestamp="0" lines-covered="12" lines-valid="20" version="0">
+  <sources>
+    <source>$SOURCES</source>
+  </sources>
+  <packages>
+    <package name="$SOURCES/build/bin/app.exe" line-rate="0.7" branch-rate="0" complexity="0">
+      <classes>
+        <class name="main.cc" filename="src/main.cc" line-rate="0.8" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="4" hits="1"/>
+            <line number="5" hits="1"/>
+            <line number="6" hits="1"/>
+            <line number="7" hits="0"/>
+            <line number="9" hits="1"/>
+          </lines>
+        </class>
+        <class name="strings.cc" filename="src/lib/strings.cc" line-rate="0.5" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="5" hits="2"/>
+            <line number="6" hits="2"/>
+            <line number="8" hits="2"/>
+            <line number="11" hits="0"/>
+            <line number="12" hits="0"/>
+            <line number="14" hits="0"/>
+          </lines>
+        </class>
+        <class name="strings.hh" filename="include/lib/strings.hh" line-rate="1" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="9" hits="2"/>
+          </lines>
+        </class>
+        <class name="generated.cc" filename="src/generated.cc" line-rate="1" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="1" hits="1"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+    <package name="$SOURCES/build/bin/tests.exe" line-rate="1" branch-rate="0" complexity="0">
+      <classes>
+        <class name="strings-test.cc" filename="src/test/strings-test.cc" line-rate="1" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="4" hits="1"/>
+            <line number="5" hits="1"/>
+          </lines>
+        </class>
+        <class name="strings.cc" filename="src/lib/strings.cc" line-rate="0.7" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="5" hits="1"/>
+            <line number="6" hits="1"/>
+            <line number="8" hits="1"/>
+            <line number="11" hits="3"/>
+            <line number="12" hits="3"/>
+            <line number="14" hits="0"/>
+          </lines>
+        </class>
+        <class name="strings.hh" filename="include/lib/strings.hh" line-rate="1" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="9" hits="3"/>
+            <line number="12" hits="0"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>

@@ -1,0 +1,34 @@
+{
+    "args": "collect -c build/ci/collect.ini --preset debug",
+    "patches": {
+        "\\[([^\\]]+)\\] [0-9.]+ s": "[\\1] #.## s",
+        "(.+)\\.exe": "\\1"
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "[toolkit] GNU 17.0.1 (from build/ci/collect.ini)",
+            "  [gcov] $TMP/mocks/gcov",
+            "[report] start...",
+            "[0/0] finished        ",
+            "[report] #.## s",
+            "[files] 0",
+            "[lines] 0 / 0",
+            "[functions] 0 / 0",
+            "[i/o] $TMP/config/build/ci/cov-collect.json\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/config'",
+        "cd '$TMP/config'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "cp '$DATA/covcollect/presets/build.json' CMakePresets.json",
+        "mock hal9000-lcars-GLaDOS-g++-17 g++",
+        "mock hal9000-lcars-GLaDOS-gcov-17 gcov",
+        "generate '$DATA/covcollect/ini-in-bin' build/debug/.covcollect 'COMPILER=$TMP/mocks/g++'",
+        "generate '$DATA/covcollect/ini-in-bin' build/ci/collect.ini 'COMPILER=$TMP/mocks/g++'"
+    ]
+}

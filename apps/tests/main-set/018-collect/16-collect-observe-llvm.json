@@ -1,0 +1,32 @@
+{
+    "args": "collect --observe observable -C Debug",
+    "patches": {
+        "LLVM_PROFILE_FILE: \\$TMP[\\\\/]+clang[\\\\/]+build[\\\\/]+llvm[\\\\/]+raw[\\\\/]+%p\\.profraw": "LLVM_PROFILE_FILE: $TMP/clang/build/llvm/raw/%p.profraw"
+    },
+    "env": {
+        "PATH": ["$TMP/mocks"]
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "Inside observable (CTest stand-in)",
+            "arguments:",
+            "  - -C",
+            "  - Debug",
+            "LLVM_PROFILE_FILE: $TMP/clang/build/llvm/raw/%p.profraw\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/clang'",
+        "cd '$TMP/clang'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "mock clang++-17 clang++-17",
+        "mock llvm-cov-17 llvm-cov-17",
+        "mock llvm-profdata-17 llvm-profdata-17",
+        "mock ctest observable",
+        "generate '$DATA/covcollect/ini' .covcollect 'COMPILER=$TMP/mocks/clang++-17'"
+    ]
+}

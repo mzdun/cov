@@ -1,0 +1,14 @@
+{"format_version": "1", "gcc_version": "17.0.1", "current_working_directory": "$DIR/../..", "data_file": "strings-test.gcda", "files": [
+  {"file": "../src/test/strings-test.cc", "functions": [
+    {"name": "main", "demangled_name": "main", "start_line": 3, "start_column": 5, "end_line": 6, "end_column": 1, "blocks": 1, "blocks_executed": 1, "execution_count": 1}
+  ], "lines": [
+    {"line_number": 4, "count": 1, "unexecuted_block": false, "branches": []},
+    {"line_number": 5, "count": 1, "unexecuted_block": false, "branches": []}
+  ]},
+  {"file": "$DIR/../../include/lib/strings.hh", "functions": [
+    {"name": "_ZN3lib5emptyERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE", "demangled_name": "lib::empty(std::string const&)", "start_line": 9, "start_column": 14, "end_line": 9, "end_column": 63, "blocks": 1, "blocks_executed": 1, "execution_count": 3}
+  ], "lines": [
+    {"line_number": 9, "count": 3, "unexecuted_block": false, "branches": []},
+    {"line_number": 12, "count": 0, "unexecuted_block": true, "branches": []}
+  ]}
+]}

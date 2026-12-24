@@ -1,0 +1,45 @@
+{
+    "args": "collect --observe observable -C Debug",
+    "patches": {
+        "  - \\$TMP[\\\\/]+dir": "  - $TMP/dir",
+        "  - \\$TMP[\\\\/]+dir[\\\\/]+(src|include)": "  - $TMP/dir/\\1",
+        "  - cobertura:\\$TMP[\\\\/]+dir[\\\\/]+build[\\\\/]+OpenCppCoverage[\\\\/]+cobertura\\.xml": "  - cobertura:$TMP/dir/build/OpenCppCoverage/cobertura.xml",
+        "  - \\$TMP[\\\\/]+mocks[\\\\/]+observable(\\.exe)?": "  - $TMP/mocks/observable"
+    },
+    "env": {
+        "PATH": ["$TMP/mocks"]
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "Inside OCC mock",
+            "arguments:",
+            "  - -q",
+            "  - --working_dir",
+            "  - $TMP/dir",
+            "  - --export_type",
+            "  - cobertura:$TMP/dir/build/OpenCppCoverage/cobertura.xml",
+            "  - --source",
+            "  - $TMP/dir/src",
+            "  - --source",
+            "  - $TMP/dir/include",
+            "  - --cover_children",
+            "  - --",
+            "  - $TMP/mocks/observable",
+            "  - -C",
+            "  - Debug\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/dir'",
+        "cd '$TMP/dir'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "mock cl.exe cl.exe",
+        "mock OpenCppCoverage OpenCppCoverage",
+        "mock ctest observable",
+        "generate '$DATA/covcollect/ini' .covcollect 'COMPILER=$TMP/mocks/cl.exe'"
+    ]
+}

@@ -1,0 +1,76 @@
+{
+    "args": "collect",
+    "patches": {
+        "\\[([^\\]]+)\\] [0-9.]+ s": "[\\1] #.## s",
+        "(.+)\\.exe": "\\1",
+        "[\\s\\S]*\\[[0-9]+/[0-9]+\\] finished[\\s\\S]*": "[#/#] finished"
+    },
+    "expected": [
+        0,
+        "",
+        [
+            "[toolkit] LLVM 17.0.1 (from $TMP/clang/.covcollect)",
+            "  [merge] $TMP/mocks/llvm-profdata-17",
+            "  [cov]   $TMP/mocks/llvm-cov-17",
+            "  [raw]   .profraw",
+            "  [data]  $TMP/clang/build/llvm",
+            "  [exe]",
+            "   - $TMP/clang/build/bin/app",
+            "   - $TMP/clang/build/bin/tests",
+            "[preprocess] start...",
+            "Inside llvm-profdata mock",
+            "arguments:",
+            "  - merge",
+            "  - -sparse",
+            "  - $TMP/clang/build/llvm/raw/1234.profraw",
+            "  - -o",
+            "  - $TMP/clang/build/llvm/merged.db",
+            "[preprocess] #.## s",
+            "[report] start...",
+            "[#/#] finished",
+            "[report] #.## s",
+            "[files] 3",
+            "[lines] 16 / 18",
+            "[functions] 6 / 7",
+            "[i/o] $TMP/clang/build/cov-collect.json\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/clang'",
+        "cd '$TMP/clang'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        [
+            "touch",
+            "src/main.cc",
+            "#include <lib/strings.hh>\n#include <cstdio>\n\nint main(int argc, char**) {\n\tauto const name = lib::upper(\"world\");\n\tif (argc > 1) {\n\t\treturn 1;\n\t}\n\tstd::printf(\"hello, %s\\n\", name.c_str());\n}\n"
+        ],
+        [
+            "touch",
+            "src/lib/strings.cc",
+            "#include <lib/strings.hh>\n#include <cctype>\n\nnamespace lib {\n\tstd::string upper(std::string s) {\n\t\tfor (auto& c : s)\n\t\t\tc = static_cast<char>(std::toupper(c));\n\t\treturn s;\n\t}\n\n\tstd::string lower(std::string s) {\n\t\tfor (auto& c : s)\n\t\t\tc = static_cast<char>(std::tolower(c));\n\t\treturn s;\n\t}\n}  // namespace lib\n"
+        ],
+        [
+            "touch",
+            "include/lib/strings.hh",
+            "#pragma once\n\n#include <string>\n\nnamespace lib {\n\tstd::string upper(std::string);\n\tstd::string lower(std::string);\n\n\tinline bool empty(std::string const& s) { return s.empty(); }\n\n\tinline bool is_empty_upper(std::string const& s) {\n\t\treturn empty(upper(s));\n\t}\n}  // namespace lib\n"
+        ],
+        [
+            "touch",
+            "src/test/strings-test.cc",
+            "#include <lib/strings.hh>\n\nint main() {\n\tif (lib::upper(\"a\") != \"A\") return 1;\n\treturn lib::empty(lib::lower(\"\")) ? 0 : 1;\n}\n"
+        ],
+        "mkdirs build/bin",
+        "mkdirs build/llvm/raw",
+        "touch build/llvm/raw/1234.profraw",
+        "cp '$DATA/covcollect/llvm/app.json' build/bin/app",
+        "cp '$DATA/covcollect/llvm/app.json' build/bin/app.exe",
+        "cp '$DATA/covcollect/llvm/tests.json' build/bin/tests",
+        "cp '$DATA/covcollect/llvm/tests.json' build/bin/tests.exe",
+        "mock clang++-17 clang++-17",
+        "mock llvm-cov-17 llvm-cov-17",
+        "mock llvm-profdata-17 llvm-profdata-17",
+        "generate '$DATA/covcollect/ini-llvm' .covcollect 'COMPILER=$TMP/mocks/clang++-17'"
+    ]
+}
