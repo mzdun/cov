@@ -286,7 +286,7 @@ namespace cov::app::platform {
 				output.close_write();
 				error.close_write();
 
-				{
+				if (output.read && error.read) {
 					HANDLE handles[] = {output.read, error.read};
 					WaitForMultipleObjects(2, handles, FALSE, INFINITE);
 				}
@@ -305,6 +305,123 @@ namespace cov::app::platform {
 					thread.join();
 				}
 			}
+		};
+
+		// The standard handles a child process gets: our pipe ends where we
+		// redirect a stream, inheritable copies of our own standard handles
+		// where we do not. The copies are owned (closed) by this object.
+		class child_stdio {
+		public:
+			explicit child_stdio(win32_pipes const& pipes)
+			    : input_{pick(pipes.input.read, STD_INPUT_HANDLE, owned_[0])}
+			    , output_{pick(pipes.output.write, STD_OUTPUT_HANDLE, owned_[1])}
+			    , error_{pick(pipes.error.write, STD_ERROR_HANDLE, owned_[2])} {}
+
+			~child_stdio() {
+				for (auto handle : owned_) {
+					if (handle) CloseHandle(handle);
+				}
+			}
+
+			child_stdio(child_stdio const&) = delete;
+			child_stdio& operator=(child_stdio const&) = delete;
+
+			void attach(STARTUPINFOW& si) const {
+				si.hStdInput = input_;
+				si.hStdOutput = output_;
+				si.hStdError = error_;
+				si.dwFlags |= STARTF_USESTDHANDLES;
+			}
+
+			// the handles the child is to inherit, and nothing else; each
+			// one is distinct, as the handle list requires
+			std::span<HANDLE const> inherited() {
+				count_ = 0;
+				for (auto handle : {input_, output_, error_}) {
+					if (handle) list_[count_++] = handle;
+				}
+				return {list_, count_};
+			}
+
+		private:
+			static HANDLE pick(HANDLE pipe, DWORD which, HANDLE& owned) {
+				if (pipe) return pipe;
+
+				auto const src = GetStdHandle(which);
+				if (src == nullptr || src == INVALID_HANDLE_VALUE) return nullptr;
+
+				// A copy, not the handle itself: GetStdHandle may give a
+				// handle that is not inheritable, and stdout and stderr are
+				// often the same handle, which may appear only once in the
+				// handle list.
+				auto const self = GetCurrentProcess();
+				if (!DuplicateHandle(self, src, self, &owned, 0, TRUE, DUPLICATE_SAME_ACCESS)) {
+					// GCOV_EXCL_START[WIN32]
+					[[unlikely]];
+					owned = nullptr;
+					// GCOV_EXCL_STOP[WIN32]
+				}
+				return owned;
+			}
+
+			HANDLE owned_[3]{};
+			HANDLE input_{};
+			HANDLE output_{};
+			HANDLE error_{};
+			HANDLE list_[3]{};
+			size_t count_{};
+		};
+
+		// PROC_THREAD_ATTRIBUTE_HANDLE_LIST: with bInheritHandles, a child
+		// would otherwise inherit every inheritable handle we have open,
+		// including the pipe ends of children started from other threads
+		// at the same time, keeping those pipes from ever reporting EOF
+		// while it runs.
+		class inherit_list {
+		public:
+			explicit inherit_list(std::span<HANDLE const> handles) {
+				if (handles.empty()) return;
+
+				SIZE_T size{};
+				InitializeProcThreadAttributeList(nullptr, 1, 0, &size);
+				buffer_.resize(size);
+				auto const attrs = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(buffer_.data());
+				if (!InitializeProcThreadAttributeList(attrs, 1, 0, &size)) {
+					// GCOV_EXCL_START[WIN32]
+					[[unlikely]];
+					failed_ = true;
+					return;
+					// GCOV_EXCL_STOP[WIN32]
+				}
+				attrs_ = attrs;
+
+				// UpdateProcThreadAttribute keeps a pointer to the list
+				// instead of copying it
+				handles_.assign(handles.begin(), handles.end());
+				if (!UpdateProcThreadAttribute(attrs_, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles_.data(),
+				                               handles_.size() * sizeof(HANDLE), nullptr, nullptr)) {
+					// GCOV_EXCL_START[WIN32]
+					[[unlikely]];
+					failed_ = true;
+					// GCOV_EXCL_STOP[WIN32]
+				}
+			}
+
+			~inherit_list() {
+				if (attrs_) DeleteProcThreadAttributeList(attrs_);
+			}
+
+			inherit_list(inherit_list const&) = delete;
+			inherit_list& operator=(inherit_list const&) = delete;
+
+			bool failed() const noexcept { return failed_; }
+			LPPROC_THREAD_ATTRIBUTE_LIST get() const noexcept { return attrs_; }
+
+		private:
+			std::vector<std::byte> buffer_{};
+			std::vector<HANDLE> handles_{};
+			LPPROC_THREAD_ATTRIBUTE_LIST attrs_{nullptr};
+			bool failed_{false};
 		};
 
 		struct scripted_file {
@@ -466,21 +583,34 @@ namespace cov::app::platform {
 
 			SetEnvironmentVariableW(L"COV_EXE_PATH", app::platform::exec_path().native().c_str());
 
-			STARTUPINFOW si;
+			// Always hand the standard handles over explicitly: the streams
+			// not redirected to our pipes go to wherever ours go. Without
+			// this, a child only reaches our stdout/stderr when those are
+			// a console, and loses them when they are redirected to a file
+			// or a pipe (shell redirection, CI logs, test output capture).
+			child_stdio stdio{pipes};
+			inherit_list inherit{stdio.inherited()};
+			if (inherit.failed()) {
+				// GCOV_EXCL_START[WIN32]
+				[[unlikely]];
+				result.return_code = 128;
+				return result;
+				// GCOV_EXCL_STOP[WIN32]
+			}
+
+			STARTUPINFOEXW si;
 			PROCESS_INFORMATION pi;
 
 			ZeroMemory(&si, sizeof(si));
-			si.cb = sizeof(si);
-			if (input != nullptr || capture) {
-				si.hStdInput = pipes.input.read;
-				si.hStdOutput = pipes.output.write;
-				si.hStdError = pipes.error.write;
-				si.dwFlags |= STARTF_USESTDHANDLES;
-			}
+			si.StartupInfo.cb = sizeof(si);
+			stdio.attach(si.StartupInfo);
+			si.lpAttributeList = inherit.get();
 			ZeroMemory(&pi, sizeof(pi));
 
+			auto const inherit_handles = inherit.get() != nullptr;
 			if (!CreateProcessW(path.command_file(), path.command_line(program, args).data(), nullptr, nullptr,
-			                    input != nullptr || capture, 0, nullptr, cwd ? cwd->c_str() : nullptr, &si, &pi)) {
+			                    inherit_handles ? TRUE : FALSE, inherit_handles ? EXTENDED_STARTUPINFO_PRESENT : 0,
+			                    nullptr, cwd ? cwd->c_str() : nullptr, &si.StartupInfo, &pi)) {
 				// GCOV_EXCL_START[WIN32]
 				[[unlikely]];
 				auto const error = GetLastError();
