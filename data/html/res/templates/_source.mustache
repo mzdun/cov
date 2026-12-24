@@ -20,7 +20,7 @@
         <tr class='file-line file-line-mark-{{class-name}}' id='L{{line-no}}'>
             <td class='file-line-no'><a href="#L{{line-no}}">{{line-no}}.</a></td>
             <td>
-                <button class="copy file-line-copy" data-path="{{copy-path}}:{{line-no}}">
+                <button type="button" class="copy file-line-copy" data-path="{{copy-path}}:{{line-no}}" title="Copy path and line" aria-label="Copy path and line" data-copied="Copied" data-copy-failed="Copy failed">
                     <div class="pos">
                         <span class="copy-icon ready">{{{octicons.copy}}}</span>
                         <span class="copy-icon ok">{{{octicons.check}}}</span>
