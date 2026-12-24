@@ -77,51 +77,51 @@ jobs:
       run: |
         sudo apt-get install ninja-build -y
 
-    - name: Install GCC 13
+    - name: Install GCC 15
       if: ${{ matrix.ubuntu && matrix.needs_gcc_ppa }}
       run: |
         sudo apt install software-properties-common -y
         sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
-        sudo apt install gcc-13 g++-13 -y
+        sudo apt install gcc-15 g++-15 -y
 
-    - name: Set up GCC 13
+    - name: Set up GCC 15
       if: ${{ matrix.ubuntu }}
       run: |
-        sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 130
-        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-13 130
-        sudo update-alternatives --install /usr/bin/gcov gcov /usr/bin/gcov-13 130
+        sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-15 150
+        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-15 150
+        sudo update-alternatives --install /usr/bin/gcov gcov /usr/bin/gcov-15 150
 
-        sudo update-alternatives --set g++ /usr/bin/g++-13
-        sudo update-alternatives --set gcc /usr/bin/gcc-13
-        sudo update-alternatives --set gcov /usr/bin/gcov-13
+        sudo update-alternatives --set g++ /usr/bin/g++-15
+        sudo update-alternatives --set gcc /usr/bin/gcc-15
+        sudo update-alternatives --set gcov /usr/bin/gcov-15
 
-    - name: Set up GCC 13 as c++/cc
+    - name: Set up GCC 15 as c++/cc
       if: ${{ matrix.ubuntu && matrix.gcc }}
       run: |
-        sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-13 130
-        sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-13 130
+        sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-15 150
+        sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-15 150
 
-        sudo update-alternatives --set c++ /usr/bin/g++-13
-        sudo update-alternatives --set cc /usr/bin/gcc-13
+        sudo update-alternatives --set c++ /usr/bin/g++-15
+        sudo update-alternatives --set cc /usr/bin/gcc-15
 
-    - name: Install Clang 17
+    - name: Install Clang 19
       if: ${{ matrix.ubuntu && matrix.clang }}
       run: |
         wget https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
-        sudo ./llvm.sh 17
+        sudo ./llvm.sh 19
 
-        sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-17 170
-        sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-17 170
+        sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-19 190
+        sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-19 190
 
-        sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++-17 170
-        sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-17 170
+        sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++-19 190
+        sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-19 190
 
-        sudo update-alternatives --set clang++ /usr/bin/clang++-17
-        sudo update-alternatives --set clang /usr/bin/clang-17
+        sudo update-alternatives --set clang++ /usr/bin/clang++-19
+        sudo update-alternatives --set clang /usr/bin/clang-19
 
-        sudo update-alternatives --set c++ /usr/bin/clang++-17
-        sudo update-alternatives --set cc /usr/bin/clang-17
+        sudo update-alternatives --set c++ /usr/bin/clang++-19
+        sudo update-alternatives --set cc /usr/bin/clang-19
 
     - name: Check C++ binary
       if: ${{ matrix.ubuntu }}
