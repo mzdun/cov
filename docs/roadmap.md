@@ -34,9 +34,9 @@
   - [x] flatten strings files structure _(0.11.1-beta)_
   - [x] `cov module` _(0.12.0-beta)_
     - _[module "libraries"]_\
-    _name=..._\
-    _dir=..._\
-    _dir=..._
+      _name=..._\
+      _dir=..._\
+      _dir=..._
     - [x] rename `.covmodule` to `.covmodules` (_0.21.0_, mzdun/cov#54)
   - [x] Patch-worth:
     - [x] add win32 RC file _(0.12.1-beta)_
@@ -93,11 +93,16 @@
     - [ ] Latest report / report list
   - [ ] Report / component / directory view
   - [ ] File view
+
 ---
+
 **Potential bugs:**
+
 - refs: employ tortoise and hare in peel_target
 - refs: windows fs string equivalence (possibly through canonicity when reading from FS)
+
 ---
+
 - [x] Analytical tools _(0.15.1)_
   - [x] build with clang
   - [x] gcc
@@ -118,10 +123,11 @@
 - [x] 💸 Cleanup initialization for `data-tz` (_0.25.0_, mzdun/cov#102)
   - [x] Properly setup `access_install` directory
   - [x] ~~Work with 7zip binary~~ Replace with `libarch`
+  - [x] Replace `data-tz` with more modern standard library.
 
-## Next steps:
+## Next steps
 
-1. mzdun/cov#58 `cov export (--json | --html)` 
+1. mzdun/cov#58 `cov export (--json | --html)`
 1. mzdun/cov#62 look into tortoise and a hare
 1. mzdun/cov#59 build set manipulation (adding, removing from HEAD)
 1. mzdun/cov#61 `branch_coverage`/`"bran"`
