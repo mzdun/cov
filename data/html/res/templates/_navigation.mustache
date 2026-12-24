@@ -11,7 +11,7 @@
             {{/nav}}
             <li><span class="text">/</span><span class="breadcrumbs-leaf">{{leaf}}</span></li>
             {{#has-copy-path}}
-            <li><button class="copy" data-path="{{copy-path}}">
+            <li><button type="button" class="copy" data-path="{{copy-path}}" title="Copy path" aria-label="Copy path" data-copied="Copied" data-copy-failed="Copy failed">
                 <div class="pos">
                     <span class="copy-icon ready">{{{octicons.copy}}}</span>
                     <span class="copy-icon ok">{{{octicons.check}}}</span>
