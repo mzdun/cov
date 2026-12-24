@@ -5,6 +5,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <args/parser.hpp>
+#include <atomic>
 #include <cctype>
 #include <cov/app/dirs.hh>
 #include <cov/app/path.hh>
@@ -93,10 +94,16 @@ namespace cov::app::platform {
 			_exit(-errno);
 		}  // GCOV_EXCL_STOP
 
-		static pid_t pid = -1;
+		// the child the signals are forwarded to; with several threads running
+		// tools at once, this is the latest one, while every execute() waits for
+		// its own child, kept on its own stack
+		static std::atomic<pid_t> signal_target{-1};
 
 		// GCOV_EXCL_START[POSIX]
-		void forward_signal(int signo) { kill(pid, signo); }
+		void forward_signal(int signo) {
+			auto const target = signal_target.load();
+			if (target > 0) kill(target, signo);
+		}
 		// GCOV_EXCL_STOP
 
 		struct sigpipe_handler {
@@ -316,7 +323,7 @@ namespace cov::app::platform {
 				return result;
 			}  // GCOV_EXCL_STOP
 
-			pid = fork();
+			auto const pid = fork();
 			if (pid < 0) {
 				// GCOV_EXCL_START[POSIX]
 				[[unlikely]];
@@ -332,6 +339,7 @@ namespace cov::app::platform {
 				spawn(executable, args);
 			}
 
+			signal_target.store(pid);
 			signal(SIGINT, forward_signal);
 			signal(SIGTERM, forward_signal);
 #if defined(SIGQUIT)
@@ -340,8 +348,16 @@ namespace cov::app::platform {
 
 			pipes.io(input, capture ? &result : nullptr);
 
-			int status;
-			waitpid(pid, &status, 0);
+			int status{};
+			pid_t waited{};
+			while ((waited = waitpid(pid, &status, 0)) == -1 && errno == EINTR) {
+			}
+			if (waited == -1) {
+				// GCOV_EXCL_START[POSIX]
+				[[unlikely]];
+				result.return_code = 128;
+				return result;
+			}  // GCOV_EXCL_STOP
 			if (WIFEXITED(status)) {
 				result.return_code = static_cast<char>(WEXITSTATUS(status));
 				return result;
