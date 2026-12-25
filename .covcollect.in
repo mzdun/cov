@@ -8,7 +8,7 @@
 
 [clang]
     exec = bin/cov
-    exec = bin/cov-*
+    exec = bin/test/cov-*
     exec = libexec/cov/cov-*
     exec = share/cov-*/**/filters/*
     raw = .profraw

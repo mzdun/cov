@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Marcin Zdun
+// This code is licensed under MIT license (see LICENSE for details)
+
+#include <dirs.hh>
+#include <path.hh>
+#include <string_view>
+
+using namespace std::literals;
+
+namespace testing::dirs {
+	std::filesystem::path const& source() {
+		static auto const dir = path::make_u8path("@PROJECT_SOURCE_DIR@"sv);
+		return dir;
+	}
+
+	std::filesystem::path const& build() {
+		static auto const dir = path::make_u8path("@PROJECT_BINARY_DIR@"sv);
+		return dir;
+	}
+
+	std::filesystem::path const& share() {
+		static auto const dir = build() / "@SHARE_DIR@"sv;
+		return dir;
+	}
+
+	std::filesystem::path const& locale() {
+		static auto const dir = share() / "locale"sv;
+		return dir;
+	}
+
+	std::filesystem::path const& mocks() {
+		static auto const dir = build() / "mocks"sv;
+		return dir;
+	}
+}  // namespace testing::dirs

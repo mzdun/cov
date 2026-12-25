@@ -11,6 +11,7 @@
 #include <cov/app/tools.hh>
 #include <cov/git2/error.hh>
 #include <cov/git2/global.hh>
+#include <dirs.hh>
 #include <string>
 #include <vector>
 
@@ -35,7 +36,7 @@ namespace cov::app::testing {
 	TEST(error, args) {
 		git::init globals{};
 		std::vector<std::string> en{"en"};
-		str::args_translator<> tr{{platform::sys_root() / directory_info::share / "locale"sv, en}};
+		str::args_translator<> tr{{::testing::dirs::locale(), en}};
 
 		using lng = str::args::lng;
 		using parser = base_parser<>;
@@ -84,7 +85,7 @@ namespace cov::app::testing {
 		}
 
 		std::vector<std::string> en{"en"};
-		str::args_translator<errlng> tr{{platform::sys_root() / directory_info::share / "locale"sv, en}};
+		str::args_translator<errlng> tr{{::testing::dirs::locale(), en}};
 
 		parser_holder holder{{"cov config"sv, {}}, {}, tr.args()};
 		auto const actual = holder.message(copy, tr);
@@ -107,7 +108,7 @@ namespace cov::app::testing {
 		}
 
 		std::vector<std::string> pl{"pl"};
-		str::args_translator<errlng> tr{{platform::sys_root() / directory_info::share / "locale"sv, pl}};
+		str::args_translator<errlng> tr{{::testing::dirs::locale(), pl}};
 
 		parser_holder holder{{"cov config"sv, {}}, {}, tr.args()};
 		auto const actual = holder.message(copy, tr);

@@ -2,7 +2,6 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
-#include <cov/app/dirs.hh>
 #include <cov/app/root_command.hh>
 #include <cov/app/tools.hh>
 #include <cov/git2/global.hh>

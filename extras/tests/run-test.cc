@@ -4,11 +4,9 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 #include <array>
-#include <cov/app/dirs.hh>
 #include <cov/app/run.hh>
 #include <cstdint>
-#include <format>
-#include <path.hh>
+#include <dirs.hh>
 #include <span>
 #include <string>
 #include <string_view>
@@ -21,7 +19,7 @@
 #endif
 
 namespace cov::app::testing {
-	using namespace ::testing::path;
+	using namespace ::std::literals;
 
 	namespace {
 		struct arguments {
@@ -35,15 +33,10 @@ namespace cov::app::testing {
 		public:
 			std::vector<char*> mem_;
 		};
-
-		auto const& mocks_dir() {
-			static auto dir = make_u8path(std::format("{}/mocks", directory_info::build));
-			return dir;
-		}
 	}  // namespace
 
 	TEST(mocks, can_find_echo) {
-		auto const echo = platform::find_program(std::array{"echo-input"s}, mocks_dir());
+		auto const echo = platform::find_program(std::array{"echo-input"s}, ::testing::dirs::mocks());
 		ASSERT_TRUE(echo);
 
 		char echoed[] = "ala ma kota";
@@ -68,7 +61,7 @@ namespace cov::app::testing {
 	}
 
 	TEST(mocks, can_find_echo_cwd) {
-		auto const echo = platform::find_program(std::array{"echo-input"s}, mocks_dir());
+		auto const echo = platform::find_program(std::array{"echo-input"s}, ::testing::dirs::mocks());
 		ASSERT_TRUE(echo);
 
 		char echoed[] = "ala ma kota";
@@ -78,22 +71,22 @@ namespace cov::app::testing {
 		std::vector args_stderr{"--stderr"s};
 		std::vector args_retval{"--error"s};
 
-		auto capture = platform::run(*echo, {}, mocks_dir(), echoed_bytes);
+		auto capture = platform::run(*echo, {}, ::testing::dirs::mocks(), echoed_bytes);
 		ASSERT_EQ(capture.return_code, 0);
 		ASSERT_TRUE(capture.error.empty());
 		ASSERT_EQ(capture.output, echoed_bytes);
 
-		capture = platform::run(*echo, arguments{args_stderr}, mocks_dir(), echoed_bytes);
+		capture = platform::run(*echo, arguments{args_stderr}, ::testing::dirs::mocks(), echoed_bytes);
 		ASSERT_EQ(capture.return_code, 0);
 		ASSERT_EQ(capture.error, echoed_bytes);
 		ASSERT_TRUE(capture.output.empty());
 
-		auto const retval = platform::call(*echo, arguments{args_retval}, mocks_dir(), echoed_bytes);
+		auto const retval = platform::call(*echo, arguments{args_retval}, ::testing::dirs::mocks(), echoed_bytes);
 		ASSERT_EQ(retval, 2);
 	}
 
 	TEST(mocks, cannot_find_echo2) {
-		auto const echo = platform::find_program(std::array{"echo-input-too"s}, mocks_dir());
+		auto const echo = platform::find_program(std::array{"echo-input-too"s}, ::testing::dirs::mocks());
 		ASSERT_FALSE(echo);
 	}
 
@@ -102,10 +95,10 @@ namespace cov::app::testing {
 	class call_stderr : public ::testing::TestWithParam<std::string_view> {};
 
 	TEST_P(call_stderr, reaches_parent) {
-		auto const observable = platform::find_program(std::array{"ctest"s}, mocks_dir());
+		auto const observable = platform::find_program(std::array{"ctest"s}, ::testing::dirs::mocks());
 		ASSERT_TRUE(observable);
 		// not a real ctest from the PATH
-		ASSERT_EQ(observable->parent_path(), mocks_dir());
+		ASSERT_EQ(observable->parent_path(), ::testing::dirs::mocks());
 
 		auto const bytes = std::as_bytes(std::span{GetParam()});
 		std::vector<std::byte> const input{bytes.begin(), bytes.end()};

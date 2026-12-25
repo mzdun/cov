@@ -2,9 +2,9 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
-#include <cov/app/dirs.hh>
 #include <cov/app/tools.hh>
 #include <cov/git2/global.hh>
+#include <dirs.hh>
 #include <set>
 #include <source_location>
 #include <string>
@@ -43,7 +43,7 @@ namespace cov::app::testing {
 	TEST_F(tools, report_echo) {
 		git::init globals{};
 		app::tools runner{git::config::create(), {}};
-		auto const sysroot = path{directory_info::build} / "elsewhere"sv;
+		auto const sysroot = ::testing::dirs::build() / "elsewhere"sv;
 		auto const actual = runner.list_externals(sysroot);
 		assert_eq({"echo"sv}, actual);
 	}
@@ -51,7 +51,7 @@ namespace cov::app::testing {
 	TEST_F(tools, report_nothing) {
 		git::init globals{};
 		app::tools runner{git::config::create(), {}};
-		auto const sysroot = path{directory_info::build} / "elsewhere still"sv;
+		auto const sysroot = ::testing::dirs::build() / "elsewhere still"sv;
 		auto const actual = runner.list_externals(sysroot);
 		assert_eq({}, actual);
 	}
@@ -59,9 +59,7 @@ namespace cov::app::testing {
 	TEST_F(tools, report_actual_externals) {
 		git::init globals{};
 		app::tools runner{git::config::create(), {}};
-		// this test is built into bin/, just like cov
-		auto const sysroot = app::tools::get_sysroot();
-		auto const actual = runner.list_externals(sysroot);
+		auto const actual = runner.list_externals(::testing::dirs::build());
 		assert_eq(
 		    {
 		        // add missing externals here... (this test will fail with every
@@ -75,7 +73,7 @@ namespace cov::app::testing {
 	TEST_F(tools, report_aliases) {
 		git::init globals{};
 
-		auto const local = path{directory_info::source} / "apps/tests/data/recurse/.covdata/config"sv;
+		auto const local = ::testing::dirs::source() / "apps/tests/data/recurse/.covdata/config"sv;
 
 		auto cfg = git::config::create();
 		cfg.add_file_ondisk(local);
