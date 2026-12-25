@@ -2,7 +2,8 @@
     "args": "collect -c build/ci/collect.ini --preset debug",
     "patches": {
         "\\[([^\\]]+)\\] [0-9.]+ s": "[\\1] #.## s",
-        "(.+)\\.exe": "\\1"
+        "(.+)\\.exe": "\\1",
+        "(.+) \\(from build[\\\\/]+ci[\\\\/]+collect\\.ini\\)": "\\1 (from build/ci/collect.ini)"
     },
     "expected": [
         0,
