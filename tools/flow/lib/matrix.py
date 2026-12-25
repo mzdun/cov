@@ -387,9 +387,12 @@ class steps:
             "share",
             os.path.join("libexec", "cov"),
         ]:
-            for root_dir, _, files in os.walk(
+            for root_dir, dirs, files in os.walk(
                 os.path.join("build", config["preset"], root)
             ):
+                if root == "bin":
+                    # bin/test and bin/tools are never shipped
+                    dirs[:] = []
                 for filename in files:
                     stem, ext = os.path.splitext(filename)
                     if stem[-5:] == "-test" or ext.lower() not in [".exe", ".dll"]:

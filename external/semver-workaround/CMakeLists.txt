@@ -44,6 +44,20 @@ add_subdirectory(lngs)
 add_library(mbits::liblngs ALIAS liblngs)
 add_executable(mbits::lngs ALIAS lngs)
 
+# Build-time tools, neither installed nor signed: keep them out of bin/.
+foreach(TGT lngs lngs0)
+  if (TARGET ${TGT})
+    set_target_properties(${TGT} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/tools"
+    )
+    foreach(BUILD_TYPE DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+      set_target_properties(${TGT} PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_${BUILD_TYPE} "${CMAKE_BINARY_DIR}/bin/tools"
+      )
+    endforeach()
+  endif()
+endforeach()
+
 foreach(TGT semver utfconv diags liblngs lngs lngs_app)
   if (TARGET ${TGT})
     set_target_properties(${TGT} PROPERTIES FOLDER libs/semver-workaround)
