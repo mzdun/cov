@@ -176,7 +176,15 @@ endfunction()
 function(add_cov_test TARGET)
   cmake_parse_arguments(PARSE_ARGV 1 COV "" "" "")
   add_executable(${TARGET}-test ${COV_UNPARSED_ARGUMENTS})
-  set_target_properties(${TARGET}-test PROPERTIES FOLDER tests)
+  set_target_properties(${TARGET}-test PROPERTIES
+    FOLDER tests
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/test"
+  )
+  foreach(BUILD_TYPE DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+    set_target_properties(${TARGET}-test PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY_${BUILD_TYPE} "${CMAKE_BINARY_DIR}/bin/test"
+    )
+  endforeach()
   target_compile_options(${TARGET}-test PRIVATE ${ADDITIONAL_WALL_FLAGS})
   target_link_options(${TARGET}-test PRIVATE ${ADDITIONAL_LINK_FLAGS})
   target_include_directories(${TARGET}-test

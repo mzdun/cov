@@ -2,10 +2,10 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
-#include <cov/app/dirs.hh>
 #include <cov/app/path.hh>
 #include <cov/git2/global.hh>
 #include <cstdlib>
+#include <dirs.hh>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -42,10 +42,7 @@ namespace cov::app::collect::testing {
 		// Mock executables built by extras/tests into <build>/mocks. Each test
 		// copies only the ones it needs, under the names it needs, into its
 		// own directory.
-		fs::path const& mocks_dir() {
-			static auto const dir = make_u8path(std::string{directory_info::build}) / "mocks"sv;
-			return dir;
-		}
+		using ::testing::dirs::mocks;
 
 		std::string exe(std::string_view name) {
 			if (name.ends_with(".exe"sv)) return std::string{name};
@@ -130,7 +127,7 @@ namespace cov::app::collect::testing {
 
 		// copies <build>/mocks/<mock> as bin/<as>, keeping it executable
 		fs::path stage(std::string_view mock, std::string_view as) const {
-			auto const src = mocks_dir() / make_u8path(exe(mock));
+			auto const src = mocks() / make_u8path(exe(mock));
 			auto const dst = bin() / make_u8path(exe(as));
 			std::error_code ec{};
 			fs::copy_file(src, dst, fs::copy_options::overwrite_existing, ec);
