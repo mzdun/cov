@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.27.0](https://github.com/mzdun/cov/compare/v0.26.2...v0.27.0) (2026-12-25)
+
+### New Features
+
+- add cov collect ([2d74c36](https://github.com/mzdun/cov/commit/2d74c36ce48e59bcb57bf6469b15da3f0b7e028b))
+- **api**: add git::reference::shorthand ([3852de4](https://github.com/mzdun/cov/commit/3852de4693e00ac040b536858165f9f4dbdd4699))
+- **c++filt**: runtime debug level for name simplification ([24f996e](https://github.com/mzdun/cov/commit/24f996e086afe870ff2ac587f9ac25fe69a1cce7))
+- **c++filt**: match replacements against expression prefixes ([23c4772](https://github.com/mzdun/cov/commit/23c4772f70e88fe60fc0539f97e1038160d5f292))
+- **collect**: observe without OpenCppCoverage ([94bc361](https://github.com/mzdun/cov/commit/94bc36164d1ee2561833c22f9c319447d4f6c6cc))
+- **collect**: add `msvc.occ-dir` to locate OpenCppCoverage ([cfa1fc6](https://github.com/mzdun/cov/commit/cfa1fc64efac4216a87274f9744cda48395583a2))
+- **collect**: locate config through CMake configure preset ([bf30dd4](https://github.com/mzdun/cov/commit/bf30dd496963184322874c61a235733f32fa7488))
+- **hilite**: update C++ highlighter ([436e18e](https://github.com/mzdun/cov/commit/436e18ef20077c4c06f65d73d8a5a1c2df3e451a))
+- **web**: give the copy buttons feedback and focus ([d5a641a](https://github.com/mzdun/cov/commit/d5a641ab125df444a213d66183d683d8c2f45c63))
+- **web**: follow the system dark mode ([c2ac825](https://github.com/mzdun/cov/commit/c2ac8251e62ede4c0729f9daab5b64ad7d777e57))
+- **web**: label the copy buttons ([14c977e](https://github.com/mzdun/cov/commit/14c977eb4ee9f26b32d964ac0d940b61cf5c78db))
+
+### Bug Fixes
+
+- show renamed file as a single entry in `cov show` ([f07bf3b](https://github.com/mzdun/cov/commit/f07bf3b3af3557f5b32f755cebed7f4d0872b4f8))
+- **app**: wait for the right child when tools run in parallel ([246d804](https://github.com/mzdun/cov/commit/246d804c9d00ab679b9797990207a68b158b7b52))
+- **app**: pass stdio and an explicit handle list to Windows child processes ([54d8693](https://github.com/mzdun/cov/commit/54d8693e1d6a4fefbb6e1531259116f286bb35d9))
+- **build**: flush coverage before exec in app, not cov-rt ([867cb95](https://github.com/mzdun/cov/commit/867cb95baf3ab43bebf37b51749c40946016831f))
+- **c++filt**: define prefix_with_length_from after Statement ([65351a2](https://github.com/mzdun/cov/commit/65351a246ec2f512ce6cfb032818a830f076e887))
+- **checkout**: include git2/sys/errors.h for git_error_clear ([fb651e3](https://github.com/mzdun/cov/commit/fb651e3a40d2f8a1db7ab52ff9073e89d828160b))
+- **checkout**: clear stale libgit2 error before reporting --orphan errors ([2f3c8ec](https://github.com/mzdun/cov/commit/2f3c8ec065c96ba578cbdf45f5db3417ee6795cc))
+- **collect**: count lines starting an LLVM region ([58cfd8d](https://github.com/mzdun/cov/commit/58cfd8d4b0850656029c0d77d6de25878adaf2f1))
+- **collect**: make msvc's clean testable ([52060ec](https://github.com/mzdun/cov/commit/52060ec24e7e9202e8219d10f5418d5627029f0c))
+- **collect**: llvm clean was `rm -rf /` in wait ([fcddeff](https://github.com/mzdun/cov/commit/fcddeff5fb17228f0abe55456a1a85a1ee292766))
+- **collect**: reject cl.exe output without _MSC_VER ([74dabb5](https://github.com/mzdun/cov/commit/74dabb533728054704a88e5282bd12c9fb289d8d))
+- **collect**: recognize versioned and .exe GNU compiler names ([54907b6](https://github.com/mzdun/cov/commit/54907b67614d61a45ad1cb9820ca5114b0e0fe89))
+- **collect**: link app_main into cov-collect, not collect-api ([a300f65](https://github.com/mzdun/cov/commit/a300f652709d24e1147e8d3b16b9aca059426f63))
+- **collect**: small tweaks to toolkits ([72c6dad](https://github.com/mzdun/cov/commit/72c6dad9ac7d1cc3d944e60413a4102c5666a50c))
+- **collect**: signal task abort under the watcher's lock ([c71b93a](https://github.com/mzdun/cov/commit/c71b93a40b4b5ff52929ad214778808e267946c3))
+- **collect**: build against updated json and repository API ([f35263b](https://github.com/mzdun/cov/commit/f35263bc595d2ddae990e2bd3cd57d06f96ca2cc))
+- **config**: avoid a crash on failed config reads with libgit2 1.9 ([7c32f52](https://github.com/mzdun/cov/commit/7c32f524abd44cad27ba86a33e869d6d03e43835))
+- **diff**: keep file continuity between distant reports ([c48cd9d](https://github.com/mzdun/cov/commit/c48cd9dce48e0cebb2d96ff4cf3f253c5adf8537))
+- **discover**: report notfound when crossing filesystem boundary ([4db7075](https://github.com/mzdun/cov/commit/4db70750ad1beb6d610d7fe8bae033fdac400364))
+- **docs**: satisfy markdownlint, use --preset in usage ([13d8d62](https://github.com/mzdun/cov/commit/13d8d62408e3e3d1ec5037ce221da76f47a93946))
+- **docs**: describe the cov collect workflow ([dd69b69](https://github.com/mzdun/cov/commit/dd69b69edaa762c564e91121a4968aa41b5bfd5e))
+- **docs**: add SHA-256 object id support (#109) ([6d8d7c6](https://github.com/mzdun/cov/commit/6d8d7c6ed4d1cbad47e79bb24bc281ef68436002))
+- **run**: keep argv[0] alive until exec on POSIX ([91037ad](https://github.com/mzdun/cov/commit/91037ad65436b17315cff47d792d11c7e69ed577))
+- **strip-excludes**: treat lone closing braces as soft-erasable ([ed04da3](https://github.com/mzdun/cov/commit/ed04da33bb6329d63d5228f823152f437788e39e))
+- **strip-excludes**: refuse sources not matching report digest ([0a98f62](https://github.com/mzdun/cov/commit/0a98f62856ba48ef0c7aade46acfa7f1d1688d1a))
+- **tools**: unpack the latest release into build/latest ([4202d3a](https://github.com/mzdun/cov/commit/4202d3ab2fa02a2a35b5898c247535ccbf453fab))
+- **tools**: make download-latest independent of CMake parsing ([b7f7f5e](https://github.com/mzdun/cov/commit/b7f7f5e3cec2f3821d7b3123aa1544fdea8e667e))
+
 ## [0.26.2](https://github.com/mzdun/cov/compare/v0.26.1...v0.26.2) (2024-06-03)
 
 ### Bug Fixes
