@@ -40,6 +40,6 @@
         "mock cl.exe cl.exe",
         "mock OpenCppCoverage OpenCppCoverage",
         "mock ctest observable",
-        "generate '$DATA/covcollect/ini' .covcollect 'COMPILER=$TMP/mocks/cl.exe'"
+        "generate '$DATA/covcollect/ini-occ-dir' .covcollect 'COMPILER=$TMP/mocks/cl.exe' 'OCC_DIR=$TMP/mocks'"
     ]
 }

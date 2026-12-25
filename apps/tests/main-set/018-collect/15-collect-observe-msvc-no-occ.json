@@ -1,7 +1,7 @@
 {
     "args": "collect --observe observable -C Debug",
     "env": {
-        "PATH": ["$TMP/mocks"]
+        "PATH": "$TMP/mocks"
     },
     "expected": [
         0,
