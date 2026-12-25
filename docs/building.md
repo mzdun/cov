@@ -3,13 +3,15 @@
 ## Prerequisites
 
 To configure the project:
-- [Python 3.8](https://www.python.org/) to run all the tools and scripts, including `./flow`.
-- [Conan 1.64](https://conan.io/) to get all the dependencies.
-- [CMake 3.25](https://cmake.org/) to configure the build and to pack the binaries.
+
+- [Python 3.14](https://www.python.org/) to run all the tools and scripts, including `./flow`.
+- [Conan 2.36](https://conan.io/) to get all the dependencies.
+- [CMake 4.3](https://cmake.org/) to configure the build and to pack the binaries.
 
 To build the project:
-- On Windows, Visual Studio 2022.
-- On Linux, GCC 12 and [Ninja 1.10](https://ninja-build.org/).
+
+- On Windows, Visual Studio 2026.
+- On Linux, GCC 15 and [Ninja 1.13](https://ninja-build.org/).
 
 ## Flow
 
@@ -20,6 +22,7 @@ Easiest way to get the binaries is to use flows. They are used as part of GitHub
 ```
 
 ### Commands
+
 Currently, there are few specialized flows: **config**, **build**, **report** and **verify**, plus one general one, named simply **run**. Each performs a predefined set of steps, with `./flow run` being able to specify, which one to actually run.
 
 |Step|Meaning|`run`|`config`|`build`|`report`|`verify`|
@@ -61,11 +64,13 @@ Since this means _not_ setting a config key would possibly double the number of 
 |`--sane`|`-c` `compiler=<comp>` `build_type=Debug` `sanitizer=ON`|
 
 To run `verify` over `./build/release` directory:
+
 ```sh
 ./flow verify --rel
 ```
 
 To use Clang in Debug mode:
+
 ```sh
 DEV_CXX=clang ./flow verify --dev
 ```
@@ -87,6 +92,7 @@ DEV_CXX=clang ./flow verify --dev
 ### Packing archives/installers
 
 Running either of below commands should leave the artifacts in `./build/artifacts` directory.
+
 ```sh
 ./flow verify --rel
 ./flow run --rel -s pack,store
