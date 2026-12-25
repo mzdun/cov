@@ -1,0 +1,49 @@
+extensions:
+  - proj_flow.ext.cplusplus
+  - proj_flow.ext.sign
+  - proj_flow.ext.store
+  - proj_flow.ext.github
+  - cov_flow
+
+entry:
+  config: [Conan, JsonRunner, CMake]
+  build: [Build]
+  # Report, BinInst and DevInst are still only in tools/flow
+  verify: [Build, Test, Sign, Pack, SignPackages, Store]
+
+compiler:
+  names:
+    clang: [clang, clang++]
+    stdclang: [clang, stdclang]
+    gcc: [gcc, g++]
+  os-default: { ubuntu: gcc, windows: msvc }
+
+postproc:
+  include:
+    # needs_gcc_ppa is set for every numbered Ubuntu, but 26.04 has both
+    # GCC 15 and Clang 19 in its own repository
+    - { github_os: ubuntu-22.04, needs_ppa: true }
+    - { github_os: ubuntu-24.04, needs_ppa: true }
+  exclude:
+    - { github_os: ubuntu-24.04, sanitizer: true }
+    - { github_os: ubuntu-24.04, compiler: clang }
+
+cmake:
+  vars:
+    cov_COVERALLS: "?config:coverage"
+    COV_SANITIZE: "?config:sanitizer"
+    # Not a matrix key, so it is always OFF, unless added to the configs
+    # with -E, as in
+    #   python .flow/flow.py run -E cutdown_os=on
+    COV_CUTDOWN_OS: "?config:cutdown_os"
+
+sign:
+  directories: [bin, libexec, share]
+  # bin/test and bin/tools are never shipped
+  exclude: ["*-test", lngs, lngs0]
+
+shortcuts:
+  dev: { build_type: Debug, sanitizer: false }
+  rel: { build_type: Release, sanitizer: false }
+  both: { build_type: [Debug, Release], sanitizer: false }
+  sane: { build_type: Debug, sanitizer: true }

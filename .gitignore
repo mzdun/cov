@@ -40,3 +40,6 @@ super-linter.log
 CMakeUserPresets.json
 signature.key
 temp.pfx
+
+.venv/
+.cache/

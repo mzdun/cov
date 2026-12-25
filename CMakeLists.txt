@@ -62,7 +62,7 @@ execute_process(
   ERROR_QUIET
 )
 if (NOT LIBSASS_RESULT EQUAL 0)
-  message(FATAL_ERROR "Python module `sass` not found; run `${Python3_EXECUTABLE} -m pip install -r requirements.txt`")
+  message(FATAL_ERROR "Python module `sass` not found; run `${Python3_EXECUTABLE} -m pip install -r .flow/requirements.txt`")
 endif()
 string(REPLACE "\"" "" LIBSASS_VERSION "${LIBSASS_VERSION}")
 message(STATUS "libsass (Python) is: ${LIBSASS_VERSION}")

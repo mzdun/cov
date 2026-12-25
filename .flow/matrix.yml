@@ -1,0 +1,49 @@
+matrix:
+  compiler: [gcc, clang, msvc]
+  build_type: [Release, Debug]
+  sanitizer: [true, false]
+  os: [ubuntu, windows]
+
+exclude:
+  - { os: windows, compiler: clang }
+  - { os: windows, compiler: gcc }
+  - { os: ubuntu, compiler: msvc }
+  - { build_type: Release, sanitizer: true }
+  - { os: windows, sanitizer: true }
+
+include:
+  - build_type: Debug
+    preset: debug
+    coverage: true
+
+  - build_type: Release
+    preset: release
+
+  - os: ubuntu
+    conan2_settings: [compiler.libcxx=libstdc++11, compiler.cppstd=23]
+    build_generator: ninja
+    cpack_generator: [TGZ, DEB]
+    report_os: Linux
+    ubuntu: true
+    home: /home/runner
+
+  - os: windows
+    conan2_settings: [compiler.cppstd=23, compiler.runtime=dynamic]
+    build_generator: msbuild
+    cpack_generator: [ZIP, WIX]
+    report_os: Windows
+    windows: true
+    home: C:/Users/runneradmin
+
+  - compiler: gcc
+    report_compiler: GNU
+    gcc: true
+
+  - compiler: clang
+    report_compiler: Clang
+    clang: true
+    coverage: false
+
+  - compiler: msvc
+    report_compiler: MSVC
+    msvc: true
