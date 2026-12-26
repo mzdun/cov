@@ -24,7 +24,7 @@ def mod(ver: str):
     return (ver, False)
 
 
-PROJ_FLOW_VERSION = "0.39.0"
+PROJ_FLOW_VERSION = "0.41.1"
 REQUIREMENTS: dict[str, tuple[str, bool]] = {
     "proj-flow": exe(PROJ_FLOW_VERSION),
     # the packages needed by the build itself are in requirements.txt
@@ -350,7 +350,7 @@ def bootstrap_proj_flow(requirements: list[Package], with_venv: bool):
         [
             *(PYTHON_EXECUTABLE, "-m", "pip", "install"),
             *versions,
-            *("-r", str(REQUIREMENTS_TXT)),
+            *("-r", str(REQUIREMENTS_TXT), "--disable-pip-version-check"),
         ],
         shell=False,
         stdout=sys.stderr,

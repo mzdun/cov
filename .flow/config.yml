@@ -3,13 +3,26 @@ extensions:
   - proj_flow.ext.sign
   - proj_flow.ext.store
   - proj_flow.ext.github
+  - proj_flow.ext.download
+  - proj_flow_cov.ext.cov
+  - proj_flow_cov.ext.coveralls
   - cov_flow
 
 entry:
-  config: [Conan, JsonRunner, CMake]
+  config: [Conan, Download, CMake]
   build: [Build]
-  # Report, BinInst and DevInst are still only in tools/flow
-  verify: [Build, Test, Sign, Pack, SignPackages, Store]
+  report: [Build, Test, Report]
+  verify:
+    - Build
+    - Test
+    - Coveralls
+    - Report
+    - Sign
+    - Pack
+    - SignPackages
+    - Store
+    - BinInst
+    - DevInst
 
 compiler:
   names:
@@ -37,13 +50,28 @@ cmake:
     #   python .flow/flow.py run -E cutdown_os=on
     COV_CUTDOWN_OS: "?config:cutdown_os"
 
+download:
+  target: build/downloads
+  github:
+    mzdun/json-runner: json-runner@0.3.0
+    mzdun/cov: cov
+
+cov:
+  # the latest release first, then the one just built
+  directories: [build/downloads/bin, build/release/bin, "build/{preset}/bin"]
+
+package:
+  main-group: apps
+
 sign:
   directories: [bin, libexec, share]
-  # bin/test and bin/tools are never shipped
-  exclude: ["*-test", lngs, lngs0]
+  # - bin/test and bin/tools are never shipped
+  # - proj-flow 0.39.0 crashes on files shorter than 64 bytes, such as the
+  #   empty _stats.mustache
+  exclude: ["*-test", lngs, lngs0, "_*"]
 
 shortcuts:
-  dev: { build_type: Debug, sanitizer: false }
+  dbg: { build_type: Debug, sanitizer: false }
   rel: { build_type: Release, sanitizer: false }
   both: { build_type: [Debug, Release], sanitizer: false }
   sane: { build_type: Debug, sanitizer: true }
