@@ -24,7 +24,7 @@ def mod(ver: str):
     return (ver, False)
 
 
-PROJ_FLOW_VERSION = "0.41.1"
+PROJ_FLOW_VERSION = "0.41.2"
 REQUIREMENTS: dict[str, tuple[str, bool]] = {
     "proj-flow": exe(PROJ_FLOW_VERSION),
     # the packages needed by the build itself are in requirements.txt
