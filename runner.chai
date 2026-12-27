@@ -71,6 +71,8 @@ def cov_install(copy_dir, rt) {
     rt.append("COV_PATH", fs.join(rt.build_dir, "dont-copy"));
     rt.append("COV_PATH", fs.join(rt.build_dir, "elsewhere/libexec/cov"));
 
+    if (!rt.installing) { return; }
+
     fs.create_directories(filters_target);
     var filters = fs.directory_iterator("apps/tests/test-filters");
     for (entry: filters) {

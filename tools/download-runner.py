@@ -211,6 +211,6 @@ def download_tools(version: str):
 
 
 if __name__ == "__main__" and not download_tools(
-    "0.3.0" if len(sys.argv) < 2 else sys.argv[1]
+    "0.4.0" if len(sys.argv) < 2 else sys.argv[1]
 ):
     sys.exit(1)
