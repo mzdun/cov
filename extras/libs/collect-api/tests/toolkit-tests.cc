@@ -7,7 +7,10 @@
 #include <cstdlib>
 #include <dirs.hh>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
+#include <ms_coverage.hh>
 #include <optional>
 #include <report.hh>
 #include <span>
@@ -107,6 +110,11 @@ namespace cov::app::collect::testing {
 		fs::path const& installed_occ() {
 			static auto const path = (default_occ_install_dir() / "OpenCppCoverage.exe"sv).make_preferred();
 			return path;
+		}
+
+		std::string without_cr(std::string text) {
+			std::erase(text, '\r');
+			return text;
 		}
 
 		struct recognized {
@@ -626,6 +634,233 @@ namespace cov::app::collect::testing {
 
 		ASSERT_NO_THROW(tk->clean(cfg));
 		EXPECT_FALSE(fs::exists(cfg.bin_dir));
+	}
+
+	// ---------------------------------------------------------------------
+	// Microsoft.CodeCoverage.Console
+	// ---------------------------------------------------------------------
+
+	class toolkit_ms_coverage : public toolkit_test {
+	protected:
+		static constexpr auto config_text =
+		    "[msvc]\n"
+		    "\tcoverage-tool = ../bin/coverage-tool.exe\n"
+		    "\tocc-dir = ../empty-path\n"
+		    "\texec = app\n"
+		    "\texec = test/*\n"sv;
+
+		config prepare(bool with_tool = true, std::string_view text = config_text) {
+			stage("cl.exe"sv, "cl.exe"sv);
+			dir_.write("project/.covcollect"sv, text);
+			if (with_tool) stage("Microsoft.CodeCoverage.Console.exe"sv, "coverage-tool.exe"sv);
+			auto cfg = make_config(compiler("cl.exe"sv));
+			cfg.include.push_back("src"sv);
+			return cfg;
+		}
+
+		fs::path program(std::string_view name, std::string_view contents = "original"sv) const {
+			return dir_.write("project/build/" + exe(name), contents);
+		}
+
+		static std::pair<int, std::string> observe(toolkit const& tk, config const& cfg) {
+			char arg[] = "a \"b\" c\\";
+			char* args[] = {arg, nullptr};
+			::testing::internal::CaptureStderr();
+			auto const ret = tk.observe(cfg, "observed-app"sv, {1, args});
+			return {ret, ::testing::internal::GetCapturedStderr()};
+		}
+
+		static std::pair<int, std::string> load(toolkit& tk, config const& cfg) {
+			::testing::internal::CaptureStderr();
+			report cvg{cfg};
+			auto const ret = tk.report(cfg, cvg);
+			return {ret, ::testing::internal::GetCapturedStderr()};
+		}
+
+		static std::string contents(fs::path const& path) {
+			std::ifstream in{path, std::ios::binary};
+			return {std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}};
+		}
+	};
+
+	TEST_F(toolkit_ms_coverage, hello) {
+		auto const cfg = prepare();
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const out = hello(*tk, cfg);
+		EXPECT_NE(std::string::npos, out.find("[coverage] "s + get_u8path(bin() / "coverage-tool.exe"sv))) << out;
+		EXPECT_NE(std::string::npos,
+		          out.find("[outfile] "s + get_u8path(fs::path{"<bin>"sv} / "CodeCoverage"sv / "cobertura.xml"sv)))
+		    << out;
+		EXPECT_EQ(std::string::npos, out.find("[occ]"sv)) << out;
+	}
+
+	TEST_F(toolkit_ms_coverage, observe) {
+		auto const cfg = prepare();
+		auto const app = program("app"sv);
+		auto const test = program("test/app-test"sv);
+		program("other"sv);
+		auto const output = dir_.write("project/build/CodeCoverage/cobertura.xml"sv, "<coverage/>"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const settings = cfg.bin_dir / "CodeCoverage"sv / "coverage.config"sv;
+		auto const [ret, out] = observe(*tk, cfg);
+		// the exit code of the tool
+		EXPECT_EQ(7, ret);
+		EXPECT_EQ(
+		    "Inside Microsoft.CodeCoverage.Console mock\n"
+		    "arguments:\n"
+		    "  - collect\n"
+		    "  - --nologo\n"
+		    "  - --settings\n"
+		    "  - "s +
+		        get_u8path(settings) +
+		        "\n"
+		        "  - --output-format\n"
+		        "  - cobertura\n"
+		        "  - --output\n"
+		        "  - " +
+		        get_u8path(output) +
+		        "\n"
+		        "  - --include-files\n"
+		        "  - " +
+		        get_u8path(app) +
+		        "\n"
+		        "  - --include-files\n"
+		        "  - " +
+		        get_u8path(test) +
+		        "\n"
+		        "  - --\n"
+		        "  - observed-app\n"
+		        "  - a \\\"b\\\" c\\\\\n",
+		    without_cr(out));
+		EXPECT_FALSE(fs::exists(output));
+		EXPECT_EQ(ms_coverage::settings(cfg), contents(settings));
+	}
+
+	TEST_F(toolkit_ms_coverage, observe_without_programs) {
+		auto const cfg = prepare();
+		program("other"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out] = observe(*tk, cfg);
+		EXPECT_EQ(1, ret);
+		EXPECT_EQ("[msvc] nothing to observe, no program matches msvc.exec\n"sv, without_cr(out));
+	}
+
+	TEST_F(toolkit_ms_coverage, observe_without_tool) {
+		auto const cfg = prepare(false);
+		program("app"sv);
+		stage("ctest"sv, "observed-app"sv);
+		path_override path{bin()};
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out] = observe(*tk, cfg);
+		EXPECT_EQ(0, ret);
+		EXPECT_TRUE(without_cr(out).starts_with("[msvc] "s + get_u8path(bin() / "coverage-tool.exe"sv) +
+		                                        " not found, trying OpenCppCoverage\n"
+		                                        "[msvc] OpenCppCoverage not found, running without coverage\n"
+		                                        "Inside observable"))
+		    << out;
+		EXPECT_TRUE(fs::exists(cfg.bin_dir / "OpenCppCoverage"sv / "msc_ver.c"sv));
+	}
+
+	TEST_F(toolkit_ms_coverage, observe_with_unwritable_settings) {
+		auto const cfg = prepare();
+		program("app"sv);
+		dir_.mkdir("project/build/CodeCoverage/coverage.config"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out] = observe(*tk, cfg);
+		EXPECT_EQ(1, ret);
+		EXPECT_NE(std::string::npos, out.find("[msvc] cannot write "sv)) << out;
+	}
+
+	TEST_F(toolkit_ms_coverage, clean_restores_programs) {
+		auto const cfg = prepare();
+		auto const instrumented = "uses " + ms_coverage::runtime_name("64"sv);
+		auto const killed = program("app"sv, instrumented);
+		auto const rebuilt = program("test/rebuilt"sv, "new version"sv);
+		auto const untouched = program("test/untouched"sv, instrumented);
+		// killed before the original was put aside
+		auto const early = program("test/early"sv);
+		auto early_pdb = early;
+		std::ofstream{early_pdb.replace_extension(".instr.pdb"sv), std::ios::binary} << "pdb";
+		auto const orig = [](fs::path path) { return path += ".orig"sv; };
+		for (auto const& path : {killed, rebuilt}) {
+			std::ofstream{orig(path), std::ios::binary} << "original";
+			auto pdb = path;
+			std::ofstream{pdb.replace_extension(".instr.pdb"sv), std::ios::binary} << "pdb";
+			std::ofstream{path.parent_path() / ms_coverage::runtime_name("64"sv), std::ios::binary} << "dll";
+		}
+		auto const output = dir_.write("project/build/CodeCoverage/cobertura.xml"sv, "<coverage/>"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		tk->clean(cfg);
+
+		EXPECT_FALSE(fs::exists(output));
+		EXPECT_EQ("original"sv, contents(killed));
+		EXPECT_EQ("new version"sv, contents(rebuilt));
+		EXPECT_EQ(instrumented, contents(untouched));
+		EXPECT_EQ("original"sv, contents(early));
+		EXPECT_FALSE(fs::exists(early_pdb));
+		for (auto const& path : {killed, rebuilt}) {
+			EXPECT_FALSE(fs::exists(orig(path)));
+			auto pdb = path;
+			EXPECT_FALSE(fs::exists(pdb.replace_extension(".instr.pdb"sv)));
+			EXPECT_FALSE(fs::exists(path.parent_path() / ms_coverage::runtime_name("64"sv)));
+		}
+	}
+
+	TEST_F(toolkit_ms_coverage, report) {
+		auto const cfg = prepare();
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [missing_ret, missing_out] = load(*tk, cfg);
+		EXPECT_EQ(1, missing_ret);
+		EXPECT_NE(std::string::npos, missing_out.find("[msvc] cannot read "sv)) << missing_out;
+
+		dir_.write("project/build/CodeCoverage/cobertura.xml"sv, "<coverage><packages/></coverage>"sv);
+		auto const [empty_ret, empty_out] = load(*tk, cfg);
+		EXPECT_EQ(1, empty_ret);
+		EXPECT_NE(std::string::npos, empty_out.find("linked with /PROFILE?"sv)) << empty_out;
+
+		// this tool uses absolute paths and has no <sources>
+		auto const source = get_u8path(dir_.write("project/src/a.cc"sv, "int main() {}\n"sv));
+		dir_.write("project/build/CodeCoverage/cobertura.xml"sv,
+		           "<coverage><packages><package><classes><class filename=\"" + source +
+		               "\"><methods/><lines><line number=\"1\" hits=\"1\" branch=\"False\"/></lines>"
+		               "</class></classes></package></packages></coverage>");
+		auto const [ret, out] = load(*tk, cfg);
+		EXPECT_EQ(0, ret);
+		EXPECT_EQ(""sv, out);
+	}
+
+	TEST(ms_coverage, escape_argument) {
+		EXPECT_EQ(""sv, ms_coverage::escape_argument(""sv));
+		EXPECT_EQ("a b"sv, ms_coverage::escape_argument("a b"sv));
+		EXPECT_EQ(R"(c:\dir\name)"sv, ms_coverage::escape_argument(R"(c:\dir\name)"sv));
+		EXPECT_EQ(R"(c:\dir\\)"sv, ms_coverage::escape_argument(R"(c:\dir\)"sv));
+		EXPECT_EQ(R"(\"q\")"sv, ms_coverage::escape_argument(R"("q")"sv));
+		EXPECT_EQ(R"(a\\\"b)"sv, ms_coverage::escape_argument(R"(a\"b)"sv));
+	}
+
+	TEST(ms_coverage, settings) {
+		config cfg{};
+		cfg.src_dir = "/root <&>"sv;
+		EXPECT_EQ(std::string::npos, ms_coverage::settings(cfg).find("<Include>"sv));
+
+		cfg.include = {"libs/c++filt"sv, "."sv};
+		auto const text = ms_coverage::settings(cfg);
+		EXPECT_NE(std::string::npos, text.find(R"(root\ &lt;&amp;&gt;)"sv)) << text;
+		EXPECT_NE(std::string::npos, text.find(R"(c\+\+filt([\\/].*)?$</Source>)"sv)) << text;
 	}
 
 	// ---------------------------------------------------------------------

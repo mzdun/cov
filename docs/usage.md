@@ -45,6 +45,22 @@ cov show / export / serve
 
 ### MSVC
 
+`cov collect --observe` can use one of two tools. Both need the debug information.
+
+- **Microsoft.CodeCoverage.Console**, installed with Visual Studio 2026. It instruments the programs, so they need to be linked with `/PROFILE`, and it is much faster, when the tests start many processes. It is used only if `.covcollect` has both the path to the tool and the list of programs to instrument, without `.exe`:
+
+  ```ini
+  [msvc]
+      coverage-tool = C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/Extensions/Microsoft/CodeCoverage.Console/Microsoft.CodeCoverage.Console.exe
+      exec = bin/my-app
+      exec = bin/test/*
+  ```
+
+  The programs are changed in place and restored after the observed command ends. If that was interrupted, the next `--clean` or `--observe` restores them. While they are instrumented, they need `static_covrun64.dll` next to them or on the `PATH`; the tool takes care of the programs listed in `exec`, but not of their copies.
+- **OpenCppCoverage**, used in any other case. It needs no changes in the build. It is looked for in `msvc.occ-dir`, by default `C:/Program Files/OpenCppCoverage`, and on the `PATH`.
+
+The tools do not agree on what is a line of code, so expect the coverage to change a little after switching.
+
 ## Clear any old performance counters
 
 ```plain

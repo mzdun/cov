@@ -10,8 +10,10 @@
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <ms_coverage.hh>
 #include <native/str.hh>
 #include <occ_xml.hh>
+#include <set>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -61,6 +63,24 @@ namespace cov::app::collect {
 		return get_u8path(path);
 	}
 
+	namespace {
+		// an existing report with no files in it is a sign of wrong setup
+		struct counting_coverage : coverage {
+			explicit counting_coverage(coverage& next) : next_{next} {}
+			std::unique_ptr<coverage_file> get_file_mt(std::string_view path) override {
+				auto result = next_.get_file_mt(path);
+				if (result) ++files;
+				return result;
+			}
+			void handover_mt(std::unique_ptr<coverage_file>&& file) override { next_.handover_mt(std::move(file)); }
+
+			size_t files{};
+
+		private:
+			coverage& next_;
+		};
+	}  // namespace
+
 	struct msvc_toolkit : toolkit {
 		msvc_toolkit(std::filesystem::path const& compiler) : compiler_{compiler} {}
 
@@ -69,6 +89,9 @@ namespace cov::app::collect {
 		// a missing OpenCppCoverage is not an error: observe() runs the app without coverage
 		// and report() only needs the XML it left behind
 		void find_tools() {
+			// the default directory of the output depends on the tool, see output_path()
+			std::error_code ec{};
+			use_ms_coverage_ = !ms_coverage_.empty() && std::filesystem::is_regular_file(ms_coverage_, ec);
 			if (find_tool(occ_, occ_install_dir_, "OpenCppCoverage"sv, {})) occ_.make_preferred();
 		}
 
@@ -76,20 +99,31 @@ namespace cov::app::collect {
 		std::string_view version() const noexcept override { return ver_; }
 
 		void hello(config const&) const override {
+			if (use_ms_coverage_) {
+				fmt::print(stderr, "  [coverage] {}\n", get_u8path(ms_coverage_));
+				fmt::print(stderr, "  [outfile] {}\n", get_u8path("<bin>" / output_path()));
+				return;
+			}
 			if (occ_.empty())
 				fmt::print(stderr, "  [occ] <not found>\n");
 			else
 				fmt::print(stderr, "  [occ] {}\n", get_u8path(occ_));
 			fmt::print(stderr, "  [filter] {}\n", occ_filter_);
-			fmt::print(stderr, "  [outfile] {}\n", get_u8path("<bin>" / occ_dir_ / occ_output_));
+			fmt::print(stderr, "  [outfile] {}\n", get_u8path("<bin>" / output_path()));
 		}
 
 		void clean(config const& cfg) const override {
 			std::error_code ignore{};
-			std::filesystem::remove_all(cfg.bin_dir / occ_dir_ / occ_output_, ignore);
+			std::filesystem::remove_all(cfg.bin_dir / output_path(), ignore);
+			if (use_ms_coverage_) restore(find_executables(cfg.bin_dir, exec_));
 		}
 
 		int observe(config const& cfg, std::string_view command, ::args::arglist args) const override {
+			if (use_ms_coverage_) return observe_ms_coverage(cfg, command, args);
+			if (!ms_coverage_.empty()) {
+				fmt::print(stderr, "[msvc] {} not found, trying OpenCppCoverage\n", get_u8path(ms_coverage_));
+			}
+
 			if (occ_.empty()) {
 				fmt::print(stderr, "[msvc] OpenCppCoverage not found, running without coverage\n");
 				return platform::call(make_u8path(command), args);
@@ -100,7 +134,7 @@ namespace cov::app::collect {
 			    "--working_dir"s,
 			    dos_path(cfg.src_dir),  // GCOV_EXCL_LINE
 			    "--export_type"s,
-			    fmt::format("{}:{}", occ_filter_, dos_path(cfg.bin_dir / occ_dir_ / occ_output_)),
+			    fmt::format("{}:{}", occ_filter_, dos_path(cfg.bin_dir / output_path())),
 			};
 			// +2 for "--cover_children --"; +1 for the observed command
 			occ_args.reserve(occ_args.size() + 2 * cfg.include.size() + 2 + 1 + args.size());
@@ -115,12 +149,7 @@ namespace cov::app::collect {
 			occ_args.push_back("--cover_children"s);
 			occ_args.push_back("--"s);
 
-			std::filesystem::path cmd{};
-			if (!find_tool(cmd, {}, command, {})) {
-				cmd = make_u8path(command);  // GCOV_EXCL_LINE -- in testing env the observable just is
-			}
-			cmd.make_preferred();
-			occ_args.push_back(get_u8path(cmd));
+			occ_args.push_back(get_u8path(find_command(command)));
 			for (auto index = 0u; index < args.size(); ++index) {
 				auto arg = args[index];
 				occ_args.push_back({arg.data(), arg.size()});
@@ -132,23 +161,53 @@ namespace cov::app::collect {
 		int report(config const&, coverage&) override;
 
 	private:
+		static std::filesystem::path find_command(std::string_view command) {
+			std::filesystem::path cmd{};
+			if (!find_tool(cmd, {}, command, {})) {
+				cmd = make_u8path(command);  // GCOV_EXCL_LINE -- in testing env the observable just is
+			}
+			cmd.make_preferred();
+			return cmd;
+		}
+
+		static bool restore(std::vector<std::filesystem::path> const& programs) {
+			auto result = true;
+			for (auto const& program : programs) {
+				if (ms_coverage::restore(program)) continue;
+				fmt::print(stderr, "[msvc] cannot restore {}\n", get_u8path(program));
+				result = false;
+			}
+			return result;
+		}
+
+		std::filesystem::path output_dir() const {
+			if (!occ_dir_.empty()) return occ_dir_;
+			return use_ms_coverage_ ? "CodeCoverage"sv : "OpenCppCoverage"sv;
+		}
+		std::filesystem::path output_path() const { return output_dir() / occ_output_; }
+
+		int observe_ms_coverage(config const& cfg, std::string_view command, ::args::arglist args) const;
+
 		std::string ver_;
 		std::filesystem::path compiler_;
 		std::filesystem::path occ_;
 		std::filesystem::path occ_install_dir_{};
-		std::filesystem::path occ_dir_{"OpenCppCoverage"sv};
+		std::filesystem::path occ_dir_{};
 		std::string occ_filter_{"cobertura"sv};
 		std::filesystem::path occ_output_{"cobertura.xml"sv};
+		std::filesystem::path ms_coverage_{};
+		std::set<std::filesystem::path> exec_{};
+		bool use_ms_coverage_{false};
 	};
 
 	std::unique_ptr<toolkit> msvc(config const& cfg) {
 		auto tk = std::make_unique<msvc_toolkit>(cfg.compiler);
-		if (!tk->load_config(cfg) || !tk->get_version(cfg)) {
+		// get_version uses the output directory, which depends on the tools
+		if (!tk->load_config(cfg) || (tk->find_tools(), !tk->get_version(cfg))) {
 			fmt::print(stderr, "[msvc] cannot configure the toolkit\n");
 			tk.reset();
 			return tk;
 		}
-		tk->find_tools();
 		return tk;
 	}
 
@@ -158,9 +217,6 @@ namespace cov::app::collect {
 		cfg.foreach_entry([this](git_config_entry const* entry) -> int {
 			auto name = std::string_view{entry->name};
 			static constexpr auto prefix = "msvc."sv;
-#ifdef _WIN32
-			auto const ext = ".exe"s;
-#endif
 
 			if (!name.starts_with(prefix)) return 0;
 			auto key = name.substr(prefix.length());
@@ -173,6 +229,10 @@ namespace cov::app::collect {
 				occ_filter_ = entry->value;
 			} else if (key == "output"sv) {
 				occ_output_ = entry->value;
+			} else if (key == "coverage-tool"sv) {
+				ms_coverage_ = make_u8path(entry->value);
+			} else if (key == "exec"sv) {
+				exec_.insert(make_u8path(entry->value));
 			}
 			return 0;
 		});
@@ -180,7 +240,7 @@ namespace cov::app::collect {
 		if (occ_install_dir_.empty()) occ_install_dir_ = default_occ_install_dir();
 		// relative paths start at the directory with .covcollect
 		occ_install_dir_ = (settings.cfg_dir / occ_install_dir_).lexically_normal();
-		if (occ_dir_.empty()) occ_dir_ = "OpenCppCoverage"sv;
+		if (!ms_coverage_.empty()) ms_coverage_ = (settings.cfg_dir / ms_coverage_).lexically_normal();
 		if (occ_filter_.empty()) occ_filter_ = "cobertura"sv;
 		if (occ_output_.empty()) occ_output_ = "cobertura.xml"sv;
 
@@ -190,7 +250,7 @@ namespace cov::app::collect {
 	bool msvc_toolkit::get_version(config const& cfg) {
 		static constexpr auto MSC_VER = "_MSC_VER\n_MSC_FULL_VER"sv;
 		std::error_code ec{};
-		auto const msc_ver = cfg.bin_dir / occ_dir_ / "msc_ver.c";
+		auto const msc_ver = cfg.bin_dir / output_dir() / "msc_ver.c";
 		std::filesystem::create_directories(msc_ver.parent_path(), ec);
 		if (ec) return false;
 		{
@@ -234,7 +294,50 @@ namespace cov::app::collect {
 	}
 
 	int msvc_toolkit::report(config const& cfg, coverage& cvg) {
-		auto const report_path = cfg.bin_dir / occ_dir_ / occ_output_;
-		return occ_load(report_path, cfg, cvg) ? 0 : 1;
+		auto const report_path = cfg.bin_dir / output_path();
+		if (!use_ms_coverage_) return occ_load(report_path, cfg, cvg) ? 0 : 1;
+
+		// the tool reports success, even if it did not instrument anything
+		counting_coverage counter{cvg};
+		if (!occ_load(report_path, cfg, counter)) {
+			fmt::print(stderr, "[msvc] cannot read {}\n", get_u8path(report_path));
+			return 1;
+		}
+		if (!counter.files) {
+			fmt::print(stderr,
+			           "[msvc] no coverage in {}\n"
+			           "[msvc] are the programs from msvc.exec linked with /PROFILE?\n",
+			           get_u8path(report_path));
+			return 1;
+		}
+		return 0;
+	}
+
+	int msvc_toolkit::observe_ms_coverage(config const& cfg, std::string_view command, ::args::arglist args) const {
+		auto const programs = find_executables(cfg.bin_dir, exec_);
+		if (programs.empty()) {
+			fmt::print(stderr, "[msvc] nothing to observe, no program matches msvc.exec\n");
+			return 1;
+		}
+		// instrumenting a program for the second time would lose the original
+		if (!restore(programs)) return 1;
+
+		std::error_code ignore{};
+		auto const output = cfg.bin_dir / output_path();
+		std::filesystem::remove_all(output, ignore);
+
+		auto const settings_path = cfg.bin_dir / output_dir() / "coverage.config"sv;
+		{
+			auto const settings = ms_coverage::settings(cfg);
+			auto file = io::fopen(settings_path, "wb");
+			if (!file || file.store(settings.data(), settings.size()) != settings.size()) {
+				fmt::print(stderr, "[msvc] cannot write {}\n", get_u8path(settings_path));
+				return 1;
+			}
+		}
+
+		auto tool_args = ms_coverage::arguments(settings_path, output, programs, find_command(command), args);
+		auto const result = platform::call(ms_coverage_, arguments{tool_args}, cfg.src_dir, {});
+		return restore(programs) ? result : 1;
 	}
 }  // namespace cov::app::collect
