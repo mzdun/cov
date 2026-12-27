@@ -1,5 +1,5 @@
 {
-    "args": "module",
+    "args": "module --add library includes --add library src --add extras extras/ --set-sep ' :: '",
     "expected": [
         0,
         [
@@ -16,7 +16,9 @@
         "mkdirs $TMP/repo.covdata",
         "cd $TMP/repo.covdata",
         "git init $TMP/repo",
-        "cov init --git-dir $TMP/repo .",
-        "cov module --add library includes --add library src --add extras extras/ --set-sep ' :: '"
+        "cov init --git-dir $TMP/repo ."
+    ],
+    "post": [
+        "module"
     ]
 }

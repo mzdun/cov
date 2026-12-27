@@ -1,8 +1,13 @@
 {
-    "args": "show -m MAIN --color always",
+    "args": "report $DATA/build-coverage.json -f create-report -pos=qnx -pbuild_type=Debug -pflag=off -pempty",
     "expected": [
         0,
         [
+            "\u001b[31m[main $REPORT]\u001b[m second",
+            " one file, \u001b[31m 67%\u001b[m (2/3, -1)",
+            " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 67%\u001b[m\u001b[2;33m (\u001b[m\u001b[33mDebug\u001b[m\u001b[2;33m, empty\u001b[m\u001b[2;33m, flag: \u001b[m\u001b[34moff\u001b[m\u001b[2;33m, \u001b[m\u001b[33mqnx\u001b[m\u001b[2;33m)\u001b[m",
+            "",
             "\u001b[33mmodule MAIN\u001b[m",
             "\u001b[33mbuild\u001b[m \u001b[33mDebug\u001b[m\u001b[2;33m, empty\u001b[m\u001b[2;33m, flag: \u001b[m\u001b[34moff\u001b[m\u001b[2;33m, \u001b[m\u001b[33mqnx\u001b[m",
             "",
@@ -12,15 +17,17 @@
             "|   \u001b[2;37msrc/\u001b[mmain.cc |   \u001b[1;31m66.67\u001b[m |       2 |        3 |       1 |          5 |",
             "+---------------+---------+---------+----------+---------+------------+\n"
         ],
-        ""
+        "[ADD] src/main.cc\n"
     ],
     "prepare": [
         "unpack $DATA/repo.git.tar $TMP",
         "cd '$TMP'",
         "git clone repo.git",
         "cd '$TMP/repo'",
-        "cov init",
-        "cov report $DATA/build-coverage.json -f create-report -pos=qnx -pbuild_type=Debug -pflag=off -pempty",
-        "cov module --add MAIN src/"
+        "cov init"
+    ],
+    "post": [
+        "module --add MAIN src/",
+        "show -m MAIN --color always"
     ]
 }
