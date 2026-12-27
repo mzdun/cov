@@ -58,7 +58,8 @@ namespace cov::app::platform {
 					return next.find_first_of(L"\" ");
 			}();
 
-			if (esc == npos) {
+			// without the quotes, an empty argument would disappear
+			if (esc == npos && !next.empty()) {
 				append(ws, next);
 				return;
 			}
@@ -122,7 +123,7 @@ namespace cov::app::platform {
 				length += 1 + slashes;
 				quot = arg.find('"', quot + 1);
 			}
-			auto const escaped = length != arg.length();
+			auto const escaped = arg.empty() || length != arg.length();
 			auto const space = !escaped ? arg.find(' ') : npos;
 			if (escaped || space != npos) {
 				length += 2;

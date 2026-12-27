@@ -85,6 +85,22 @@ namespace cov::app::testing {
 		ASSERT_EQ(retval, 2);
 	}
 
+	TEST(mocks, passes_arguments_unchanged) {
+		auto const observable = platform::find_program(std::array{"ctest"s}, ::testing::dirs::mocks());
+		ASSERT_TRUE(observable);
+
+		std::vector args{"a b"s, ""s, R"("q")"s, R"(c:\dir\)"s, R"(a b\)"s, R"(x\"y)"s, "last"s};
+		std::string expected{};
+		for (auto const& arg : args)
+			expected += "  - " + arg + "\n";
+
+		auto const capture = platform::run(*observable, arguments{args});
+		ASSERT_EQ(capture.return_code, 0);
+		std::string text{reinterpret_cast<char const*>(capture.error.data()), capture.error.size()};
+		std::erase(text, '\r');
+		ASSERT_NE(std::string::npos, text.find("arguments:\n" + expected)) << text;
+	}
+
 	TEST(mocks, cannot_find_echo2) {
 		auto const echo = platform::find_program(std::array{"echo-input-too"s}, ::testing::dirs::mocks());
 		ASSERT_FALSE(echo);
