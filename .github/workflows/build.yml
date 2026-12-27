@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      packages:
+        description: "Build, sign and pack like for a release, but do not publish"
+        type: boolean
+        default: false
 
 concurrency:
   # cancel only older pull requests
@@ -13,7 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RELEASE: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+  # Release builds with signed packages: for a version tag or when asked for
+  # manually. Only the tag publishes them, see the publish job.
+  RELEASE: ${{ (github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) || inputs.packages || false }}
   PYTHON_VERSION: "3.14"
   CMAKE_VERSION: "4.5"
   GCC_VERSION: "15"
@@ -314,7 +321,7 @@ jobs:
   publish:
     name: Upload packages
     # merge runs after failed builds, too, so the build is checked here
-    if: ${{ needs.build.result == 'success' && fromJson(needs.merge.outputs.release) }}
+    if: ${{ needs.build.result == 'success' && fromJson(needs.merge.outputs.release) && github.event_name == 'push' }}
     needs: [build, merge]
     runs-on: ubuntu-latest
     permissions:
