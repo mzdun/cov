@@ -2,34 +2,61 @@ name: Build
 
 on:
   push:
-    branches: [ "main" ]
-    tags: [ "v*" ]
+    branches: ["main"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  # cancel only older pull requests
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 env:
   RELEASE: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+  PYTHON_VERSION: "3.14"
+  GCC_VERSION: "15"
+  CLANG_VERSION: "19"
 
 jobs:
+  #     ##     ##    ###    ######## ########  #### ##     ##
+  #     ###   ###   ## ##      ##    ##     ##  ##   ##   ##
+  #     #### ####  ##   ##     ##    ##     ##  ##    ## ##
+  #     ## ### ## ##     ##    ##    ########   ##     ###
+  #     ##     ## #########    ##    ##   ##    ##    ## ##
+  #     ##     ## ##     ##    ##    ##    ##   ##   ##   ##
+  #     ##     ## ##     ##    ##    ##     ## #### ##     ##
+
   M:
-    name: Select builds
+    name: Prepare builds
     runs-on: ubuntu-latest
+    permissions:
+      # checkout reads the repository
+      contents: read
     outputs:
-      RELEASE: ${{env.RELEASE}}
+      release: ${{fromJson(env.RELEASE)}}
       matrix: ${{steps.flow.outputs.matrix}}
+
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
 
-    - name: Python 3.14
-      id: python
-      uses: actions/setup-python@v7
-      with:
-        python-version: "3.14"
+      - name: Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
-    - name: Find builds
-      id: flow
-      run: python ./flow.py run --github --matrix >> "$GITHUB_OUTPUT"
+      - name: Find builds
+        id: flow
+        run: python ./.flow/flow.py github matrix
+
+  #     ##      ##  #######  ########  ##    ##
+  #     ##  ##  ## ##     ## ##     ## ##   ##
+  #     ##  ##  ## ##     ## ##     ## ##  ##
+  #     ##  ##  ## ##     ## ########  #####
+  #     ##  ##  ## ##     ## ##   ##   ##  ##
+  #     ##  ##  ## ##     ## ##    ##  ##   ##
+  #      ###  ###   #######  ##     ## ##    ##
 
   build:
     needs: M
@@ -37,208 +64,222 @@ jobs:
       matrix: ${{ fromJson(needs.M.outputs.matrix) }}
 
     env:
-      BUILD_TYPE: ${{ matrix.build_type }}
-      FLOW_COMMAND: python ./flow.py run --github --cutdown-os -c os=${{ matrix.os }} build_type=${{ matrix.build_type }} compiler=${{ matrix.compiler }} sanitizer=${{ matrix.sanitizer }}
+      FLOW_COMMAND: python ./.flow/flow.py run -D os=${{ matrix.os }} build_type=${{ matrix.build_type }} compiler=${{ matrix.compiler }} sanitizer=${{ matrix.sanitizer }} -E cutdown_os=on
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ARTIFACT_SUFFIX: ${{ matrix.github_os }}-${{ matrix.build_type }}-${{ matrix.compiler }}${{ matrix.sanitizer && '-sanitize' || '' }}
       CONAN_CACHE: ${{ matrix.github_os }}-${{ matrix.build_type }}-${{ matrix.compiler }}
+      RELEASE: ${{ needs.M.outputs.release }}
 
     runs-on: ${{ matrix.github_os }}
     name: ${{ matrix.build_name }}
+    permissions:
+      # checkout reads the repository and its submodules
+      contents: read
     outputs:
-      RELEASE: ${{ fromJson(needs.M.outputs.RELEASE) }}
+      release: ${{ fromJson(env.RELEASE) }}
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-      with:
-         submodules: true
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
 
-#     ######## ##    ## ##     ## #### ########   #######  ##    ## ##     ## ######## ##    ## ########
-#     ##       ###   ## ##     ##  ##  ##     ## ##     ## ###   ## ###   ### ##       ###   ##    ##
-#     ##       ####  ## ##     ##  ##  ##     ## ##     ## ####  ## #### #### ##       ####  ##    ##
-#     ######   ## ## ## ##     ##  ##  ########  ##     ## ## ## ## ## ### ## ######   ## ## ##    ##
-#     ##       ##  ####  ##   ##   ##  ##   ##   ##     ## ##  #### ##     ## ##       ##  ####    ##
-#     ##       ##   ###   ## ##    ##  ##    ##  ##     ## ##   ### ##     ## ##       ##   ###    ##
-#     ######## ##    ##    ###    #### ##     ##  #######  ##    ## ##     ## ######## ##    ##    ##
+      #     ######## ##    ## ##     ## #### ########   #######  ##    ## ##     ## ######## ##    ## ########
+      #     ##       ###   ## ##     ##  ##  ##     ## ##     ## ###   ## ###   ### ##       ###   ##    ##
+      #     ##       ####  ## ##     ##  ##  ##     ## ##     ## ####  ## #### #### ##       ####  ##    ##
+      #     ######   ## ## ## ##     ##  ##  ########  ##     ## ## ## ## ## ### ## ######   ## ## ##    ##
+      #     ##       ##  ####  ##   ##   ##  ##   ##   ##     ## ##  #### ##     ## ##       ##  ####    ##
+      #     ##       ##   ###   ## ##    ##  ##    ##  ##     ## ##   ### ##     ## ##       ##   ###    ##
+      #     ######## ##    ##    ###    #### ##     ##  #######  ##    ## ##     ## ######## ##    ##    ##
 
-    - name: Python 3.14
-      id: python
-      uses: actions/setup-python@v7
-      with:
-        python-version: "3.14"
+      - name: Bootstrap Flow
+        uses: proj-flow-actions/bootstrap@v1
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
-    - name: Enable PIP3
-      if: ${{ matrix.ubuntu }}
-      run: sudo python tools/remove-externally-managed.py
+      - name: Setup Windows
+        if: ${{ matrix.windows }}
+        uses: proj-flow-actions/setup-windows@v1
+        with:
+          install-occ: ${{ matrix.build_type == 'Debug' }}
 
-    - name: Install Ninja
-      if: ${{ matrix.ubuntu }}
-      run: |
-        sudo apt-get install ninja-build -y
+      - name: Setup Ubuntu
+        if: ${{ matrix.ubuntu }}
+        uses: proj-flow-actions/setup-ubuntu@v1
+        with:
+          compiler: ${{ matrix.compiler }}
+          gcc-ppa: ${{ matrix.needs_ppa || false }}
+          clang-apt: ${{ matrix.needs_ppa || false }}
+          gcc-version: ${{ env.GCC_VERSION }}
+          clang-version: ${{ env.CLANG_VERSION }}
 
-    - name: Install GCC 15
-      if: ${{ matrix.ubuntu && matrix.needs_gcc_ppa }}
-      run: |
-        sudo apt install software-properties-common -y
-        sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
-        sudo apt install gcc-15 g++-15 -y
+      # setup-ubuntu installs only the compiler
+      - name: Install LLVM ${{ env.CLANG_VERSION }} tools
+        if: ${{ matrix.ubuntu && matrix.clang }}
+        run: sudo apt-get install -y llvm-${{ env.CLANG_VERSION }}
 
-    - name: Set up GCC 15
-      if: ${{ matrix.ubuntu }}
-      run: |
-        sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-15 150
-        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-15 150
-        sudo update-alternatives --install /usr/bin/gcov gcov /usr/bin/gcov-15 150
+      - name: Generate locales needed by the tests
+        if: ${{ matrix.ubuntu }}
+        run: sudo locale-gen pl_PL.UTF-8 en_US.UTF-8 en_GB.UTF-8
 
-        sudo update-alternatives --set g++ /usr/bin/g++-15
-        sudo update-alternatives --set gcc /usr/bin/gcc-15
-        sudo update-alternatives --set gcov /usr/bin/gcov-15
+      # Conan itself is installed by bootstrap, see .flow/requirements.txt
+      - name: Conan cache
+        uses: proj-flow-actions/setup-conan@v1
+        with:
+          user-directory: ${{ matrix.home }}
+          cache-prefix: conan2-${{ env.CONAN_CACHE }}
+          install: false
 
-    - name: Set up GCC 15 as c++/cc
-      if: ${{ matrix.ubuntu && matrix.gcc }}
-      run: |
-        sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++-15 150
-        sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-15 150
+      #     ########  ########   #######        ## ########  ######  ########
+      #     ##     ## ##     ## ##     ##       ## ##       ##    ##    ##
+      #     ##     ## ##     ## ##     ##       ## ##       ##          ##
+      #     ########  ########  ##     ##       ## ######   ##          ##
+      #     ##        ##   ##   ##     ## ##    ## ##       ##          ##
+      #     ##        ##    ##  ##     ## ##    ## ##       ##    ##    ##
+      #     ##        ##     ##  #######   ######  ########  ######     ##
 
-        sudo update-alternatives --set c++ /usr/bin/g++-15
-        sudo update-alternatives --set cc /usr/bin/gcc-15
+      - name: Configure
+        run: ${{ env.FLOW_COMMAND }} -s Conan,Download,CMake
 
-    - name: Install Clang 19 apt repo
-      if: ${{ matrix.ubuntu && matrix.clang && matrix.needs_gcc_ppa }}
-      run: |
-        wget https://apt.llvm.org/llvm.sh
-        chmod +x llvm.sh
-        sudo ./llvm.sh 19
+      - name: Build
+        run: ${{ env.FLOW_COMMAND }} -s Build
 
-    - name: Install Clang 19
-      if: ${{ matrix.ubuntu && matrix.clang }}
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y clang-19 llvm-19
+      - name: Test
+        run: ${{ env.FLOW_COMMAND }} -s Test,Coveralls,StoreTests
+        env:
+          # the builds with coverage upload their part of the report
+          COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
 
-        sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-19 190
-        sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-19 190
+      - name: Pack
+        id: artifacts
+        if: ${{ fromJson(env.RELEASE) }}
+        run: ${{ env.FLOW_COMMAND }} -s Sign,Pack,SignPackages,StorePackages
+        env:
+          SIGN_TOKEN: ${{ secrets.SIGN_TOKEN }}
 
-        sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++-19 190
-        sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-19 190
+      #     ##     ## ########  ##        #######     ###    ########
+      #     ##     ## ##     ## ##       ##     ##   ## ##   ##     ##
+      #     ##     ## ##     ## ##       ##     ##  ##   ##  ##     ##
+      #     ##     ## ########  ##       ##     ## ##     ## ##     ##
+      #     ##     ## ##        ##       ##     ## ######### ##     ##
+      #     ##     ## ##        ##       ##     ## ##     ## ##     ##
+      #      #######  ##        ########  #######  ##     ## ########
 
-        sudo update-alternatives --set clang++ /usr/bin/clang++-19
-        sudo update-alternatives --set clang /usr/bin/clang-19
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        if: ${{ steps.artifacts.outputs.CPACK_GENERATORS != '' }}
+        with:
+          name: _packages-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{github.workspace}}/build/artifacts/packages/
 
-        sudo update-alternatives --set c++ /usr/bin/clang++-19
-        sudo update-alternatives --set cc /usr/bin/clang-19
+      - name: Upload test results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: _tests-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{github.workspace}}/build/artifacts/test-results/
 
-    - name: Check C++ binary
-      if: ${{ matrix.ubuntu }}
-      run: |
-        realpath "$(which c++)"
-        c++ --version
-        sudo locale-gen pl_PL.UTF-8 en_US.UTF-8 en_GB.UTF-8
+      - name: Upload coverage
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: _coverage-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{github.workspace}}/build/artifacts/coverage/
+          if-no-files-found: ignore
 
-    - name: Install Conan and Python modules
-      run: |
-        python -m pip install -r .flow/requirements.txt
-        conan --version
+  #     ######## #### ##    ##    ###    ##       #### ######## ########
+  #     ##        ##  ###   ##   ## ##   ##        ##       ##  ##
+  #     ##        ##  ####  ##  ##   ##  ##        ##      ##   ##
+  #     ######    ##  ## ## ## ##     ## ##        ##     ##    ######
+  #     ##        ##  ##  #### ######### ##        ##    ##     ##
+  #     ##        ##  ##   ### ##     ## ##        ##   ##      ##
+  #     ##       #### ##    ## ##     ## ######## #### ######## ########
+  #
+  #      ######   #######  ##     ## ######## ########     ###    ##       ##        ######
+  #     ##    ## ##     ## ##     ## ##       ##     ##   ## ##   ##       ##       ##    ##
+  #     ##       ##     ## ##     ## ##       ##     ##  ##   ##  ##       ##       ##
+  #     ##       ##     ## ##     ## ######   ########  ##     ## ##       ##        ######
+  #     ##       ##     ##  ##   ##  ##       ##   ##   ######### ##       ##             ##
+  #     ##    ## ##     ##   ## ##   ##       ##    ##  ##     ## ##       ##       ##    ##
+  #      ######   #######     ###    ######## ##     ## ##     ## ######## ########  ######
 
-    - name: Conan cache
-      uses: actions/cache@v4
-      id: cache
-      with:
-        path: ${{ matrix.home }}/.conan2/p
-        key: conan2-${{ env.CONAN_CACHE }}-${{ hashFiles('conanfile.txt') }}
-        restore-keys: |
-          conan2-${{ env.CONAN_CACHE }}-
+  coveralls-done:
+    name: Finalize coverage reporting
+    if: ${{ !cancelled() && needs.build.result != 'skipped' && !fromJson(needs.build.outputs.release || 'false') }}
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      # checkout reads the repository; the coverage summary
+      # is posted as the comments of the PR
+      contents: read
+      pull-requests: write
 
-    - name: Install OpenCppCoverage
-      uses: KungFuDonkey/Install-OpenCppCoverage@v1
-      if: ${{ matrix.windows && matrix.build_type == 'Debug' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
 
-    - name: Get latest archive from GitHub
-      run: python ./tools/download_latest.py
+      - name: Bootstrap Flow
+        uses: proj-flow-actions/bootstrap@v1
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
-#     ########  ########   #######        ## ########  ######  ########
-#     ##     ## ##     ## ##     ##       ## ##       ##    ##    ##
-#     ##     ## ##     ## ##     ##       ## ##       ##          ##
-#     ########  ########  ##     ##       ## ######   ##          ##
-#     ##        ##   ##   ##     ## ##    ## ##       ##          ##
-#     ##        ##    ##  ##     ## ##    ## ##       ##    ##    ##
-#     ##        ##     ##  #######   ######  ########  ######     ##
+      - name: Download coverage
+        uses: actions/download-artifact@v8
+        with:
+          pattern: _coverage-*
+          path: ${{github.workspace}}/build/artifacts/coverage/
 
-    - name: Configure
-      run: ${{ env.FLOW_COMMAND }} -s Conan,CMake
+      - name: Finalize Coveralls
+        id: finalize
+        run: python ./.flow/flow.py coveralls-finalize
+        env:
+          COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Build
-      run: ${{ env.FLOW_COMMAND }} -s Build
+      - name: Merge coverage
+        uses: actions/upload-artifact/merge@v7
+        if: ${{ fromJson(steps.finalize.outputs.has_coverage || 'false') }}
+        with:
+          name: Coverage
+          pattern: _coverage-*
+          delete-merged: true
 
-    - name: Test
-      run: ${{ env.FLOW_COMMAND }} -s Test,StoreTests
-
-    - name: Pack
-      id: artifacts
-      if: ${{ fromJson(needs.M.outputs.RELEASE) }}
-      run: ${{ env.FLOW_COMMAND }} -s Sign,Pack,SignPackages,StorePackages
-      env:
-        SIGN_TOKEN: ${{ secrets.SIGN_TOKEN }}
-
-#     ##     ## ########  ##        #######     ###    ########
-#     ##     ## ##     ## ##       ##     ##   ## ##   ##     ##
-#     ##     ## ##     ## ##       ##     ##  ##   ##  ##     ##
-#     ##     ## ########  ##       ##     ## ##     ## ##     ##
-#     ##     ## ##        ##       ##     ## ######### ##     ##
-#     ##     ## ##        ##       ##     ## ##     ## ##     ##
-#      #######  ##        ########  #######  ##     ## ########
-
-    - name: Upload packages
-      uses: actions/upload-artifact@v4
-      if: ${{ steps.artifacts.outputs.CPACK_GENERATORS != '' }}
-      with:
-        name: _packages-${{ env.ARTIFACT_SUFFIX }}
-        path: ${{github.workspace}}/build/artifacts/packages/
-
-    - name: Upload test results
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: _tests-${{ env.ARTIFACT_SUFFIX }}
-        path: ${{github.workspace}}/build/artifacts/test-results/
-
-    - name: Upload coverage
-      uses: actions/upload-artifact@v4
-      if: ${{ !fromJson(needs.M.outputs.RELEASE) }}
-      with:
-        name: _coverage-${{ env.ARTIFACT_SUFFIX }}
-        path: ${{github.workspace}}/build/artifacts/coverage/
+  #     ##     ## ######## ########   ######   ########
+  #     ###   ### ##       ##     ## ##    ##  ##
+  #     #### #### ##       ##     ## ##        ##
+  #     ## ### ## ######   ########  ##   #### ######
+  #     ##     ## ##       ##   ##   ##    ##  ##
+  #     ##     ## ##       ##    ##  ##    ##  ##
+  #     ##     ## ######## ##     ##  ######   ########
 
   merge:
     name: Merge artifacts
+    # the test results are needed the most after a failed build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [M, build]
+    # artifacts are merged with the runner's own token, not GITHUB_TOKEN
+    permissions: {}
+    env:
+      RELEASE: ${{ needs.M.outputs.release }}
     outputs:
-      RELEASE: ${{ fromJson(needs.build.outputs.RELEASE) }}
+      release: ${{ fromJson(env.RELEASE) }}
 
     steps:
-    - name: Merge packages
-      uses: actions/upload-artifact/merge@v4
-      if: ${{ fromJson(needs.build.outputs.RELEASE) }}
-      with:
-        name: Packages
-        pattern: _packages-*
-        delete-merged: true
-    - name: Merge test results
-      uses: actions/upload-artifact/merge@v4
-      if: always()
-      with:
-        name: Test Results
-        pattern: _tests-*
-        delete-merged: true
-    - name: Merge coverage
-      uses: actions/upload-artifact/merge@v4
-      if: ${{ !fromJson(needs.build.outputs.RELEASE) }}
-      with:
-        name: Coverage
-        pattern: _coverage-*
-        delete-merged: true
+      - name: Merge packages
+        uses: actions/upload-artifact/merge@v7
+        if: ${{ fromJson(env.RELEASE) && needs.build.result == 'success' }}
+        with:
+          name: Packages
+          pattern: _packages-*
+          delete-merged: true
+      - name: Merge test results
+        uses: actions/upload-artifact/merge@v7
+        if: always()
+        with:
+          name: Test Results
+          pattern: _tests-*
+          delete-merged: true
 
   # The single check to require in the branch rules: the build job names
   # come from the matrix, and a job skipped after a failed dependency would
@@ -252,28 +293,48 @@ jobs:
     permissions: {}
 
     steps:
-    - name: Check build results
-      if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
-      run: exit 1
+      - name: Check build results
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1
+
+  #     ########  ##     ## ########  ##       ####  ######  ##     ##
+  #     ##     ## ##     ## ##     ## ##        ##  ##    ## ##     ##
+  #     ##     ## ##     ## ##     ## ##        ##  ##       ##     ##
+  #     ########  ##     ## ########  ##        ##   ######  #########
+  #     ##        ##     ## ##     ## ##        ##        ## ##     ##
+  #     ##        ##     ## ##     ## ##        ##  ##    ## ##     ##
+  #     ##         #######  ########  ######## ####  ######  ##     ##
 
   publish:
     name: Upload packages
-    if: ${{ fromJson(needs.merge.outputs.RELEASE) }}
-    needs: merge
+    # merge runs after failed builds, too, so the build is checked here
+    if: ${{ needs.build.result == 'success' && fromJson(needs.merge.outputs.release) }}
+    needs: [build, merge]
     runs-on: ubuntu-latest
+    permissions:
+      # checkout reads the repository; "flow github publish" uploads the
+      # packages to the draft release and publishes it (releases need
+      # contents: write)
+      contents: write
 
     env:
+      RELEASE: ${{ needs.merge.outputs.release }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
 
-    - name: Get packages
-      uses: actions/download-artifact@v4
-      with:
-        name: Packages
-        path: ${{github.workspace}}/build/download/packages
-    
-    - name: Upload to release
-      run: python tools/release.py --upload ${{github.workspace}}/build/download/packages
+      - name: Bootstrap Flow
+        uses: proj-flow-actions/bootstrap@v1
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Get packages
+        uses: actions/download-artifact@v8
+        with:
+          name: Packages
+          path: ${{github.workspace}}/build/download/packages
+
+      - name: Publish the release
+        run: python ./.flow/flow.py github publish --upload "${{github.workspace}}/build/download/packages"

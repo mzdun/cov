@@ -37,6 +37,13 @@ build/
 web.log
 super-linter.log
 *.profraw
+
+# OpenCppCoverage: log and the default names of html, cobertura and binary exports
+LastCoverageResults.log
+CoverageReport-*/
+/*Coverage.xml
+*.cov
+
 CMakeUserPresets.json
 signature.key
 temp.pfx
