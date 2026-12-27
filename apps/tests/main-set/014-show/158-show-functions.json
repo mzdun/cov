@@ -1,13 +1,27 @@
 {
-    "args": "show HEAD:src/main.cc --color always",
+    "args": "report $DATA/build-coverage-show-functions-1.json -f create-report",
     "patches": {
         "report [0-9a-f]{40}": "report $REPORT_HASH",
         "commit [0-9a-f]{40}": "commit $COMMIT_HASH",
         "build  [0-9a-f]{40} (.*)": "build  $BUILD_HASH \\1"
     },
+    "check": {
+        "stderr": "begin"
+    },
     "expected": [
         0,
         [
+            "\u001b[31m[main $REPORT]\u001b[m function coverage (1)",
+            " one file, \u001b[31m 67%\u001b[m (6/9, -3), Fn\u001b[31m100%\u001b[m (2/2)",
+            " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 67%\u001b[m",
+            "",
+            "\u001b[31m[main $REPORT]\u001b[m function coverage (1)",
+            " one file, \u001b[31m 67%\u001b[m (6/9, -3), Fn\u001b[31m 50%\u001b[m (1/2)",
+            " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
+            " parent $PARENT",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 67%\u001b[m",
+            "",
             "\u001b[33mfile src/main.cc\u001b[m",
             "\u001b[33mblob d07753a5e8b4288620503b87170e8245281b2342\u001b[m",
             "functions a31bc21c9db0c9d4d08c20b38e4fc9b21eb5db8b",
@@ -33,7 +47,7 @@
             " 15 |      |      foo();",
             "\n"
         ],
-        ""
+        "[ADD] src/main.cc\n"
     ],
     "prepare": [
         "unpack $DATA/repo.git.tar $TMP",
@@ -42,8 +56,10 @@
         "cd '$TMP/repo'",
         "git config --local user.name 'Johnny Appleseed'",
         "git config --local user.email 'johnny@appleseed.com'",
-        "cov init",
-        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
-        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+        "cov init"
+    ],
+    "post": [
+        "report $DATA/build-coverage-show-functions-2.json -f create-report",
+        "show HEAD:src/main.cc --color always"
     ]
 }
