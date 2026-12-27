@@ -289,16 +289,12 @@ namespace cov::app::collect {
 
 	bool llvm_toolkit::load_config(config const& settings) {
 		std::set<std::filesystem::path> patterns;
-		std::set<std::filesystem::path> execs;
 
 		auto cfg = git::config::create();
 		cfg.add_file_ondisk(settings.cfg_dir / ".covcollect"sv);
 		cfg.foreach_entry([this, &patterns](git_config_entry const* entry) -> int {
 			auto name = std::string_view{entry->name};
 			static constexpr auto prefix = "clang."sv;
-#ifdef _WIN32
-			auto const ext = ".exe"s;
-#endif
 
 			if (!name.starts_with(prefix)) return 0;
 			auto key = name.substr(prefix.length());
@@ -306,11 +302,7 @@ namespace cov::app::collect {
 			if (key == "profdata"sv) {
 				prof_data_dir_ = make_u8path(entry->value);
 			} else if (key == "exec"sv) {
-#ifdef _WIN32
-				patterns.insert(make_u8path(entry->value + ext));
-#else
 				patterns.insert(make_u8path(entry->value));
-#endif
 			} else if (key == "raw"sv) {
 				raw_ext_ = entry->value;
 			}
@@ -322,25 +314,7 @@ namespace cov::app::collect {
 
 		prof_data_dir_ = std::filesystem::weakly_canonical(prof_data_dir_.empty() ? settings.bin_dir / "llvm"sv
 		                                                                          : settings.bin_dir / prof_data_dir_);
-		for (auto& pattern : patterns) {
-			auto const path = std::filesystem::weakly_canonical(settings.bin_dir / pattern);
-			walk(path, [&execs](auto const& found) {
-				auto f = io::fopen(found, "rb");
-				if (f) {
-					char hash_bang[2];
-					if (f.load(hash_bang, 2) == 2) {
-						if (hash_bang[0] == '#' && hash_bang[1] == '!') {
-							// it's a script!
-							return;
-						}
-					}
-				}
-				execs.insert(found);
-			});
-		}
-
-		exec_.clear();
-		exec_.insert(exec_.begin(), execs.begin(), execs.end());
+		exec_ = find_executables(settings.bin_dir, patterns);
 
 		return true;
 	}

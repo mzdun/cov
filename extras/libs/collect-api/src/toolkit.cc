@@ -8,8 +8,12 @@
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
+#include <cov/io/file.hh>
+#include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <native/str.hh>
+#include <set>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -59,6 +63,33 @@ namespace cov::app::collect {
 			// fmt::print(stderr, "{}\n", get_u8path(path));
 			std::filesystem::remove(path, ignore);
 		});
+	}
+
+	std::vector<std::filesystem::path> toolkit::find_executables(std::filesystem::path const& bin_dir,
+	                                                             std::set<std::filesystem::path> const& patterns) {
+		std::set<std::filesystem::path> execs{};
+
+		for (auto pattern : patterns) {
+#ifdef _WIN32
+			pattern += ".exe"sv;
+#endif
+			auto const path = std::filesystem::weakly_canonical(bin_dir / pattern);
+			walk(path, [&execs](auto const& found) {
+				auto f = io::fopen(found, "rb");
+				if (f) {
+					char hash_bang[2];
+					if (f.load(hash_bang, 2) == 2) {
+						if (hash_bang[0] == '#' && hash_bang[1] == '!') {
+							// it's a script!
+							return;
+						}
+					}
+				}
+				execs.insert(found);
+			});
+		}
+
+		return {execs.begin(), execs.end()};
 	}
 
 	std::unique_ptr<toolkit> recognize_toolkit(config const& cfg) {

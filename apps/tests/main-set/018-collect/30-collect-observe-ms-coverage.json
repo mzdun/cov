@@ -1,0 +1,48 @@
+{
+    "args": "collect --observe observable -C Debug",
+    "patches": {
+        "  - \\$TMP[\\\\/]+dir[\\\\/]+build[\\\\/]+CodeCoverage[\\\\/]+(coverage\\.config|cobertura\\.xml)": "  - $TMP/dir/build/CodeCoverage/\\1",
+        "  - \\$TMP[\\\\/]+dir[\\\\/]+build[\\\\/]+bin[\\\\/]+app(\\.exe)?": "  - $TMP/dir/build/bin/app",
+        "  - \\$TMP[\\\\/]+mocks[\\\\/]+observable(\\.exe)?": "  - $TMP/mocks/observable"
+    },
+    "env": {
+        "PATH": [
+            "$TMP/mocks"
+        ]
+    },
+    "expected": [
+        7,
+        "",
+        [
+            "Inside Microsoft.CodeCoverage.Console mock",
+            "arguments:",
+            "  - collect",
+            "  - --nologo",
+            "  - --settings",
+            "  - $TMP/dir/build/CodeCoverage/coverage.config",
+            "  - --output-format",
+            "  - cobertura",
+            "  - --output",
+            "  - $TMP/dir/build/CodeCoverage/cobertura.xml",
+            "  - --include-files",
+            "  - $TMP/dir/build/bin/app",
+            "  - --",
+            "  - $TMP/mocks/observable",
+            "  - -C",
+            "  - Debug\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/dir'",
+        "cd '$TMP/dir'",
+        "git init",
+        "cov init",
+        "git commit -m 'initial' --allow-empty",
+        "mock cl.exe cl.exe",
+        "mock Microsoft.CodeCoverage.Console.exe coverage-tool.exe",
+        "mock ctest observable",
+        "touch build/bin/app",
+        "touch build/bin/app.exe",
+        "generate '$DATA/covcollect/ini-ms-coverage' .covcollect 'COMPILER=$TMP/mocks/cl.exe' 'TOOL=$TMP/mocks/coverage-tool.exe'"
+    ]
+}
