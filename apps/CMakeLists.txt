@@ -189,6 +189,7 @@ install(TARGETS cov
     RUNTIME DESTINATION ${BINARY_DIR}
     COMPONENT main_exec
 )
+cov_install_ms_coverage_runtime(cov DESTINATION ${BINARY_DIR} COMPONENT main_exec)
 
 install(
     DIRECTORY ${PROJECT_BINARY_DIR}/share/
