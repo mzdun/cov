@@ -1,5 +1,5 @@
 {
-    "args": "module",
+    "args": "module --remove B 'dir 3' --remove-all A --add A 'dir 4' --add C 'dir 5'",
     "expected": [
         0,
         [
@@ -18,7 +18,9 @@
         "cd $TMP/repo.covdata",
         "git init $TMP/repo",
         "touch '$TMP/repo/.covmodules' '[module \"A\"]\npath = dir 1\n[module \"B\"]\npath = dir 2\npath = dir 3\n'",
-        "cov init --git-dir $TMP/repo .",
-        "cov module --remove B 'dir 3' --remove-all A --add A 'dir 4' --add C 'dir 5'"
+        "cov init --git-dir $TMP/repo ."
+    ],
+    "post": [
+        "module"
     ]
 }

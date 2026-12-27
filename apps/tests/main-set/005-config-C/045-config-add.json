@@ -1,5 +1,5 @@
 {
-    "args": "config --file $TMP/config --get-all group.key",
+    "args": "config --file $TMP/config --add group.key 'value 3'",
     "expected": [
         0,
         [
@@ -10,7 +10,9 @@
         ""
     ],
     "prepare": [
-        "touch '$TMP/config' '[group]\nkey = value 1\nkey = value 2'",
-        "cov config --file $TMP/config --add group.key 'value 3'"
+        "touch '$TMP/config' '[group]\nkey = value 1\nkey = value 2'"
+    ],
+    "post": [
+        "config --file $TMP/config --get-all group.key"
     ]
 }
