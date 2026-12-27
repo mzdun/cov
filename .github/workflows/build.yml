@@ -244,6 +244,8 @@ jobs:
         with:
           name: Coverage
           pattern: _coverage-*
+          # different Ubuntu versions use the same file names
+          separate-directories: true
           delete-merged: true
 
   #     ##     ## ######## ########   ######   ########
@@ -281,6 +283,8 @@ jobs:
         with:
           name: Test Results
           pattern: _tests-*
+          # different Ubuntu versions use the same file names
+          separate-directories: true
           delete-merged: true
 
   # The single check to require in the branch rules: the build job names
