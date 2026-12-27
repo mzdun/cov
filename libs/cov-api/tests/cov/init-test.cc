@@ -12,6 +12,11 @@
 #include "path-utils.hh"
 #include "setup.hh"
 
+#ifdef _WIN32
+#define NOMINMAX
+#include <Windows.h>
+#endif
+
 namespace cov::testing {
 	std::optional<std::string> core_gitdir(path const& base_dir) {
 		auto config = git::config::create();
@@ -101,6 +106,21 @@ namespace cov::testing {
 		}
 	}
 
+#ifdef _WIN32
+	// Picks a drive letter not in use. A letter mapped to an unreachable network share would make the test wait for
+	// the server for about a minute.
+	std::string_view other_drive_git() {
+		static std::string const result = [] {
+			auto const used = GetLogicalDrives();
+			auto letter = 'Z';
+			while (letter > 'D' && (used & (1u << (letter - 'A'))))
+				--letter;
+			return std::string{letter} + ":/1234567890aswedferckarek/project/.git";
+		}();
+		return result;
+	}
+#endif
+
 	static init_test const tests[] = {
 	    {
 	        "inside_git"sv,
@@ -127,10 +147,10 @@ namespace cov::testing {
 	        "outside_git_win32"sv,
 	        {
 	            "outside_git/.covdata"sv,
-	            "Z:/1234567890aswedferckarek/project/.git"sv,
+	            other_drive_git(),
 	        },
 	        make_setup(remove_all("outside_git"sv), create_directories("outside_git"sv)),
-	        {"Z:/1234567890aswedferckarek/project/.git"sv},
+	        {other_drive_git()},
 	    },
 #endif
 
