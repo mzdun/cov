@@ -15,6 +15,7 @@ concurrency:
 env:
   RELEASE: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
   PYTHON_VERSION: "3.14"
+  CMAKE_VERSION: "4.5"
   GCC_VERSION: "15"
   CLANG_VERSION: "19"
 
@@ -96,6 +97,7 @@ jobs:
         uses: proj-flow-actions/bootstrap@v1
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cmake-version: ${{ env.CMAKE_VERSION }}
 
       - name: Setup Windows
         if: ${{ matrix.windows }}
