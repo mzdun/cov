@@ -13,3 +13,10 @@
     exec = share/cov-*/**/filters/*
     raw = .profraw
     profdata = llvm-profiler
+
+[msvc]
+    coverage-tool = @COV_MS_COVERAGE_TOOL@
+    exec = bin/cov
+    exec = bin/test/*
+    exec = libexec/cov/cov-*
+    exec = share/cov-*/**/filters/*
