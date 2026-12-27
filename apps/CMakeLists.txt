@@ -127,6 +127,17 @@ if (COV_TESTING)
 
     string(TOLOWER ${CMAKE_BUILD_TYPE} CMAKE_PRESET)
 
+    # installs cov once into build/.json-runner; the test sets only read it, so
+    # they can run in parallel
+    add_test(
+        NAME cov-exec-install
+        COMMAND "${JsonRunner_EXECUTABLE}"
+            --preset "${CMAKE_PRESET}"
+            --install-only
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+    )
+    set_tests_properties(cov-exec-install PROPERTIES FIXTURES_SETUP cov-installed)
+
     foreach(TEST_SET
         001-cov
         002-init
@@ -149,11 +160,10 @@ if (COV_TESTING)
             COMMAND "${JsonRunner_EXECUTABLE}"
                 --preset "${CMAKE_PRESET}"
                 --tests "main-set/${TEST_SET}"
+                --no-install
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         )
-        # every json-runner run re-installs cov into the shared build/.json-runner;
-        # a parallel run would rewrite files (e.g. etc/covconfig) other tests read
-        set_tests_properties(cov-exec--${TEST_SET} PROPERTIES RESOURCE_LOCK json-runner-install)
+        set_tests_properties(cov-exec--${TEST_SET} PROPERTIES FIXTURES_REQUIRED cov-installed)
     endforeach()
 
     if (NOT cov_COVERALLS)
@@ -162,9 +172,10 @@ if (COV_TESTING)
             COMMAND "${JsonRunner_EXECUTABLE}"
                 --preset "${CMAKE_PRESET}"
                 --tests "messages-pl"
+                --no-install
             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
         )
-        set_tests_properties(cov-exec-pl PROPERTIES RESOURCE_LOCK json-runner-install)
+        set_tests_properties(cov-exec-pl PROPERTIES FIXTURES_REQUIRED cov-installed)
     endif()
 
   if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
