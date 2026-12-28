@@ -73,7 +73,7 @@ namespace cov::app::testing {
 	TEST_F(tools, report_aliases) {
 		git::init globals{};
 
-		auto const local = ::testing::dirs::source() / "apps/tests/data/recurse/.covdata/config"sv;
+		auto const local = ::testing::dirs::source() / "libs/cli/tests/data/recurse/.covdata/config"sv;
 
 		auto cfg = git::config::create();
 		cfg.add_file_ondisk(local);

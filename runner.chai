@@ -6,8 +6,8 @@ proj.allow("git");
 proj.install_component("main_exec");
 proj.install_component("tools");
 
-proj.datasets(fs.abspath("apps/tests"), "main-set");
-proj.environment("DATA", fs.abspath("apps/tests/data"));
+proj.datasets(fs.abspath("libs/cli/tests"), "main-set");
+proj.environment("DATA", fs.abspath("libs/cli/tests/data"));
 
 proj.register_patch(
     re_escape("\033[31m[") + "(.+) [0-9a-fA-F]+" + re_escape("]\033[m ") + "(.+)",
@@ -74,7 +74,7 @@ def cov_install(copy_dir, rt) {
     if (!rt.installing) { return; }
 
     fs.create_directories(filters_target);
-    var filters = fs.directory_iterator("apps/tests/test-filters");
+    var filters = fs.directory_iterator("libs/cli/tests/test-filters");
     for (entry: filters) {
         if (fs.extension(entry.path) != ".py") {
             continue;
