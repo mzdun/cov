@@ -41,13 +41,35 @@
             stroke: var(--mark);
             stroke-width: 2.5;
         }
+
+        .small {
+            display: none;
+        }
+
+        @media (max-width: 32px) {
+            .large {
+                display: none;
+            }
+
+            /* the pale colors of the dark mode are hard to tell apart */
+            .small {
+                display: inline;
+                --shield: #1a7f37;
+                --mark: #e3efe6;
+            }
+        }
     </style>
-    <g mask="url(#mask)">
+    <g mask="url(#mask)" class="large">
         <circle cx="18" cy="18" r="18" class="globe" />
         <ellipse cx="18" cy="18" ry="17.5" rx="9" class="globe-lines" />
         <path d="M18,0 v36 z M0,9 h36 z M0,18 h36 z M0,27 h36 z" class="globe-lines" />
     </g>
-    <g transform="translate(27,12)">
+    <g transform="translate(27,12)" class="large">
+        <path d="M-9,3 C-4,3 0,0 0,0 C0,0 4,3 9,3 V10.0 C9,18 0,24 0,24 C0,24 -9,18 -9,10 z" class="shield" />
+        <path d="M-4.5,10.5 L-1.5,13.5 L4.5,7.5" class="mark" />
+        <path fill="rgba(0,0,0,.2)" d="M0,0 C0,0 4,3 9,3 V10.0 C9,18 0,24 0,24 z" />
+    </g>
+    <g transform="translate(18,0) scale(1.5)" class="small">
         <path d="M-9,3 C-4,3 0,0 0,0 C0,0 4,3 9,3 V10.0 C9,18 0,24 0,24 C0,24 -9,18 -9,10 z" class="shield" />
         <path d="M-4.5,10.5 L-1.5,13.5 L4.5,7.5" class="mark" />
         <path fill="rgba(0,0,0,.2)" d="M0,0 C0,0 4,3 9,3 V10.0 C9,18 0,24 0,24 z" />
