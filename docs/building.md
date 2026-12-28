@@ -55,7 +55,9 @@ matrix:
   os: [ubuntu, windows]
 ```
 
-Each key can be limited with `-D`, as in `-D build_type=Debug`. A key, which is not set, uses all of its values. This includes `os`, so calling any flow command without a config tries to build for all the systems. To select only the usual builds, use one of the shortcuts, with `<os>` being the current system and `<comp>` being `gcc` on Linux, `msvc` on Windows, or whatever `DEV_CXX` environment variable contains:
+Each key can be limited with `-D`, as in `-D build_type=Debug`. A key, which is not set, uses all of its values. This includes `os`, so calling any flow command without a config tries to build for all the systems.
+
+To select only the usual builds, use one of the shortcuts, with `<os>` being the current system and `<comp>` being `gcc` on Linux, `msvc` on Windows, or whatever `DEV_CXX` environment variable contains:
 
 |Shortcut|Expansion|
 |--------|---------|
