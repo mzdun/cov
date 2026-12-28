@@ -33,18 +33,10 @@ def app_icon(name: str, image: shapes.svg_root):
 
 
 def web_icon(mark: Optional[str] = None):
-    """
-    Creates the SVG favicon and the PNG one, for browsers not supporting the
-    former. PNG cannot follow the color scheme, so it uses the light mode.
-    """
+    """Creates the favicon for one of the marks, or for a page without any."""
 
     name = f"favicon-{mark}" if mark else "favicon"
-    source = f"{ICONS_PNG}/{name}.svg"
-    return [
-        magick.draw(f"{FAVICONS}/{name}.svg", favicon.draw(mark)),
-        magick.draw(source, favicon.draw(mark, fixed_colors=True)),
-        magick.svg_to_png(f"{FAVICONS}/{name}.png", source),
-    ]
+    return magick.draw(f"{FAVICONS}/{name}.svg", favicon.draw(mark))
 
 
 makefile = Makefile(
@@ -52,8 +44,8 @@ makefile = Makefile(
         *app_icon("appicon", shapes.appicon()),
         *app_icon("plugin", shapes.plugin()),
         magick.copy(f"{ASSETS}/appicon-256.png", f"{ICONS_PNG}/appicon-256.png"),
-        *web_icon(),
-        *(rule for mark in favicon.MARKS for rule in web_icon(mark)),
+        web_icon(),
+        *(web_icon(mark) for mark in favicon.MARKS),
     ]
 )
 
