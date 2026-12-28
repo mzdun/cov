@@ -74,6 +74,11 @@ sign:
   #   empty _stats.mustache
   exclude: ["*-test", lngs, lngs0, "_*"]
 
+# used by `./flow refresh-cert`
+certificate:
+  name: Marcin Zdun
+  email: marcin.zdun@gmail.com
+
 # used by proj_flow.minimal.ext.versions
 version-updates:
   apps/builds-schema.json: cov/v$VERSION/apps/builds-schema.json

@@ -117,3 +117,14 @@ The icons are part of the repository, so this is needed only after changing the 
 ```sh
 ./flow icons
 ```
+
+### Refreshing the certificate
+
+The Windows binaries are signed with a self-signed certificate, valid for a year. This creates a new one in `signature.key`, which is used by local builds and must never be committed. It works on both Windows and Linux and needs OpenSSL 3; on Windows, the one from Git is used.
+
+```sh
+./flow refresh-cert --force
+gh secret set SIGN_TOKEN < signature.key
+```
+
+The second command passes it to the GitHub workflow. In PowerShell, use `Get-Content signature.key | gh secret set SIGN_TOKEN` instead.
