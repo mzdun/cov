@@ -18,12 +18,12 @@ set(REPORT_FILTERS
 )
 
 set(SOURCES
-	  cov/cov.cc
+	  src/cov/cov.cc
 )
 
 foreach(NAME ${BUILTINS})
     string(REPLACE "-" "_" SAFE_NAME "${NAME}")
-    list(APPEND SOURCES builtins/builtin_${SAFE_NAME}.cc)
+    list(APPEND SOURCES src/builtins/builtin_${SAFE_NAME}.cc)
 endforeach()
 
 foreach(NAME ${REPORT_FILTERS})
@@ -52,10 +52,10 @@ if (WIN32)
         ARGS
             "${CMAKE_SOURCE_DIR}/tools/win32/winrc.py"
             "${CMAKE_CURRENT_BINARY_DIR}/gen/cov"
-            "${CMAKE_CURRENT_SOURCE_DIR}/win32/versioninfo.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/win32/versioninfo.h"
         DEPENDS
             "${CMAKE_SOURCE_DIR}/tools/win32/winrc.py"
-            "${CMAKE_CURRENT_SOURCE_DIR}/win32/versioninfo.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/win32/versioninfo.h"
             ${PO_FILES}
         VERBATIM
         COMMENT "Generating VERSIONINFO for the executable."
@@ -69,7 +69,7 @@ endif()
 add_cov_tool(cov ${SOURCES})
 add_win32_icon(cov "appicon.ico")
 target_include_directories(cov PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_BINARY_DIR}/gen
 )
 target_link_libraries(cov PRIVATE cov-rt app_main)
@@ -99,7 +99,7 @@ print_cov_ext()
 
 if (COV_TESTING)
     enable_testing()
-    add_to_coverage(builtins cov)
+    add_to_coverage(src)
 
     add_cov_tool(cov-echo tests/cov-echo.cc)
     target_link_libraries(cov-echo PRIVATE app_main fmt::fmt mbits::args)
