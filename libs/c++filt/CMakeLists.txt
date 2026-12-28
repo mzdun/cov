@@ -32,12 +32,6 @@ if (COV_TESTING)
   target_link_libraries(c++filt-test PRIVATE c++filt fmt::fmt testing-lib)
 
   add_test(NAME c++filt COMMAND c++filt-test "--gtest_output=xml:${TEST_REPORT_DIR}/libcxx-filt/${TEST_REPORT_FILE}")
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      c++filt-test
-    )
-  endif()
 endif()
 
 set_parent_scope()

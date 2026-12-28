@@ -47,12 +47,6 @@ if (COV_TESTING)
 
   add_test(NAME lighter COMMAND lighter-test "--gtest_output=xml:${TEST_REPORT_DIR}/liblighter/${TEST_REPORT_FILE}")
   add_test(NAME lighter-stress COMMAND lighter-stress-test "--gtest_output=xml:${TEST_REPORT_DIR}/liblighter-stress/${TEST_REPORT_FILE}")
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      lighter-test lighter-stress-test
-    )
-  endif()
 endif()
 
 install(

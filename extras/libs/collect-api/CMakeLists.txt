@@ -39,12 +39,6 @@ if (COV_TESTING)
   )
 
   add_test(NAME collect-api COMMAND collect-api-test "--gtest_output=xml:${TEST_REPORT_DIR}/libcollect-api/${TEST_REPORT_FILE}")
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      collect-api-test
-    )
-  endif()
 endif()
 
 set_parent_scope()

@@ -166,7 +166,7 @@ if (COV_TESTING)
         set_tests_properties(cov-exec--${TEST_SET} PROPERTIES FIXTURES_REQUIRED cov-installed)
     endforeach()
 
-    if (NOT cov_COVERALLS)
+    if (NOT COV_COVERAGE)
         add_test(
             NAME cov-exec-pl
             COMMAND "${JsonRunner_EXECUTABLE}"
@@ -177,12 +177,6 @@ if (COV_TESTING)
         )
         set_tests_properties(cov-exec-pl PROPERTIES FIXTURES_REQUIRED cov-installed)
     endif()
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      cov cov-echo cov-pwd
-    )
-  endif()
 endif()
 
 install(TARGETS cov

@@ -66,12 +66,6 @@ if (COV_TESTING)
 
   # both share one playground in the temp dir (see tests/setup.cc)
   set_tests_properties(cov-rt cov-rt-stress PROPERTIES RESOURCE_LOCK libcov-rt-playground)
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      cov-rt-test cov-rt-stress-test
-    )
-  endif()
 endif()
 
 install(

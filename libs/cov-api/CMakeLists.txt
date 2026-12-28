@@ -164,13 +164,6 @@ if (COV_TESTING)
   # each pair shares one playground in the temp dir (see tests/*/setup.cc)
   set_tests_properties(git2-c++ git2-stress PROPERTIES RESOURCE_LOCK git2-c++-playground)
   set_tests_properties(cov cov-stress PROPERTIES RESOURCE_LOCK libcov-playground)
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      git2-test git2-stress-test
-      cov-test cov-stress-test
-    )
-  endif()
 endif()
 
 install(

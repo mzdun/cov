@@ -46,7 +46,7 @@ postproc:
 
 cmake:
   vars:
-    cov_COVERALLS: "?config:coverage"
+    COV_COVERAGE: "?config:coverage"
     COV_SANITIZE: "?config:sanitizer"
     # Not a matrix key, so it is always OFF, unless added to the configs
     # with -E, as in
