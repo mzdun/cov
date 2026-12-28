@@ -4,7 +4,9 @@ extensions:
   - proj_flow.ext.store
   - proj_flow.ext.github
   - proj_flow.ext.download
+  - proj_flow.ext.markdown_changelog
   - proj_flow.ext.tools
+  - proj_flow.minimal.ext.versions
   - proj_flow_cov.ext.cov
   - proj_flow_cov.ext.coveralls
   - cov_flow
@@ -70,6 +72,11 @@ sign:
   # - proj-flow 0.39.0 crashes on files shorter than 64 bytes, such as the
   #   empty _stats.mustache
   exclude: ["*-test", lngs, lngs0, "_*"]
+
+# used by proj_flow.minimal.ext.versions
+version-updates:
+  apps/builds-schema.json: cov/v$VERSION/apps/builds-schema.json
+  apps/report-schema.json: cov/v$VERSION/apps/report-schema.json
 
 shortcuts:
   dbg: { build_type: Debug, sanitizer: false }
