@@ -15,6 +15,7 @@
         "",
         [
             "Inside Microsoft.CodeCoverage.Console mock",
+            "telemetry opt-out: 1",
             "arguments:",
             "  - collect",
             "  - --nologo",

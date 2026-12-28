@@ -57,6 +57,8 @@ cov show / export / serve
   ```
 
   The programs are changed in place and restored after the observed command ends. If that was interrupted, the next `--clean` or `--observe` restores them. While they are instrumented, they need `static_covrun64.dll` next to them or on the `PATH`; the tool takes care of the programs listed in `exec`, but not of their copies.
+
+  The tool sends usage data to Microsoft by default. `cov collect` turns that off, by starting it with `DOTNET_COVERAGE_TELEMETRY_OPTOUT` set to `1`.
 - **OpenCppCoverage**, used in any other case. It needs no changes in the build. It is looked for in `msvc.occ-dir`, by default `C:/Program Files/OpenCppCoverage`, and on the `PATH`.
 
 The tools do not agree on what is a line of code, so expect the coverage to change a little after switching.

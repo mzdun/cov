@@ -28,6 +28,10 @@ namespace cov::app::collect::ms_coverage {
 	                                   std::filesystem::path const& command,
 	                                   args::arglist args);
 
+	// The tool sends usage data to Microsoft, unless told not to through the
+	// environment. Must be called before starting it.
+	void disable_telemetry();
+
 	// The tool changes the programs in place and brings them back at the end,
 	// unless it is killed. Cleans up after such run; returns false, if the
 	// program could not be restored.
