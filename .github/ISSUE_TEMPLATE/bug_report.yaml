@@ -63,9 +63,9 @@ body:
       label: Version
       description: Which version of cov was used?
       options:
-        - Current (v0.28.0)
-        - Previous (v0.27.0)
-        - Older, than v0.27.0
+        - Current (v0.29.0)
+        - Previous (v0.28.0)
+        - Older, than v0.28.0
         - Other, e.g. main branch
     validations:
       required: true

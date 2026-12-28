@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.29.0](https://github.com/mzdun/cov/compare/v0.28.0...v0.29.0) (2026-12-28)
+
+### New Features
+
+- **web**: show only the shield in small favicons ([939020c](https://github.com/mzdun/cov/commit/939020cada2d1c22204be295762a8049fbba43fd))
+
+### Documentation
+
+- split a line too long for markdownlint ([110fe71](https://github.com/mzdun/cov/commit/110fe71a98cf18197c98c151d460257ea95935b7))
+
 ## [0.28.0](https://github.com/mzdun/cov/compare/v0.27.0...v0.28.0) (2026-12-28)
 
 ### New Features
