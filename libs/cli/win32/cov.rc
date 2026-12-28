@@ -1,6 +1,0 @@
-// Copyright (c) 2022 Marcin Zdun
-// This code is licensed under MIT license (see LICENSE for details)
-
-LANGUAGE 9, 1
-
-100 ICON "../../../data/assets/appicon.ico"
