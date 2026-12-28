@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
 # Copyright (c) 2024 Marcin Zdun
 # This code is licensed under MIT license (see LICENSE for details)
 
+"""Draws the shield, which all the icons are based on."""
 
 from math import floor
-import os
-from typing import List, Union
+from typing import Dict, List, Union
 
 number = Union[int, float]
 
@@ -400,30 +399,17 @@ class Shield:
         return svg_root(ICON_SIZE, result)
 
 
-shield = Shield()
+def draw_all() -> Dict[str, svg_root]:
+    """Draws all the images made of the shield, listed by their file names."""
 
-__dir_name__ = os.path.dirname(__file__)
-__root_dir__ = os.path.dirname(os.path.dirname(__dir_name__))
-__icons__ = os.path.join(__root_dir__, "data", "icons")
-
-for icon in ["good", "bad", "passing", "outline"]:
-    pathname = f"favicon-{icon}.svg"
-    with open(os.path.join(__icons__, pathname), "wb") as f:
-        svg = str(getattr(shield, f"favicon_{icon}")())
-        f.write(svg.encode("UTF-8"))
-        f.write(b"\n")
-
-for icon in ["cov", "win32", "win32_mask"]:
-    try:
-        pathname = {"cov": "appicon.svg"}[icon]
-    except KeyError:
-        pathname = f"appicon-{icon.replace('_', '-')}.svg"
-    with open(os.path.join(__icons__, pathname), "wb") as f:
-        svg = str(getattr(shield, f"appicon_{icon}")())
-        f.write(svg.encode("UTF-8"))
-        f.write(b"\n")
-
-with open(os.path.join(__icons__, "plugin-win32.svg"), "wb") as f:
-    svg = str(shield.plugin_win32())
-    f.write(svg.encode("UTF-8"))
-    f.write(b"\n")
+    shield = Shield()
+    return {
+        "favicon-good.svg": shield.favicon_good(),
+        "favicon-bad.svg": shield.favicon_bad(),
+        "favicon-passing.svg": shield.favicon_passing(),
+        "favicon-outline.svg": shield.favicon_outline(),
+        "appicon.svg": shield.appicon_cov(),
+        "appicon-win32.svg": shield.appicon_win32(),
+        "appicon-win32-mask.svg": shield.appicon_win32_mask(),
+        "plugin-win32.svg": shield.plugin_win32(),
+    }
