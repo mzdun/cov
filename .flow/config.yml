@@ -4,6 +4,7 @@ extensions:
   - proj_flow.ext.store
   - proj_flow.ext.github
   - proj_flow.ext.download
+  - proj_flow.ext.tools
   - proj_flow_cov.ext.cov
   - proj_flow_cov.ext.coveralls
   - cov_flow
