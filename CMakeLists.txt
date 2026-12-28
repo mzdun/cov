@@ -39,6 +39,9 @@ set(COV_CUTDOWN_OS OFF CACHE BOOL "Run tests on cutdown OS (e.g. GitHub docker)"
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# There are no modules here; since CMake 3.28, looking for them is the default
+# for C++20 and newer, and Clang needs clang-scan-deps for that
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
