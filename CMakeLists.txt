@@ -34,6 +34,7 @@ set(LANGUAGES pl en)
 
 set(COV_TESTING ON CACHE BOOL "Compile and/or run self-tests")
 set(COV_SANITIZE OFF CACHE BOOL "Compile with sanitizers enabled")
+set(COV_COVERAGE OFF CACHE BOOL "Compile with code coverage (only with COV_TESTING)")
 set(COV_CUTDOWN_OS OFF CACHE BOOL "Run tests on cutdown OS (e.g. GitHub docker)")
 
 set(CMAKE_CXX_STANDARD 23)
@@ -86,7 +87,7 @@ if (COV_TESTING)
   endif()
   set(TEST_REPORT_FILE "${CMAKE_SYSTEM_NAME}-${CMAKE_CXX_COMPILER_ID}-${CMAKE_BUILD_TYPE}${TEST_SANITIZER_TAG}.xml")
 
-  if (cov_COVERALLS)
+  if (COV_COVERAGE)
     cov_setup_coverage()
   endif()
 endif()
@@ -146,17 +147,6 @@ if (COV_SANITIZE)
   string(APPEND COV_PROPERTIES "\n-psanitizer=on")
 else()
   string(APPEND COV_PROPERTIES "\n-psanitizer=off")
-endif()
-
-if (COV_TESTING)
-  set(COVERALLS_PREFIX cov_)
-  
-  set(cov_COVERALLS_DIRS ${LEGACY_COVERAGE})
-  set(cov_COVERALLS_TARGET cov)
-  # The upload target runs `.flow/flow.py coveralls`, which this project
-  # does not have; CI uploads coveralls.json as an artifact instead.
-  set(cov_COVERALLS_UPLOAD OFF)
-  include(${PROJECT_SOURCE_DIR}/tools/coveralls/Coveralls.cmake)
 endif()
 
 file(GENERATE OUTPUT "${PROJECT_BINARY_DIR}/report_answers.txt" CONTENT "${COV_PROPERTIES}\n")

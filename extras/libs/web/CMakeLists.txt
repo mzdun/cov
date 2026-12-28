@@ -35,12 +35,6 @@ if (COV_TESTING)
   endif()
 
   add_test(NAME web COMMAND web-test "--gtest_output=xml:${TEST_REPORT_DIR}/libexludes/${TEST_REPORT_FILE}")
-
-  if (CMAKE_GENERATOR MATCHES "Visual Studio" AND TARGET cov_coveralls_test)
-    add_dependencies(cov_coveralls_test
-      web-test
-    )
-  endif()
 endif()
 
 set_parent_scope()
