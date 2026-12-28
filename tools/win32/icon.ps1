@@ -2,6 +2,7 @@
 # This code is licensed under MIT license (see LICENSE for details)
 
 $Icons = Resolve-Path "$PSScriptRoot\..\..\data\icons"
+$Assets = Resolve-Path "$PSScriptRoot\..\..\data\assets"
 $sizes = @("16", "24", "32", "48", "256")
 
 $null = New-Item -Type Directory -Force "$Icons\png"
@@ -21,7 +22,7 @@ foreach($size in $sizes) {
         "$Icons\png\win32-$size.png"
 }
 
-convert $paths "$Icons\win32.ico"
+convert $paths "$Assets\appicon.ico"
 
 convert -background none `
     $Icons\plugin-win32.svg `
@@ -38,4 +39,4 @@ foreach($size in $sizes) {
         "$Icons\png\plugin-$size.png"
 }
 
-convert $paths "$Icons\plugin.ico"
+convert $paths "$Assets\plugin.ico"

@@ -41,7 +41,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
-list(APPEND CMAKE_MODULE_PATH "${PROJECT_BINARY_DIR}/conan" "${PROJECT_SOURCE_DIR}/cmake" "${PROJECT_SOURCE_DIR}/.flow/cmake")
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_BINARY_DIR}/conan" "${PROJECT_SOURCE_DIR}/.flow/cmake")
 list(APPEND CMAKE_PREFIX_PATH "${PROJECT_BINARY_DIR}/conan")
 
 set(CONAN_CMAKE_SILENT_OUTPUT ON)
@@ -97,90 +97,11 @@ conan_set_fallback_locations()
 include(output_dirs_setup)
 old_conan_output_dirs_setup()
 
-if (MSVC)
-  set(ADDITIONAL_WALL_FLAGS
-    /D_CRT_SECURE_NO_WARNINGS
-    /D_CRT_NONSTDC_NO_WARNINGS
-    /utf-8
-    /permissive-
-    /Zc:__cplusplus
-    /W4
-    /w14242
-    /w14254
-    /w14263
-    /w14265
-    /w14287
-    /we4289
-    /w14296
-    /w14311
-    /w14545
-    /w14546
-    /w14547
-    /w14549
-    /w14555
-    /w14619
-    /w14640
-    /w14826
-    /w14905
-    /w14906
-    /w14928
-    /w14946)
-  if (COV_SANITIZE)
-    list(APPEND ADDITIONAL_WALL_FLAGS
-      /fsanitize=address
-      /D_DISABLE_VECTOR_ANNOTATION
-      /D_DISABLE_STRING_ANNOTATION
-    )
-  endif()
-else()
-  set(ADDITIONAL_WALL_FLAGS
-      -Wall -Wextra
-      -Wnon-virtual-dtor
-      -Wold-style-cast
-      -Wcast-align
-      -Wunused
-      -Woverloaded-virtual
-      -Wpedantic
-      -Wconversion
-      -Wsign-conversion
-      -Wnull-dereference
-      -Wdouble-promotion
-      -Wformat=2
-  )
-  if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
-    list(APPEND ADDITIONAL_WALL_FLAGS
-      -fcolor-diagnostics
-      -Wno-braced-scalar-init
-    # -Wlifetime
-    )
-  else()
-    list(APPEND ADDITIONAL_WALL_FLAGS
-      -fdiagnostics-color
-      -Wmisleading-indentation
-      -Wduplicated-cond
-      -Wduplicated-branches
-      -Wlogical-op
-      -Wuseless-cast
-      )
-  endif()
-  if (COV_SANITIZE)
-    list(APPEND ADDITIONAL_WALL_FLAGS
-      -fsanitize=address
-      -fsanitize=undefined
-      
-    )
-    list(APPEND ADDITIONAL_LINK_FLAGS
-      -fsanitize=address
-      -fsanitize=undefined
-    )
-  endif()
-endif()
-
 if (COV_SANITIZE)
   message(STATUS "This build is prepared for sanitization")
 endif()
 
-include(${PROJECT_SOURCE_DIR}/packages/config.cmake)
+include(${PROJECT_SOURCE_DIR}/.flow/packages/config.cmake)
 include(CPack)
 
 set(BINARY_DIR bin)
@@ -191,7 +112,7 @@ set(CORE_ROOT_DIR "../..")
 
 message(STATUS "Sanitizer: ${COV_SANITIZE}")
 
-include(cov)
+include(common)
 
 add_subdirectory(data)
 add_subdirectory(external)
@@ -199,7 +120,7 @@ add_subdirectory(libs)
 add_subdirectory(extras)
 add_subdirectory(apps)
 
-execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/packages/system.py props
+execute_process(COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/.flow/flow.py" system --format=props
     OUTPUT_VARIABLE COV_PROPERTIES
     OUTPUT_STRIP_TRAILING_WHITESPACE
 )
