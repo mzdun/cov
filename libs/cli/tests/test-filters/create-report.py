@@ -14,11 +14,11 @@ def run(*args):
     return (out, err, p.returncode)
 
 
-def print_lines(bytes, color):
-    lines = bytes.rstrip().decode("utf-8").split("\n")
+def print_lines(data_bytes, color):
+    lines = data_bytes.rstrip().decode("utf-8").split("\n")
     if len(lines) > 0 and lines[-1] == "":
         lines = lines[-1]
-    if len(lines):
+    if lines:
         print("\n".join(f"{color}{line}\033[m" for line in lines), file=sys.stderr)
 
 
@@ -61,18 +61,18 @@ for filename in data["files"]:
             hashed = "\n".join(file_info["hashed"]).encode("UTF-8")
         except KeyError:
             hashed = text
-        if not len(text) or text[-1] != b"\n":
+        if not text or text[-1] != b"\n":
             text += b"\n"
-        if not len(hashed) or hashed[-1] != b"\n":
+        if not hashed or hashed[-1] != b"\n":
             hashed += b"\n"
 
         m = hashlib.sha1()
         m.update(hashed)
-        hex = m.hexdigest()
+        digest = m.hexdigest()
         f.write(text)
         file = {
             "name": filename,
-            "digest": f"sha1:{hex}",
+            "digest": f"sha1:{digest}",
             "line_coverage": file_info["lines"],
         }
         if "functions" in file_info:

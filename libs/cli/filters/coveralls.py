@@ -8,14 +8,14 @@ from typing import Dict, List, Optional
 
 
 def cov_version():
-    exec = os.environ["COV_EXE_PATH"]
+    cov_exe = os.environ["COV_EXE_PATH"]
     try:
         p = subprocess.Popen(
-            [exec, "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            [cov_exe, "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
         out, _ = p.communicate()
         if p.returncode == 0:
-            return out.strip().decode("UTF-8").split(" ")[-1]
+            return out.strip().decode("UTF-8").rsplit(" ", maxsplit=1)[-1]
     except FileNotFoundError:
         pass
     return "0.25.0"
@@ -23,10 +23,9 @@ def cov_version():
 
 def lines_from(lines: List[Optional[int]]) -> Dict[str, int]:
     result: Dict[int, int] = {}
-    for index in range(len(lines)):
-        count = lines[index]
+    for line, count in enumerate(lines, start=1):
         if count is not None:
-            result[index + 1] = count
+            result[line] = count
     return {str(line): count for line, count in result.items()}
 
 
@@ -46,10 +45,11 @@ data = json.load(sys.stdin)
 git = data["git"]
 git_head = git["head"]
 VERSION = cov_version()
+SCHEMA = f"https://raw.githubusercontent.com/mzdun/cov/v{VERSION}/data/schemas/report-schema.json"
 
 json.dump(
     {
-        "$schema": f"https://raw.githubusercontent.com/mzdun/cov/v{VERSION}/data/schemas/report-schema.json",
+        "$schema": SCHEMA,
         "git": {"branch": git["branch"], "head": git_head["id"]},
         "files": [cov_from(source_file) for source_file in data["source_files"]],
     },

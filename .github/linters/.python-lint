@@ -1,0 +1,13 @@
+[MASTER]
+jobs=0
+
+[MESSAGES CONTROL]
+# import-error is off by default in super-linter
+# duplicate-code: each filter is a stand-alone script
+# invalid-name: names of the filters are used in the command line
+disable=
+  import-error,
+  consider-using-with,
+  duplicate-code,
+  invalid-name,
+  missing-docstring

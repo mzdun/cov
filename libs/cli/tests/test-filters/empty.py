@@ -21,14 +21,14 @@ def git_log_format(fmt):
 
 
 def cov_version():
-    exec = os.environ["COV_EXE_PATH"]
+    cov_exe = os.environ["COV_EXE_PATH"]
     try:
         p = subprocess.Popen(
-            [exec, "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            [cov_exe, "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
         out, _ = p.communicate()
         if p.returncode == 0:
-            return out.strip().decode("UTF-8").split(" ")[-1]
+            return out.strip().decode("UTF-8").rsplit(" ", maxsplit=1)[-1]
     except FileNotFoundError:
         pass
     return "0.25.0"
@@ -39,11 +39,12 @@ message = sys.stdin.read().split()
 GIT_BRANCH = output("git", "rev-parse", "--abbrev-ref", "HEAD")
 GIT_HEAD = git_log_format("H")
 VERSION = cov_version()
+SCHEMA = f"https://raw.githubusercontent.com/mzdun/cov/v{VERSION}/data/schemas/report-schema.json"
 
 
 json.dump(
     {
-        "$schema": f"https://raw.githubusercontent.com/mzdun/cov/v{VERSION}/data/schemas/report-schema.json",
+        "$schema": SCHEMA,
         "git": {"branch": GIT_BRANCH, "head": GIT_HEAD},
         "files": [],
     },
