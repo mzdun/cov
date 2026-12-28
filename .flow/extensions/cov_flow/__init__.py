@@ -3,6 +3,6 @@
 
 """Flow steps specific to this project."""
 
-from . import install, store
+from . import icons, install, store
 
-__all__ = ["install", "store"]
+__all__ = ["icons", "install", "store"]

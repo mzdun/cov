@@ -30,6 +30,7 @@ There are few specialized flows: **config**, **build**, **report** and **verify*
 |**Download**|Downloads **json-runner** and the latest released **cov** to `./build/downloads`.|✓||||
 |**Conan**|Recreates `./build/conan` and puts Conan package references there.|✓||||
 |**CMake**|Recreates `./build/${build_type}` and runs the `cmake` there.|✓||||
+|**Icons**|Recreates the icons, see [below](#recreating-the-icons).|||||
 |**Build**|Builds the project.||✓|✓|✓|
 |**Test**|Runs `ctest`. In builds with coverage, it is observed by `cov collect`.|||✓|✓|
 |**Coveralls**|In builds with coverage, writes a report for Coveralls to `./build/artifacts/coverage`.||||✓|
@@ -107,4 +108,12 @@ The **BinInst** step only unpacks the package inside of `./build`. To install th
 
 ```sh
 sudo cmake --install ./build/release [--prefix <install-dir>]
+```
+
+### Recreating the icons
+
+The icons are part of the repository, so this is needed only after changing the images in `data/icons` or the code drawing them, in `.flow/extensions/cov_flow/icons/shapes.py`. It needs [ImageMagick](https://imagemagick.org/).
+
+```sh
+./flow icons
 ```

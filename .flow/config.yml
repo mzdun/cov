@@ -14,6 +14,7 @@ extensions:
 entry:
   config: [Conan, Download, CMake]
   build: [Build]
+  icons: [Icons]
   report: [Build, Test, Report]
   verify:
     - Build
