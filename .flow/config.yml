@@ -81,8 +81,8 @@ certificate:
 
 # used by proj_flow.minimal.ext.versions
 version-updates:
-  apps/builds-schema.json: cov/v$VERSION/apps/builds-schema.json
-  apps/report-schema.json: cov/v$VERSION/apps/report-schema.json
+  data/schemas/builds-schema.json: cov/v$VERSION/data/schemas/builds-schema.json
+  data/schemas/report-schema.json: cov/v$VERSION/data/schemas/report-schema.json
 
 shortcuts:
   dbg: { build_type: Debug, sanitizer: false }

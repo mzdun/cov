@@ -33,12 +33,16 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
   - `--remove <name> <dir>`
   - `--remove-all <name>`
 
-  Modules are used by **git show** to organize source files into groups. Calling **cov module** without any argument will show the modules configured in current Git work directory; calling it with name of a commit will show the modules associated with this reference. **Add** adds a new directory to a named module, **remove** removes a directory (and if this was the last one in a module, module is also removed); finally, **remove-all** removes all directories of a module, with the module itself.
+  Modules are used by **git show** to organize source files into groups. Calling **cov module** without any argument will show the modules configured in current Git work directory; calling it with name of a commit will show the modules associated with this reference.
+
+  **Add** adds a new directory to a named module, **remove** removes a directory (and if this was the last one in a module, module is also removed); finally, **remove-all** removes all directories of a module, with the module itself.
 
 - **Creating a Repository**: init \
   `cov init [-h] [--git-dir <dir>] [--force] [directory]`
 
-    Calling **cov init** without any arguments will lookup current Git common directory and attempt to initialize Cov repo inside the `.git/.covdata`. Adding either **--git-dir \<directory>** or **directory** will help locating the Git common directory, unless they are _both_ added and the **directory** is not child of Git's working directory. In that case, the Cov repo is still pointing to that Git, but it is created outside of it. E.g. each of:
+    Calling **cov init** without any arguments will lookup current Git common directory and attempt to initialize Cov repo inside the `.git/.covdata`. Adding either **--git-dir \<directory>** or **directory** will help locating the Git common directory, unless they are _both_ added and the **directory** is not child of Git's working directory.
+
+    In that case, the Cov repo is still pointing to that Git, but it is created outside of it. E.g. each of:
 
     ```sh
     cov -C git/project/subdir init
@@ -60,7 +64,7 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   This command adds a new report to the report list. It it like **git add** and **git commit** rolled into one and just like **commit**, it normally adds the report on top of exiting history, unless there is an **--amend** parameter. In this case, it tries to replace current tip of the history with updated report.
 
-  The _report file_ format is a JSON described by the [report-schema.json](apps/report-schema.json), but it can be filtered from other formats by **-f \<filter\>** argument. Currently, the **cov report** has filters for Cobertura and Coveralls.
+  The _report file_ format is a JSON described by the [report-schema.json](../data/schemas/report-schema.json), but it can be filtered from other formats by **-f \<filter\>** argument. Currently, the **cov report** has filters for Cobertura and Coveralls.
 
   `cov reset [-h] <report>`
 

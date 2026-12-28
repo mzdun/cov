@@ -97,7 +97,7 @@ namespace cov::app::collect {
 
 		return json::map{
 		    {u8"$schema"s, to_u8s(fmt::format("https://raw.githubusercontent.com/mzdun/cov/"
-		                                      "v{}/apps/report-schema.json",
+		                                      "v{}/data/schemas/report-schema.json",
 		                                      cov::version::string))},
 		    {
 		        u8"git"s,

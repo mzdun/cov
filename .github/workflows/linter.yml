@@ -57,7 +57,7 @@ jobs:
           VALIDATE_JAVASCRIPT_ES: true
 
           IGNORE_GENERATED_FILES: true
-          FILTER_REGEX_INCLUDE: ".*/(apps|libs|extras|docs|data/html/(js|style)|\\.github/workflows)/.*|.*/tools/[^/]+\\.py$"
+          FILTER_REGEX_INCLUDE: ".*/(apps|libs|extras|docs|data/(html/(js|style)|schemas)|\\.github/workflows)/.*|.*/tools/[^/]+\\.py$"
           FILTER_REGEX_EXCLUDE: ".*/(build|external)/.*"
       - name: Lint with clang-format
         uses: DoozyX/clang-format-lint-action@v0.20
