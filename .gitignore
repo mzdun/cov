@@ -45,7 +45,7 @@ CoverageReport-*/
 *.cov
 
 CMakeUserPresets.json
-signature.key
+signature.key*
 temp.pfx
 
 .venv/
