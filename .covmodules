@@ -12,8 +12,8 @@
 [module "app/library"]
     path = libs/app
 [module "app/main"]
-    path = apps/cov/
-    path = apps/builtins/
+    path = libs/cli/cov/
+    path = libs/cli/builtins/
 [module "ext/filters"]
     path = extras/filters
 [module "ext/libs"]

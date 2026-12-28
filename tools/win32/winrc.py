@@ -235,7 +235,7 @@ def res_str(s: str) -> str:
 translations = create_translations()
 with open(dest, "w") as output:
     with open(
-        sys.argv[2] if len(sys.argv) > 1 else "./apps/win32/versioninfo.h", "r"
+        sys.argv[2] if len(sys.argv) > 1 else "./libs/cli/win32/versioninfo.h", "r"
     ) as preamble:
         output.write(preamble.read())
 

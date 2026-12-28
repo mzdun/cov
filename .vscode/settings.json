@@ -4,8 +4,8 @@
     "json.schemas": [
         {
             "fileMatch": [
-                "/apps/tests/main-set/**/*.json",
-                "/apps/tests/messages-pl/**/*.json"
+                "/libs/cli/tests/main-set/**/*.json",
+                "/libs/cli/tests/messages-pl/**/*.json"
             ],
             "url": "/build/downloads/share/json-runner-0.5/schema.json"
         }

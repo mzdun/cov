@@ -119,7 +119,8 @@ add_subdirectory(data)
 add_subdirectory(external)
 add_subdirectory(libs)
 add_subdirectory(extras)
-add_subdirectory(apps)
+# after extras, as it lists the filters and extensions from there
+add_subdirectory(libs/cli)
 
 execute_process(COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/.flow/flow.py" system --format=props
     OUTPUT_VARIABLE COV_PROPERTIES

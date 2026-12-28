@@ -22,7 +22,7 @@
                 "report",
                 "-f",
                 "strip-excludes",
-                "${workspaceFolder}/apps/tests/data/empty-coverage.json",
+                "${workspaceFolder}/libs/cli/tests/data/empty-coverage.json",
                 "-o-",
                 "--",
                 "-v"
