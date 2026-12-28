@@ -110,7 +110,8 @@ jobs:
         if: ${{ matrix.windows }}
         uses: proj-flow-actions/setup-windows@v1
         with:
-          install-occ: ${{ matrix.build_type == 'Debug' }}
+          # tests are observed with the tool from Visual Studio
+          install-occ: false
 
       - name: Setup Ubuntu
         if: ${{ matrix.ubuntu }}
