@@ -1,1 +1,7 @@
-flow.py
+#!/bin/sh
+
+# Copyright (c) 2025 Marcin Zdun
+# This code is licensed under MIT license (see LICENSE for details)
+
+PROJECT_DIR=$(dirname "$(realpath $0)")
+python "${PROJECT_DIR}/.flow/flow.py" "$@"

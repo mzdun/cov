@@ -75,7 +75,6 @@ if (COV_TESTING)
   find_package(GTest REQUIRED)
   find_program(JsonRunner_EXECUTABLE json-runner REQUIRED HINTS
     "${PROJECT_SOURCE_DIR}/build/downloads/bin"
-    "${PROJECT_SOURCE_DIR}/build/downloads" # tools/flow puts it here
     "${PROJECT_SOURCE_DIR}/../json-runner/build/release/bin"
   )
   message(STATUS "JsonRunner_EXECUTABLE is: ${JsonRunner_EXECUTABLE}")
