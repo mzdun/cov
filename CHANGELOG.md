@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.28.0](https://github.com/mzdun/cov/compare/v0.27.0...v0.28.0) (2026-12-28)
+
+### New Features
+
+- **collect**: turn off the telemetry of the tool from Visual Studio ([2fc316e](https://github.com/mzdun/cov/commit/2fc316e3637eef7ff2a20654ee2f6e4ee17ae8c2))
+- **collect**: observe with Microsoft.CodeCoverage.Console ([fe6b3fa](https://github.com/mzdun/cov/commit/fe6b3fafeea729555fcc6dc3f6577f4dc241e72f))
+
+### Bug Fixes
+
+- **app**: keep empty arguments on Windows ([e30bb44](https://github.com/mzdun/cov/commit/e30bb4467abdd864dcea27a75cb829e994add371))
+- **collect**: do not miss the wake-up when stopping the thread pool ([65a89da](https://github.com/mzdun/cov/commit/65a89da2fa8b5ab933afd072002cd98b8f4b4883))
+- **docs**: update required tool versions, satisfy markdownlint ([c336ab6](https://github.com/mzdun/cov/commit/c336ab6f7474931f9a20aca5c394d45a3c298f87))
+
 ## [0.27.0](https://github.com/mzdun/cov/compare/v0.26.2...v0.27.0) (2026-12-25)
 
 ### New Features
