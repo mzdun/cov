@@ -1,4 +1,4 @@
 # Python tools and modules needed by the build
 conan>=2,<3  # see conanfile.txt
 libsass>=0.23.0  # compiles data/html/style/*.scss
-proj_flow_cov>=0.2.0
+proj_flow_cov>=0.3.0
