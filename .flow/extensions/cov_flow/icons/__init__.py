@@ -3,12 +3,12 @@
 
 """The ``"Icons"`` step."""
 
-from typing import List
+from typing import List, Optional
 
 from proj_flow.api import env, step
 from proj_flow.api.makefile import Makefile
 
-from . import magick
+from . import favicon, magick, shapes
 
 ICONS = "data/icons"
 ICONS_PNG = f"{ICONS}/png"
@@ -16,58 +16,44 @@ ASSETS = "data/assets"
 FAVICONS = "data/html/img"
 
 SIZES = ["16", "24", "32", "48", "256"]
-MARKS = ["passing", "incomplete", "failing"]
 
 
-def win32_icon(name: str):
-    """Creates ``data/assets/<name>.ico`` from the ``<name>-win32.svg``."""
+def app_icon(name: str, image: shapes.svg_root):
+    """Creates ``data/assets/<name>.ico`` and its source, ``<name>.svg``."""
 
+    source = f"{ICONS}/{name}.svg"
     stencil = f"{ICONS_PNG}/{name}.png"
     layers = {size: f"{ICONS_PNG}/{name}-{size}.png" for size in SIZES}
     return [
-        magick.svg_to_png(
-            stencil,
-            image=f"{ICONS}/{name}-win32.svg",
-            mask=f"{ICONS}/appicon-win32-mask.svg",
-        ),
+        magick.draw(source, image),
+        magick.svg_to_png(stencil, source),
         *(magick.resize(layer, stencil, size) for size, layer in layers.items()),
         magick.merge(f"{ASSETS}/{name}.ico", [*layers.values()]),
     ]
 
 
-def favicons():
+def web_icon(mark: Optional[str] = None):
     """
-    Creates the PNG favicons, for browsers not supporting the SVG ones. PNG
-    cannot follow the color scheme, so only the light mode is used.
+    Creates the SVG favicon and the PNG one, for browsers not supporting the
+    former. PNG cannot follow the color scheme, so it uses the light mode.
     """
 
-    globe = f"{ICONS}/light/favicon.svg"
-    with_outline = f"{ICONS_PNG}/favicon-with-outline.png"
+    name = f"favicon-{mark}" if mark else "favicon"
+    source = f"{ICONS_PNG}/{name}.svg"
     return [
-        magick.svg_to_png(
-            f"{FAVICONS}/favicon.png", globe, mask=f"{ICONS}/favicon-mask.svg"
-        ),
-        magick.svg_to_png(
-            with_outline, globe, mask=f"{ICONS}/favicon-mask-with-outline.svg"
-        ),
-        *(
-            magick.overlay(
-                f"{FAVICONS}/favicon-{mark}.png",
-                with_outline,
-                f"{ICONS}/light/favicon-{mark}.svg",
-            )
-            for mark in MARKS
-        ),
+        magick.draw(f"{FAVICONS}/{name}.svg", favicon.draw(mark)),
+        magick.draw(source, favicon.draw(mark, fixed_colors=True)),
+        magick.svg_to_png(f"{FAVICONS}/{name}.png", source),
     ]
 
 
 makefile = Makefile(
     [
-        *magick.draw(ICONS),
-        *win32_icon("appicon"),
-        *win32_icon("plugin"),
+        *app_icon("appicon", shapes.appicon()),
+        *app_icon("plugin", shapes.plugin()),
         magick.copy(f"{ASSETS}/appicon-256.png", f"{ICONS_PNG}/appicon-256.png"),
-        *favicons(),
+        *web_icon(),
+        *(rule for mark in favicon.MARKS for rule in web_icon(mark)),
     ]
 )
 
