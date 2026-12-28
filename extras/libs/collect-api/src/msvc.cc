@@ -337,6 +337,7 @@ namespace cov::app::collect {
 		}
 
 		auto tool_args = ms_coverage::arguments(settings_path, output, programs, find_command(command), args);
+		ms_coverage::disable_telemetry();
 		auto const result = platform::call(ms_coverage_, arguments{tool_args}, cfg.src_dir, {});
 		return restore(programs) ? result : 1;
 	}

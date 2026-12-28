@@ -4,6 +4,7 @@
 #include "ms_coverage.hh"
 
 #include <fmt/format.h>
+#include <stdlib.h>
 #include <algorithm>
 #include <cov/app/path.hh>
 #include <cov/io/file.hh>
@@ -139,6 +140,15 @@ namespace cov::app::collect::ms_coverage {
 			result.push_back(escape_argument({arg.data(), arg.size()}));
 		}
 		return result;
+	}
+
+	void disable_telemetry() {
+		static constexpr auto name = "DOTNET_COVERAGE_TELEMETRY_OPTOUT";
+#ifdef _WIN32
+		_putenv_s(name, "1");
+#else
+		setenv(name, "1", 1);
+#endif
 	}
 
 	bool restore(std::filesystem::path const& program) {

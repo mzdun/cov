@@ -711,6 +711,7 @@ namespace cov::app::collect::testing {
 		EXPECT_EQ(7, ret);
 		EXPECT_EQ(
 		    "Inside Microsoft.CodeCoverage.Console mock\n"
+		    "telemetry opt-out: 1\n"
 		    "arguments:\n"
 		    "  - collect\n"
 		    "  - --nologo\n"
