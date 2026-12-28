@@ -9,7 +9,7 @@
 #define STRINGIFY1(x) #x
 #define STRINGIFY(x) STRINGIFY1(x)
 
-#define RC_ORGANISATION "midnightBITS"
+#define RC_ORGANISATION "Marcin Zdun"
 #define RC_MODULE COV_PROJECT_NAME
 #define RC_VERSION_STRING \
 	COV_VERSION_STR       \

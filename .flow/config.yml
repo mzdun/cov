@@ -6,6 +6,7 @@ extensions:
   - proj_flow.ext.download
   - proj_flow.ext.markdown_changelog
   - proj_flow.ext.tools
+  - proj_flow.minimal.ext.bug_report
   - proj_flow.minimal.ext.versions
   - proj_flow_cov.ext.cov
   - proj_flow_cov.ext.coveralls
