@@ -4,7 +4,7 @@
 """Draws the shield, which all the icons are based on."""
 
 from math import floor
-from typing import Dict, List, Union
+from typing import List, Optional, Union
 
 number = Union[int, float]
 
@@ -121,13 +121,16 @@ class svg_path:
 
 
 class svg_group:
-    def __init__(self, translate: pt):
+    def __init__(self, translate: pt, mask: Optional["svg_mask"] = None):
         self.translate = translate
+        self.mask = mask
         self.paths: List[svg_path] = []
 
     def __str__(self):
         paths = "".join(f"{p}\n" for p in self.paths)
-        return f'<g transform="translate({self.translate})">\n{paths}</g>'
+        mask = f' mask="url(#{self.mask.id})"' if self.mask else ""
+        definition = f"{self.mask}\n" if self.mask else ""
+        return f'<g transform="translate({self.translate})"{mask}>\n{definition}{paths}</g>'
 
 
 class svg_mask:
@@ -161,7 +164,6 @@ class svg_root:
 
 ICON_WIDTH = 18
 ICON_HEIGHT = 24
-ICON_SIZE = drop(1.5 * ICON_HEIGHT)
 
 TOP = 3
 BOTTOM = 14
@@ -285,131 +287,42 @@ def trace_puzzle() -> path:
     return p
 
 
-def trace_glyphs():
-    return (trace_shield(), trace_shadow(), trace_fail(), trace_mark(), trace_puzzle())
+SHIELD_COLOR = "#b9e7fc"
+SYMBOL_COLOR = "#1f88e5"
 
 
-class Shield:
-    def __init__(self):
-        shield_glyph, shadow, fail, mark, puzzle = trace_glyphs()
-        self.shield_glyph = shield_glyph
-        self.shadow = shadow
-        self.fail_glyph = fail
-        self.mark_glyph = mark
-        self.puzzle = puzzle
+def _shield_icon(symbol: svg_path) -> svg_root:
+    """
+    Draws the shield with a symbol on it. The mask hides the outer half of the
+    outline. It is set on the entire group, as librsvg used by ImageMagick on
+    Windows draws the outline half-transparent, when it is the only one masked.
+    """
 
-    def _favicon(self, symbol: path, shield_color: str, symbol_color: str):
-        width, height, _, _ = shield_calc()
-        result = svg_group(pt(ICON_SIZE - width / 2, ICON_SIZE - height))
-        result.paths = [
-            svg_path(self.shield_glyph, style("fill", shield_color)),
-            svg_path(symbol, glyph_stroke(symbol_color)),
-            svg_path(
-                self.shadow,
-                style("fill", "#000"),
-                style("opacity", ".2"),
-            ),
-        ]
-        return svg_root(ICON_SIZE, result)
-
-    def _appicon(
-        self, symbol: path, shield_color: str, symbol_color: str, add_mask: bool
-    ):
-        height = shield_calc()[1]
-        result = svg_group(pt(ICON_HEIGHT / 2, ICON_HEIGHT - height))
-        mask_style = []
-        if add_mask:
-            mask_style = [style("mask", "url(#mask)")]
-        result.paths = [
-            svg_path(self.shield_glyph, style("fill", shield_color)),
-            svg_path(symbol, glyph_stroke(symbol_color)),
-            svg_path(
-                self.shadow,
-                style("fill", "#000"),
-                style("opacity", ".2"),
-            ),
-            svg_path(
-                self.shield_glyph, style("stroke", symbol_color, width="2"), *mask_style
-            ),
-        ]
-        if add_mask:
-            mask = svg_mask(
-                "mask",
-                f'<rect width="{ICON_HEIGHT}" height="{ICON_HEIGHT}" fill="#000"/>',
-                svg_path(self.shield_glyph, style("fill", "#fff")),
-            )
-            result.paths.insert(0, mask)
-        return svg_root(ICON_HEIGHT, result, px_size=256 if add_mask else 1024)
-
-    def appicon_cov(self):
-        return self._appicon(self.mark_glyph, "#b9e7fc", "#1f88e5", True)
-
-    def appicon_win32(self):
-        return self._appicon(self.mark_glyph, "#b9e7fc", "#1f88e5", False)
-
-    def plugin_win32(self):
-        shield_color = "#b9e7fc"
-        symbol_color = "#1f88e5"
-        height = shield_calc()[1]
-        result = svg_group(pt(ICON_HEIGHT / 2, ICON_HEIGHT - height))
-        result.paths = [
-            svg_path(self.shield_glyph, style("fill", shield_color)),
-            svg_path(
-                self.puzzle,
-                style("stroke", symbol_color),
-                style("fill", symbol_color, opacity=".6"),
-            ),
-            svg_path(
-                self.shadow,
-                style("fill", "#000"),
-                style("opacity", ".2"),
-            ),
-            svg_path(self.shield_glyph, style("stroke", symbol_color, width="2")),
-        ]
-        return svg_root(ICON_HEIGHT, result, px_size=1024)
-
-    def appicon_win32_mask(self):
-        height = shield_calc()[1]
-        result = svg_group(pt(ICON_HEIGHT / 2, ICON_HEIGHT - height))
-        result.paths = [
-            f'<rect width="{ICON_HEIGHT}" height="{ICON_HEIGHT}" x="{-ICON_HEIGHT/2}" fill="#000"/>',
-            svg_path(self.shield_glyph, style("fill", "#fff")),
-        ]
-        return svg_root(ICON_HEIGHT, result, px_size=1024)
-
-    def favicon_bad(self):
-        return self._favicon(self.fail_glyph, "#cf222e", "#fff")
-
-    def favicon_good(self):
-        return self._favicon(self.mark_glyph, "#1a7f37", "#fff")
-
-    def favicon_passing(self):
-        return self._favicon(self.mark_glyph, "#ffc108", "#222")
-
-    def favicon_outline(self):
-        width, height, _, _ = shield_calc()
-        result = svg_group(pt(ICON_SIZE - width / 2, ICON_SIZE - height))
-        result.paths = [
-            svg_path(
-                self.shield_glyph,
-                style("fill", "#000"),
-                style("stroke", "#000", width="6"),
-            ),
-        ]
-        return svg_root(ICON_SIZE, result)
+    shield = trace_shield()
+    mask = svg_mask(
+        "mask",
+        f'<rect width="{ICON_HEIGHT}" height="{ICON_HEIGHT}" x="{drop(-ICON_HEIGHT / 2)}" fill="#000"/>',
+        svg_path(shield, style("fill", "#fff")),
+    )
+    result = svg_group(pt(ICON_HEIGHT / 2, 0), mask)
+    result.paths = [
+        svg_path(shield, style("fill", SHIELD_COLOR)),
+        symbol,
+        svg_path(trace_shadow(), style("fill", "#000"), style("opacity", ".2")),
+        svg_path(shield, style("stroke", SYMBOL_COLOR, width="2")),
+    ]
+    return svg_root(ICON_HEIGHT, result, px_size=1024)
 
 
-def draw_all() -> Dict[str, svg_root]:
-    """Draws all the images made of the shield, listed by their file names."""
+def appicon() -> svg_root:
+    return _shield_icon(svg_path(trace_mark(), glyph_stroke(SYMBOL_COLOR)))
 
-    shield = Shield()
-    return {
-        "favicon-good.svg": shield.favicon_good(),
-        "favicon-bad.svg": shield.favicon_bad(),
-        "favicon-passing.svg": shield.favicon_passing(),
-        "favicon-outline.svg": shield.favicon_outline(),
-        "appicon.svg": shield.appicon_cov(),
-        "appicon-win32.svg": shield.appicon_win32(),
-        "appicon-win32-mask.svg": shield.appicon_win32_mask(),
-        "plugin-win32.svg": shield.plugin_win32(),
-    }
+
+def plugin() -> svg_root:
+    return _shield_icon(
+        svg_path(
+            trace_puzzle(),
+            style("stroke", SYMBOL_COLOR),
+            style("fill", SYMBOL_COLOR, opacity=".6"),
+        )
+    )

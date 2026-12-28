@@ -112,7 +112,7 @@ sudo cmake --install ./build/release [--prefix <install-dir>]
 
 ### Recreating the icons
 
-The icons are part of the repository, so this is needed only after changing the images in `data/icons` or the code drawing them, in `.flow/extensions/cov_flow/icons/shapes.py`. It needs [ImageMagick](https://imagemagick.org/).
+The icons are part of the repository, so this is needed only after changing the code drawing them, in `.flow/extensions/cov_flow/icons`. It needs [ImageMagick](https://imagemagick.org/).
 
 ```sh
 ./flow icons
