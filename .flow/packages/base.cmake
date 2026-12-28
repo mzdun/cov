@@ -1,4 +1,4 @@
-execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/system.py platform
+execute_process(COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/.flow/flow.py" system --format=platform
     OUTPUT_VARIABLE COV_PACKAGE_NAME
     OUTPUT_STRIP_TRAILING_WHITESPACE
 )

@@ -20,7 +20,7 @@
             "cacheVariables": {
                 "CMAKE_POLICY_DEFAULT_CMP0091": "NEW"
             },
-            "toolchainFile": "${sourceDir}/cmake/libcxx_toolchain.cmake"
+            "toolchainFile": "${sourceDir}/.flow/cmake/libcxx_toolchain.cmake"
         },
         {
             "name": "release-base",

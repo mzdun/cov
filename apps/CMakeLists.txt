@@ -67,7 +67,7 @@ if (WIN32)
 endif()
 
 add_cov_tool(cov ${SOURCES})
-add_win32_icon(cov "win32.ico")
+add_win32_icon(cov "appicon.ico")
 target_include_directories(cov PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}/gen

@@ -3,7 +3,7 @@ function(fix_vs_modules TARGET)
   set(VS_MODS ${__TOOLS} PARENT_SCOPE)
 
   if (MSVC_VERSION GREATER_EQUAL 1936 AND MSVC_IDE)
-    set_target_properties(${TARGET} PROPERTIES VS_USER_PROPS "${PROJECT_SOURCE_DIR}/cmake/VS17.NoModules.props")
+    set_target_properties(${TARGET} PROPERTIES VS_USER_PROPS "${PROJECT_SOURCE_DIR}/.flow/cmake/VS17.NoModules.props")
   endif()
 endfunction()
 
@@ -197,7 +197,7 @@ function(add_cov_test TARGET)
 endfunction()
 
 function(add_win32_icon TARGET NAME)
-  set(RESNAME "${PROJECT_SOURCE_DIR}/data/icons/${NAME}")
+  set(RESNAME "${PROJECT_SOURCE_DIR}/data/assets/${NAME}")
   set(RC "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}.dir/icon.rc")
   set(__content "// Copyright (c) 2023 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
@@ -221,3 +221,81 @@ macro(set_parent_scope)
   set(COVERED_CODE ${COVERED_CODE} PARENT_SCOPE)
   set(NOT_COVERED_CODE ${NOT_COVERED_CODE} PARENT_SCOPE)
 endmacro()
+
+if (MSVC)
+  set(ADDITIONAL_WALL_FLAGS
+    /D_CRT_SECURE_NO_WARNINGS
+    /D_CRT_NONSTDC_NO_WARNINGS
+    /utf-8
+    /permissive-
+    /Zc:__cplusplus
+    /W4
+    /w14242
+    /w14254
+    /w14263
+    /w14265
+    /w14287
+    /we4289
+    /w14296
+    /w14311
+    /w14545
+    /w14546
+    /w14547
+    /w14549
+    /w14555
+    /w14619
+    /w14640
+    /w14826
+    /w14905
+    /w14906
+    /w14928
+    /w14946)
+  if (COV_SANITIZE)
+    list(APPEND ADDITIONAL_WALL_FLAGS
+      /fsanitize=address
+      /D_DISABLE_VECTOR_ANNOTATION
+      /D_DISABLE_STRING_ANNOTATION
+    )
+  endif()
+else()
+  set(ADDITIONAL_WALL_FLAGS
+      -Wall -Wextra
+      -Wnon-virtual-dtor
+      -Wold-style-cast
+      -Wcast-align
+      -Wunused
+      -Woverloaded-virtual
+      -Wpedantic
+      -Wconversion
+      -Wsign-conversion
+      -Wnull-dereference
+      -Wdouble-promotion
+      -Wformat=2
+  )
+  if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+    list(APPEND ADDITIONAL_WALL_FLAGS
+      -fcolor-diagnostics
+      -Wno-braced-scalar-init
+    # -Wlifetime
+    )
+  else()
+    list(APPEND ADDITIONAL_WALL_FLAGS
+      -fdiagnostics-color
+      -Wmisleading-indentation
+      -Wduplicated-cond
+      -Wduplicated-branches
+      -Wlogical-op
+      -Wuseless-cast
+      )
+  endif()
+  if (COV_SANITIZE)
+    list(APPEND ADDITIONAL_WALL_FLAGS
+      -fsanitize=address
+      -fsanitize=undefined
+    )
+    list(APPEND ADDITIONAL_LINK_FLAGS
+      -fsanitize=address
+      -fsanitize=undefined
+    )
+  endif()
+endif()
