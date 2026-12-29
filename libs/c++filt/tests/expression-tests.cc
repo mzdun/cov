@@ -561,6 +561,11 @@ namespace cxx_filt::testing {
 	     .expected = {.str = "operator<<<int>(int)"sv,
 	                  .repr = "Expr[]{\"operator<<\", <Expr[]{\"int\"}>, (Expr[]{\"int\"})}"sv,
 	                  .simplified = "operator<<<int>(int)"sv}},
+	    // cut short: with no closing bracket, there is no symbol to tell apart
+	    {.input = "operator<<int"sv,
+	     .expected = {.str = "operator<<int>>"sv,
+	                  .repr = "Expr[]{\"operator\", <Expr[]{<Expr[]{\"int\"}>}>}"sv,
+	                  .simplified = "operator<<int>>"sv}},
 	    // a conversion, not a multiplication
 	    {.input = "foo::operator int*"sv,
 	     .expected = {.str = "foo::operator int*"sv,
