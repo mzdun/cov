@@ -103,6 +103,48 @@ namespace cov::app::collect::testing {
 
 	INSTANTIATE_TEST_SUITE_P(names, msvc_name, ::testing::ValuesIn(names));
 
+	struct signature_test {
+		std::string_view undecorated;
+		std::string_view function_name;
+		std::string_view expected;
+
+		friend std::ostream& operator<<(std::ostream& out, signature_test const& test) {
+			return out << test.undecorated;
+		}
+	};
+
+	class msvc_signature_of : public ::testing::TestWithParam<signature_test> {};
+
+	TEST_P(msvc_signature_of, normalize) {
+		auto const& [undecorated, function_name, expected] = GetParam();
+		ASSERT_EQ(expected, msvc_signature(undecorated, function_name));
+	}
+
+	static constexpr signature_test signatures[] = {
+	    {"__cdecl over(int)"sv, "over"sv, "over(int)"sv},
+	    {"__cdecl ns::box<int>::as<char>(void)const __ptr64"sv, "ns::box<int>::as<char>"sv,
+	     "ns::box<int>::as<char>() const"sv},
+	    {"__cdecl m(int)& __ptr64"sv, "m"sv, "m(int)&"sv},
+	    {"__cdecl call(class std::function<int __cdecl(int,char const * __ptr64)>)"sv, "call"sv,
+	     "call(std::function<int (int,char const *)>)"sv},
+	    {"__cdecl call(int (__cdecl*)(void),enum ns::kind,struct A,union B)"sv, "call"sv,
+	     "call(int (*)(),ns::kind,A,B)"sv},
+	    {"__cdecl box<class std::vector<int> >::operator()(unsigned __int64)"sv, "box<std::vector<int> >::operator()"sv,
+	     "box<std::vector<int> >::operator()(unsigned long long)"sv},
+	    // the tool and the symbols do not agree on spaces
+	    {"__cdecl pair<int, long>::get(void)"sv, "pair<int,long>::get"sv, "pair<int,long>::get()"sv},
+	    // not this function
+	    {"__cdecl other(int)"sv, "over"sv, ""sv},
+	    {"__cdecl overload(int)"sv, "over"sv, ""sv},
+	    {"__cdecl ov"sv, "over"sv, ""sv},
+	    {"__cdecl (int)"sv, ""sv, ""sv},
+	    // no parameters to show
+	    {"main"sv, "main"sv, ""sv},
+	    {"??@24882580ee2d52f9bf8135f5daa29884@"sv, "??@24882580ee2d52f9bf8135f5daa29884@"sv, ""sv},
+	};
+
+	INSTANTIATE_TEST_SUITE_P(signatures, msvc_signature_of, ::testing::ValuesIn(signatures));
+
 	TEST(occ_xml, methods) {
 		temp_dir dir{"occ-methods"sv};
 		auto const xml = fmt::format(
@@ -144,6 +186,11 @@ namespace cov::app::collect::testing {
 		    {native(dir / "a.cc"sv), {{10, 0}, {11, 1}}},
 		};
 		EXPECT_EQ(lines, cvg.files);
+
+		recorder only_lines{};
+		ASSERT_TRUE(occ_load(filename, cfg, only_lines, false));
+		EXPECT_TRUE(only_lines.functions.empty());
+		EXPECT_EQ(lines, only_lines.files);
 	}
 
 	TEST(occ_xml, methods_of_ignored_file) {

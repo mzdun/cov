@@ -5,12 +5,16 @@ set(SOURCES
     src/llvm.cc
     src/ms_coverage.cc
     src/ms_coverage.hh
+    src/ms_functions.cc
+    src/ms_functions.hh
     src/msvc.cc
     src/occ_xml.cc
     src/occ_xml.hh
     src/queue.hh
     src/report.cc
     src/report.hh
+    src/symbols.cc
+    src/symbols.hh
     src/toolkit.cc
     src/toolkit.hh
     src/task_watcher.cc
@@ -24,6 +28,9 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SOURCES})
 
 add_cov_library(collect-api ${SOURCES})
 target_link_libraries(collect-api PUBLIC app ext_native mbits::args fmt::fmt)
+if (WIN32)
+  target_link_libraries(collect-api PUBLIC dbghelp)
+endif()
 
 if (COV_TESTING)
   enable_testing()

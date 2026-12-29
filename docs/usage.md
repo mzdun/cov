@@ -62,7 +62,11 @@ cov show / export / serve
 
   Plugins, which are DLLs with another extension, e.g. Python modules (`pyd`) or Apache modules (`so`), can be observed as well, while the program loading them needs no changes. Each extension needs its own `known-extension`; they are added to `exe` and `dll`, which are always known. CMake builds plugins as `MODULE` libraries, so `/PROFILE` must be added also to `CMAKE_MODULE_LINKER_FLAGS`, which `cov_setup_coverage()` leaves alone.
 
-  The report has also the coverage of functions. As with the lines, the count is the number of programs, which visited the function, not the number of calls. The names have no parameters, so overloads differ only by their position, and a function starts at its first line with code.
+  The report has also the coverage of functions. As with the lines, the count is the number of programs, which visited the function, not the number of calls. A function starts at its first line with code.
+
+  Functions with external linkage are looked up in the PDB of their program, so they have the mangled name and the parameters. Lambdas and anything in an anonymous namespace have no public symbol there; they are reported by the name alone, so their overloads differ only by the position. The same happens to all functions of a program, which is missing its PDB or was built again after it was observed, so create the report before the next build.
+
+  The results are kept in two files next to each other: `cobertura.xml` with the lines and `cobertura.functions.xml` with the functions and their addresses. Without the second one, the functions are taken from `cobertura.xml`, without the parameters.
 
   The tool sends usage data to Microsoft by default. `cov collect` turns that off, by starting it with `DOTNET_COVERAGE_TELEMETRY_OPTOUT` set to `1`.
 - **OpenCppCoverage**, used in any other case. It needs no changes in the build. It is looked for in `msvc.occ-dir`, by default `C:/Program Files/OpenCppCoverage`, and on the `PATH`. It reports only the lines, without the functions.

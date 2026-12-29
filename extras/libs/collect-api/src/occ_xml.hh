@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <memory>
 #include <native/expat.hh>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <toolkit.hh>
@@ -22,6 +23,7 @@ namespace cov::app::collect {
 	struct msvc_context {
 		config const& cfg;
 		coverage& cvg;
+		bool with_functions{true};
 		std::string source{};
 		std::unique_ptr<coverage_file> sink{};
 		std::string class_name{};
@@ -62,9 +64,16 @@ namespace cov::app::collect {
 		}
 	};
 
+	std::optional<unsigned> parse_uint(std::string_view text);
+
 	// Joins names of a class and its method, as written by Microsoft.CodeCoverage.Console, and replaces
 	// the spelling used only by MSVC with the one known from other compilers.
 	std::string msvc_function_name(std::string_view class_name, std::string_view method_name);
 
-	bool occ_load(std::filesystem::path const& filename, config const& cfg, coverage& cvg);
+	// Replaces the spelling used only by MSVC in an undecorated symbol. Returns an empty string, if this
+	// is not a symbol of a function called `function_name`, as returned by msvc_function_name.
+	std::string msvc_signature(std::string_view undecorated, std::string_view function_name);
+
+	// The functions can be left out, if they are already known from a better source.
+	bool occ_load(std::filesystem::path const& filename, config const& cfg, coverage& cvg, bool with_functions = true);
 }  // namespace cov::app::collect

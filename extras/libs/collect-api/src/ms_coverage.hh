@@ -34,13 +34,21 @@ namespace cov::app::collect::ms_coverage {
 	bool instrumented(std::filesystem::path const& program);
 
 	// All the arguments of the `collect`, up to and including the observed
-	// command. The session may be empty.
+	// command. The session may be empty. The output is in the `xml` format of the
+	// tool, the only one with addresses of the functions.
 	std::vector<std::string> arguments(std::filesystem::path const& settings,
 	                                   std::string const& session,
 	                                   std::filesystem::path const& output,
 	                                   std::vector<std::filesystem::path> const& programs,
 	                                   std::filesystem::path const& command,
 	                                   args::arglist args);
+
+	// Name of the file written by the `collect`, next to the final output.
+	std::filesystem::path functions_path(std::filesystem::path const& output);
+
+	// Arguments of the tool converting the results of the `collect` to Cobertura.
+	std::vector<std::string> merge_arguments(std::filesystem::path const& functions,
+	                                         std::filesystem::path const& output);
 
 	// The tool sends usage data to Microsoft, unless told not to through the
 	// environment. Must be called before starting it.

@@ -60,6 +60,32 @@ namespace cov::app::collect {
 			}
 		}
 
+		// used only in front of a name of a type
+		bool is_type_kind(std::string_view word) noexcept {
+			static constexpr std::string_view kinds[] = {"class"sv, "enum"sv, "struct"sv, "union"sv};
+			return std::find(std::begin(kinds), std::end(kinds), word) != std::end(kinds);
+		}
+
+		bool is_msvc_keyword(std::string_view word) noexcept {
+			static constexpr std::string_view keywords[] = {
+			    "__cdecl"sv, "__fastcall"sv, "__ptr64"sv, "__stdcall"sv, "__thiscall"sv, "__vectorcall"sv,
+			};
+			return std::find(std::begin(keywords), std::end(keywords), word) != std::end(keywords);
+		}
+
+		// position after the name in the signature; they may differ in spaces
+		std::optional<size_t> skip_name(std::string_view signature, std::string_view name) noexcept {
+			size_t pos = 0;
+			for (auto const c : name) {
+				if (c == ' ') continue;
+				while (pos < signature.size() && signature[pos] == ' ')
+					++pos;
+				if (pos == signature.size() || signature[pos] != c) return std::nullopt;
+				++pos;
+			}
+			return pos;
+		}
+
 		std::string without_msvc_spelling(std::string_view text) {
 			static constexpr std::string_view anonymous[] = {"`anonymous namespace'"sv, "`anonymous-namespace'"sv};
 
@@ -73,13 +99,13 @@ namespace cov::app::collect {
 					auto const word = text.substr(0, length);
 					text.remove_prefix(length);
 
-					if (word == "enum"sv && text.starts_with(' ')) {
+					if (is_type_kind(word) && text.starts_with(' ')) {
 						text.remove_prefix(1);
 					} else if (word == "__int64"sv) {
 						result.append("long long"sv);
 					} else if (is_local_scope(word)) {
 						drop_scope(result, text);
-					} else if (word != "__cdecl"sv) {
+					} else if (!is_msvc_keyword(word)) {
 						result.append(word);
 					}
 					continue;
@@ -149,6 +175,33 @@ namespace cov::app::collect {
 		full_name.append(method_name);
 
 		return without_msvc_spelling(full_name);
+	}
+
+	std::string msvc_signature(std::string_view undecorated, std::string_view function_name) {
+		auto const text = without_msvc_spelling(undecorated);
+		auto const parameters = skip_name(text, function_name);
+		if (function_name.empty() || !parameters || *parameters == text.size() || text[*parameters] != '(') return {};
+
+		// some of the spaces were around the keywords
+		std::string result{function_name};
+		auto rest = std::string_view{text}.substr(*parameters);
+		while (!rest.empty()) {
+			if (rest.starts_with("(void)"sv)) {
+				result.append("()"sv);
+				rest.remove_prefix(6);
+				continue;
+			}
+			auto const c = rest.front();
+			rest.remove_prefix(1);
+			if (c == ' ') {
+				auto const next = rest.empty() ? ' ' : rest.front();
+				if (next == ' ' || next == ')' || next == ',') continue;
+			} else if (is_word(c) && result.back() == ')') {
+				result.push_back(' ');
+			}
+			result.push_back(c);
+		}
+		return result;
 	}
 
 	struct line_handler : handler_interface {
@@ -234,8 +287,9 @@ namespace cov::app::collect {
 		}
 
 		std::unique_ptr<handler_interface> onChild(std::string_view name) override {
-			if (ctx->sink) return find_helper<lines_handler, methods_handler>::find(name, ctx);
-			return {};
+			if (!ctx->sink) return {};
+			if (!ctx->with_functions) return find_helper<lines_handler>::find(name, ctx);
+			return find_helper<lines_handler, methods_handler>::find(name, ctx);
 		}
 	};
 
@@ -265,11 +319,11 @@ namespace cov::app::collect {
 	public:
 		parser(msvc_context* ctx) { handlers_.push(std::make_unique<document_handler>(ctx)); }
 
-		static bool load(std::filesystem::path const& filename, config const& cfg, coverage& cvg) {
+		static bool load(std::filesystem::path const& filename, config const& cfg, coverage& cvg, bool with_functions) {
 			auto file = io::fopen(filename);
 			if (!file) return false;
 
-			msvc_context ctx{.cfg = cfg, .cvg = cvg};
+			msvc_context ctx{.cfg = cfg, .cvg = cvg, .with_functions = with_functions};
 			parser ldr{&ctx};
 
 			if (!ldr.create()) return false;
@@ -337,8 +391,8 @@ namespace cov::app::collect {
 	void handler_interface::onCharacter(std::string_view) {}
 	void handler_interface::onStop() {}
 
-	bool occ_load(std::filesystem::path const& filename, config const& cfg, coverage& cvg) {
-		return parser::load(filename, cfg, cvg);
+	bool occ_load(std::filesystem::path const& filename, config const& cfg, coverage& cvg, bool with_functions) {
+		return parser::load(filename, cfg, cvg, with_functions);
 	}
 
 }  // namespace cov::app::collect
