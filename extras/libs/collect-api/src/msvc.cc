@@ -115,7 +115,7 @@ namespace cov::app::collect {
 		void clean(config const& cfg) const override {
 			std::error_code ignore{};
 			std::filesystem::remove_all(cfg.bin_dir / output_path(), ignore);
-			if (use_ms_coverage_) restore(find_executables(cfg.bin_dir, exec_));
+			if (use_ms_coverage_) restore(programs(cfg));
 		}
 
 		int observe(config const& cfg, std::string_view command, ::args::arglist args) const override {
@@ -174,10 +174,36 @@ namespace cov::app::collect {
 			auto result = true;
 			for (auto const& program : programs) {
 				if (ms_coverage::restore(program)) continue;
+				// GCOV_EXCL_START
+				[[unlikely]];
 				fmt::print(stderr, "[msvc] cannot restore {}\n", get_u8path(program));
 				result = false;
+				// GCOV_EXCL_STOP
 			}
 			return result;
+		}
+
+		std::vector<std::filesystem::path> programs(config const& cfg) const {
+			return find_executables(cfg.bin_dir, exec_, known_extensions_);
+		}
+
+		// `collect` instruments only .exe and .dll files and silently skips the others; the ones with
+		// msvc.known-extension need a separate `instrument`. Returns the session linking them with
+		// the `collect`, empty if there was no such program.
+		std::string instrument_skipped(std::vector<std::filesystem::path> const& programs,
+		                               std::filesystem::path const& settings) const {
+			std::string session{};
+			for (auto const& program : programs) {
+				if (!known_extensions_.contains(normalized_extension(get_u8path(program.extension())))) continue;
+				if (session.empty()) session = ms_coverage::session_id();
+				auto tool_args = ms_coverage::instrument_arguments(settings, session, program);
+				auto const result = platform::call(ms_coverage_, arguments{tool_args});
+				if (result || !ms_coverage::instrumented(program)) {
+					fmt::print(stderr, "[msvc] cannot instrument {}, is it linked with /PROFILE?\n",
+					           get_u8path(program));
+				}
+			}
+			return session;
 		}
 
 		std::filesystem::path output_dir() const {
@@ -197,6 +223,7 @@ namespace cov::app::collect {
 		std::filesystem::path occ_output_{"cobertura.xml"sv};
 		std::filesystem::path ms_coverage_{};
 		std::set<std::filesystem::path> exec_{};
+		std::set<std::string> known_extensions_{};
 		bool use_ms_coverage_{false};
 	};
 
@@ -233,6 +260,10 @@ namespace cov::app::collect {
 				ms_coverage_ = make_u8path(entry->value);
 			} else if (key == "exec"sv) {
 				exec_.insert(make_u8path(entry->value));
+			} else if (key == "known-extension"sv) {
+				auto ext = normalized_extension(entry->value);
+				// always known and handled by `collect` itself
+				if (ext != "."sv && ext != ".exe"sv && ext != ".dll"sv) known_extensions_.insert(std::move(ext));
 			}
 			return 0;
 		});
@@ -314,7 +345,7 @@ namespace cov::app::collect {
 	}
 
 	int msvc_toolkit::observe_ms_coverage(config const& cfg, std::string_view command, ::args::arglist args) const {
-		auto const programs = find_executables(cfg.bin_dir, exec_);
+		auto const programs = this->programs(cfg);
 		if (programs.empty()) {
 			fmt::print(stderr, "[msvc] nothing to observe, no program matches msvc.exec\n");
 			return 1;
@@ -336,8 +367,9 @@ namespace cov::app::collect {
 			}
 		}
 
-		auto tool_args = ms_coverage::arguments(settings_path, output, programs, find_command(command), args);
 		ms_coverage::disable_telemetry();
+		auto const session = instrument_skipped(programs, settings_path);
+		auto tool_args = ms_coverage::arguments(settings_path, session, output, programs, find_command(command), args);
 		auto const result = platform::call(ms_coverage_, arguments{tool_args}, cfg.src_dir, {});
 		return restore(programs) ? result : 1;
 	}

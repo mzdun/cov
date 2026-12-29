@@ -66,9 +66,13 @@ namespace cov::app::collect {
 		                      std::string_view tool,
 		                      std::span<std::string_view const> version);
 		static void remove_all(std::filesystem::path const& mask);
-		// expands the patterns, without the extension, to paths of binaries; scripts are skipped
+		// expands the patterns to paths of binaries; scripts are skipped; on Windows, `.exe` is added
+		// to the patterns, unless they end with `.exe`, `.dll` or one of the known extensions
 		static std::vector<std::filesystem::path> find_executables(std::filesystem::path const& bin_dir,
-		                                                           std::set<std::filesystem::path> const& patterns);
+		                                                           std::set<std::filesystem::path> const& patterns,
+		                                                           std::set<std::string> const& known_extensions = {});
+		// lowercase, with the leading dot, as expected in known_extensions
+		static std::string normalized_extension(std::string_view ext);
 	};
 
 	struct arguments {

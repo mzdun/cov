@@ -741,6 +741,74 @@ namespace cov::app::collect::testing {
 		EXPECT_EQ(ms_coverage::settings(cfg), contents(settings));
 	}
 
+	TEST_F(toolkit_ms_coverage, observe_known_extensions) {
+		auto const cfg = prepare(true,
+		                         "[msvc]\n"
+		                         "\tcoverage-tool = ../bin/coverage-tool.exe\n"
+		                         "\texec = app\n"
+		                         "\texec = lib.dll\n"
+		                         "\texec = pkg/*.pyd\n"
+		                         "\texec = pkg/*.so\n"
+		                         "\texec = pkg/*.node\n"
+		                         "\tknown-extension = pyd\n"
+		                         "\tknown-extension = .SO\n"
+		                         "\tknown-extension = dll\n"sv);
+		auto const app = program("app"sv);
+		auto const mod = dir_.write("project/build/pkg/__init__.cp314-win_amd64.pyd"sv, "original"sv);
+		auto const plain = dir_.write("project/build/pkg/no-profile.so"sv, "original"sv);
+		auto const lib = dir_.write("project/build/lib.dll"sv, "original"sv);
+#ifdef _WIN32
+		// not a known extension, so the pattern is for *.node.exe
+		auto const unknown = dir_.write("project/build/pkg/addon.node"sv, "original"sv);
+#endif
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, raw] = observe(*tk, cfg);
+		auto const out = without_cr(raw);
+		EXPECT_EQ(7, ret);
+
+		// instrumented first, one by one...
+		auto const collect = out.find("  - collect\n"sv);
+		ASSERT_NE(std::string::npos, collect) << out;
+		for (auto const& path : {mod, plain}) {
+			auto const pos = out.find("\n  - "s + get_u8path(path) + "\n"s);
+			EXPECT_LT(pos, collect) << out;
+			// ...and still listed for the report
+			EXPECT_NE(std::string::npos, out.find("  - --include-files\n  - "s + get_u8path(path) + "\n"s, collect))
+			    << out;
+		}
+		// `collect` takes care of these
+		for (auto const& path : {app, lib}) {
+			EXPECT_EQ(std::string::npos, out.substr(0, collect).find(get_u8path(path))) << out;
+			EXPECT_NE(std::string::npos, out.find("  - --include-files\n  - "s + get_u8path(path) + "\n"s, collect))
+			    << out;
+		}
+#ifdef _WIN32
+		EXPECT_EQ(std::string::npos, out.find(get_u8path(unknown))) << out;
+#endif
+
+		// all in the same session
+		constexpr auto option = "  - --session-id\n"sv;
+		std::vector<std::string> sessions{};
+		for (auto pos = out.find(option); pos != std::string::npos; pos = out.find(option, pos + 1)) {
+			auto const start = pos + option.size();
+			sessions.push_back(out.substr(start, out.find('\n', start) - start));
+		}
+		ASSERT_EQ(3u, sessions.size()) << out;
+		EXPECT_EQ(sessions[0], sessions[1]);
+		EXPECT_EQ(sessions[0], sessions[2]);
+
+		EXPECT_EQ(std::string::npos, out.find("cannot instrument "s + get_u8path(mod))) << out;
+		EXPECT_NE(std::string::npos, out.find("[msvc] cannot instrument "s + get_u8path(plain))) << out;
+
+		// the tool does not bring them back
+		EXPECT_EQ("original"sv, contents(mod));
+		EXPECT_EQ("original"sv, contents(plain));
+		auto orig = mod;
+		EXPECT_FALSE(fs::exists(orig += ".orig"sv));
+	}
+
 	TEST_F(toolkit_ms_coverage, observe_without_programs) {
 		auto const cfg = prepare();
 		program("other"sv);

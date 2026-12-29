@@ -21,8 +21,22 @@ namespace cov::app::collect::ms_coverage {
 	// contents of the file for --settings
 	std::string settings(config const& cfg);
 
-	// All the arguments of the tool, up to and including the observed command.
+	// Links the programs instrumented separately with the `collect`.
+	std::string session_id();
+
+	// Arguments of the tool instrumenting a single program.
+	std::vector<std::string> instrument_arguments(std::filesystem::path const& settings,
+	                                              std::string const& session,
+	                                              std::filesystem::path const& program);
+
+	// Checks the program itself, as `instrument` reports success, even if it
+	// did nothing.
+	bool instrumented(std::filesystem::path const& program);
+
+	// All the arguments of the `collect`, up to and including the observed
+	// command. The session may be empty.
 	std::vector<std::string> arguments(std::filesystem::path const& settings,
+	                                   std::string const& session,
 	                                   std::filesystem::path const& output,
 	                                   std::vector<std::filesystem::path> const& programs,
 	                                   std::filesystem::path const& command,
@@ -33,7 +47,8 @@ namespace cov::app::collect::ms_coverage {
 	void disable_telemetry();
 
 	// The tool changes the programs in place and brings them back at the end,
-	// unless it is killed. Cleans up after such run; returns false, if the
-	// program could not be restored.
+	// unless it is killed; the ones instrumented separately are never brought
+	// back. Cleans up after such run; returns false, if the program could not
+	// be restored.
 	bool restore(std::filesystem::path const& program);
 }  // namespace cov::app::collect::ms_coverage

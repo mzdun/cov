@@ -47,16 +47,20 @@ cov show / export / serve
 
 `cov collect --observe` can use one of two tools. Both need the debug information.
 
-- **Microsoft.CodeCoverage.Console**, installed with Visual Studio 2026. It instruments the programs, so they need to be linked with `/PROFILE`, and it is much faster, when the tests start many processes. It is used only if `.covcollect` has both the path to the tool and the list of programs to instrument, without `.exe`:
+- **Microsoft.CodeCoverage.Console**, installed with Visual Studio 2026. It instruments the programs, so they need to be linked with `/PROFILE`, and it is much faster, when the tests start many processes. It is used only if `.covcollect` has both the path to the tool and the list of programs to instrument. `.exe` is added to the names, which do not end with `.exe`, `.dll` or one of `msvc.known-extension`:
 
   ```ini
   [msvc]
       coverage-tool = C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/Extensions/Microsoft/CodeCoverage.Console/Microsoft.CodeCoverage.Console.exe
       exec = bin/my-app
       exec = bin/test/*
+      exec = bin/my-module/*.pyd
+      known-extension = pyd
   ```
 
   The programs are changed in place and restored after the observed command ends. If that was interrupted, the next `--clean` or `--observe` restores them. While they are instrumented, they need `static_covrun64.dll` next to them or on the `PATH`; the tool takes care of the programs listed in `exec`, but not of their copies.
+
+  Plugins, which are DLLs with another extension, e.g. Python modules (`pyd`) or Apache modules (`so`), can be observed as well, while the program loading them needs no changes. Each extension needs its own `known-extension`; they are added to `exe` and `dll`, which are always known. CMake builds plugins as `MODULE` libraries, so `/PROFILE` must be added also to `CMAKE_MODULE_LINKER_FLAGS`, which `cov_setup_coverage()` leaves alone.
 
   The tool sends usage data to Microsoft by default. `cov collect` turns that off, by starting it with `DOTNET_COVERAGE_TELEMETRY_OPTOUT` set to `1`.
 - **OpenCppCoverage**, used in any other case. It needs no changes in the build. It is looked for in `msvc.occ-dir`, by default `C:/Program Files/OpenCppCoverage`, and on the `PATH`.

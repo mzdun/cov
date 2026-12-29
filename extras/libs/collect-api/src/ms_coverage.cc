@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <iterator>
+#include <random>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -59,18 +60,32 @@ namespace cov::app::collect::ms_coverage {
 			path += suffix;
 			return path;
 		}
-
-		bool instrumented(std::filesystem::path const& program) {
-			auto const data = io::fopen(program, "rb").read();
-			auto const view = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
-			return std::any_of(std::begin(architectures), std::end(architectures),
-			                   [view](auto arch) { return view.find(runtime_name(arch)) != std::string_view::npos; });
-		}
 	}  // namespace
 
 	// The entire name must not be a literal: with it, this very program would
 	// look like an instrumented one.
 	std::string runtime_name(std::string_view arch) { return fmt::format("static_covrun{}.dll", arch); }
+
+	bool instrumented(std::filesystem::path const& program) {
+		auto const data = io::fopen(program, "rb").read();
+		auto const view = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
+		return std::any_of(std::begin(architectures), std::end(architectures),
+		                   [view](auto arch) { return view.find(runtime_name(arch)) != std::string_view::npos; });
+	}
+
+	std::string session_id() {
+		std::random_device rd{};
+		return fmt::format("cov-{:08x}{:08x}", rd(), rd());
+	}
+
+	std::vector<std::string> instrument_arguments(std::filesystem::path const& settings,
+	                                              std::string const& session,
+	                                              std::filesystem::path const& program) {
+		return {
+		    "instrument"s,   "--nologo"s, "--settings"s,       get_u8path(settings),
+		    "--session-id"s, session,     get_u8path(program),
+		};
+	}
 
 	std::string escape_argument(std::string_view arg) {
 		std::string result{};
@@ -116,6 +131,7 @@ namespace cov::app::collect::ms_coverage {
 	}
 
 	std::vector<std::string> arguments(std::filesystem::path const& settings,
+	                                   std::string const& session,
 	                                   std::filesystem::path const& output,
 	                                   std::vector<std::filesystem::path> const& programs,
 	                                   std::filesystem::path const& command,
@@ -124,9 +140,15 @@ namespace cov::app::collect::ms_coverage {
 		    "collect"s,         "--nologo"s,  "--settings"s, get_u8path(settings),
 		    "--output-format"s, "cobertura"s, "--output"s,   get_u8path(output),
 		};
-		// +2 for "--" and the observed command
-		result.reserve(result.size() + 2 * programs.size() + 2 + args.size());
+		// +2 for the session, +2 for "--" and the observed command
+		result.reserve(result.size() + 2 + 2 * programs.size() + 2 + args.size());
 
+		if (!session.empty()) {
+			result.push_back("--session-id"s);
+			result.push_back(session);
+		}
+
+		// anything missing here, also when already instrumented, is left out of the report
 		for (auto const& program : programs) {
 			result.push_back("--include-files"s);
 			result.push_back(get_u8path(program));
