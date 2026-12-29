@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.31.0](https://github.com/mzdun/cov/compare/v0.30.0...v0.31.0) (2026-12-29)
+
+### New Features
+
+- **collect**: report signatures of functions from MSVC ([a9e48bd](https://github.com/mzdun/cov/commit/a9e48bdeb950514aaafc01fda08b90b42605990a))
+
 ## [0.30.0](https://github.com/mzdun/cov/compare/v0.29.1...v0.30.0) (2026-12-29)
 
 ### New Features
