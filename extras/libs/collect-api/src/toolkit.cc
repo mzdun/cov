@@ -5,6 +5,7 @@
 
 #include <fmt/format.h>
 #include <array>
+#include <cctype>
 #include <cov/app/path.hh>
 #include <cov/app/run.hh>
 #include <cov/git2/config.hh>
@@ -65,13 +66,25 @@ namespace cov::app::collect {
 		});
 	}
 
-	std::vector<std::filesystem::path> toolkit::find_executables(std::filesystem::path const& bin_dir,
-	                                                             std::set<std::filesystem::path> const& patterns) {
+	std::string toolkit::normalized_extension(std::string_view ext) {
+		std::string result{};
+		result.reserve(ext.size() + 1);
+		if (!ext.starts_with('.')) result.push_back('.');
+		for (auto c : ext)
+			result.push_back(std::tolower(static_cast<unsigned char>(c)));
+		return result;
+	}
+
+	std::vector<std::filesystem::path> toolkit::find_executables(
+	    std::filesystem::path const& bin_dir,
+	    std::set<std::filesystem::path> const& patterns,
+	    [[maybe_unused]] std::set<std::string> const& known_extensions) {
 		std::set<std::filesystem::path> execs{};
 
 		for (auto pattern : patterns) {
 #ifdef _WIN32
-			pattern += ".exe"sv;
+			auto const ext = normalized_extension(get_u8path(pattern.extension()));
+			if (ext != ".exe"sv && ext != ".dll"sv && !known_extensions.contains(ext)) pattern += ".exe"sv;
 #endif
 			auto const path = std::filesystem::weakly_canonical(bin_dir / pattern);
 			walk(path, [&execs](auto const& found) {
