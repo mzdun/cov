@@ -47,6 +47,8 @@ namespace cxx_filt {
 		Token start{}, stop{};
 		std::vector<Statement> items;
 
+		bool operator==(ArgumentList const&) const noexcept;
+
 		std::string str() const;
 		std::string repr() const;
 		bool matches(ArgumentList const& oth, Refs& refs, int debug_level = 0) const noexcept;
@@ -65,6 +67,8 @@ namespace cxx_filt {
 
 		std::vector<Union> items{};
 		Cvrs cvrs{};
+
+		bool operator==(Expression const&) const noexcept;
 
 		inline Expression with(Cvrs const& external) const;
 
@@ -93,6 +97,8 @@ namespace cxx_filt {
 
 	struct Statement {
 		std::vector<Expression> items{};
+
+		bool operator==(Statement const&) const noexcept;
 
 		Cvrs const& cvrs() const { return items.front().cvrs; }
 		Statement with(Cvrs const& external) const {

@@ -71,7 +71,7 @@ namespace cov::app::collect {
 		result.reserve(ext.size() + 1);
 		if (!ext.starts_with('.')) result.push_back('.');
 		for (auto c : ext)
-			result.push_back(std::tolower(static_cast<unsigned char>(c)));
+			result.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
 		return result;
 	}
 

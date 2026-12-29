@@ -43,6 +43,8 @@ namespace cxx_filt {
 
 	struct Reference {
 		std::string id;
+
+		bool operator==(Reference const&) const noexcept = default;
 	};
 
 	enum class Token {

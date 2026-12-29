@@ -38,12 +38,12 @@ namespace cxx_filt::testing {
 			    {"std::basic_string<char>"sv, "std::string"sv},
 			    {"std::basic_string<wchar_t>"sv, "std::wstring"sv},
 			    {"std::basic_string<char8_t>"sv, "std::u8string"sv},
-			    {"std::basic_string<char16_t>"sv, "std::u8string"sv},
+			    {"std::basic_string<char16_t>"sv, "std::u16string"sv},
 			    {"std::basic_string<char32_t>"sv, "std::u32string"sv},
 			    {"std::pmr::basic_string<char>"sv, "std::pmr::string"sv},
 			    {"std::pmr::basic_string<wchar_t>"sv, "std::pmr::wstring"sv},
 			    {"std::pmr::basic_string<char8_t>"sv, "std::pmr::u8string"sv},
-			    {"std::pmr::basic_string<char16_t>"sv, "std::pmr::u8string"sv},
+			    {"std::pmr::basic_string<char16_t>"sv, "std::pmr::u16string"sv},
 			    {"std::pmr::basic_string<char32_t>"sv, "std::pmr::u32string"sv},
 
 			    {"std::basic_string_view<$1, std::char_traits<$1>>"sv, "std::basic_string_view<$1>"sv},
@@ -137,6 +137,22 @@ namespace cxx_filt::testing {
 		auto const actual = Parser::statement_from(input).repr();
 
 		ASSERT_EQ(expected.repr, actual);
+	}
+
+	TEST(expression_rules, replacement_with_no_change) {
+		Replacements const rules{
+		    {Parser::statement_from("ns::path"sv).items.front(), Parser::statement_from("ns::path"sv).items.front()},
+		    {Parser::statement_from("ns::path<$1>"sv).items.front(),
+		     Parser::statement_from("ns::dir<$1>"sv).items.front()},
+		};
+		auto const simplified = [&](std::string_view input) {
+			return Parser::statement_from(input).simplified(rules, 0).str();
+		};
+
+		ASSERT_EQ("ns::path"sv, simplified("ns::path"sv));
+		ASSERT_EQ("void foo(ns::path const&)"sv, simplified("void foo(ns::path const&)"sv));
+		// the rules after the one with no change are still used
+		ASSERT_EQ("ns::dir<ns::path>"sv, simplified("ns::path<ns::path>"sv));
 	}
 
 	TEST_P(expression, simplified) {
