@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.31.1](https://github.com/mzdun/cov/compare/v0.31.0...v0.31.1) (2026-12-29)
+
+### Bug Fixes
+
+- **c++filt**: simplify more of the names from MSVC ([051c05a](https://github.com/mzdun/cov/commit/051c05ab0ad8b30cc6ec4f6190b8047b3932816f))
+
 ## [0.31.0](https://github.com/mzdun/cov/compare/v0.30.0...v0.31.0) (2026-12-29)
 
 ### New Features
