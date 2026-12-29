@@ -157,6 +157,11 @@ namespace cxx_filt {
 		return result;
 	}
 
+	// The types contain each other, so these need all of them to be complete.
+	bool ArgumentList::operator==(ArgumentList const&) const noexcept = default;
+	bool Expression::operator==(Expression const&) const noexcept = default;
+	bool Statement::operator==(Statement const&) const noexcept = default;
+
 	bool Expression::matches(Expression const& oth, Refs& refs, cvr_eq cvr_eq_policy, int debug_level) const noexcept {
 		if (items.size() == 1 && std::holds_alternative<Reference>(items.front())) {
 			auto const& ref_id = std::get<Reference>(items.front()).id;
@@ -323,11 +328,13 @@ namespace cxx_filt {
 		auto modified = true;
 		while (modified) {
 			modified = false;
+			auto const prev = result;
 
 			for (auto const& [matcher, replacement] : replacements) {
 				dbg_print_2("\n - trying '{}' on '{}'\n", matcher.repr(), result.repr());
 
-				if (result.replaced_after_matching(matcher, replacement, debug_level)) {
+				// a replacement, which changes nothing, would match forever
+				if (result.replaced_after_matching(matcher, replacement, debug_level) && result != prev) {
 					modified = true;
 					break;
 				}

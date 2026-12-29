@@ -9,12 +9,12 @@
         "std::basic_string<char>": "std::string",
         "std::basic_string<wchar_t>": "std::wstring",
         "std::basic_string<char8_t>": "std::u8string",
-        "std::basic_string<char16_t>": "std::u8string",
+        "std::basic_string<char16_t>": "std::u16string",
         "std::basic_string<char32_t>": "std::u32string",
         "std::pmr::basic_string<char>": "std::pmr::string",
         "std::pmr::basic_string<wchar_t>": "std::pmr::wstring",
         "std::pmr::basic_string<char8_t>": "std::pmr::u8string",
-        "std::pmr::basic_string<char16_t>": "std::pmr::u8string",
+        "std::pmr::basic_string<char16_t>": "std::pmr::u16string",
         "std::pmr::basic_string<char32_t>": "std::pmr::u32string"
     },
     "std::string_view": {
@@ -55,22 +55,30 @@
             "std::pmr::multiset<$1, std::less<$1>>": "std::pmr::multiset<$1>"
         },
         "unordered assoc": {
-            "std::unordered_map<$1, $2, $3, std::allocator<std::pair<$1 const, $2>>>": "std::unordered_map<$1, $2, $3>",
-            "std::unordered_map<$1, $2, std::less<$1>>": "std::unordered_map<$1, $2>",
-            "std::unordered_map<$1, $2, $3, std::pmr::polymorphic_allocator<std::pair<$1 const, $2>>>": "std::pmr::unordered_map<$1, $2, $3>",
-            "std::pmr::unordered_map<$1, $2, std::less<$1>>": "std::pmr::unordered_map<$1, $2>",
-            "std::unordered_multimap<$1, $2, $3, std::allocator<std::pair<$1 const, $2>>>": "std::unordered_multimap<$1, $2, $3>",
-            "std::unordered_multimap<$1, $2, std::less<$1>>": "std::unordered_multimap<$1, $2>",
-            "std::unordered_multimap<$1, $2, $3, std::pmr::polymorphic_allocator<std::pair<$1 const, $2>>>": "std::pmr::unordered_multimap<$1, $2, $3>",
-            "std::pmr::unordered_multimap<$1, $2, std::less<$1>>": "std::pmr::unordered_multimap<$1, $2>",
-            "std::unordered_set<$1, $2, std::allocator<$1>>": "std::unordered_set<$1, $2>",
-            "std::unordered_set<$1, std::less<$1>>": "std::unordered_set<$1>",
-            "std::unordered_set<$1, std::pmr::polymorphic_allocator<$1>>": "std::pmr::unordered_set<$1>",
-            "std::pmr::unordered_set<$1, std::less<$1>>": "std::pmr::unordered_set<$1>",
-            "std::unordered_multiset<$1, $2, std::allocator<$1>>": "std::unordered_multiset<$1, $2>",
-            "std::unordered_multiset<$1, std::less<$1>>": "std::unordered_multiset<$1>",
-            "std::unordered_multiset<$1, $2, std::pmr::polymorphic_allocator<$1>>": "std::pmr::unordered_multiset<$1, $2>",
-            "std::pmr::unordered_multiset<$1, std::less<$1>>": "std::pmr::unordered_multiset<$1>"
+            "std::unordered_map<$1, $2, $3, $4, std::allocator<std::pair<$1 const, $2>>>": "std::unordered_map<$1, $2, $3, $4>",
+            "std::unordered_map<$1, $2, $3, std::equal_to<$1>>": "std::unordered_map<$1, $2, $3>",
+            "std::unordered_map<$1, $2, std::hash<$1>>": "std::unordered_map<$1, $2>",
+            "std::unordered_map<$1, $2, $3, $4, std::pmr::polymorphic_allocator<std::pair<$1 const, $2>>>": "std::pmr::unordered_map<$1, $2, $3, $4>",
+            "std::pmr::unordered_map<$1, $2, $3, std::equal_to<$1>>": "std::pmr::unordered_map<$1, $2, $3>",
+            "std::pmr::unordered_map<$1, $2, std::hash<$1>>": "std::pmr::unordered_map<$1, $2>",
+            "std::unordered_multimap<$1, $2, $3, $4, std::allocator<std::pair<$1 const, $2>>>": "std::unordered_multimap<$1, $2, $3, $4>",
+            "std::unordered_multimap<$1, $2, $3, std::equal_to<$1>>": "std::unordered_multimap<$1, $2, $3>",
+            "std::unordered_multimap<$1, $2, std::hash<$1>>": "std::unordered_multimap<$1, $2>",
+            "std::unordered_multimap<$1, $2, $3, $4, std::pmr::polymorphic_allocator<std::pair<$1 const, $2>>>": "std::pmr::unordered_multimap<$1, $2, $3, $4>",
+            "std::pmr::unordered_multimap<$1, $2, $3, std::equal_to<$1>>": "std::pmr::unordered_multimap<$1, $2, $3>",
+            "std::pmr::unordered_multimap<$1, $2, std::hash<$1>>": "std::pmr::unordered_multimap<$1, $2>",
+            "std::unordered_set<$1, $2, $3, std::allocator<$1>>": "std::unordered_set<$1, $2, $3>",
+            "std::unordered_set<$1, $2, std::equal_to<$1>>": "std::unordered_set<$1, $2>",
+            "std::unordered_set<$1, std::hash<$1>>": "std::unordered_set<$1>",
+            "std::unordered_set<$1, $2, $3, std::pmr::polymorphic_allocator<$1>>": "std::pmr::unordered_set<$1, $2, $3>",
+            "std::pmr::unordered_set<$1, $2, std::equal_to<$1>>": "std::pmr::unordered_set<$1, $2>",
+            "std::pmr::unordered_set<$1, std::hash<$1>>": "std::pmr::unordered_set<$1>",
+            "std::unordered_multiset<$1, $2, $3, std::allocator<$1>>": "std::unordered_multiset<$1, $2, $3>",
+            "std::unordered_multiset<$1, $2, std::equal_to<$1>>": "std::unordered_multiset<$1, $2>",
+            "std::unordered_multiset<$1, std::hash<$1>>": "std::unordered_multiset<$1>",
+            "std::unordered_multiset<$1, $2, $3, std::pmr::polymorphic_allocator<$1>>": "std::pmr::unordered_multiset<$1, $2, $3>",
+            "std::pmr::unordered_multiset<$1, $2, std::equal_to<$1>>": "std::pmr::unordered_multiset<$1, $2>",
+            "std::pmr::unordered_multiset<$1, std::hash<$1>>": "std::pmr::unordered_multiset<$1>"
         },
         "adaptors": {
             "std::stack<$1, std::deque<$1>>": "std::stack<$1>",
@@ -84,7 +92,7 @@
         }
     },
     "std::filesystem::path": {
-        "std::filesystem::path": "std::filesystem::path"
+        "std::filesystem::__cxx11::path": "std::filesystem::path"
     },
     "std::ratio": {
         "std::ratio<$1, 1l>": "std::ratio<$1>",
