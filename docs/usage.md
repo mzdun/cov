@@ -62,8 +62,10 @@ cov show / export / serve
 
   Plugins, which are DLLs with another extension, e.g. Python modules (`pyd`) or Apache modules (`so`), can be observed as well, while the program loading them needs no changes. Each extension needs its own `known-extension`; they are added to `exe` and `dll`, which are always known. CMake builds plugins as `MODULE` libraries, so `/PROFILE` must be added also to `CMAKE_MODULE_LINKER_FLAGS`, which `cov_setup_coverage()` leaves alone.
 
+  The report has also the coverage of functions. As with the lines, the count is the number of programs, which visited the function, not the number of calls. The names have no parameters, so overloads differ only by their position, and a function starts at its first line with code.
+
   The tool sends usage data to Microsoft by default. `cov collect` turns that off, by starting it with `DOTNET_COVERAGE_TELEMETRY_OPTOUT` set to `1`.
-- **OpenCppCoverage**, used in any other case. It needs no changes in the build. It is looked for in `msvc.occ-dir`, by default `C:/Program Files/OpenCppCoverage`, and on the `PATH`.
+- **OpenCppCoverage**, used in any other case. It needs no changes in the build. It is looked for in `msvc.occ-dir`, by default `C:/Program Files/OpenCppCoverage`, and on the `PATH`. It reports only the lines, without the functions.
 
 The tools do not agree on what is a line of code, so expect the coverage to change a little after switching.
 

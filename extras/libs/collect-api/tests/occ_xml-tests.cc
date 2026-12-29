@@ -10,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <occ_xml.hh>
+#include <ostream>
 #include <report.hh>
 #include <string>
 #include <string_view>
@@ -29,16 +30,21 @@ namespace cov::app::collect::testing {
 				explicit file(std::string_view path) : path{path} {}
 
 				void on_visited(unsigned line, unsigned count) override { lines[line] += count; }
-				void on_function(text_pos const&,
-				                 text_pos const&,
-				                 unsigned,
-				                 std::string const&,
-				                 std::string const&) override {}
+				void on_function(text_pos const& start,
+				                 text_pos const& stop,
+				                 unsigned count,
+				                 std::string const& name,
+				                 std::string const& demangled) override {
+					functions.push_back(fmt::format("{}:{}-{}:{} x{} [{}] [{}]", start.line, start.col, stop.line,
+					                                stop.col, count, name, demangled));
+				}
+				std::vector<std::string> functions{};
 			};
 
 			std::string accepted{};
 			std::vector<std::string> asked{};
 			std::map<std::string, std::map<unsigned, unsigned>> files{};
+			std::vector<std::string> functions{};
 
 			std::unique_ptr<coverage_file> get_file_mt(std::string_view path) override {
 				asked.emplace_back(path);
@@ -51,9 +57,109 @@ namespace cov::app::collect::testing {
 				auto& dst = files[src->path];
 				for (auto const& [line, count] : src->lines)
 					dst[line] += count;
+				functions.insert(functions.end(), src->functions.begin(), src->functions.end());
 			}
 		};
+
+		struct name_test {
+			std::string_view class_name;
+			std::string_view method_name;
+			std::string_view expected;
+
+			friend std::ostream& operator<<(std::ostream& out, name_test const& test) {
+				return out << test.class_name << " / " << test.method_name;
+			}
+		};
+
+		class msvc_name : public ::testing::TestWithParam<name_test> {};
 	}  // namespace
+
+	TEST_P(msvc_name, normalize) {
+		auto const& [class_name, method_name, expected] = GetParam();
+		ASSERT_EQ(expected, msvc_function_name(class_name, method_name));
+	}
+
+	static constexpr name_test names[] = {
+	    {"lighter.span"sv, "~span"sv, "lighter::span::~span"sv},
+	    {"lighter"sv, "operator<<"sv, "lighter::operator<<"sv},
+	    {""sv, "main"sv, "main"sv},
+	    {".visitor"sv, "visit"sv, "visitor::visit"sv},
+	    {"cov::io."sv, "load"sv, "cov::io::load"sv},
+	    {"box<void (int,...)>"sv, "get"sv, "box<void (int,...)>::get"sv},
+	    {"lighter::`anonymous namespace'"sv, "tokenize"sv, "lighter::(anonymous namespace)::tokenize"sv},
+	    {"cov.ref<cov::`anonymous-namespace'::impl>"sv, "get"sv, "cov::ref<cov::(anonymous namespace)::impl>::get"sv},
+	    {"lighter.span::cleanup::__l2::<lambda_1>"sv, "operator()<lighter::span>"sv,
+	     "lighter::span::cleanup::<lambda_1>::operator()<lighter::span>"sv},
+	    {"lighter::tokenize::__l2.callback"sv, "on_line"sv, "lighter::tokenize::callback::on_line"sv},
+	    {"cov"sv, "call<`cov::split'::`2'::<lambda_1> >"sv, "cov::call<cov::split::<lambda_1> >"sv},
+	    {"cov"sv, "call<cov::split::__l2>"sv, "cov::call<cov::split>"sv},
+	    {"cov"sv, "__l2x"sv, "cov::__l2x"sv},
+	    {"cov.my_enum"sv, "enumerate<enum cov::origin &>"sv, "cov::my_enum::enumerate<cov::origin &>"sv},
+	    {"cov::io"sv, "to_long<unsigned __int64>"sv, "cov::io::to_long<unsigned long long>"sv},
+	    {"git"sv, "create<int (__cdecl&)(git_object *)>"sv, "git::create<int (&)(git_object *)>"sv},
+	    {""sv, "??@24882580ee2d52f9bf8135f5daa29884@"sv, "??@24882580ee2d52f9bf8135f5daa29884@"sv},
+	    {"cov"sv, "unfinished<`cov"sv, "cov::unfinished<cov"sv},
+	};
+
+	INSTANTIATE_TEST_SUITE_P(names, msvc_name, ::testing::ValuesIn(names));
+
+	TEST(occ_xml, methods) {
+		temp_dir dir{"occ-methods"sv};
+		auto const xml = fmt::format(
+		    R"xml(<coverage><sources><source>{}</source></sources><packages><package><classes>
+<class name="ns.type" filename="a.cc">
+  <methods>
+    <method name="visited" signature="">
+      <lines><line number="12" hits="1" /><line number="10" hits="0" /><line number="11" hits="1" /></lines>
+    </method>
+    <method name="missed" signature=""><lines><line number="20" hits="0" /></lines></method>
+    <method name="operator" signature="()&lt;int&gt;"><lines><line number="30" hits="1" /></lines></method>
+    <method name="no_lines" signature="" />
+    <method name="bad_lines"><lines><line number="0" hits="1" /><line number="x" hits="1" /></lines></method>
+    <method><lines><line number="40" hits="1" /></lines></method>
+  </methods>
+  <lines><line number="10" hits="0" /><line number="11" hits="1" /></lines>
+</class>
+<class filename="a.cc">
+  <methods><method name="main"><lines><line number="50" hits="1" /></lines></method></methods>
+</class>
+</classes></package></packages></coverage>)xml",
+		    dir.root().generic_string());
+		auto const filename = dir.write("coverage.xml"sv, xml);
+
+		config const cfg{};
+		recorder cvg{};
+		ASSERT_TRUE(occ_load(filename, cfg, cvg));
+
+		std::vector<std::string> const functions{
+		    "10:0-12:0 x1 [ns::type::visited] []",
+		    "20:0-20:0 x0 [ns::type::missed] []",
+		    "30:0-30:0 x1 [ns::type::operator()<int>] []",
+		    "50:0-50:0 x1 [main] []",
+		};
+		EXPECT_EQ(functions, cvg.functions);
+
+		// lines of the methods are not counted for the second time
+		std::map<std::string, std::map<unsigned, unsigned>> const lines{
+		    {native(dir / "a.cc"sv), {{10, 0}, {11, 1}}},
+		};
+		EXPECT_EQ(lines, cvg.files);
+	}
+
+	TEST(occ_xml, methods_of_ignored_file) {
+		temp_dir dir{"occ-methods-ignored"sv};
+		auto const filename = dir.write(
+		    "coverage.xml"sv,
+		    R"(<coverage><packages><package><classes><class name="ns" filename="a.cc"><methods><method name="f">)"
+		    R"(<lines><line number="1" hits="1" /></lines></method></methods></class></classes></package></packages></coverage>)"sv);
+
+		config const cfg{};
+		recorder cvg{};
+		cvg.accepted = "nothing is accepted"s;
+		ASSERT_TRUE(occ_load(filename, cfg, cvg));
+		EXPECT_EQ(1u, cvg.asked.size());
+		EXPECT_TRUE(cvg.functions.empty());
+	}
 
 	TEST(occ_xml, load) {
 		temp_dir dir{"occ-load"sv};

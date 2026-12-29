@@ -12,11 +12,20 @@
 #include <utility>
 
 namespace cov::app::collect {
+	struct msvc_method {
+		std::string name{};
+		unsigned first_line{};
+		unsigned last_line{};
+		bool visited{};
+	};
+
 	struct msvc_context {
 		config const& cfg;
 		coverage& cvg;
 		std::string source{};
 		std::unique_ptr<coverage_file> sink{};
+		std::string class_name{};
+		msvc_method method{};
 	};
 
 	struct handler_interface {
@@ -52,6 +61,10 @@ namespace cov::app::collect {
 			return find_helper<Children...>::find(name, this->ctx);
 		}
 	};
+
+	// Joins names of a class and its method, as written by Microsoft.CodeCoverage.Console, and replaces
+	// the spelling used only by MSVC with the one known from other compilers.
+	std::string msvc_function_name(std::string_view class_name, std::string_view method_name);
 
 	bool occ_load(std::filesystem::path const& filename, config const& cfg, coverage& cvg);
 }  // namespace cov::app::collect
