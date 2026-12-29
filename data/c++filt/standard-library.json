@@ -87,6 +87,7 @@
         },
         "views": {
             "std::span<$1, 18446744073709551615ul>": "std::span<$1>",
+            "std::span<$1, -1>": "std::span<$1>",
             "std::mdspan<$1, $2, $3, std::default_accessor<$1>>": "std::mdspan<$1, $2, $3>",
             "std::mdspan<$1, $2, std::layout_right>": "std::mdspan<$1, $2>"
         }
@@ -94,7 +95,7 @@
     "std::filesystem::path": {
         "std::filesystem::__cxx11::path": "std::filesystem::path"
     },
-    "std::ratio": {
+    "std::ratio GCC": {
         "std::ratio<$1, 1l>": "std::ratio<$1>",
         "std::ratio<1l, 1000000000000000000000000000000l>": "std::quecto",
         "std::ratio<1l, 1000000000000000000000000000l>": "std::ronto",
@@ -122,7 +123,35 @@
         "std::ratio<1000000000000000000000000000l>": "std::ronna",
         "std::ratio<1000000000000000000000000000000l>": "std::quetta"
     },
-    "std::chrono::duration": {
+    "std::ratio MSVC": {
+        "std::ratio<$1, 1>": "std::ratio<$1>",
+        "std::ratio<1, 1000000000000000000000000000000>": "std::quecto",
+        "std::ratio<1, 1000000000000000000000000000>": "std::ronto",
+        "std::ratio<1, 1000000000000000000000000>": "std::yocto",
+        "std::ratio<1, 1000000000000000000000>": "std::zepto",
+        "std::ratio<1, 1000000000000000000>": "std::atto",
+        "std::ratio<1, 1000000000000000>": "std::femto",
+        "std::ratio<1, 1000000000000>": "std::pico",
+        "std::ratio<1, 1000000000>": "std::nano",
+        "std::ratio<1, 1000000>": "std::micro",
+        "std::ratio<1, 1000>": "std::milli",
+        "std::ratio<1, 100>": "std::centi",
+        "std::ratio<1, 10>": "std::deci",
+        "std::ratio<1>": "std::ratio<>",
+        "std::ratio<10>": "std::deca",
+        "std::ratio<100>": "std::hecto",
+        "std::ratio<1000>": "std::kilo",
+        "std::ratio<1000000>": "std::mega",
+        "std::ratio<1000000000>": "std::giga",
+        "std::ratio<1000000000000>": "std::tera",
+        "std::ratio<1000000000000000>": "std::peta",
+        "std::ratio<1000000000000000000>": "std::exa",
+        "std::ratio<1000000000000000000000>": "std::zetta",
+        "std::ratio<1000000000000000000000000>": "std::yotta",
+        "std::ratio<1000000000000000000000000000>": "std::ronna",
+        "std::ratio<1000000000000000000000000000000>": "std::quetta"
+    },
+    "std::chrono::duration GCC": {
         "std::chrono::duration<$1, std::ratio<>>": "std::chrono::duration<$1>",
         "std::chrono::duration<long, std::nano>": "std::chrono::nanoseconds",
         "std::chrono::duration<long, std::micro>": "std::chrono::microseconds",
@@ -134,5 +163,142 @@
         "std::chrono::duration<long, std::ratio<604800l>>": "std::chrono::weeks",
         "std::chrono::duration<long, std::ratio<2629746l>>": "std::chrono::months",
         "std::chrono::duration<long, std::ratio<31556952l>>": "std::chrono::years"
+    },
+    "std::chrono::duration MSVC": {
+        "std::chrono::duration<long long, std::nano>": "std::chrono::nanoseconds",
+        "std::chrono::duration<long long, std::micro>": "std::chrono::microseconds",
+        "std::chrono::duration<long long, std::milli>": "std::chrono::milliseconds",
+        "std::chrono::duration<long long>": "std::chrono::seconds",
+        "std::chrono::duration<int, std::ratio<60>>": "std::chrono::minutes",
+        "std::chrono::duration<int, std::ratio<3600>>": "std::chrono::hours",
+        "std::chrono::duration<int, std::ratio<86400>>": "std::chrono::days",
+        "std::chrono::duration<int, std::ratio<604800>>": "std::chrono::weeks",
+        "std::chrono::duration<int, std::ratio<2629746>>": "std::chrono::months",
+        "std::chrono::duration<int, std::ratio<31556952>>": "std::chrono::years"
+    },
+    "std::chrono clocks GCC": {
+        "std::chrono::_V2::system_clock": "std::chrono::system_clock",
+        "std::chrono::_V2::steady_clock": "std::chrono::steady_clock"
+    },
+    "iterators": [
+        {
+            "MSVC": [
+                {
+                    "std::_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<$1 const, $2>>>>": "std::map<$1, $2>::iterator",
+                    "std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<$1 const, $2>>>>": "std::map<$1, $2>::const_iterator",
+                    "std::_List_iterator<std::_List_val<std::_List_simple_types<std::pair<$1 const, $2>>>>": "std::unordered_map<$1, $2>::iterator",
+                    "std::_List_const_iterator<std::_List_val<std::_List_simple_types<std::pair<$1 const, $2>>>>": "std::unordered_map<$1, $2>::const_iterator"
+                },
+                {
+                    "std::_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<$1>>>": "std::set<$1>::iterator",
+                    "std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<$1>>>": "std::set<$1>::const_iterator",
+                    "std::_List_iterator<std::_List_val<std::_List_simple_types<$1>>>": "std::list<$1>::iterator",
+                    "std::_List_const_iterator<std::_List_val<std::_List_simple_types<$1>>>": "std::list<$1>::const_iterator",
+                    "std::_Vector_iterator<std::_Vector_val<std::_Simple_types<$1>>>": "std::vector<$1>::iterator",
+                    "std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<$1>>>": "std::vector<$1>::const_iterator",
+                    "std::_String_iterator<std::_String_val<std::_Simple_types<$1>>>": "std::basic_string<$1>::iterator",
+                    "std::_String_const_iterator<std::_String_val<std::_Simple_types<$1>>>": "std::basic_string<$1>::const_iterator",
+                    "std::_Deque_iterator<std::_Deque_val<std::_Deque_simple_types<$1>>>": "std::deque<$1>::iterator",
+                    "std::_Deque_const_iterator<std::_Deque_val<std::_Deque_simple_types<$1>>>": "std::deque<$1>::const_iterator",
+                    "std::_Flist_iterator<std::_Flist_val<std::_Flist_simple_types<$1>>>": "std::forward_list<$1>::iterator",
+                    "std::_Flist_const_iterator<std::_Flist_val<std::_Flist_simple_types<$1>>>": "std::forward_list<$1>::const_iterator",
+                    "std::_String_view_iterator<std::char_traits<$1>>": "std::basic_string_view<$1>::const_iterator",
+                    "std::_Array_iterator<$1, $2>": "std::array<$1, $2>::iterator",
+                    "std::_Array_const_iterator<$1, $2>": "std::array<$1, $2>::const_iterator",
+                    "std::_Span_iterator<$1>": "std::span<$1>::iterator"
+                }
+            ]
+        },
+        {
+            "libstdc++": [
+                {
+                    "std::_Rb_tree_iterator<std::pair<$1 const, $2>>": "std::map<$1, $2>::iterator",
+                    "std::__detail::_Node_iterator<std::pair<$1 const, $2>, $3, $4>": "std::unordered_map<$1, $2>::iterator",
+                    "std::_Rb_tree_const_iterator<std::pair<$1 const, $2>>": "std::map<$1, $2>::const_iterator",
+                    "std::__detail::_Node_const_iterator<std::pair<$1 const, $2>, $3, $4>": "std::unordered_map<$1, $2>::const_iterator"
+                },
+                {
+                    "std::_Rb_tree_iterator<$1>": "std::set<$1>::iterator",
+                    "std::__detail::_Node_iterator<$1, $2, $3>": "std::unordered_set<$1>::iterator",
+                    "std::_List_iterator<$1>": "std::list<$1>::iterator",
+                    "std::_Fwd_list_iterator<$1>": "std::forward_list<$1>::iterator",
+                    "std::_Deque_iterator<$1, $1&, $1*>": "std::deque<$1>::iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::vector<$1>>": "std::vector<$1>::iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::string>": "std::string::iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::wstring>": "std::wstring::iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::u8string>": "std::u8string::iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::u16string>": "std::u16string::iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::u32string>": "std::u32string::iterator",
+                    "std::_Rb_tree_const_iterator<$1>": "std::set<$1>::const_iterator",
+                    "std::__detail::_Node_const_iterator<$1, $2, $3>": "std::unordered_set<$1>::const_iterator",
+                    "std::_List_const_iterator<$1>": "std::list<$1>::const_iterator",
+                    "std::_Fwd_list_const_iterator<$1>": "std::forward_list<$1>::const_iterator",
+                    "std::_Deque_iterator<$1, $1 const&, $1 const*>": "std::deque<$1>::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::vector<$1>>": "std::vector<$1>::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::string>": "std::string::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::wstring>": "std::wstring::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::u8string>": "std::u8string::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::u16string>": "std::u16string::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::u32string>": "std::u32string::const_iterator",
+                    "__gnu_cxx::__normal_iterator<$1*, std::span<$1>::__iter_tag>": "std::span<$1>::iterator",
+                    "__gnu_cxx::__normal_iterator<$1 const*, std::span<$1 const>::__iter_tag>": "std::span<$1 const>::iterator"
+                }
+            ]
+        }
+    ],
+    "streams": {
+        "char_traits": {
+            "std::basic_ios<$1, std::char_traits<$1>>": "std::basic_ios<$1>",
+            "std::basic_ios<char>": "std::ios",
+            "std::basic_ios<wchar_t>": "std::wios",
+            "std::basic_streambuf<$1, std::char_traits<$1>>": "std::basic_streambuf<$1>",
+            "std::basic_streambuf<char>": "std::streambuf",
+            "std::basic_streambuf<wchar_t>": "std::wstreambuf",
+            "std::basic_istream<$1, std::char_traits<$1>>": "std::basic_istream<$1>",
+            "std::basic_istream<char>": "std::istream",
+            "std::basic_istream<wchar_t>": "std::wistream",
+            "std::basic_ostream<$1, std::char_traits<$1>>": "std::basic_ostream<$1>",
+            "std::basic_ostream<char>": "std::ostream",
+            "std::basic_ostream<wchar_t>": "std::wostream",
+            "std::basic_iostream<$1, std::char_traits<$1>>": "std::basic_iostream<$1>",
+            "std::basic_iostream<char>": "std::iostream",
+            "std::basic_iostream<wchar_t>": "std::wiostream",
+            "std::basic_filebuf<$1, std::char_traits<$1>>": "std::basic_filebuf<$1>",
+            "std::basic_filebuf<char>": "std::filebuf",
+            "std::basic_filebuf<wchar_t>": "std::wfilebuf",
+            "std::basic_ifstream<$1, std::char_traits<$1>>": "std::basic_ifstream<$1>",
+            "std::basic_ifstream<char>": "std::ifstream",
+            "std::basic_ifstream<wchar_t>": "std::wifstream",
+            "std::basic_ofstream<$1, std::char_traits<$1>>": "std::basic_ofstream<$1>",
+            "std::basic_ofstream<char>": "std::ofstream",
+            "std::basic_ofstream<wchar_t>": "std::wofstream",
+            "std::basic_fstream<$1, std::char_traits<$1>>": "std::basic_fstream<$1>",
+            "std::basic_fstream<char>": "std::fstream",
+            "std::basic_fstream<wchar_t>": "std::wfstream"
+        },
+        "string": {
+            "std::__cxx11::basic_stringbuf<$1, $2, $3>": "std::basic_stringbuf<$1, $2, $3>",
+            "std::basic_stringbuf<$1, std::char_traits<$1>, std::allocator<$1>>": "std::basic_stringbuf<$1>",
+            "std::basic_stringbuf<char>": "std::stringbuf",
+            "std::basic_stringbuf<wchar_t>": "std::wstringbuf",
+            "std::__cxx11::basic_istringstream<$1, $2, $3>": "std::basic_istringstream<$1, $2, $3>",
+            "std::basic_istringstream<$1, std::char_traits<$1>, std::allocator<$1>>": "std::basic_istringstream<$1>",
+            "std::basic_istringstream<char>": "std::istringstream",
+            "std::basic_istringstream<wchar_t>": "std::wistringstream",
+            "std::__cxx11::basic_ostringstream<$1, $2, $3>": "std::basic_ostringstream<$1, $2, $3>",
+            "std::basic_ostringstream<$1, std::char_traits<$1>, std::allocator<$1>>": "std::basic_ostringstream<$1>",
+            "std::basic_ostringstream<char>": "std::ostringstream",
+            "std::basic_ostringstream<wchar_t>": "std::wostringstream",
+            "std::__cxx11::basic_stringstream<$1, $2, $3>": "std::basic_stringstream<$1, $2, $3>",
+            "std::basic_stringstream<$1, std::char_traits<$1>, std::allocator<$1>>": "std::basic_stringstream<$1>",
+            "std::basic_stringstream<char>": "std::stringstream",
+            "std::basic_stringstream<wchar_t>": "std::wstringstream"
+        }
+    },
+    "defaults": {
+        "std::unique_ptr<$1, std::default_delete<$1>>": "std::unique_ptr<$1>",
+        "std::less<void>": "std::less<>",
+        "std::greater<void>": "std::greater<>",
+        "std::equal_to<void>": "std::equal_to<>"
     }
 }

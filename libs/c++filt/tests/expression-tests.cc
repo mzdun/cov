@@ -155,6 +155,25 @@ namespace cxx_filt::testing {
 		ASSERT_EQ("ns::dir<ns::path>"sv, simplified("ns::path<ns::path>"sv));
 	}
 
+	TEST(expression_rules, qualified_reference) {
+		auto const rule = [](std::string_view from, std::string_view to) {
+			return std::pair{Parser::statement_from(from).items.front(), Parser::statement_from(to).items.front()};
+		};
+		Replacements const rules{rule("tree<pair<$1 const, $2>>"sv, "map<$1, $2>"sv), rule("tree<$1>"sv, "set<$1>"sv)};
+
+		static constexpr std::pair<std::string_view, std::string_view> tests[] = {
+		    {"tree<pair<int const, long>>"sv, "map<int, long>"sv},
+		    {"tree<pair<int const* const, long const>>"sv, "map<int const*, long const>"sv},
+		    // the first type is not a constant
+		    {"tree<pair<int, long>>"sv, "set<pair<int, long>>"sv},
+		    {"tree<pair<int const*, long>>"sv, "set<pair<int const*, long>>"sv},
+		    {"tree<int const>"sv, "set<int const>"sv},
+		};
+		for (auto const& [input, expected] : tests) {
+			EXPECT_EQ(expected, Parser::statement_from(input).simplified(rules, 0).str()) << input;
+		}
+	}
+
 	TEST_P(expression, simplified) {
 		auto const& [input, expected] = GetParam();
 
@@ -510,6 +529,45 @@ namespace cxx_filt::testing {
 	                  .simplified = "auto operator<=>()"sv}},
 	};
 	INSTANTIATE_TEST_SUITE_P(tests, expression, ::testing::ValuesIn(tests));
+
+	static constexpr expression_test builtin_types[] = {
+	    {.input = "std::vector<unsigned long long, std::allocator<unsigned long long>>"sv,
+	     .expected =
+	         {.str = "std::vector<unsigned long long, std::allocator<unsigned long long>>"sv,
+	          .repr =
+	              "Expr[]{\"std::vector\", <Expr[]{\"unsigned long long\"}, Expr[]{\"std::allocator\", <Expr[]{\"unsigned long long\"}>}>}"sv,
+	          .simplified = "std::vector<unsigned long long>"sv}},
+	    {.input = "std::vector<long  long const*, std::allocator<long long const*>>"sv,
+	     .expected =
+	         {.str = "std::vector<long long const*, std::allocator<long long const*>>"sv,
+	          .repr =
+	              "Expr[]{\"std::vector\", <Expr[c*]{\"long long\"}, Expr[]{\"std::allocator\", <Expr[c*]{\"long long\"}>}>}"sv,
+	          .simplified = "std::vector<long long const*>"sv}},
+	    // not the same type
+	    {.input = "std::vector<unsigned int, std::allocator<int>>"sv,
+	     .expected =
+	         {.str = "std::vector<unsigned int, std::allocator<int>>"sv,
+	          .repr =
+	              "Expr[]{\"std::vector\", <Expr[]{\"unsigned int\"}, Expr[]{\"std::allocator\", <Expr[]{\"int\"}>}>}"sv,
+	          .simplified = "std::vector<unsigned int, std::allocator<int>>"sv}},
+	    // the return type and the name of a function stay apart
+	    {.input = "unsigned long foo(signed char, long double&)"sv,
+	     .expected =
+	         {.str = "unsigned long foo(signed char, long double&)"sv,
+	          .repr =
+	              "Expr[]{\"unsigned long\"} Expr[]{\"foo\", (Expr[]{\"signed char\"}, Expr[&]{\"long double\"})}"sv,
+	          .simplified = "unsigned long foo(signed char, long double&)"sv}},
+	    {.input = "foo::operator unsigned int()"sv,
+	     .expected = {.str = "foo::operator unsigned int()"sv,
+	                  .repr = "Expr[]{\"foo::operator\"} Expr[]{\"unsigned int\", ()}"sv,
+	                  .simplified = "foo::operator unsigned int()"sv}},
+	    // `longer` only starts like a built-in type
+	    {.input = "longer long"sv,
+	     .expected = {.str = "longer long"sv,
+	                  .repr = "Expr[]{\"longer\"} Expr[]{\"long\"}"sv,
+	                  .simplified = "longer long"sv}},
+	};
+	INSTANTIATE_TEST_SUITE_P(builtin_types, expression, ::testing::ValuesIn(builtin_types));
 
 	//
 }  // namespace cxx_filt::testing

@@ -5,7 +5,11 @@
 #include <algorithm>
 #include <c++filt/expression.hh>
 #include <c++filt/parser.hh>
+#include <iterator>
 #include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
 
 using namespace std::literals;
 
@@ -63,6 +67,34 @@ namespace cxx_filt {
 		}
 
 		std::string str(std::string_view view) { return {view.data(), view.size()}; }
+
+		// the words the built-in types of more than one word are made of
+		bool is_builtin_word(std::string_view word) noexcept {
+			static constexpr std::string_view words[] = {
+			    "char"sv, "double"sv, "int"sv, "long"sv, "short"sv, "signed"sv, "unsigned"sv, "__int64"sv, "__int128"sv,
+			};
+			return std::find(std::begin(words), std::end(words), word) != std::end(words);
+		}
+
+		// `unsigned`, but also `unsigned long`, joined already
+		bool is_builtin_type(std::string_view type) noexcept { return is_builtin_word(type.substr(0, type.find(' '))); }
+
+		// Appends the word to the type before it, if both are parts of a single
+		// built-in type, such as `unsigned long long`. Left apart, they would be
+		// separate expressions, and a reference (`$1`) matches only one.
+		bool join_builtin_type(std::vector<Block::TokenType>& tokens, std::string_view word) {
+			if (tokens.size() < 2 || !is_builtin_word(word)) return false;
+
+			auto const space = std::get_if<Token>(&tokens.back());
+			if (!space || *space != Token::SPACE) return false;
+
+			auto const type = std::get_if<std::string>(&tokens[tokens.size() - 2]);
+			if (!type || !is_builtin_type(*type)) return false;
+
+			tokens.pop_back();
+			type->append(" "sv).append(word);
+			return true;
+		}
 	}  // namespace
 
 	Statement Block::to_statement() const { return to_statement(tokens); }
@@ -321,7 +353,7 @@ namespace cxx_filt {
 			auto token = std::get<std::string_view>(stream.token());
 			if (!result.tokens.empty() && std::holds_alternative<std::string>(result.tokens.back())) {
 				std::get<std::string>(result.tokens.back()).append(token);
-			} else {
+			} else if (!join_builtin_type(result.tokens, token)) {
 				result.tokens.push_back(str(token));
 			}
 		}
