@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.31.2](https://github.com/mzdun/cov/compare/v0.31.1...v0.31.2) (2026-12-29)
+
+### Bug Fixes
+
+- **c++filt**: keep the symbol in the name of an operator ([48bae5d](https://github.com/mzdun/cov/commit/48bae5db60bfc5b47ea58f255aacf01f0e759ebe))
+
 ## [0.31.1](https://github.com/mzdun/cov/compare/v0.31.0...v0.31.1) (2026-12-29)
 
 ### Bug Fixes
