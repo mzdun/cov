@@ -84,6 +84,7 @@ certificate:
 version-updates:
   data/schemas/builds-schema.json: cov/v$VERSION/data/schemas/builds-schema.json
   data/schemas/report-schema.json: cov/v$VERSION/data/schemas/report-schema.json
+  CONTRIBUTING.md: cov tag v$VERSION
 
 shortcuts:
   dbg: { build_type: Debug, sanitizer: false }
