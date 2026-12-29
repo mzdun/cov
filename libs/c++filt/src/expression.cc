@@ -2,7 +2,11 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <algorithm>
 #include <c++filt/expression.hh>
+#include <cstddef>
+#include <iterator>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -58,6 +62,22 @@ namespace cxx_filt {
 
 		Expression expand(Expression&& result, std::span<Expression::Union const> suffix_items) {
 			result.items.insert(result.items.end(), suffix_items.begin(), suffix_items.end());
+			return result;
+		}
+
+		// Takes the qualifiers of a reference off the end of the type it is
+		// matched with, so that `$1 const` on `int const` refers to `int`.
+		// There is nothing to refer to, if the type does not end with them.
+		std::optional<Expression> without(Expression const& type, Cvrs const& cvrs) {
+			auto const& expected = cvrs.levels;
+			auto const& actual = type.cvrs.levels;
+			if (expected.size() > actual.size()) return std::nullopt;
+
+			auto const length = static_cast<std::ptrdiff_t>(actual.size() - expected.size());
+			if (!std::equal(expected.begin(), expected.end(), std::next(actual.begin(), length))) return std::nullopt;
+
+			auto result = type;
+			result.cvrs.levels.resize(static_cast<size_t>(length));
 			return result;
 		}
 	}  // namespace
@@ -167,8 +187,13 @@ namespace cxx_filt {
 			auto const& ref_id = std::get<Reference>(items.front()).id;
 			auto it = refs.lower_bound(ref_id);
 			if (it == refs.end() || it->first != ref_id) {
-				dbg_print_2("   > [{}] = {}\n", ref_id, oth.str());
-				refs.insert(it, {ref_id, oth});
+				auto type = without(oth, cvrs);
+				if (!type) {
+					dbg_print_2("   > '{}' and '{}' have mismatching CVRs\n", str(), oth.str());
+					return false;
+				}
+				dbg_print_2("   > [{}] = {}\n", ref_id, type->str());
+				refs.insert(it, {ref_id, std::move(*type)});
 				return true;
 			}
 			auto const matcher = it->second.with(cvrs);
