@@ -1,0 +1,17 @@
+# markdownlint rules, read by super-linter (VALIDATE_MARKDOWN).
+# Locally: npx markdownlint-cli2 --config .github/linters/.markdown-lint.yml <files>
+#
+# This file replaces the defaults of super-linter; all the rules but MD013 are
+# the same as there.
+---
+MD004: false # Unordered list style
+MD007:
+  indent: 2 # Unordered list indentation
+# Paragraphs stay on one line: the IDE and the generated HTML wrap them anyway.
+MD013: false
+MD026:
+  punctuation: ".,;:!。，；:" # Not allowed at the end of a heading
+MD029: false # Ordered list item prefix
+MD033: false # Allow inline HTML
+MD036: false # Emphasis used instead of a heading
+blank_lines: false # Error on blank lines
