@@ -68,6 +68,50 @@ namespace cxx_filt {
 
 		std::string str(std::string_view view) { return {view.data(), view.size()}; }
 
+		// The length of the template arguments the text starts with, together
+		// with the angle brackets, or zero, if there are none.
+		size_t template_args_length(std::string_view text) noexcept {
+			if (!starts_with(text, "<"sv)) return 0;
+
+			size_t depth = 0;
+			for (size_t index = 0; index < text.size(); ++index) {
+				if (text[index] == '<') ++depth;
+				if (text[index] == '>' && text[index - 1] != '-' && --depth == 0) return index + 1;
+			}
+			return 0;
+		}
+
+		// Whether the text after a symbol may follow a name of an operator:
+		// nothing, the arguments of a function or of a template, or the rest of
+		// an outer expression.
+		bool follows_operator_name(std::string_view text) noexcept {
+			static constexpr auto after_name = " (:,>"sv;
+			static constexpr auto after_args = " (:,"sv;
+
+			auto const length = template_args_length(text);
+			auto const rest = text.substr(length);
+			return rest.empty() || (length ? after_args : after_name).find(rest.front()) != std::string_view::npos;
+		}
+
+		// The length of the symbol in the name of an operator, given the text
+		// right after the `operator` keyword. The longest one goes first, but
+		// `<<int>(int)` is a less-than with template arguments, not a shift. The
+		// `()` and `[]` are left to the parser, as they are blocks already.
+		size_t operator_symbol_length(std::string_view text) noexcept {
+			static constexpr std::string_view symbols[] = {
+			    "<=>"sv, "<<="sv, ">>="sv, "->*"sv, "<<"sv, ">>"sv, "<="sv, ">="sv, "=="sv, "!="sv,
+			    "&&"sv,  "||"sv,  "++"sv,  "--"sv,  "+="sv, "-="sv, "*="sv, "/="sv, "%="sv, "^="sv,
+			    "&="sv,  "|="sv,  "->"sv,  "<"sv,   ">"sv,  "="sv,  "+"sv,  "-"sv,  "*"sv,  "/"sv,
+			    "%"sv,   "^"sv,   "&"sv,   "|"sv,   "~"sv,  "!"sv,  ","sv,
+			};
+
+			for (auto const symbol : symbols) {
+				if (starts_with(text, symbol) && follows_operator_name(text.substr(symbol.length())))
+					return symbol.length();
+			}
+			return 0;
+		}
+
 		// the words the built-in types of more than one word are made of
 		bool is_builtin_word(std::string_view word) noexcept {
 			static constexpr std::string_view words[] = {
@@ -247,6 +291,9 @@ namespace cxx_filt {
 			       !std::isspace(static_cast<unsigned char>(data[index]))) {
 				++index;
 			}
+
+			// the symbol is a part of the name, not a pointer or a bracket
+			if (data.substr(0, index) == "operator"sv) index += operator_symbol_length(data.substr(index));
 
 			if (index > 0) {
 				auto result = data.substr(0, index);

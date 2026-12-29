@@ -174,6 +174,31 @@ namespace cxx_filt::testing {
 		}
 	}
 
+	TEST(expression_rules, operators) {
+		static constexpr std::string_view symbols[] = {
+		    "<=>"sv, "<<="sv, ">>="sv, "->*"sv, "<<"sv, ">>"sv, "<="sv, ">="sv, "=="sv, "!="sv, "&&"sv, "||"sv, "++"sv,
+		    "--"sv,  "+="sv,  "-="sv,  "*="sv,  "/="sv, "%="sv, "^="sv, "&="sv, "|="sv, "->"sv, "<"sv,  ">"sv,  "="sv,
+		    "+"sv,   "-"sv,   "*"sv,   "/"sv,   "%"sv,  "^"sv,  "&"sv,  "|"sv,  "~"sv,  "!"sv,  ","sv,  "()"sv, "[]"sv,
+		};
+		static constexpr std::string_view suffixes[] = {
+		    ""sv,
+		    "()"sv,
+		    "(foo const&, foo*) const"sv,
+		    "<foo>"sv,
+		    "<foo, bar<foo>>(foo)"sv,
+		    "<<lambda_1>>(foo)"sv,
+		    "::<lambda_1>::operator()"sv,
+		};
+		for (auto const symbol : symbols) {
+			for (auto const suffix : suffixes) {
+				auto const name = fmt::format("ns::operator{}{}", symbol, suffix);
+				EXPECT_EQ(name, Parser::statement_from(name).str());
+				auto const nested = fmt::format("call<{}, int>(int)", name);
+				EXPECT_EQ(nested, Parser::statement_from(nested).str());
+			}
+		}
+	}
+
 	TEST_P(expression, simplified) {
 		auto const& [input, expected] = GetParam();
 
@@ -523,6 +548,24 @@ namespace cxx_filt::testing {
 	     .expected = {.str = "foo(int(&)[])"sv,
 	                  .repr = "Expr[]{\"foo\", (Expr[]{\"int\", (Expr[&]{}), \"[]\"})}"sv,
 	                  .simplified = "foo(int(&)[])"sv}},
+	    {.input = "vec operator*(vec const&, double)"sv,
+	     .expected = {.str = "vec operator*(vec const&, double)"sv,
+	                  .repr = "Expr[]{\"vec\"} Expr[]{\"operator*\", (Expr[c&]{\"vec\"}, Expr[]{\"double\"})}"sv,
+	                  .simplified = "vec operator*(vec const&, double)"sv}},
+	    {.input = "operator<<std::allocator<int> >(int)"sv,
+	     .expected = {.str = "operator<<std::allocator<int>>(int)"sv,
+	                  .repr =
+	                      "Expr[]{\"operator<\", <Expr[]{\"std::allocator\", <Expr[]{\"int\"}>}>, (Expr[]{\"int\"})}"sv,
+	                  .simplified = "operator<<std::allocator<int>>(int)"sv}},
+	    {.input = "operator<< <int>(int)"sv,
+	     .expected = {.str = "operator<<<int>(int)"sv,
+	                  .repr = "Expr[]{\"operator<<\", <Expr[]{\"int\"}>, (Expr[]{\"int\"})}"sv,
+	                  .simplified = "operator<<<int>(int)"sv}},
+	    // a conversion, not a multiplication
+	    {.input = "foo::operator int*"sv,
+	     .expected = {.str = "foo::operator int*"sv,
+	                  .repr = "Expr[]{\"foo::operator\"} Expr[*]{\"int\"}"sv,
+	                  .simplified = "foo::operator int*"sv}},
 	    {.input = "auto operator<=>()"sv,
 	     .expected = {.str = "auto operator<=>()"sv,
 	                  .repr = "Expr[]{\"auto\"} Expr[]{\"operator<=>\", ()}"sv,
