@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.30.0](https://github.com/mzdun/cov/compare/v0.29.1...v0.30.0) (2026-12-29)
+
+### New Features
+
+- **collect**: report function coverage from MSVC ([ff4413c](https://github.com/mzdun/cov/commit/ff4413c2b43957e4491123e42c9d3381c94fa361)), closes [#124](https://github.com/mzdun/cov/issues/124)
+
+### Bug Fixes
+
+- **c++filt**: stop looping over a replacement with no effect ([00e667d](https://github.com/mzdun/cov/commit/00e667d3e829befd546c937aa5787f021e27f83b))
+
 ## [0.29.1](https://github.com/mzdun/cov/compare/v0.29.0...v0.29.1) (2026-12-29)
 
 ### Bug Fixes

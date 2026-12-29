@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2019-09/schema",
-    "$id": "https://raw.githubusercontent.com/mzdun/cov/v0.29.1/data/schemas/builds-schema.json",
+    "$id": "https://raw.githubusercontent.com/mzdun/cov/v0.30.0/data/schemas/builds-schema.json",
     "type": "object",
     "default": {},
     "title": "Root Schema",
