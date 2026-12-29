@@ -2,14 +2,19 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include "occ_xml.hh"
+#include <fmt/format.h>
+#include <algorithm>
 #include <charconv>
 #include <cov/app/path.hh>
 #include <cov/io/file.hh>
 #include <cstddef>
 #include <cstdio>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <stack>
+#include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 
@@ -33,12 +38,85 @@ namespace cov::app::collect {
 		return value;
 	}
 
-	struct line_handler : handler_interface {
-		using handler_interface::handler_interface;
-		static std::string_view name() noexcept { return "line"sv; }
-		void onElement(char const** attrs) override {
-			if (!ctx->sink) return;
+	namespace {
+		bool is_word(char c) noexcept {
+			return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+		}
 
+		bool is_number(std::string_view text) noexcept {
+			return !text.empty() && std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; });
+		}
+
+		// numbered scope inside a function: __l2
+		bool is_local_scope(std::string_view word) noexcept {
+			return word.starts_with("__l"sv) && is_number(word.substr(3));
+		}
+
+		void drop_scope(std::string& result, std::string_view& text) {
+			if (text.starts_with("::"sv)) {
+				text.remove_prefix(2);
+			} else if (result.ends_with("::"sv)) {
+				result.resize(result.size() - 2);
+			}
+		}
+
+		std::string without_msvc_spelling(std::string_view text) {
+			static constexpr std::string_view anonymous[] = {"`anonymous namespace'"sv, "`anonymous-namespace'"sv};
+
+			std::string result{};
+			result.reserve(text.size());
+
+			while (!text.empty()) {
+				if (is_word(text.front())) {
+					auto const length = static_cast<size_t>(
+					    std::distance(text.begin(), std::find_if_not(text.begin(), text.end(), is_word)));
+					auto const word = text.substr(0, length);
+					text.remove_prefix(length);
+
+					if (word == "enum"sv && text.starts_with(' ')) {
+						text.remove_prefix(1);
+					} else if (word == "__int64"sv) {
+						result.append("long long"sv);
+					} else if (is_local_scope(word)) {
+						drop_scope(result, text);
+					} else if (word != "__cdecl"sv) {
+						result.append(word);
+					}
+					continue;
+				}
+
+				auto const unnamed = std::find_if(std::begin(anonymous), std::end(anonymous),
+				                                  [text](auto name) { return text.starts_with(name); });
+				if (unnamed != std::end(anonymous)) {
+					result.append("(anonymous namespace)"sv);
+					text.remove_prefix(unnamed->size());
+					continue;
+				}
+
+				if (text.front() == '`') {
+					// another spelling of a numbered scope: `2'
+					auto const end = text.find('\'');
+					if (end != std::string_view::npos && is_number(text.substr(1, end - 1))) {
+						text.remove_prefix(end + 1);
+						drop_scope(result, text);
+						continue;
+					}
+				}
+
+				// a function with a local scope is quoted: `ns::function'::`2'::type
+				if (text.front() != '`' && text.front() != '\'') result.push_back(text.front());
+				text.remove_prefix(1);
+			}
+
+			return result;
+		}
+
+		struct line_info {
+			unsigned number;
+			unsigned hits;
+		};
+
+		std::optional<line_info> parse_line(char const** attrs) {
 			std::optional<unsigned> number, hits;
 
 			for (auto attr = attrs; *attr; attr += 2) {
@@ -48,26 +126,104 @@ namespace cov::app::collect {
 				} else if (name == "hits"sv) {
 					hits = parse_uint(attr[1]);
 				}
-				if (number && hits) break;
+				if (number && hits) return line_info{.number = *number, .hits = *hits};
 			}
 
-			if (number && hits) ctx->sink->on_visited(*number, *hits);
+			return std::nullopt;
+		}
+	}  // namespace
+
+	std::string msvc_function_name(std::string_view class_name, std::string_view method_name) {
+		std::string full_name{};
+		full_name.reserve(class_name.size() + method_name.size() + 4);
+
+		// the class is separated from its namespace with a dot; both can be empty
+		auto const dot = class_name.find('.');
+		if (dot < class_name.find('<')) {
+			full_name.append(class_name.substr(0, dot));
+			class_name.remove_prefix(dot + 1);
+			if (!full_name.empty() && !class_name.empty()) full_name.append("::"sv);
+		}
+		full_name.append(class_name);
+		if (!full_name.empty()) full_name.append("::"sv);
+		full_name.append(method_name);
+
+		return without_msvc_spelling(full_name);
+	}
+
+	struct line_handler : handler_interface {
+		using handler_interface::handler_interface;
+		static std::string_view name() noexcept { return "line"sv; }
+		void onElement(char const** attrs) override {
+			if (!ctx->sink) return;
+			if (auto const line = parse_line(attrs)) ctx->sink->on_visited(line->number, line->hits);
+		}
+	};
+
+	// The lines of a method are repeated in the lines of its class, so here they only give the position.
+	struct method_line_handler : handler_interface {
+		using handler_interface::handler_interface;
+		static std::string_view name() noexcept { return "line"sv; }
+		void onElement(char const** attrs) override {
+			auto const line = parse_line(attrs);
+			if (!line || !line->number) return;
+
+			auto& method = ctx->method;
+			if (!method.first_line || line->number < method.first_line) method.first_line = line->number;
+			method.last_line = std::max(method.last_line, line->number);
+			if (line->hits) method.visited = true;
+		}
+	};
+
+	struct method_lines_handler : handler_impl<method_line_handler> {
+		using handler_impl<method_line_handler>::handler_impl;
+		static std::string_view name() noexcept { return "lines"sv; }
+	};
+
+	struct method_handler : handler_impl<method_lines_handler> {
+		using handler_impl<method_lines_handler>::handler_impl;
+		static std::string_view name() noexcept { return "method"sv; }
+		void onElement(char const** attrs) override {
+			std::string_view method_name{}, signature{};
+			for (auto attr = attrs; *attr; attr += 2) {
+				auto const name = std::string_view{attr[0]};
+				if (name == "name"sv) {
+					method_name = attr[1];
+				} else if (name == "signature"sv) {
+					signature = attr[1];
+				}
+			}
+
+			ctx->method = {};
+			// the signature is the rest of the name, starting with the first parenthesis
+			auto const full_name = fmt::format("{}{}", method_name, signature);
+			if (!full_name.empty()) ctx->method.name = msvc_function_name(ctx->class_name, full_name);
+		}
+
+		void onStop() override {
+			auto const& method = ctx->method;
+			if (method.name.empty() || !method.first_line) return;
+			// there is no count of calls, only the information if the lines were visited
+			ctx->sink->on_function({.line = method.first_line}, {.line = method.last_line}, method.visited ? 1u : 0u,
+			                       method.name, {});
 		}
 	};
 
 	SIMPLE_PARENT(lines, line_handler);
-	SIMPLE_PARENT(methods);
+	SIMPLE_PARENT(methods, method_handler);
 
 	struct class_handler : handler_interface {
 		using handler_interface::handler_interface;
 		static std::string_view name() noexcept { return "class"sv; }
 		void onElement(char const** attrs) override {
+			ctx->class_name.clear();
 			for (auto attr = attrs; *attr; attr += 2) {
 				auto const name = std::string_view{attr[0]};
 				if (name == "filename"sv) {
 					auto path = get_u8path(make_u8path(ctx->source) / make_u8path(attr[1]));
 					ctx->sink = ctx->cvg.get_file_mt(path);
-					break;
+				} else if (name == "name"sv) {
+					ctx->class_name = attr[1];
 				}
 			}
 		}
