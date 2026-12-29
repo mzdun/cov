@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.29.1](https://github.com/mzdun/cov/compare/v0.29.0...v0.29.1) (2026-12-29)
+
+### Bug Fixes
+
+- **collect**: instrument DLLs with other extensions ([77afa0c](https://github.com/mzdun/cov/commit/77afa0c6fe3e21e4c70e3c705d9efa08c9816d82))
+
+### Documentation
+
+- rewrite the contributing guide ([5c00165](https://github.com/mzdun/cov/commit/5c00165ab006b42a83821e9bf1cec1d641aeed53))
+
 ## [0.29.0](https://github.com/mzdun/cov/compare/v0.28.0...v0.29.0) (2026-12-28)
 
 ### New Features
