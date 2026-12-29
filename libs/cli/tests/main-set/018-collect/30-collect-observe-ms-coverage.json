@@ -1,7 +1,7 @@
 {
     "args": "collect --observe observable -C Debug",
     "patches": {
-        "  - \\$TMP[\\\\/]+dir[\\\\/]+build[\\\\/]+CodeCoverage[\\\\/]+(coverage\\.config|cobertura\\.xml)": "  - $TMP/dir/build/CodeCoverage/\\1",
+        "  - \\$TMP[\\\\/]+dir[\\\\/]+build[\\\\/]+CodeCoverage[\\\\/]+(coverage\\.config|cobertura(\\.functions)?\\.xml)": "  - $TMP/dir/build/CodeCoverage/\\1",
         "  - \\$TMP[\\\\/]+dir[\\\\/]+build[\\\\/]+bin[\\\\/]+app(\\.exe)?": "  - $TMP/dir/build/bin/app",
         "  - \\$TMP[\\\\/]+mocks[\\\\/]+observable(\\.exe)?": "  - $TMP/mocks/observable"
     },
@@ -22,15 +22,26 @@
             "  - --settings",
             "  - $TMP/dir/build/CodeCoverage/coverage.config",
             "  - --output-format",
-            "  - cobertura",
+            "  - xml",
             "  - --output",
-            "  - $TMP/dir/build/CodeCoverage/cobertura.xml",
+            "  - $TMP/dir/build/CodeCoverage/cobertura.functions.xml",
             "  - --include-files",
             "  - $TMP/dir/build/bin/app",
             "  - --",
             "  - $TMP/mocks/observable",
             "  - -C",
-            "  - Debug\n"
+            "  - Debug",
+            "Inside Microsoft.CodeCoverage.Console mock",
+            "telemetry opt-out: 1",
+            "arguments:",
+            "  - merge",
+            "  - --nologo",
+            "  - --disable-console-output",
+            "  - --output-format",
+            "  - cobertura",
+            "  - --output",
+            "  - $TMP/dir/build/CodeCoverage/cobertura.xml",
+            "  - $TMP/dir/build/CodeCoverage/cobertura.functions.xml\n"
         ]
     ],
     "prepare": [

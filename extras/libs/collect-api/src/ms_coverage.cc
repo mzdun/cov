@@ -137,8 +137,8 @@ namespace cov::app::collect::ms_coverage {
 	                                   std::filesystem::path const& command,
 	                                   args::arglist args) {
 		std::vector result{
-		    "collect"s,         "--nologo"s,  "--settings"s, get_u8path(settings),
-		    "--output-format"s, "cobertura"s, "--output"s,   get_u8path(output),
+		    "collect"s,         "--nologo"s, "--settings"s, get_u8path(settings),
+		    "--output-format"s, "xml"s,      "--output"s,   get_u8path(output),
 		};
 		// +2 for the session, +2 for "--" and the observed command
 		result.reserve(result.size() + 2 + 2 * programs.size() + 2 + args.size());
@@ -162,6 +162,19 @@ namespace cov::app::collect::ms_coverage {
 			result.push_back(escape_argument({arg.data(), arg.size()}));
 		}
 		return result;
+	}
+
+	std::filesystem::path functions_path(std::filesystem::path const& output) {
+		auto result = output;
+		return result.replace_extension(".functions.xml"sv);
+	}
+
+	std::vector<std::string> merge_arguments(std::filesystem::path const& functions,
+	                                         std::filesystem::path const& output) {
+		return {
+		    "merge"s,     "--nologo"s, "--disable-console-output"s, "--output-format"s,
+		    "cobertura"s, "--output"s, get_u8path(output),          get_u8path(functions),
+		};
 	}
 
 	void disable_telemetry() {

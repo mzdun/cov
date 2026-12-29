@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <memory>
 #include <ms_coverage.hh>
+#include <ms_functions.hh>
 #include <native/str.hh>
 #include <occ_xml.hh>
 #include <set>
@@ -115,7 +116,9 @@ namespace cov::app::collect {
 		void clean(config const& cfg) const override {
 			std::error_code ignore{};
 			std::filesystem::remove_all(cfg.bin_dir / output_path(), ignore);
-			if (use_ms_coverage_) restore(programs(cfg));
+			if (!use_ms_coverage_) return;
+			std::filesystem::remove_all(ms_coverage::functions_path(cfg.bin_dir / output_path()), ignore);
+			restore(programs(cfg));
 		}
 
 		int observe(config const& cfg, std::string_view command, ::args::arglist args) const override {
@@ -330,7 +333,10 @@ namespace cov::app::collect {
 
 		// the tool reports success, even if it did not instrument anything
 		counting_coverage counter{cvg};
-		if (!occ_load(report_path, cfg, counter)) {
+		// a report from an older version has only the Cobertura
+		auto const has_functions =
+		    ms_coverage::load_functions(ms_coverage::functions_path(report_path), programs(cfg), cvg);
+		if (!occ_load(report_path, cfg, counter, !has_functions)) {
 			fmt::print(stderr, "[msvc] cannot read {}\n", get_u8path(report_path));
 			return 1;
 		}
@@ -355,7 +361,9 @@ namespace cov::app::collect {
 
 		std::error_code ignore{};
 		auto const output = cfg.bin_dir / output_path();
+		auto const functions = ms_coverage::functions_path(output);
 		std::filesystem::remove_all(output, ignore);
+		std::filesystem::remove_all(functions, ignore);
 
 		auto const settings_path = cfg.bin_dir / output_dir() / "coverage.config"sv;
 		{
@@ -369,8 +377,19 @@ namespace cov::app::collect {
 
 		ms_coverage::disable_telemetry();
 		auto const session = instrument_skipped(programs, settings_path);
-		auto tool_args = ms_coverage::arguments(settings_path, session, output, programs, find_command(command), args);
-		auto const result = platform::call(ms_coverage_, arguments{tool_args}, cfg.src_dir, {});
-		return restore(programs) ? result : 1;
+		auto tool_args =
+		    ms_coverage::arguments(settings_path, session, functions, programs, find_command(command), args);
+		auto result = platform::call(ms_coverage_, arguments{tool_args}, cfg.src_dir, {});
+		if (!restore(programs)) return 1;
+
+		// the lines are taken from Cobertura; without the first file, the tool already told what is wrong
+		if (std::filesystem::exists(functions, ignore)) {
+			auto merge_args = ms_coverage::merge_arguments(functions, output);
+			if (platform::call(ms_coverage_, arguments{merge_args})) {
+				fmt::print(stderr, "[msvc] cannot convert {} to Cobertura\n", get_u8path(functions));
+				if (!result) result = 1;
+			}
+		}
+		return result;
 	}
 }  // namespace cov::app::collect

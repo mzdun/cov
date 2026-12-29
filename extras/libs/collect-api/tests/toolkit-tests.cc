@@ -670,6 +670,11 @@ namespace cov::app::collect::testing {
 			return {ret, ::testing::internal::GetCapturedStderr()};
 		}
 
+		static config with_output(config cfg, temp_dir const& dir, std::string_view output) {
+			dir.write("project/.covcollect"sv, fmt::format("{}\toutput = {}\n", config_text, output));
+			return cfg;
+		}
+
 		static std::pair<int, std::string> load(toolkit& tk, config const& cfg) {
 			::testing::internal::CaptureStderr();
 			report cvg{cfg};
@@ -705,6 +710,7 @@ namespace cov::app::collect::testing {
 		auto const [tk, err] = recognize(cfg);
 		ASSERT_TRUE(tk) << err;
 
+		auto const functions = dir_.write("project/build/CodeCoverage/cobertura.functions.xml"sv, "old"sv);
 		auto const settings = cfg.bin_dir / "CodeCoverage"sv / "coverage.config"sv;
 		auto const [ret, out] = observe(*tk, cfg);
 		// the exit code of the tool
@@ -720,10 +726,10 @@ namespace cov::app::collect::testing {
 		        get_u8path(settings) +
 		        "\n"
 		        "  - --output-format\n"
-		        "  - cobertura\n"
+		        "  - xml\n"
 		        "  - --output\n"
 		        "  - " +
-		        get_u8path(output) +
+		        get_u8path(functions) +
 		        "\n"
 		        "  - --include-files\n"
 		        "  - " +
@@ -735,10 +741,53 @@ namespace cov::app::collect::testing {
 		        "\n"
 		        "  - --\n"
 		        "  - observed-app\n"
-		        "  - a \\\"b\\\" c\\\\\n",
+		        "  - a \\\"b\\\" c\\\\\n"
+		        "Inside Microsoft.CodeCoverage.Console mock\n"
+		        "telemetry opt-out: 1\n"
+		        "arguments:\n"
+		        "  - merge\n"
+		        "  - --nologo\n"
+		        "  - --disable-console-output\n"
+		        "  - --output-format\n"
+		        "  - cobertura\n"
+		        "  - --output\n"
+		        "  - " +
+		        get_u8path(output) +
+		        "\n"
+		        "  - " +
+		        get_u8path(functions) + "\n",
 		    without_cr(out));
-		EXPECT_FALSE(fs::exists(output));
+		EXPECT_EQ("<results/>"sv, contents(functions));
+		EXPECT_EQ("<coverage/>"sv, contents(output));
 		EXPECT_EQ(ms_coverage::settings(cfg), contents(settings));
+	}
+
+	TEST_F(toolkit_ms_coverage, observe_without_output) {
+		auto const cfg = with_output(prepare(), dir_, "no-output.xml"sv);
+		program("app"sv);
+		// must not be taken for the current one
+		auto const output = dir_.write("project/build/CodeCoverage/no-output.xml"sv, "<coverage/>"sv);
+		auto const functions = dir_.write("project/build/CodeCoverage/no-output.functions.xml"sv, "<results/>"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out] = observe(*tk, cfg);
+		EXPECT_EQ(7, ret);
+		EXPECT_EQ(std::string::npos, out.find("  - merge"sv)) << out;
+		EXPECT_FALSE(fs::exists(output));
+		EXPECT_FALSE(fs::exists(functions));
+	}
+
+	TEST_F(toolkit_ms_coverage, observe_with_failed_merge) {
+		auto const cfg = with_output(prepare(), dir_, "no-merge.xml"sv);
+		program("app"sv);
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const [ret, out] = observe(*tk, cfg);
+		// the exit code of the observed command is more important
+		EXPECT_EQ(7, ret);
+		EXPECT_NE(std::string::npos, out.find("[msvc] cannot convert "sv)) << out;
 	}
 
 	TEST_F(toolkit_ms_coverage, observe_known_extensions) {
@@ -868,12 +917,14 @@ namespace cov::app::collect::testing {
 			std::ofstream{path.parent_path() / ms_coverage::runtime_name("64"sv), std::ios::binary} << "dll";
 		}
 		auto const output = dir_.write("project/build/CodeCoverage/cobertura.xml"sv, "<coverage/>"sv);
+		auto const functions = dir_.write("project/build/CodeCoverage/cobertura.functions.xml"sv, "<results/>"sv);
 		auto const [tk, err] = recognize(cfg);
 		ASSERT_TRUE(tk) << err;
 
 		tk->clean(cfg);
 
 		EXPECT_FALSE(fs::exists(output));
+		EXPECT_FALSE(fs::exists(functions));
 		EXPECT_EQ("original"sv, contents(killed));
 		EXPECT_EQ("new version"sv, contents(rebuilt));
 		EXPECT_EQ(instrumented, contents(untouched));
@@ -910,6 +961,41 @@ namespace cov::app::collect::testing {
 		auto const [ret, out] = load(*tk, cfg);
 		EXPECT_EQ(0, ret);
 		EXPECT_EQ(""sv, out);
+	}
+
+	TEST_F(toolkit_ms_coverage, report_functions_once) {
+		auto const cfg = prepare();
+		auto const [tk, err] = recognize(cfg);
+		ASSERT_TRUE(tk) << err;
+
+		auto const source = get_u8path(dir_.write("project/src/a.cc"sv, "int main() {}\n"sv));
+		dir_.write("project/build/CodeCoverage/cobertura.xml"sv,
+		           "<coverage><packages><package><classes><class filename=\"" + source +
+		               "\"><methods><method name=\"main\"><lines><line number=\"1\" hits=\"1\"/></lines></method>"
+		               "</methods><lines><line number=\"1\" hits=\"1\"/></lines>"
+		               "</class></classes></package></packages></coverage>");
+
+		auto const count = [&, &tk = tk] {
+			report cvg{cfg};
+			EXPECT_EQ(0, tk->report(cfg, cvg));
+			cvg.post_process();
+			auto const stats = cvg.summary();
+			EXPECT_EQ(1u, stats.lines.relevant);
+			EXPECT_EQ(1u, stats.lines.visited);
+			return stats.functions.relevant;
+		};
+		EXPECT_EQ(1u, count());
+
+		dir_.write("project/build/CodeCoverage/cobertura.functions.xml"sv,
+		           "<results><modules><module name=\"app.exe\"><functions><function id=\"4096\" name=\"main\"><ranges>"
+		           "<range source_id=\"0\" start_line=\"1\" end_line=\"1\" covered=\"yes\"/></ranges></function>"
+		           "</functions><source_files><source_file id=\"0\" path=\"" +
+		               source + "\"/></source_files></module></modules></results>");
+		EXPECT_EQ(1u, count());
+
+		// broken, so back to Cobertura
+		dir_.write("project/build/CodeCoverage/cobertura.functions.xml"sv, "<results><modules>"sv);
+		EXPECT_EQ(1u, count());
 	}
 
 	TEST(ms_coverage, escape_argument) {
