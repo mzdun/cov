@@ -62,8 +62,9 @@ download:
     mzdun/cov: cov
 
 cov:
-  # the latest release first, then the one just built
-  directories: [build/downloads/bin, build/release/bin, "build/{preset}/bin"]
+  # if the branch is up-to-date, downloaded one is almost never the correct one: if the version is as expected,
+  # then the recently-build one have more functionality, than the released one
+  directories: [build/release/bin, "build/{preset}/bin", build/downloads/bin]
 
 package:
   main-group: apps
