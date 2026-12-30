@@ -13,7 +13,7 @@ The project is managed with help by [Project Flow](https://pypi.org/project/proj
 | Python 3 | runs `.flow/flow.py`, which installs `proj-flow` into `.venv/` on first use |
 | proj-flow | task runner: `./flow <command>` |
 | CMake 4.2+ | build system; presets live in `CMakePresets.json` |
-| Conan 2 | C++ dependencies from `conanfile.txt` (GoogleTest, libgit2 and others); mbits-diags, lngs, semver and utfconv come from the submodules in `external/semver-workaround` |
+| Conan 2 | C++ dependencies from `conanfile.txt` (GoogleTest, {fmt} and others); libgit2 comes from the submodule in `external/libgit2`, and mbits-diags, lngs, semver and utfconv from the ones in `external/semver-workaround` |
 | Ninja / MSBuild | generator on Linux / Windows (see `build_generator` in `.flow/matrix.yml`) |
 | GCC, Clang, MSVC | compilers; C++23 with extensions off |
 | clang-format | code style, configured in `.clang-format` |

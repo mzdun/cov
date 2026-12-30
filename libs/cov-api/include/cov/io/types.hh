@@ -168,7 +168,8 @@ namespace cov::io {
 				return *this;
 			}
 
-			void assign(git_oid const& oid) noexcept { std::memcpy(stg, git::data(oid), git::size(oid)); }
+			// Only the ids of SHA-1 repositories get here: git::repository::open refuses any other
+			void assign(git_oid const& oid) noexcept { std::memcpy(stg, oid.id, sizeof(stg)); }
 
 			git_oid sha1() const noexcept {
 				git_oid oid;

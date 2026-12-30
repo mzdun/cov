@@ -8,12 +8,8 @@ gtest/1.18.0
 expat/2.11.0
 zlib/1.4
 
-libgit2/1.9.1
-
 [options]
 libzip/*:crypto=False
-libgit2/*:with_libssh2=False
-libgit2/*:with_https=False
 
 [generators]
 CMakeDeps

@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <git2/errors.h>
 #include <gtest/gtest.h>
 #include <cov/git2/commit.hh>
 #include <cov/git2/repository.hh>
@@ -43,6 +44,25 @@ namespace git::testing {
 	};
 
 	class repository : public TestWithParam<repo_param> {};
+
+	TEST(repository, sha256_not_supported) {
+		auto const dir = make_absolute("sha256.git"sv);
+		std::error_code ec{};
+		remove_all(dir, ec);
+		ASSERT_FALSE(ec);
+
+		git_repository_init_options opts = GIT_REPOSITORY_INIT_OPTIONS_INIT;
+		opts.flags = GIT_REPOSITORY_INIT_BARE | GIT_REPOSITORY_INIT_MKPATH;
+		opts.oid_type = GIT_OID_SHA256;
+		git_repository* created{};
+		ASSERT_EQ(0, git_repository_init_ext(&created, get_path(dir).c_str(), &opts));
+		git_repository_free(created);
+
+		auto const repo = git::repository::open(dir, ec);
+		ASSERT_FALSE(repo);
+		ASSERT_EQ(git::errc::error, ec);
+		ASSERT_STREQ("unsupported object format 'sha256'", git_error_last()->message);
+	}
 
 	TEST(repository, submodules) {
 		std::error_code ec{};

@@ -62,7 +62,6 @@ namespace cov::core {
 			repo.config().get_multivar_foreach("filter.path", nullptr, [&](git_config_entry const* entry) -> int {
 				std::filesystem::path const* root = nullptr;
 				switch (entry->level) {
-					case GIT_CONFIG_LEVEL_PROGRAMDATA:
 					case GIT_CONFIG_LEVEL_SYSTEM:
 						root = &system;
 						break;

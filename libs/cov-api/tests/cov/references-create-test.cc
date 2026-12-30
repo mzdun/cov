@@ -101,13 +101,13 @@ namespace cov::testing {
 		ASSERT_EQ(expected, actual);
 	}
 
-	static constexpr auto ID_1 =
-	    git::oid{git_oid{"\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12\x34"
-	                     "\x56\x78"}};
-	static constexpr auto ID_2 =
-	    git::oid{git_oid{"\x22\x11\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12"
-	                     "\x34"
-	                     "\x56\x78"}};
+	static constexpr auto ID_1 = git::oid{git_oid{GIT_OID_SHA1,
+	                                              "\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12\x34"
+	                                              "\x56\x78"}};
+	static constexpr auto ID_2 = git::oid{git_oid{GIT_OID_SHA1,
+	                                              "\x22\x11\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff\x12"
+	                                              "\x34"
+	                                              "\x56\x78"}};
 	static constexpr auto ID_text = "112233445566778899aabbccddeeff1234567800\n"sv;
 	static constexpr auto ID_exp = "112233445566778899aabbccddeeff1234567800"sv;
 

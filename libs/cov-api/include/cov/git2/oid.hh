@@ -6,31 +6,10 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <algorithm>
-#include <cstddef>
 #include <iostream>
 #include <string>
 
 namespace git {
-	template <typename OidLike>
-	concept is_oid = requires(OidLike const& oid) {
-		requires sizeof(oid.id) >= GIT_OID_SHA1_SIZE;
-		requires sizeof(oid.id[0]) == 1;
-	};
-
-	template <typename OidLike>
-	concept is_old_oid = requires(OidLike const& oid) {
-		requires is_oid<OidLike>;
-		requires sizeof(oid.id) == GIT_OID_SHA1_SIZE;
-	};
-
-	template <is_oid OidLike = git_oid>
-	inline constexpr std::size_t size(OidLike const&) {
-		static_assert(is_old_oid<OidLike>, "SHA-256 oids are not supported yet (mzdun/cov#109)");
-		return GIT_OID_SHA1_SIZE;
-	}
-
-	inline constexpr unsigned char const* data(git_oid const& oid) { return oid.id; }
-
 	template <typename Holder>
 	struct basic_oid {
 		std::string str() const {
@@ -79,7 +58,7 @@ namespace git {
 
 	inline namespace literals {
 		inline git::oid operator""_oid(const char* str, size_t len) {
-			git_oid result{};
+			git_oid result = GIT_OID_SHA1_ZERO;
 			if (len == GIT_OID_SHA1_HEXSIZE) git_oid_fromstr(&result, str);
 			return git::oid{result};
 		}
