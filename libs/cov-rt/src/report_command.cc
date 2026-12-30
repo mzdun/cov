@@ -169,7 +169,7 @@ namespace cov::app::builtin::report {
 		new_head result{};
 
 		git_oid commit_id;
-		git_oid_fromstrn(&commit_id, git.head.data(), git.head.length());
+		git_oid_from_prefix(&commit_id, git.head.data(), git.head.length(), GIT_OID_SHA1);
 
 		while (true) {
 			std::error_code ec{};

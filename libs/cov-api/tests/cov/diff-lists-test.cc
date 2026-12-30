@@ -409,7 +409,7 @@ namespace cov::testing {
 		COMMIT(c0, {{"a.cc"sv, lines("a"sv, 0, 30)}});
 
 		git::oid unknown{};
-		ASSERT_FALSE(git_oid_fromstr(&unknown.id, "0123456789abcdef0123456789abcdef01234567"));
+		ASSERT_FALSE(git_oid_from_string(&unknown.id, "0123456789abcdef0123456789abcdef01234567", GIT_OID_SHA1));
 
 		auto const actual = repo.cov().diff_betwen_commits(c0, unknown, ec);
 		ASSERT_TRUE(ec);

@@ -316,7 +316,7 @@ namespace cov::testing {
 
 		ref_ptr<reference> create_with(ref_ptr<cov::references> const& peel_source) const {
 			git_oid oid{};
-			if (ref.size() == 40 && onlyhex(ref) && !git_oid_fromstr(&oid, ref.data())) {
+			if (ref.size() == 40 && onlyhex(ref) && !git_oid_from_prefix(&oid, ref.data(), ref.size(), GIT_OID_SHA1)) {
 				return reference::direct(cov::references::prefix_info(name), oid);
 			}
 			return reference::symbolic(cov::references::prefix_info(name), {ref.data(), ref.size()}, peel_source);

@@ -111,7 +111,7 @@ namespace git::testing {
 		git::odb const odb = git::odb::open(setup::test_dir() / setup::make_u8path(repo), ec);
 		ASSERT_FALSE(ec);
 		git_oid oid;
-		ASSERT_EQ(0, git_oid_fromstrn(&oid, hash.data(), hash.length()));
+		ASSERT_EQ(0, git_oid_from_prefix(&oid, hash.data(), hash.length(), GIT_OID_SHA1));
 
 		auto actual = odb.exists(oid);
 		ASSERT_EQ(expected, actual);
