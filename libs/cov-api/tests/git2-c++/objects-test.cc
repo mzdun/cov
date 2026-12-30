@@ -65,6 +65,11 @@ namespace git::testing {
 		ASSERT_EQ("X112233445566778899aabbccddeeff12345678abY"sv, str);
 	}
 
+	TEST(objects, short_oid) {
+		auto const id = git::oid::from("112233445566778899aabbccddeeff"sv);
+		ASSERT_EQ("112233445566778899aabbccddeeff0000000000"sv, id.str());
+	}
+
 	TEST(objects, blob) {
 		std::error_code ec{};
 		auto const repo = setup::open_repo(ec);

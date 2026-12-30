@@ -74,13 +74,7 @@ namespace git {
 		static oid from(std::string_view view) noexcept { return oid{view}; }
 
 	private:
-		explicit oid(std::string_view view) noexcept {
-			auto const len = std::min(view.length(), static_cast<size_t>(GIT_OID_SHA1_HEXSIZE));
-			if (len < GIT_OID_SHA1_HEXSIZE) {
-				memset(id.id + len / 2, 0, GIT_OID_SHA1_SIZE - len);
-			}
-			git_oid_fromstr(&id, view.data());
-		}
+		explicit oid(std::string_view view) noexcept { git_oid_fromstr(&id, view.data()); }
 	};
 
 	inline namespace literals {
