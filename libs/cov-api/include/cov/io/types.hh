@@ -173,7 +173,7 @@ namespace cov::io {
 
 			git_oid sha1() const noexcept {
 				git_oid oid;
-				::git_oid_fromraw(&oid, stg);
+				::git_oid_from_raw(&oid, stg, GIT_OID_SHA1);
 				return oid;
 			}
 		};

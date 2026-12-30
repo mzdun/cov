@@ -147,7 +147,7 @@ namespace cov::testing {
 			path_info::op(make_setup(remove_all("read_nonexisting"sv), create_directories("read_nonexisting"sv)), ec);
 			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
 
-			ASSERT_EQ(0, git_oid_fromstr(&report_id.id, "2b875786ee42e4141e8004ff9a91fc212b00f1f5"));
+			ASSERT_EQ(0, git_oid_from_string(&report_id.id, "2b875786ee42e4141e8004ff9a91fc212b00f1f5", GIT_OID_SHA1));
 		}
 
 		auto backend = backend::loose_backend(setup::test_dir() / "read_nonexisting"sv);
@@ -231,7 +231,7 @@ namespace cov::testing {
 		static constexpr auto text = "not a z-stream"sv;
 
 		auto sha = hash::sha1::once({text.data(), text.size()}).str();
-		git_oid_fromstr(&oid.id, sha.c_str());
+		git_oid_from_string(&oid.id, sha.c_str(), GIT_OID_SHA1);
 		sha.insert(2, 1, '/');
 
 		{

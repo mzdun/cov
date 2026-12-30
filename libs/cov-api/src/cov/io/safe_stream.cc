@@ -94,7 +94,7 @@ namespace cov::io {
 
 		static_assert(sizeof(sha_id.data) == GIT_OID_SHA1_SIZE, "git::oid and sha1 digest sizes are mismatched");
 
-		git_oid_fromraw(&out.id, reinterpret_cast<unsigned char const*>(sha_id.data));
+		git_oid_from_raw(&out.id, reinterpret_cast<unsigned char const*>(sha_id.data), GIT_OID_SHA1);
 
 		auto const filename = path_ / out.path();
 

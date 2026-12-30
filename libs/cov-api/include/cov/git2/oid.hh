@@ -53,13 +53,15 @@ namespace git {
 		static oid from(std::string_view view) noexcept { return oid{view}; }
 
 	private:
-		explicit oid(std::string_view view) noexcept { git_oid_fromstr(&id, view.data()); }
+		explicit oid(std::string_view view) noexcept {
+			git_oid_from_prefix(&id, view.data(), std::min(view.length(), size_t{GIT_OID_SHA1_HEXSIZE}), GIT_OID_SHA1);
+		}
 	};
 
 	inline namespace literals {
 		inline git::oid operator""_oid(const char* str, size_t len) {
 			git_oid result = GIT_OID_SHA1_ZERO;
-			if (len == GIT_OID_SHA1_HEXSIZE) git_oid_fromstr(&result, str);
+			if (len == GIT_OID_SHA1_HEXSIZE) git_oid_from_string(&result, str, GIT_OID_SHA1);
 			return git::oid{result};
 		}
 	}  // namespace literals

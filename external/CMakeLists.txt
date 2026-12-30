@@ -18,6 +18,7 @@ block()
   set(BUILD_SHARED_LIBS OFF)
   set(BUILD_TESTS OFF)
   set(BUILD_CLI OFF)
+  set(DEPRECATE_HARD ON)
   set(STATIC_CRT OFF)
   set(USE_HTTP OFF)
   set(USE_HTTPS OFF)
@@ -38,7 +39,7 @@ endblock()
 # the target has no usage requirements outside of the installed package
 target_include_directories(libgit2package SYSTEM
   INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libgit2/include>)
-target_compile_definitions(libgit2package INTERFACE GIT_STATIC)
+target_compile_definitions(libgit2package INTERFACE GIT_STATIC GIT_DEPRECATE_HARD)
 add_library(libgit2::libgit2 ALIAS libgit2package)
 
 set_target_properties(json mstch PROPERTIES FOLDER libs)

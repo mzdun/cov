@@ -100,7 +100,7 @@ namespace cov::app::collect::testing {
 		EXPECT_EQ(1u, stats.functions.visited);
 
 		git::oid ref{};
-		ASSERT_FALSE(git_oid_fromstr(&ref.id, "0123456789abcdef0123456789abcdef01234567"));
+		ASSERT_FALSE(git_oid_from_string(&ref.id, "0123456789abcdef0123456789abcdef01234567", GIT_OID_SHA1));
 		auto const json = cvg.get_json(u8"main"s, ref);
 
 		auto const git = json::cast<json::map>(json, u8"git");
