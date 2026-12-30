@@ -24,7 +24,13 @@ namespace git {
 	}
 
 	void odb::hash(git::oid& out, bytes const& data, git_object_t type) noexcept {
-		git_odb_hash(&out.id, data.data(), data.size(), type);
+		git_object_id_options const options{
+		    .version = GIT_OBJECT_ID_OPTIONS_VERSION,
+		    .object_type = type,
+		    .oid_type = GIT_OID_SHA1,
+		    .filters = nullptr,
+		};
+		git_object_id_from_buffer(&out.id, data.data(), data.size(), &options);
 	}
 
 	bool odb::exists(git::oid_view id) const noexcept { return !!git_odb_exists(get(), id.ref); }

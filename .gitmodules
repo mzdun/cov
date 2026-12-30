@@ -16,3 +16,6 @@
 [submodule "external/semver-workaround/lngs"]
 	path = external/semver-workaround/lngs
 	url = https://github.com/mbits-os/lngs.git
+[submodule "external/libgit2"]
+	path = external/libgit2
+	url = https://github.com/libgit2/libgit2.git

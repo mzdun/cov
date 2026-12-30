@@ -173,7 +173,8 @@ namespace cov::testing {
 		                     init_repo("repository/.covdata"sv, "repository/.git"sv),
 		                     touch("repository/.covdata/HEAD"sv, "f8e21b2735744fa148e8c6e0bb59d7629857d2a7\n"sv)));
 
-		static constexpr git_oid f8e21b273 = {.id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
+		static constexpr git_oid f8e21b273 = {.type = GIT_OID_SHA1,
+		                                      .id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
 		                                             0xc6, 0xe0, 0xbb, 0x59, 0xd7, 0x62, 0x98, 0x57, 0xd2, 0xa7}};
 
 		std::error_code ec{};
@@ -228,7 +229,8 @@ namespace cov::testing {
 		               touch("repository/.covdata/refs/tags/v1.0.0"sv, "f8e21b2735744fa148e8c6e0bb59d7629857d2a7\n"sv),
 		               touch("repository/.covdata/HEAD"sv, "ref: refs/tags/v1.0.0\n"sv)));
 
-		static constexpr git_oid f8e21b273 = {.id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
+		static constexpr git_oid f8e21b273 = {.type = GIT_OID_SHA1,
+		                                      .id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
 		                                             0xc6, 0xe0, 0xbb, 0x59, 0xd7, 0x62, 0x98, 0x57, 0xd2, 0xa7}};
 
 		std::error_code ec{};
@@ -291,7 +293,8 @@ namespace cov::testing {
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(repo.refs());
 
-		static constexpr git_oid f8e21b273 = {.id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
+		static constexpr git_oid f8e21b273 = {.type = GIT_OID_SHA1,
+		                                      .id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
 		                                             0xc6, 0xe0, 0xbb, 0x59, 0xd7, 0x62, 0x98, 0x57, 0xd2, 0xa7}};
 
 		ASSERT_FALSE(repo.update_current_head(f8e21b273, {"main"s, {}}));
@@ -335,7 +338,8 @@ namespace cov::testing {
 		ASSERT_TRUE(branch);
 		ASSERT_EQ("main"sv, branch->name());
 
-		static constexpr git_oid f8e21b273 = {.id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
+		static constexpr git_oid f8e21b273 = {.type = GIT_OID_SHA1,
+		                                      .id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
 		                                             0xc6, 0xe0, 0xbb, 0x59, 0xd7, 0x62, 0x98, 0x57, 0xd2, 0xa7}};
 
 		auto const head = repo.current_head();

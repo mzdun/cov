@@ -3,7 +3,7 @@ project(
   cov
   DESCRIPTION "Code coverage presented locally"
   VERSION 0.31.2
-  LANGUAGES CXX
+  LANGUAGES C CXX
 )
 
 set(PROJECT_VERSION_SHORT "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
@@ -50,9 +50,9 @@ list(APPEND CMAKE_PREFIX_PATH "${PROJECT_BINARY_DIR}/conan")
 
 set(CONAN_CMAKE_SILENT_OUTPUT ON)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-find_package(libgit2 REQUIRED)
 find_package(fmt REQUIRED)
 find_package(mbits-args REQUIRED)
+# libgit2 comes from external/libgit2
 # mbits-lngs comes from external/semver-workaround
 find_package(ctre REQUIRED)
 find_package(expat REQUIRED)
