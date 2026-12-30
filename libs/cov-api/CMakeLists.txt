@@ -94,6 +94,7 @@ set(COV_SOURCES
   include/cov/io/safe_stream.hh
   include/cov/io/strings.hh
   include/cov/io/types.hh
+  include/cov/memory.hh
   include/cov/module.hh
   include/cov/object.hh
   include/cov/projection.hh

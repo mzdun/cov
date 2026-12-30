@@ -7,6 +7,7 @@
 #include <cov/io/report.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <cov/memory.hh>
 #include <cov/repository.hh>
 #include <json/json.hpp>
 #include <limits>
@@ -118,7 +119,7 @@ namespace cov::io::handlers {
 
 				if (!strings.is_valid(entry.propset)) return false;
 
-				builds.push_back(std::make_unique<build_impl>(entry.build, strings.at(entry.propset), entry.stats));
+				builds.push_back(mk_unique<build_impl>(entry.build, strings.at(entry.propset), entry.stats));
 			}
 
 			return true;
@@ -320,7 +321,7 @@ namespace cov {
 	report::builder& report::builder::add(git::oid_view build_id,
 	                                      std::string_view props,
 	                                      io::v1::coverage_stats stats) {
-		return add(std::make_unique<io::handlers::build_impl>(build_id, props, stats));
+		return add(mk_unique<io::handlers::build_impl>(build_id, props, stats));
 	}
 
 	bool report::builder::remove(std::string_view props_json) {

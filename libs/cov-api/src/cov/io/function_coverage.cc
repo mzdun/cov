@@ -5,6 +5,7 @@
 #include <cov/io/function_coverage.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <cov/memory.hh>
 #include <cov/repository.hh>
 #include <limits>
 #include <map>
@@ -211,7 +212,7 @@ namespace cov {
 	                                                            uint32_t count,
 	                                                            io::v1::text_pos const& start,
 	                                                            io::v1::text_pos const& end) {
-		return add(std::make_unique<io::handlers::entry_impl>(name, demangled_name, count, start, end));
+		return add(mk_unique<io::handlers::entry_impl>(name, demangled_name, count, start, end));
 	}
 
 	ref_ptr<function_coverage> function_coverage::builder::extract() { return function_coverage::create(release()); }

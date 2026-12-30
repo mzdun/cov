@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <charconv>
+#include <cov/memory.hh>
 #include <cov/repository.hh>
 #include <memory>
 #include "internal_environment.hh"
@@ -125,7 +126,7 @@ namespace cov::placeholder {
 
 			std::unique_ptr<object_list> loop(std::string_view ref) override {
 				if (ref == "B"sv || ref == "build"sv) {
-					return std::make_unique<build_list>(data_, repo_);
+					return mk_unique<build_list>(data_, repo_);
 				}
 				return {};
 			}
@@ -169,7 +170,7 @@ namespace cov::placeholder {
 					if (index_ >= entries.size()) return {};
 					auto const& entry = entries[index_];
 					++index_;
-					return std::make_unique<build_facade>(entry.get(), nullptr, repo_);
+					return mk_unique<build_facade>(entry.get(), nullptr, repo_);
 				}
 
 			private:
@@ -270,25 +271,25 @@ namespace cov::placeholder {
 	}
 	std::unique_ptr<object_facade> object_facade::present_report(ref_ptr<cov::report> const& data,
 	                                                             cov::repository const* repo) {
-		return std::make_unique<report_facade>(data, repo);
+		return mk_unique<report_facade>(data, repo);
 	}
 
 	std::unique_ptr<object_facade> object_facade::present_build(cov::report::build const* data,
 	                                                            cov::repository const* repo) {
-		return std::make_unique<build_facade>(data, nullptr, repo);
+		return mk_unique<build_facade>(data, nullptr, repo);
 	}
 
 	std::unique_ptr<object_facade> object_facade::present_build(ref_ptr<cov::build> const& data,
 	                                                            cov::repository const* repo) {
-		return std::make_unique<build_facade>(nullptr, data, repo);
+		return mk_unique<build_facade>(nullptr, data, repo);
 	}
 
 	std::unique_ptr<object_facade> object_facade::present_files(ref_ptr<cov::files> const& data,
 	                                                            cov::repository const*) {
-		return std::make_unique<files_facade>(data);
+		return mk_unique<files_facade>(data);
 	}
 
 	std::unique_ptr<object_facade> object_facade::present_file(cov::files::entry const* data, cov::repository const*) {
-		return std::make_unique<file_facade>(data);
+		return mk_unique<file_facade>(data);
 	}
 }  // namespace cov::placeholder
