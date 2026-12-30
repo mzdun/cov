@@ -73,6 +73,11 @@
     - [x] schema (_0.26.1_)
     - [ ] `--json`
     - [x] `--html` (_0.26.0_)
+  - [ ] Redesign the internal format of the reports
+    - [ ] recognize differences between two reports faster, modeled more closely on the fingerprints of the underlying parts, the way Git compares the trees of two commits
+    - [ ] leave room for fingerprints of any width; `cov` must honor `extensions.objectFormat` of the Git repository it is in (mzdun/cov#109)
+    - [ ] for major version zero, tell "legacy" objects from "fixed" ones by the version of `cov` which last touched the repository, falling back to 0.31.2
+  - [ ] `cov report --allow-empty`, with and without `--amend`: add a report even if it repeats its parent, like `git commit --allow-empty`
   - [ ] `cov report` (mzdun/cov#59)
     - [ ] build set manipulation (adding, removing from HEAD)
     - [ ] `cov show` changes: take a list of properties to select only some builds
@@ -127,6 +132,8 @@
 
 ## Next steps
 
+1. redesign the internal format of the reports (fingerprints of the parts, mzdun/cov#109, legacy objects)
+1. `cov report --allow-empty`
 1. mzdun/cov#58 `cov export (--json | --html)`
 1. mzdun/cov#62 look into tortoise and a hare
 1. mzdun/cov#59 build set manipulation (adding, removing from HEAD)
