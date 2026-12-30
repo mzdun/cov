@@ -119,7 +119,7 @@ namespace cov::io::handlers {
 
 				if (!strings.is_valid(entry.propset)) return false;
 
-				builds.push_back(mk_unique<build_impl>(entry.build, strings.at(entry.propset), entry.stats));
+				builds.push_back(mk_unique<build_impl>(entry.build.sha1(), strings.at(entry.propset), entry.stats));
 			}
 
 			return true;
@@ -168,8 +168,8 @@ namespace cov::io::handlers {
 		}
 
 		ec.clear();
-		return cov::report::create(id, header.parent, header.file_list, header.git.commit_id, branch,
-		                           {author_name, author_email}, {committer_name, committer_email}, message,
+		return cov::report::create(id, header.parent.sha1(), header.file_list.sha1(), header.git.commit_id.sha1(),
+		                           branch, {author_name, author_email}, {committer_name, committer_email}, message,
 		                           header.git.committed.to_seconds(), header.added.to_seconds(), header.stats,
 		                           std::move(builds));
 	}

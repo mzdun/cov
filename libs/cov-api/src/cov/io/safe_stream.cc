@@ -92,9 +92,9 @@ namespace cov::io {
 		auto const sha_id = id_.finalize();
 		git::oid out{};
 
-		static_assert(sizeof(sha_id.data) == sizeof(out.id.id), "git::oid and sha1 digest sizes are mismatched");
+		static_assert(sizeof(sha_id.data) == GIT_OID_SHA1_SIZE, "git::oid and sha1 digest sizes are mismatched");
 
-		memcpy(&out.id.id, sha_id.data, sizeof(sha_id.data));
+		git_oid_fromraw(&out.id, reinterpret_cast<unsigned char const*>(sha_id.data));
 
 		auto const filename = path_ / out.path();
 

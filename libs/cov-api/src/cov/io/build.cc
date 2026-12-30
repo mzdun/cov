@@ -59,7 +59,7 @@ namespace cov::io::handlers {
 		auto propset = strings.at(build.propset);
 
 		ec.clear();
-		return cov::build::create(id, build.file_list, build.added.to_seconds(), propset, build.stats);
+		return cov::build::create(id, build.file_list.sha1(), build.added.to_seconds(), propset, build.stats);
 	}
 
 	bool build::store(ref_ptr<counted> const& value, write_stream& out) const {
