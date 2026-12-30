@@ -6,6 +6,7 @@
 #include <cov/io/files.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <cov/memory.hh>
 #include <cov/repository.hh>
 #include <limits>
 #include <string>
@@ -255,8 +256,8 @@ namespace cov {
 	                                    git::oid_view line_coverage,
 	                                    git::oid_view function_coverage,
 	                                    git::oid_view branch_coverage) {
-		return add(std::make_unique<io::handlers::entry_impl>(path, stats, contents, line_coverage, function_coverage,
-		                                                      branch_coverage));
+		return add(mk_unique<io::handlers::entry_impl>(path, stats, contents, line_coverage, function_coverage,
+		                                               branch_coverage));
 	}
 
 	bool files::builder::remove(std::string_view path) {
