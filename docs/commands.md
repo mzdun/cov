@@ -64,6 +64,8 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   This command adds a new report to the report list. It it like **git add** and **git commit** rolled into one and just like **commit**, it normally adds the report on top of exiting history, unless there is an **--amend** parameter. In this case, it tries to replace current tip of the history with updated report.
 
+  A report which repeats the current one is not added. To be a repetition, it must come from the same commit and branch, have the same build properties and the same files, with the same lines and functions visited. The number of visits may differ. With **--amend**, the new report is compared with the parent of the current one, and the current one stays in place, if there are no changes.
+
   The _report file_ format is a JSON described by the [report-schema.json](../data/schemas/report-schema.json), but it can be filtered from other formats by **-f \<filter\>** argument. Currently, the **cov report** has filters for Cobertura and Coveralls.
 
   `cov reset [-h] <report>`

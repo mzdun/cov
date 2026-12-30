@@ -1,0 +1,17 @@
+{
+    "args": "report $DATA/build-coverage.json -f create-report --amend",
+    "expected": [
+        0,
+        "no changes in reported coverage\n",
+        "[ADD] src/main.cc\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report",
+        "cov report $DATA/build-coverage-same-stats-diff-lines.json -f create-report"
+    ]
+}

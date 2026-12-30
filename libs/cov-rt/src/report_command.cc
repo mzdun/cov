@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/app/path.hh>
 #include <cov/app/report_command.hh>
 #include <cov/app/rt_path.hh>
@@ -9,7 +10,8 @@
 #include <cov/io/file.hh>
 #include <cstdio>
 #include <json/json.hpp>
-#include <map>
+#include <memory>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -21,14 +23,47 @@ namespace cov::app::builtin::report {
 	namespace {
 		std::string quoted(std::string_view item) { return fmt::format("\xE2\x80\x98{}\xE2\x80\x99", item); }
 
-		struct oid_ptr {
-			git_oid const* ref;
-			bool operator==(oid_ptr const& right) const noexcept {
-				if (!ref) return !right.ref;
-				if (!right.ref) return false;
-				return git_oid_equal(ref, right.ref);
-			}
-		};
+		// The counts are expected to differ between two runs of the same tests,
+		// so only the fact of being visited is compared.
+		bool same_visits(io::v1::coverage const& left, io::v1::coverage const& right) noexcept {
+			if (left.is_null != right.is_null) return false;
+			if (left.is_null) return left.value == right.value;
+			return (left.value != 0) == (right.value != 0);
+		}
+
+		bool same_visits(cov::function_coverage::function const& left, cov::function_coverage::function const& right) {
+			return left.pos == right.pos && (left.count != 0) == (right.count != 0) &&
+			       std::ranges::equal(left.names, right.names, [](auto const& lhs, auto const& rhs) {
+				       return lhs.link == rhs.link && lhs.demangled == rhs.demangled &&
+				              (lhs.count != 0) == (rhs.count != 0);
+			       });
+		}
+
+		bool same_lines(cov::repository& repo, git::oid const& left_id, git::oid const& right_id) {
+			if (left_id == right_id) return true;
+
+			std::error_code ec{};
+			auto const left = repo.lookup<cov::line_coverage>(left_id, ec);
+			if (ec || !left) return false;
+			auto const right = repo.lookup<cov::line_coverage>(right_id, ec);
+			if (ec || !right) return false;
+
+			return std::ranges::equal(left->coverage(), right->coverage(),
+			                          [](auto const& lhs, auto const& rhs) { return same_visits(lhs, rhs); });
+		}
+
+		bool same_functions(cov::repository& repo, git::oid const& left_id, git::oid const& right_id) {
+			if (left_id == right_id) return true;
+
+			std::error_code ec{};
+			auto const left = repo.lookup<cov::function_coverage>(left_id, ec);
+			if (ec || !left) return false;
+			auto const right = repo.lookup<cov::function_coverage>(right_id, ec);
+			if (ec || !right) return false;
+
+			return std::ranges::equal(left->merge_aliases(), right->merge_aliases(),
+			                          [](auto const& lhs, auto const& rhs) { return same_visits(lhs, rhs); });
+		}
 
 		bool same_coverage(cov::repository& repo, git::oid_view left_id, git::oid_view right_id) {
 			std::error_code ec{};
@@ -37,15 +72,24 @@ namespace cov::app::builtin::report {
 			auto const right = repo.lookup<cov::files>(right_id, ec);
 			if (ec || !right) return false;
 
-			std::map<std::string_view, std::pair<cov::io::v1::coverage_stats, oid_ptr>> left_data, right_data;
-			for (auto const& entry : left->entries()) {
-				left_data[entry->path()] = {entry->stats(), {&entry->contents().id}};
-			}
-			for (auto const& entry : right->entries()) {
-				right_data[entry->path()] = {entry->stats(), {&entry->contents().id}};
-			}
+			// both lists are sorted by path; the details are read only for the
+			// files, for which the hashes differ
+			return std::ranges::equal(left->entries(), right->entries(), [&repo](auto const& lhs, auto const& rhs) {
+				return lhs->path() == rhs->path() && lhs->stats() == rhs->stats() &&
+				       lhs->contents() == rhs->contents() && lhs->branch_coverage() == rhs->branch_coverage() &&
+				       same_lines(repo, lhs->line_coverage(), rhs->line_coverage()) &&
+				       same_functions(repo, lhs->function_coverage(), rhs->function_coverage());
+			});
+		}
 
-			return left_data == right_data;
+		// The JSON keeps the order the properties were given in, which has no
+		// meaning, so the parsed values are compared.
+		bool same_props(std::span<std::unique_ptr<cov::report::build> const> left,
+		                std::span<std::unique_ptr<cov::report::build> const> right) {
+			return std::ranges::equal(left, right, [](auto const& lhs, auto const& rhs) {
+				return cov::report::build::properties(lhs->props_json()) ==
+				       cov::report::build::properties(rhs->props_json());
+			});
 		}
 	}  // namespace
 
@@ -188,9 +232,9 @@ namespace cov::app::builtin::report {
 			auto parent = repo.lookup<cov::report>(parent_id, ec);
 			if (parent) {
 				const bool hard_equiv = commit_id == parent->commit_id() && git.branch == parent->branch();
-				const bool loose_equiv =
-				    file_list_id == parent->file_list_id() || same_coverage(repo, file_list_id, parent->file_list_id());
-				if (hard_equiv && loose_equiv) {
+				if (hard_equiv && same_props(builds, parent->entries()) &&
+				    (file_list_id == parent->file_list_id() ||
+				     same_coverage(repo, file_list_id, parent->file_list_id()))) {
 					auto HEAD_2 = repo.current_head();
 					result.branch = std::move(HEAD_2.branch);
 					if (HEAD_2.tip) result.tip = *HEAD_2.tip;
