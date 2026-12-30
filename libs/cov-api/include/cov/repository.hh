@@ -144,6 +144,11 @@ namespace cov {
 		                       std::filesystem::path const& git_dir,
 		                       std::error_code& ec,
 		                       init_options const& options = {}) {
+			// a git repository, which cannot be opened, must neither leave a
+			// new cov_dir behind, nor cost the user the existing one
+			git::repository::open(git_dir, ec);
+			if (ec) return repository{};
+
 			auto cov_directory = init_repository(cov_dir, git_dir, ec, options);
 			if (ec) return repository{};
 			return repository{sysroot, cov_directory, ec};

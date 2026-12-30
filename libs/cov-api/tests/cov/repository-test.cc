@@ -105,6 +105,35 @@ namespace cov::testing {
 		ASSERT_TRUE(ec);
 	}
 
+	TEST_F(repository, init_unusable_git) {
+		git::init init{};
+
+		run_setup(make_setup(remove_all("unusable_git"sv), create_directories("unusable_git/.git"sv)));
+
+		auto const cov_dir = setup::test_dir() / "unusable_git/.git/.covdata"sv;
+		std::error_code ec{};
+		auto const repo = cov::repository::init(setup::test_dir() / "sysroot"sv, cov_dir,
+		                                        setup::test_dir() / "unusable_git/.git"sv, ec);
+		ASSERT_TRUE(ec);
+		ASSERT_FALSE(exists(cov_dir));
+	}
+
+	TEST_F(repository, reinit_unusable_git) {
+		git::init init{};
+
+		run_setup(make_setup(remove_all("unusable_git"sv), create_directories("unusable_git/.git"sv),
+		                     init_repo("unusable_git/.git/.covdata"sv, "unusable_git/.git"sv),
+		                     touch("unusable_git/.git/.covdata/objects/coverage/report"sv)));
+
+		auto const cov_dir = setup::test_dir() / "unusable_git/.git/.covdata"sv;
+		std::error_code ec{};
+		auto const repo =
+		    cov::repository::init(setup::test_dir() / "sysroot"sv, cov_dir, setup::test_dir() / "unusable_git/.git"sv,
+		                          ec, {.flags = init_options::reinit});
+		ASSERT_TRUE(ec);
+		ASSERT_TRUE(exists(cov_dir / "objects/coverage/report"sv));
+	}
+
 	TEST_F(repository, open_no_git) {
 		git::init init{};
 
