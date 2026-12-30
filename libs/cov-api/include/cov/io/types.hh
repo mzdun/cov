@@ -4,12 +4,13 @@
 #pragma once
 
 #include <fmt/format.h>
-#include <git2/oid.h>
 #include <algorithm>
 #include <chrono>
 #include <compare>
+#include <cov/git2/oid.hh>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <numeric>
 #include <vector>
@@ -152,6 +153,28 @@ namespace cov::io {
 	namespace v1 {
 		enum : std::uint32_t {
 			VERSION = VERSION_v1_0,
+		};
+
+		struct oid_type {
+			unsigned char stg[GIT_OID_SHA1_SIZE];
+
+			oid_type() = default;
+			oid_type(oid_type const&) noexcept = default;
+			oid_type(git_oid const& oid) noexcept { assign(oid); }
+
+			oid_type& operator=(oid_type const&) noexcept = default;
+			oid_type& operator=(git_oid const& oid) noexcept {
+				assign(oid);
+				return *this;
+			}
+
+			void assign(git_oid const& oid) noexcept { std::memcpy(stg, git::data(oid), git::size(oid)); }
+
+			git_oid sha1() const noexcept {
+				git_oid oid;
+				::git_oid_fromraw(&oid, stg);
+				return oid;
+			}
 		};
 
 		struct coverage;
@@ -367,19 +390,19 @@ namespace cov::io {
 				email_ref author;
 				email_ref committer;
 				str message;
-				git_oid commit_id;
+				oid_type commit_id;
 				timestamp committed;
 			};
 
 			struct entry {
-				git_oid build;
+				oid_type build;
 				str propset;
 				coverage_stats stats;
 			};
 
 			block strings;
-			git_oid parent;
-			git_oid file_list;
+			oid_type parent;
+			oid_type file_list;
 			array_ref entries;
 			timestamp added;
 			commit git;
@@ -394,7 +417,7 @@ namespace cov::io {
 
 		struct build {
 			block strings;
-			git_oid file_list;
+			oid_type file_list;
 			timestamp added;
 			str propset;
 			coverage_stats stats;
@@ -404,11 +427,11 @@ namespace cov::io {
 
 		struct report_entry_stats {
 			stats summary;
-			git_oid details;
+			oid_type details;
 		};
 #define FILES_ENTRY_BASIC      \
 	str path;                  \
-	git_oid contents;          \
+	oid_type contents;         \
 	std::uint32_t lines_total; \
 	report_entry_stats lines
 

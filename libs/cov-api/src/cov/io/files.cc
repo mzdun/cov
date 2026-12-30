@@ -125,14 +125,14 @@ namespace cov::io::handlers {
 				builder.add(
 				    strings.at(entry_v0.path),
 				    {entry_v0.lines_total, entry_v0.lines.summary, io::v1::stats::init(), io::v1::stats::init()},
-				    entry_v0.contents, entry_v0.lines.details, zero_id, zero_id);
+				    entry_v0.contents.sha1(), entry_v0.lines.details.sha1(), zero_id, zero_id);
 			} else {
 				auto const& entry_v1 = *reinterpret_cast<v1::files::ext const*>(buffer.data());
 				builder.add(strings.at(entry_v1.path),
 				            {entry_v1.lines_total, entry_v1.lines.summary, entry_v1.functions.summary,
 				             entry_v1.branches.summary},
-				            entry_v1.contents, entry_v1.lines.details, entry_v1.functions.details,
-				            entry_v1.branches.details);
+				            entry_v1.contents.sha1(), entry_v1.lines.details.sha1(), entry_v1.functions.details.sha1(),
+				            entry_v1.branches.details.sha1());
 			}
 		}
 
