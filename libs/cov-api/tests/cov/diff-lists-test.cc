@@ -435,7 +435,8 @@ namespace cov::testing {
 			ref_ptr<report> result{};
 			git::oid list_id{}, report_id{};
 			if (!repo.cov().write(list_id, make_list(entries))) return result;
-			auto const obj = report::create(git::oid{}, list_id, commit, {}, {}, {}, {}, {}, {}, {}, {});
+			auto const obj = report::create(git::oid{}, commit_info::create(commit, {}, {}, {}, {}, {}), {}, {},
+			                                report::builder{}.add_nfo({.files_id = list_id}).release());
 			if (!repo.cov().write(report_id, obj)) return result;
 			return obj;
 		};

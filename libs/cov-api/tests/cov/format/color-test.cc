@@ -39,14 +39,15 @@ namespace cov::testing {
 		ref_ptr<cov::report> make_report(git::oid_view id, std::optional<io::v1::coverage_stats> const& stats) const {
 			auto parent_id = "8765432100ffeeddccbbaa998877665544332211"_oid,
 			     commit_id = "36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid;
-			git::oid zero{};
 
 			io::v1::coverage_stats const default_stats{1250, {300, 299}, io::v1::stats::init(), io::v1::stats::init()};
-			return report::create(id, parent_id, zero, commit_id, "develop"sv,
-			                      {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-			                      {"Johnny Committer"sv, "committer@appleseed.com"sv},
-			                      "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv, feb29, feb29,
-			                      stats.value_or(default_stats), {});
+			return report::create(
+			    id, parent_id,
+			    commit_info::create(commit_id, "develop"sv,
+			                        {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
+			                        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29},
+			                        {}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+			    feb29, stats.value_or(default_stats), {});
 		}
 	};
 

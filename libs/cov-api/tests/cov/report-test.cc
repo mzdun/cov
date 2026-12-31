@@ -6,13 +6,16 @@
 #include <gtest/gtest.h>
 #include <array>
 #include <cov/git2/bytes.hh>
+#include <cov/git2/error.hh>
 #include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
 #include <cov/io/report.hh>
+#include <cov/repository.hh>
 #include <ranges>
 #include <span>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 #include "setup.hh"
 #include "test_stream.hh"
@@ -111,32 +114,17 @@ namespace cov::testing {
 
 	struct report_impl : counted_impl<cov::report> {
 		git::oid const& oid() const noexcept override { return state.oid; }
-		git::oid const& parent_id() const noexcept override { return state.parent_id; }
-		git::oid const& file_list_id() const noexcept override { return state.file_list; }
-		git::oid const& commit_id() const noexcept override { return state.commit; }
-		std::string_view branch() const noexcept override { return state.branch; }
-		std::string_view author_name() const noexcept override { return state.author_name; }
-		std::string_view author_email() const noexcept override { return state.author_email; }
-		std::string_view committer_name() const noexcept override { return state.committer_name; }
-		std::string_view committer_email() const noexcept override { return state.committer_email; }
-		std::string_view message() const noexcept override { return state.message; }
-		sys_seconds commit_time_utc() const noexcept override { return state.commit_time_utc; }
+		git::oid const* parent_id() const noexcept override { return nullptr; }
+		git::oid const* git_id() const noexcept override { return nullptr; }
+		ref_ptr<commit_info> git(repository const&, std::error_code&) const override { return state.commit; }
+		ref_ptr<cov::files> files(repository const&, std::error_code&) const override { return {}; }
 		sys_seconds add_time_utc() const noexcept override { return state.add_time_utc; }
 		io::v1::coverage_stats const& stats() const noexcept override { return state.stats; }
 		std::span<std::unique_ptr<cov::report::build> const> entries() const noexcept override { return state.entries; }
 
 		struct state_type {
 			git::oid oid;
-			git::oid parent_id;
-			git::oid file_list;
-			git::oid commit;
-			std::string branch;
-			std::string author_name;
-			std::string author_email;
-			std::string committer_name;
-			std::string committer_email;
-			std::string message;
-			sys_seconds commit_time_utc;
+			ref_ptr<commit_info> commit;
 			sys_seconds add_time_utc;
 			io::v1::coverage_stats stats;
 			std::vector<std::unique_ptr<cov::report::build>> entries;
@@ -159,20 +147,32 @@ namespace cov::testing {
 		auto const rprt = as_a<cov::report>(obj);
 		ASSERT_TRUE(rprt);
 
-		ASSERT_EQ("develop"sv, rprt->branch());
-		ASSERT_EQ("Johnny Appleseed"sv, rprt->author_name());
-		ASSERT_EQ("johnny@appleseed.com"sv, rprt->author_email());
-		ASSERT_EQ("Johnny Appleseed"sv, rprt->committer_name());
-		ASSERT_EQ("johnny@appleseed.com"sv, rprt->committer_email());
-		ASSERT_EQ("Initial commit"sv, rprt->message());
-		ASSERT_EQ(sys_seconds{0x11223344556677s}, rprt->commit_time_utc());
+		ASSERT_FALSE(rprt->git_id());
+		auto const commit = rprt->git(repository{}, ec);
+		ASSERT_FALSE(ec);
+		ASSERT_TRUE(commit);
+		ASSERT_EQ(obj_commit_info, commit->type());
+		ASSERT_FALSE(commit->oid());
+		ASSERT_EQ("develop"sv, commit->branch());
+		ASSERT_EQ("Johnny Appleseed"sv, commit->author().name);
+		ASSERT_EQ("johnny@appleseed.com"sv, commit->author().email);
+		ASSERT_EQ(sys_seconds{0x11223344556677s}, commit->author().date);
+		ASSERT_EQ("Johnny Appleseed"sv, commit->committer().name);
+		ASSERT_EQ("johnny@appleseed.com"sv, commit->committer().email);
+		ASSERT_EQ(sys_seconds{0x11223344556677s}, commit->committer().date);
+		ASSERT_EQ(0, commit->committer().utc_offset.count());
+		ASSERT_EQ(""sv, commit->encoding());
+		ASSERT_EQ("Initial commit"sv, commit->message());
+		ASSERT_TRUE(commit->commit_id().is_zero());
 		ASSERT_EQ(sys_seconds{0x11223344556677s}, rprt->add_time_utc());
 		ASSERT_EQ(1250u, rprt->stats().lines_total);
 		ASSERT_EQ(300u, rprt->stats().lines.relevant);
 		ASSERT_EQ(299u, rprt->stats().lines.visited);
-		ASSERT_TRUE(rprt->parent_id().is_zero());
-		ASSERT_TRUE(rprt->file_list_id().is_zero());
-		ASSERT_TRUE(rprt->commit_id().is_zero());
+		ASSERT_FALSE(rprt->parent_id());
+		ASSERT_FALSE(rprt->single_build());
+		// there is no list to find, and there is no repository to look in
+		ASSERT_FALSE(rprt->files(repository{}, ec));
+		ASSERT_EQ(ec, git::errc::notfound);
 
 		ASSERT_EQ(2, rprt->entries().size());
 
@@ -719,16 +719,14 @@ namespace cov::testing {
 
 		auto const obj = make_ref<report_impl>();
 		obj->state = {.oid = {},
-		              .parent_id = {},
-		              .file_list = {},
-		              .commit = {},
-		              .branch = "develop"s,
-		              .author_name = "Johnny Appleseed"s,
-		              .author_email = "johnny@appleseed.com"s,
-		              .committer_name = "Johnny Appleseed"s,
-		              .committer_email = "johnny@appleseed.com"s,
-		              .message = "Initial commit"s,
-		              .commit_time_utc = sys_seconds{0x11223344556677s},
+		              .commit = commit_info::create(git::oid{}, "develop"sv,
+		                                            {.name = "Johnny Appleseed"sv,
+		                                             .email = "johnny@appleseed.com"sv,
+		                                             .date = sys_seconds{0x11223344556677s}},
+		                                            {.name = "Johnny Appleseed"sv,
+		                                             .email = "johnny@appleseed.com"sv,
+		                                             .date = sys_seconds{0x11223344556677s}},
+		                                            {}, "Initial commit"sv),
 		              .add_time_utc = sys_seconds{0x11223344556677s},
 		              .stats =
 		                  {
@@ -778,6 +776,43 @@ namespace cov::testing {
 			ASSERT_TRUE(result);
 			ASSERT_EQ(tested_text, stream.view());
 		}
+	}
+
+	TEST(report, v1_file_list) {
+		auto const files_id = git::oid::from("7698a173c0f8b9c38bd853ba767c71df40b9f669"sv);
+
+		io::db_object dbo{};
+		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+
+		auto const reload = [&](std::vector<std::unique_ptr<cov::report::build>>&& builds) {
+			auto const obj = cov::report::create(git::oid{}, commit_info::create(git::oid{}, {}, {}, {}, {}, {}), {},
+			                                     {}, std::move(builds));
+			test_stream out{};
+			if (!dbo.store(obj, out)) return ref_ptr<cov::report>{};
+			auto const text = out.view();
+			io::bytes_read_stream in{git::bytes{text.data(), text.size()}};
+			std::error_code ec{};
+			auto const result = dbo.load(git::oid{}, in, ec);
+			if (ec || !result || !result->is_object()) return ref_ptr<cov::report>{};
+			return as_a<cov::report>(ref_ptr{borrow(static_cast<object*>(result.get()))});
+		};
+
+		auto const single = reload(cov::report::builder{}.add_nfo({.files_id = files_id}).release());
+		ASSERT_TRUE(single);
+		ASSERT_TRUE(single->single_build());
+		ASSERT_TRUE(single->single_build()->files_id());
+		ASSERT_EQ(files_id, *single->single_build()->files_id());
+
+		// v1 has only one list, so it does not know which list is from which build
+		auto const both = reload(cov::report::builder{}
+		                             .add_nfo({.files_id = files_id, .props = R"("os":"linux")"})
+		                             .add_nfo({.files_id = files_id, .props = R"("os":"win32")"})
+		                             .release());
+		ASSERT_TRUE(both);
+		ASSERT_FALSE(both->single_build());
+		ASSERT_EQ(2, both->entries().size());
+		for (auto const& build : both->entries())
+			ASSERT_FALSE(build->files_id());
 	}
 
 	TEST(report, stats_calc) {

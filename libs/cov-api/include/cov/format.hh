@@ -256,20 +256,8 @@ namespace cov::placeholder {
 		sys_seconds date{};
 
 		iterator format(iterator out, internal_environment& env, person fld) const;
-		static git_person from(cov::report const& report, who type) noexcept {
-			if (type == who::author) {
-				return {
-				    report.author_name(),
-				    report.author_email(),
-				    report.commit_time_utc(),
-				};
-			} else {  // GCOV_EXCL_LINE[WIN32]
-				return {
-				    report.committer_name(),
-				    report.committer_email(),
-				    report.commit_time_utc(),
-				};
-			}
+		static git_person from(cov::commit_info::person const& person) noexcept {
+			return {.name = person.name, .email = person.email, .date = person.date};
 		}
 	};
 
@@ -283,12 +271,12 @@ namespace cov::placeholder {
 			if (std::get<0>(pair) == who::author) return author.format(out, env, std::get<1>(pair));
 			return committer.format(out, env, std::get<1>(pair));
 		}
-		static git_commit_view from(cov::report const& report) noexcept {
+		static git_commit_view from(cov::commit_info const& commit) noexcept {
 			return {
-			    .branch = report.branch(),
-			    .message = report.message(),
-			    .author = git_person::from(report, who::author),
-			    .committer = git_person::from(report, who::committer),
+			    .branch = commit.branch(),
+			    .message = commit.message(),
+			    .author = git_person::from(commit.author()),
+			    .committer = git_person::from(commit.committer()),
 			};
 		}
 	};

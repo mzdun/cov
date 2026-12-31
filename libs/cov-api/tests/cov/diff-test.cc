@@ -110,7 +110,7 @@ namespace cov::testing {
 			if (!repo.write(build_id, build)) {
 				return git::make_error_code(git::errc::error);
 			}
-			builds.add_nfo({.build_id = build_id, .props = {}, .stats = stats});
+			builds.add_nfo({.build_id = build_id, .files_id = peeled_id, .props = {}, .stats = stats});
 			std::cout << "build " << build_id << '\n';
 		}
 
@@ -118,9 +118,12 @@ namespace cov::testing {
 		auto committer = commit.committer();
 
 		git::oid zero{};
-		auto result = cov::report::create(parent ? *parent : zero, peeled_id, commit.oid(), "main"sv,
-		                                  {author.name, author.email}, {committer.name, committer.email},
-		                                  commit.message_raw(), committer.when, now, stats, builds.release());
+		auto result = cov::report::create(
+		    parent ? *parent : zero,
+		    cov::commit_info::create(
+		        commit.oid(), "main"sv, {.name = author.name, .email = author.email, .date = committer.when},
+		        {.name = committer.name, .email = committer.email, .date = committer.when}, {}, commit.message_raw()),
+		    now, stats, builds.release());
 
 		if (!repo.write(report, result)) {
 			return git::make_error_code(git::errc::error);
@@ -208,8 +211,9 @@ namespace cov::testing {
 
 	void print(ref_ptr<cov::report> report, std::vector<file_stats> const& files) {
 		std::cout << "report " << report->oid() << '\n';
-		if (!report->parent_id().is_zero()) std::cout << "parent " << report->parent_id() << '\n';
-		std::cout << "commit " << report->commit_id() << '\n';
+		if (report->parent_id()) std::cout << "parent " << *report->parent_id() << '\n';
+		std::error_code ec{};
+		std::cout << "commit " << report->git(cov::repository{}, ec)->commit_id() << '\n';
 		for (auto const& build : report->entries()) {
 			std::cout << "build  " << build->build_id() << " '" << build->props_json() << "'\n";
 		}
@@ -263,7 +267,8 @@ namespace cov::testing {
 	}
 
 	ref_ptr<cov::report> from_parent(repository& repo, ref_ptr<cov::report> const& report, std::error_code& ec) {
-		return repo.lookup<cov::report>(report->parent_id(), ec);
+		auto const* id = report->parent_id();
+		return repo.lookup<cov::report>(id ? *id : git::oid{}, ec);
 	}
 
 	ref_ptr<cov::report> from_head(repository& repo, size_t depth, std::error_code& ec) {

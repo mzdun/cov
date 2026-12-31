@@ -38,9 +38,9 @@ namespace cov {
 					// object-already-looked-up
 					auto me = repo.lookup<cov::report>(sha, ec);
 					if (!ec && me) {
-						auto const& parent = me->parent_id();
-						if (!parent.is_zero()) {
-							return {parent, true};
+						auto const* parent = me->parent_id();
+						if (parent) {
+							return {*parent, true};
 						}
 					}
 				}

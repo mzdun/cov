@@ -173,6 +173,10 @@ namespace cov {
 	}
 
 	ref_ptr<object> repository::lookup_object(git::oid_view id, std::error_code& ec) const {
+		if (!db_) {
+			ec = make_error_code(git::errc::notfound);
+			return {};
+		}
 		if (auto report = db_->lookup_object(id)) return report;
 		if (auto blob = git_.lookup(id, ec)) return blob;
 
@@ -307,6 +311,11 @@ namespace cov {
 	std::vector<file_stats> diff_file_lists(files const& newer,
 	                                        files const& older,
 	                                        std::map<std::string, commit_file_diff> const& renames) {
+		auto const functions_from = [](files::entry const& entry) {
+			auto const* id = entry.recount_functions_id();
+			return id ? *id : git::oid{};
+		};
+
 		struct prev_info {
 			io::v1::coverage_stats stats{};
 			git::oid functions{};
@@ -315,7 +324,7 @@ namespace cov {
 
 		std::map<std::string, prev_info, std::less<>> pool{};
 		for (auto const& entry : older.entries()) {
-			pool[std::string{entry->path()}] = {.stats = entry->stats(), .functions = entry->function_coverage()};
+			pool[std::string{entry->path()}] = {.stats = entry->stats(), .functions = functions_from(*entry)};
 		}
 
 		// Names a file was renamed away from; a file found under such a name
@@ -340,7 +349,7 @@ namespace cov {
 			file_stats stats{
 			    .filename = std::string{path},  // GCOV_EXCL_LINE -- next line is visited
 			    .current = entry->stats(),
-			    .current_functions = entry->function_coverage(),
+			    .current_functions = functions_from(*entry),
 			};
 
 			prev_info const* prev = nullptr;
@@ -389,12 +398,15 @@ namespace cov {
 	                                                        git_diff_find_options const* opts) const {
 		auto const renames = [&, this, opts] {  // GCOV_EXCL_LINE[GCC]
 			std::error_code ignore{};
-			return this->diff_betwen_commits(newer->commit_id(), older->commit_id(), ignore, opts);
+			auto const new_commit = newer->git(*this, ignore);
+			auto const old_commit = older->git(*this, ignore);
+			if (!new_commit || !old_commit) return std::map<std::string, commit_file_diff>{};
+			return this->diff_betwen_commits(new_commit->commit_id(), old_commit->commit_id(), ignore, opts);
 		}();
 
-		auto const new_files = lookup<cov::files>(newer->file_list_id(), ec);
+		auto const new_files = newer->files(*this, ec);
 		if (ec) return {};
-		auto const old_files = lookup<cov::files>(older->file_list_id(), ec);
+		auto const old_files = older->files(*this, ec);
 		if (ec) return {};
 
 		return diff_file_lists(*new_files, *old_files, renames);
@@ -404,18 +416,18 @@ namespace cov {
 	                                                     std::error_code& ec,
 	                                                     git_diff_find_options const* opts,
 	                                                     file_diff::initial initial_policy) const {
-		auto const& parent_oid = current->parent_id();
+		auto const* parent_id = current->parent_id();
 		ref_ptr<report> parent{};
-		if (!parent_oid.is_zero()) {
+		if (parent_id) {
 			std::error_code ignore{};
-			parent = lookup<report>(parent_oid, ignore);
+			parent = lookup<report>(*parent_id, ignore);
 		}
 
 		if (parent) return diff_betwen_reports(current, parent, ec, opts);
 
 		if (initial_policy == file_diff::initial_with_self) return diff_betwen_reports(current, current, ec);
 
-		auto const files = lookup<cov::files>(current->file_list_id(), ec);
+		auto const files = current->files(*this, ec);
 		if (ec) return {};
 
 		std::vector<file_stats> result{};

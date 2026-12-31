@@ -487,7 +487,8 @@ namespace cov::testing {
 
 		git::oid report_id{};
 		{
-			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id, {}, {}, {}, {}, {}, {}, {}, {});
+			auto report =
+			    cov::report::create(git::oid{}, cov::commit_info::create(commit_id, {}, {}, {}, {}, {}), {}, {}, {});
 			ASSERT_TRUE(cov_repo.write(report_id, report));
 		}
 
@@ -520,7 +521,8 @@ namespace cov::testing {
 
 		git::oid report_id{};
 		{
-			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id, {}, {}, {}, {}, {}, {}, {}, {});
+			auto report =
+			    cov::report::create(git::oid{}, cov::commit_info::create(commit_id, {}, {}, {}, {}, {}), {}, {}, {});
 			ASSERT_TRUE(cov_repo.write(report_id, report));
 		}
 
@@ -550,7 +552,8 @@ namespace cov::testing {
 
 		git::oid report_id{};
 		{
-			auto report = cov::report::create(git::oid{}, git::oid{}, commit_id, {}, {}, {}, {}, {}, {}, {}, {});
+			auto report =
+			    cov::report::create(git::oid{}, cov::commit_info::create(commit_id, {}, {}, {}, {}, {}), {}, {}, {});
 			ASSERT_TRUE(cov_repo.write(report_id, report));
 		}
 

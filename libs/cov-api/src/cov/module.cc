@@ -279,11 +279,12 @@ namespace cov {
 	ref_ptr<modules> modules::from_report(git::oid_view ref, repository const& repo, std::error_code& ec) {
 		auto handle = repo.git();
 		CHECK_OBJ(report, repo.lookup<cov::report>(ref, ec));
-		if (HEAD_reported(handle, report->commit_id())) {
+		CHECK_OBJ(commit, report->git(repo, ec));
+		if (HEAD_reported(handle, commit->commit_id())) {
 			auto result = modules_from_workdir(handle);
 			if (result) return result;
 		}
-		return from_commit(report->commit_id(), handle, ec);
+		return from_commit(commit->commit_id(), handle, ec);
 	}
 
 #undef UNLIKELY

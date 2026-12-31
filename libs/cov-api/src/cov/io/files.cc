@@ -15,6 +15,41 @@
 
 namespace cov::io::handlers {
 	namespace {
+		struct coverage_impl : counted_impl<cov::file_coverage> {
+			coverage_impl(io::v1::coverage_stats const& stats,
+			              git::oid_view contents,
+			              git::oid_view lines,
+			              git::oid_view functions,
+			              git::oid_view branches)
+			    : stats_{stats}
+			    , contents_{contents.oid()}
+			    , lines_{lines.oid()}
+			    , functions_{functions.oid()}
+			    , branches_{branches.oid()} {}
+
+			git::oid const* oid() const noexcept override { return nullptr; }
+			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
+			git::oid const* contents_id() const noexcept override { return non_zero(contents_); }
+			git::oid const* lines_id() const noexcept override { return non_zero(lines_); }
+			git::oid const* functions_id() const noexcept override { return non_zero(functions_); }
+			git::oid const* branches_id() const noexcept override { return non_zero(branches_); }
+
+		private:
+			static git::oid const* non_zero(git::oid const& id) noexcept { return id.is_zero() ? nullptr : &id; }
+
+			io::v1::coverage_stats stats_{};
+			git::oid contents_{};
+			git::oid lines_{};
+			git::oid functions_{};
+			git::oid branches_{};
+		};
+
+		template <typename Object>
+		ref_ptr<Object> optional_lookup(repository const& repo, git::oid const* id, std::error_code& ec) {
+			if (!id) return {};
+			return repo.lookup<Object>(*id, ec);
+		}
+
 		struct entry_impl : cov::files::entry {
 			entry_impl(std::string_view path,
 			           io::v1::coverage_stats const& stats,
@@ -23,21 +58,25 @@ namespace cov::io::handlers {
 			           git::oid_view function_coverage,
 			           git::oid_view branch_coverage)
 			    : path_{path.data(), path.size()}
-			    , stats_{stats}
-			    , contents_{contents.oid()}
-			    , line_coverage_{line_coverage.oid()}
-			    , function_coverage_{function_coverage.oid()}
-			    , branch_coverage_{branch_coverage.oid()} {}
+			    , coverage_{file_coverage::create(stats, contents, line_coverage, function_coverage, branch_coverage)} {
+			}
 
 			~entry_impl() = default;
 			std::string_view path() const noexcept override { return path_; }
-			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
-			git::oid const& contents() const noexcept override { return contents_; }
-			git::oid const& line_coverage() const noexcept override { return line_coverage_; }
-			git::oid const& function_coverage() const noexcept override { return function_coverage_; }
-			git::oid const& branch_coverage() const noexcept override { return branch_coverage_; }
+			io::v1::coverage_stats const& stats() const noexcept override { return coverage_->stats(); }
+			git::oid const* coverage_id() const noexcept override { return coverage_->oid(); }
+			ref_ptr<file_coverage> coverage(repository const&, std::error_code&) const override { return coverage_; }
+			ref_ptr<cov::line_coverage> load_lines(repository const& repo, std::error_code& ec) const override {
+				return optional_lookup<cov::line_coverage>(repo, coverage_->lines_id(), ec);
+			}
+			ref_ptr<cov::function_coverage> load_functions(repository const& repo, std::error_code& ec) const override {
+				return optional_lookup<cov::function_coverage>(repo, coverage_->functions_id(), ec);
+			}
+			// Stats in some of the v1 reports count names and not positions
+			git::oid const* recount_functions_id() const noexcept override { return coverage_->functions_id(); }
 			std::vector<std::byte> get_contents(repository const& repo, std::error_code& ec) const noexcept override {
-				auto const obj = repo.lookup<cov::blob>(contents_, ec);
+				auto const* contents = coverage_->contents_id();
+				auto const obj = repo.lookup<cov::blob>(contents ? *contents : git::oid{}, ec);
 				if (!obj || ec) return {};
 				auto blob = obj->peek().filtered(path_.c_str(), ec);
 				if (ec) return {};
@@ -49,11 +88,7 @@ namespace cov::io::handlers {
 
 		private:
 			std::string path_{};
-			io::v1::coverage_stats stats_{};
-			git::oid contents_{};
-			git::oid line_coverage_{};
-			git::oid function_coverage_{};
-			git::oid branch_coverage_{};
+			ref_ptr<file_coverage> coverage_{};
 		};
 
 		struct impl : counted_impl<cov::files> {
@@ -140,37 +175,39 @@ namespace cov::io::handlers {
 		return builder.extract(oid);
 	}
 
+	static git_oid id_or_zero(git::oid const* id) { return id ? id->id : git::oid{}.id; }
+
 	template <typename EntryType>
 	struct init_entry;
 	template <>
 	struct init_entry<v1::files::basic> {
-		static v1::files::basic get(cov::files::entry const& in, str path32) {
+		static v1::files::basic get(file_coverage const& in, str path32) {
 			auto const& stats = in.stats();
 			return {
 			    .path = path32,
-			    .contents = in.contents().id,
+			    .contents = id_or_zero(in.contents_id()),
 			    .lines_total = stats.lines_total,
-			    .lines = {.summary = stats.lines, .details = in.line_coverage().id},
+			    .lines = {.summary = stats.lines, .details = id_or_zero(in.lines_id())},
 			};
 		}
 	};
 	template <>
 	struct init_entry<v1::files::ext> {
-		static v1::files::ext get(cov::files::entry const& in, str path32) {
+		static v1::files::ext get(file_coverage const& in, str path32) {
 			auto const& stats = in.stats();
 			return {
 			    .path = path32,
-			    .contents = in.contents().id,
+			    .contents = id_or_zero(in.contents_id()),
 			    .lines_total = stats.lines_total,
-			    .lines = {.summary = stats.lines, .details = in.line_coverage().id},
-			    .functions = {.summary = stats.functions, .details = in.function_coverage().id},
-			    .branches = {.summary = stats.branches, .details = in.branch_coverage().id},
+			    .lines = {.summary = stats.lines, .details = id_or_zero(in.lines_id())},
+			    .functions = {.summary = stats.functions, .details = id_or_zero(in.functions_id())},
+			    .branches = {.summary = stats.branches, .details = id_or_zero(in.branches_id())},
 			};
 		}
 	};
 
 	template <typename EntryType>
-	bool store_entry(cov::files::entry const& in, str path32, write_stream& out) {
+	bool store_entry(file_coverage const& in, str path32, write_stream& out) {
 		auto const entry = init_entry<EntryType>::get(in, path32);
 		return out.store(entry);
 	}
@@ -180,13 +217,18 @@ namespace cov::io::handlers {
 		if (!obj) return false;
 		auto entries = obj->entries();
 
+		// Coverage inside of the v1 files does not need any repository
+		repository const no_repo{};
+		std::vector<ref_ptr<file_coverage>> coverage{};
+		coverage.reserve(entries.size());
+
 		auto only_lines = true;
 		for (auto const& entry_ptr : entries) {
-			auto& entry = *entry_ptr;
-			if (!entry.function_coverage().is_zero() || !entry.branch_coverage().is_zero()) {
-				only_lines = false;
-				break;
-			}
+			std::error_code ec{};
+			coverage.push_back(entry_ptr->coverage(no_repo, ec));
+			auto const& item = coverage.back();
+			if (!item || ec) return false;
+			if (item->functions_id() || item->branches_id()) only_lines = false;
 		}
 
 		auto stg = [&] {
@@ -212,10 +254,10 @@ namespace cov::io::handlers {
 			return false;
 		}
 
-		for (auto const& entry_ptr : entries) {
-			auto& in = *entry_ptr;
+		for (size_t index = 0; index < entries.size(); ++index) {
+			auto const& in = *coverage[index];
 
-			auto const path = stg.locate_or(in.path(), stg.size() + 1);
+			auto const path = stg.locate_or(entries[index]->path(), stg.size() + 1);
 			auto const path32 = uint_32(path);
 			if (path != path32 || path32 > stg.size()) {
 				return false;  // GCOV_EXCL_LINE
@@ -238,6 +280,14 @@ namespace cov::io::handlers {
 }  // namespace cov::io::handlers
 
 namespace cov {
+	ref_ptr<file_coverage> file_coverage::create(io::v1::coverage_stats const& stats,
+	                                             git::oid_view contents,
+	                                             git::oid_view lines,
+	                                             git::oid_view functions,
+	                                             git::oid_view branches) {
+		return make_ref<io::handlers::coverage_impl>(stats, contents, lines, functions, branches);
+	}
+
 	files::entry::~entry() {}
 
 	ref_ptr<files> files::create(git::oid_view oid, std::vector<std::unique_ptr<files::entry>>&& entries) {

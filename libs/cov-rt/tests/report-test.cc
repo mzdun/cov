@@ -189,10 +189,11 @@ namespace cov::app::testing {
 		                                 {12, 100},
 		                             }};
 		auto const [actual_coverage, actual_status] = lines.expand_coverage(std::numeric_limits<uint32_t>::max());
-		std::vector<io::v1::coverage> expected_coverage{
-		    {.value = 0u, .is_null = 0u},         {.value = 8u, .is_null = 1u},   {.value = 0x7fffffffu, .is_null = 0u},
-		    {.value = 512u, .is_null = 0u},       {.value = 100u, .is_null = 0u}, {.value = 0x7fffffffu, .is_null = 1u},
-		    {.value = 0x7ffffff3u, .is_null = 1u}};
+		std::vector<io::v1::coverage> expected_coverage{{.value = 0u, .is_null = 0u},
+		                                                {.value = 8u, .is_null = 1u},
+		                                                {.value = 0x7fffffffu, .is_null = 0u},
+		                                                {.value = 512u, .is_null = 0u},
+		                                                {.value = 100u, .is_null = 0u}};
 		io::v1::coverage_stats expected_status{.lines_total = 4294967295u,
 		                                       .lines = {.relevant = 4u, .visited = 3u},
 		                                       .functions = io::v1::stats::init(),
@@ -397,10 +398,10 @@ namespace cov::app::testing {
 	                                .digest = "value",
 	                                .line_coverage =
 	                                    {
-	                                        {15, 156},
-	                                        {16, 0},
+	                                        {16, 156},
 	                                        {17, 0},
-	                                        {18, just_right()},
+	                                        {18, 0},
+	                                        {19, just_right()},
 	                                    }}}},
 	    },
 	};

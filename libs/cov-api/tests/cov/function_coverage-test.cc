@@ -120,9 +120,9 @@ namespace cov::testing {
 		ASSERT_EQ("name"sv, entry->name());
 		ASSERT_EQ(""sv, entry->demangled_name());
 		ASSERT_EQ(1250, entry->count());
-		ASSERT_EQ(16, entry->start().line);
+		ASSERT_EQ(17, entry->start().line);
 		ASSERT_EQ(5, entry->start().column);
-		ASSERT_EQ(32, entry->end().line);
+		ASSERT_EQ(33, entry->end().line);
 		ASSERT_EQ(20, entry->end().column);
 	}
 
@@ -524,8 +524,8 @@ namespace cov::testing {
 		    .name = "_main"sv,
 		    .demangled_name = "main()"sv,
 		    .count = 1250,
-		    .start = {.line = 16, .column = 5},
-		    .end = {.line = 32, .column = 20},
+		    .start = {.line = 17, .column = 5},
+		    .end = {.line = 33, .column = 20},
 		});
 		obj->functions = builder.release();
 		auto const result = dbo.store(obj, stream);
@@ -573,8 +573,8 @@ namespace cov::testing {
 		    .name = "_main"sv,
 		    .demangled_name = "main()"sv,
 		    .count = 1250,
-		    .start = {.line = 16, .column = 5},
-		    .end = {.line = 32, .column = 20},
+		    .start = {.line = 17, .column = 5},
+		    .end = {.line = 33, .column = 20},
 		});
 		obj->functions = builder.release();
 
@@ -586,6 +586,74 @@ namespace cov::testing {
 			ASSERT_FALSE(result);
 			ASSERT_EQ(expected.substr(0, limit), stream.view());
 		}
+	}
+
+	TEST(function_coverage, load_sorts_and_merges) {
+		static constexpr auto s =
+		    "fnct\x00\x00\x01\x00"
+
+		    // strings
+		    "\x05\x00\x00\x00"
+		    "\x02\x00\x00\x00"
+
+		    // entries
+		    "\x07\x00\x00\x00"
+		    "\x07\x00\x00\x00"
+		    "\x05\x00\x00\x00"
+
+		    "\x00"      // 0 + 1 | 0x00
+		    "a\x00"     // 1 + 2 | 0x01
+		    "b\x00"     // 3 + 2 | 0x03
+		    "\x00\x00"  // 5 + 2 -> 7
+		    "\x00"      // 7 + 1 -> 8
+
+		    // b @ 16-32, 1
+		    "\x03\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00"
+		    "\x10\x00\x00\x00\x05\x00\x00\x00\x20\x00\x00\x00\x14\x00\x00\x00"
+		    // a @ 16-32, 2^32 - 2
+		    "\x01\x00\x00\x00\x00\x00\x00\x00\xFE\xFF\xFF\xFF"
+		    "\x10\x00\x00\x00\x05\x00\x00\x00\x20\x00\x00\x00\x14\x00\x00\x00"
+		    // a @ 16-missing, 7
+		    "\x01\x00\x00\x00\x00\x00\x00\x00\x07\x00\x00\x00"
+		    "\x10\x00\x00\x00\x05\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+		    // a @ 16-32, 5
+		    "\x01\x00\x00\x00\x00\x00\x00\x00\x05\x00\x00\x00"
+		    "\x10\x00\x00\x00\x05\x00\x00\x00\x20\x00\x00\x00\x14\x00\x00\x00"
+		    // b @ 0-0, 3
+		    "\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00"
+		    "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+		    ""sv;
+		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
+
+		io::db_object dbo{};
+		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+
+		std::error_code ec{};
+		auto const result = dbo.load(git::oid{}, stream, ec);
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
+		ASSERT_TRUE(result);
+		auto const functions = as_a<cov::function_coverage>(static_cast<object const*>(result.get()));
+		ASSERT_TRUE(functions);
+
+		struct item {
+			std::string_view name;
+			uint32_t count;
+			io::v1::text_pos start;
+			io::v1::text_pos end;
+			auto operator<=>(item const&) const noexcept = default;
+		};
+		std::vector<item> const expected{
+		    {"b"sv, 3, {1, 0}, {1, 0}},
+		    {"a"sv, 7, {17, 5}, {0, 0}},
+		    {"a"sv, 0xFFFF'FFFF, {17, 5}, {33, 20}},
+		    {"b"sv, 1, {17, 5}, {33, 20}},
+		};
+		std::vector<item> actual{};
+		for (auto const& entry : functions->entries())
+			actual.push_back({entry->name(), entry->count(), entry->start(), entry->end()});
+		ASSERT_EQ(expected.size(), actual.size());
+		for (size_t index = 0; index < expected.size(); ++index)
+			ASSERT_TRUE(expected[index] == actual[index]) << "Index: " << index;
 	}
 
 	TEST(function_coverage, merge_aliases) {
