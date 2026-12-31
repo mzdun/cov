@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 #include "setup.hh"
+#include "write-report.hh"
 
 namespace cov::testing {
 	using namespace ::std::literals;
@@ -438,10 +439,10 @@ namespace cov::testing {
 			ref_ptr<report> result{};
 			git::oid list_id{}, report_id{};
 			if (!repo.cov().write(list_id, make_list(entries))) return result;
-			auto const obj = report::create(git::oid{}, commit_info::create(commit, {}, {}, {}, {}, {}), {}, {},
-			                                report::builder{}.add_nfo({.files_id = list_id}).release());
-			if (!repo.cov().write(report_id, obj)) return result;
-			return obj;
+			if (!write_report(repo.cov(), report_id,
+			                  {.commit = commit_info::create(commit, {}, {}, {}, {}, {}), .files_id = list_id}))
+				return result;
+			return repo.cov().lookup<report>(report_id, ec);
 		};
 
 		auto const older = make_report(c0, {{"a.cc"sv, S1}});

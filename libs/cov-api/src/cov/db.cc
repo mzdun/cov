@@ -4,12 +4,16 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <cov/db.hh>
+#include <cov/hash/sha1.hh>
+#include <cov/io/build.hh>
+#include <cov/io/commit_info.hh>
 #include <cov/io/coverage.hh>
 #include <cov/io/db_object.hh>
 #include <cov/io/file.hh>
 #include <cov/io/files.hh>
 #include <cov/io/functions.hh>
 #include <cov/io/lines.hh>
+#include <cov/io/report.hh>
 #include <cov/io/safe_stream.hh>
 #include <cov/io/v1/build.hh>
 #include <cov/io/v1/files.hh>
@@ -35,6 +39,16 @@ namespace cov {
 			output = z.close().data;
 			return true;
 		}
+
+		struct digest_stream final : write_stream {
+			hash::sha1 digest{};
+
+			bool opened() const noexcept override { return true; }
+			size_t write(git::bytes data) override {
+				digest.update(data);
+				return data.size();
+			}
+		};
 	}  // namespace
 
 	class loose_backend : public counted_impl<backend> {
@@ -43,6 +57,7 @@ namespace cov {
 		ref_ptr<object> lookup_object(git::oid_view id) const override;
 		ref_ptr<object> lookup_object(git::oid_view id, size_t character_count) const override;
 		bool write(git::oid& id, ref_ptr<object> const& obj) override;
+		bool calc_id(git::oid& id, ref_ptr<object> const& obj) const override;
 
 	private:
 		std::filesystem::path root_{};
@@ -50,6 +65,9 @@ namespace cov {
 	};
 
 	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
+		io_.add_handler<io::handlers::report>("report"sv);
+		io_.add_handler<io::handlers::build>("build"sv);
+		io_.add_handler<io::handlers::commit_info>("git"sv);
 		io_.add_handler<io::handlers::files>("files"sv);
 		io_.add_handler<io::handlers::coverage>("coverage"sv);
 		io_.add_handler<io::handlers::lines>("lines"sv);
@@ -122,6 +140,13 @@ namespace cov {
 
 		id = output.finish();
 		return true;
+	}
+
+	bool loose_backend::calc_id(git::oid& id, ref_ptr<object> const& obj) const {
+		digest_stream output{};
+		if (!io_.store(obj, output)) return false;
+		auto const digest = output.digest.finalize();
+		return !git_oid_from_raw(&id.id, reinterpret_cast<unsigned char const*>(digest.data), GIT_OID_SHA1);
 	}
 
 	ref_ptr<backend> backend::loose_backend(std::filesystem::path const& root) {

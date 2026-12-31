@@ -188,6 +188,11 @@ namespace cov {
 		return db_->write(out, obj);
 	}
 
+	bool repository::calc_id(git::oid& out, ref_ptr<object> const& obj) const {
+		if (is_a<blob>(obj)) return false;
+		return db_->calc_id(out, obj);
+	}
+
 	namespace {
 		using renames_map = std::map<std::string, commit_file_diff>;
 

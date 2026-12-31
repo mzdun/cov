@@ -8,6 +8,7 @@
 #include <cov/object.hh>
 #include <map>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -15,8 +16,16 @@
 #include <variant>
 #include <vector>
 
+namespace git {
+	struct commit;
+}  // namespace git
+
 namespace cov {
 	struct repository;
+
+	// Goes before the digits of hits, so they cannot be mistaken for an id of an
+	// object. This is not a pattern.
+	inline constexpr std::string_view hits_prefix{"#!.*/"};
 
 	struct object_with_id : object {
 		bool is_object_with_id() const noexcept final { return true; }
@@ -39,7 +48,7 @@ namespace cov {
 
 		obj_type type() const noexcept override { return obj_commit_info; };
 		bool is_commit_info() const noexcept final { return true; }
-		// nullptr, if this object is a part of a report
+		// nullptr, if this object is a part of a report, or is not written yet
 		virtual git::oid const* oid() const noexcept = 0;
 		virtual git::oid const& commit_id() const noexcept = 0;
 		virtual std::string_view branch() const noexcept = 0;
@@ -48,7 +57,20 @@ namespace cov {
 		// encoding of persons and message; empty means UTF-8
 		virtual std::string_view encoding() const noexcept = 0;
 		virtual std::string_view message() const noexcept = 0;
+		// "{name} <{email}> {timestamp} {offset}", as it is in the git commit;
+		// it is the source for the persons above, but it can be malformed
+		virtual std::string_view author_line() const noexcept = 0;
+		virtual std::string_view committer_line() const noexcept = 0;
 
+		// Copied from the commit byte by byte
+		static ref_ptr<commit_info> from(git::commit const& commit, std::string_view branch);
+		static ref_ptr<commit_info> from_lines(git::oid_view oid,
+		                                       git::oid_view commit,
+		                                       std::string_view branch,
+		                                       std::string_view author_line,
+		                                       std::string_view committer_line,
+		                                       std::string_view encoding,
+		                                       std::string_view message);
 		static ref_ptr<commit_info> create(git::oid_view commit,
 		                                   std::string_view branch,
 		                                   person const& author,
@@ -64,6 +86,9 @@ namespace cov {
 			virtual git::oid const& build_id() const noexcept = 0;
 			// nullptr, if it can be only read from the build itself
 			virtual git::oid const* files_id() const noexcept = 0;
+			// What was visited, without the number of visits. This is not an id
+			// of any object, it can be only compared. nullptr in v1
+			virtual git::oid const* hits() const noexcept = 0;
 			virtual std::string_view props_json() const noexcept = 0;
 			virtual io::v1::coverage_stats const& stats() const noexcept = 0;
 			static std::map<std::string, property> properties(std::string_view props);
@@ -77,6 +102,8 @@ namespace cov {
 		virtual ref_ptr<commit_info> git(repository const&, std::error_code&) const = 0;
 		virtual ref_ptr<cov::files> files(repository const&, std::error_code&) const = 0;
 		virtual sys_seconds add_time_utc() const noexcept = 0;
+		// Only if the builds were changed after the report was added
+		virtual std::optional<sys_seconds> update_time_utc() const noexcept = 0;
 		virtual io::v1::coverage_stats const& stats() const noexcept = 0;
 		virtual std::span<std::unique_ptr<build> const> entries() const noexcept = 0;
 
@@ -87,7 +114,21 @@ namespace cov {
 			return builds.size() == 1 ? builds.front().get() : nullptr;
 		}
 
-		// A zero oid in parent means there is none
+		struct info {
+			// A zero oid means there is none
+			git::oid parent_id{};
+			git::oid git_id{};
+			sys_seconds add_time_utc{};
+			std::optional<sys_seconds> update_time_utc{};
+			io::v1::coverage_stats stats{};
+		};
+
+		static ref_ptr<report> create(info const& nfo, std::vector<std::unique_ptr<build>>&& builds) {
+			return create(git::oid{}, nfo, std::move(builds));
+		}
+		static ref_ptr<report> create(git::oid_view oid, info const& nfo, std::vector<std::unique_ptr<build>>&& builds);
+
+		// Report with the commit inside; a zero oid in parent means there is none
 		static ref_ptr<report> create(git::oid_view parent,
 		                              ref_ptr<commit_info> const& commit,
 		                              sys_seconds add_time_utc,
@@ -108,20 +149,23 @@ namespace cov {
 			struct info {
 				git::oid build_id{};
 				git::oid files_id{};
+				git::oid hits{};
 				std::string_view props{};
 				io::v1::coverage_stats stats{};
 			};
 			builder& add(std::unique_ptr<build>&&);
-			// A zero oid in files_id means it is not known
+			// A zero oid in files_id or hits means it is not known
+			builder& add_nfo(info const& nfo);
 			builder& add(git::oid_view build_id,
 			             git::oid_view files_id,
 			             std::string_view props,
 			             io::v1::coverage_stats stats);
-			builder& add_nfo(info const& nfo) { return add(nfo.build_id, nfo.files_id, nfo.props, nfo.stats); }
 			bool remove(std::string_view props);
 			std::vector<std::unique_ptr<build>> release();
 			std::map<std::string, std::unique_ptr<build>> const& debug() const noexcept { return entries_; }
 
+			// Both return the only way to write the properties: sorted by key
+			// and separated with a comma and a space
 			static std::string properties(std::span<std::string const> const& propset);
 			static std::string normalize(std::string_view props);
 
@@ -137,23 +181,25 @@ namespace cov {
 		// nullptr without an error, if the build does not know its commit
 		virtual ref_ptr<commit_info> git(repository const&, std::error_code&) const = 0;
 		virtual git::oid const* files_id() const noexcept = 0;
+		// see report::build
+		virtual git::oid const* hits() const noexcept = 0;
 		virtual ref_ptr<cov::files> files(repository const&, std::error_code&) const = 0;
 		virtual sys_seconds collect_time_utc() const noexcept = 0;
 		virtual std::string_view props_json() const noexcept = 0;
 		virtual io::v1::coverage_stats const& stats() const noexcept = 0;
 
-		static ref_ptr<build> create(git::oid_view file_list,
-		                             sys_seconds collect_time_utc,
-		                             std::string_view props_json,
-		                             io::v1::coverage_stats const& stats) {
-			return create(git::oid{}, file_list, collect_time_utc, props_json, stats);
-		}
+		struct info {
+			// A zero oid means it is not known
+			git::oid git_id{};
+			git::oid files_id{};
+			git::oid hits{};
+			sys_seconds collect_time_utc{};
+			std::string_view props_json{};
+			io::v1::coverage_stats stats{};
+		};
 
-		static ref_ptr<build> create(git::oid_view oid,
-		                             git::oid_view file_list,
-		                             sys_seconds collect_time_utc,
-		                             std::string_view props_json,
-		                             io::v1::coverage_stats const& stats);
+		static ref_ptr<build> create(info const& nfo) { return create(git::oid{}, nfo); }
+		static ref_ptr<build> create(git::oid_view oid, info const& nfo);
 	};
 
 	// Everything there is to know about coverage of a single file; each of the
@@ -252,6 +298,9 @@ namespace cov {
 		// end of the file are only visible in the line_count
 		virtual std::span<io::v1::coverage const> coverage() const noexcept = 0;
 
+		// The same lines, but nothing is visited more than once
+		ref_ptr<line_coverage> hits() const;
+
 		static ref_ptr<line_coverage> create(std::uint32_t line_count, std::vector<io::v1::coverage>&&);
 	};
 
@@ -322,6 +371,9 @@ namespace cov {
 		bool is_function_coverage() const noexcept final { return true; }
 		virtual std::span<std::unique_ptr<entry> const> entries() const noexcept = 0;
 		std::vector<function> merge_aliases() const;
+
+		// The same functions, but nothing is visited more than once
+		ref_ptr<function_coverage> hits() const;
 
 		static ref_ptr<function_coverage> create(std::vector<std::unique_ptr<entry>>&&);
 

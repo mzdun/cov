@@ -22,43 +22,14 @@ namespace cov::app::builtin::report {
 	namespace {
 		std::string quoted(std::string_view item) { return fmt::format("\xE2\x80\x98{}\xE2\x80\x99", item); }
 
-		using coverage_map = std::map<std::string_view, std::pair<cov::io::v1::coverage_stats, git::oid>>;
-
-		coverage_map coverage_from(cov::repository const& repo, cov::files const& files, std::error_code& ec) {
-			coverage_map result{};
-			for (auto const& entry : files.entries()) {
-				auto const coverage = entry->coverage(repo, ec);
-				if (ec || !coverage) return {};
-				auto const* contents = coverage->contents_id();
-				result[entry->path()] = {entry->stats(), contents ? *contents : git::oid{}};
-			}
-			return result;
-		}
-
-		bool same_coverage(cov::repository const& repo, git::oid_view files_id, cov::report const& report) {
-			auto const* build = report.single_build();
-			auto const* report_files_id = build ? build->files_id() : nullptr;
-			if (report_files_id && files_id == *report_files_id) return true;
-
-			std::error_code ec{};
-			auto const left = repo.lookup<cov::files>(files_id, ec);
-			if (ec || !left) return false;
-			auto const right = report.files(repo, ec);
-			if (ec || !right) return false;
-
-			auto const left_data = coverage_from(repo, *left, ec);
-			if (ec) return false;
-			auto const right_data = coverage_from(repo, *right, ec);
-			return !ec && left_data == right_data;
-		}
-
-		bool same_commit(cov::repository const& repo,
-		                 git::oid_view commit_id,
-		                 std::string_view branch,
-		                 cov::report const& report) {
-			std::error_code ec{};
-			auto const commit = report.git(repo, ec);
-			return !ec && commit && commit_id == commit->commit_id() && branch == commit->branch();
+		// Neither the visits, nor the times are compared. Reports in v1 do not
+		// know their hits, so they are always different.
+		bool same_report(git::oid_view git_id, cov::report::builder::info const& build, cov::report const& report) {
+			auto const* report_git_id = report.git_id();
+			auto const* report_build = report.single_build();
+			if (!report_git_id || !report_build || !report_build->hits()) return false;
+			return git_id == *report_git_id && build.hits == *report_build->hits() &&
+			       cov::report::builder::normalize(build.props) == report_build->props_json();
 		}
 	}  // namespace
 
@@ -162,27 +133,25 @@ namespace cov::app::builtin::report {
 		return std::move(output.output);
 	}
 
-	bool parser::store_build(git::oid& out,
-	                         cov::repository& repo,
-	                         git::oid_view file_list_id,
-	                         std::chrono::sys_seconds add_time_utc,
-	                         io::v1::coverage_stats const& stats,
-	                         std::string_view props) {
-		auto const build = cov::build::create(file_list_id, add_time_utc, props, stats);
-		return repo.write(out, build);
+	bool parser::store_build(cov::repository& repo,
+	                         git::oid_view git_id,
+	                         std::chrono::sys_seconds collect_time_utc,
+	                         cov::report::builder::info& build) {
+		return repo.write(build.build_id, cov::build::create({
+		                                      .git_id = git_id.oid(),
+		                                      .files_id = build.files_id,
+		                                      .hits = build.hits,
+		                                      .collect_time_utc = collect_time_utc,
+		                                      .props_json = build.props,
+		                                      .stats = build.stats,
+		                                  }));
 	}
 
 	new_head parser::update_current_branch(cov::repository& repo,
-	                                       git::oid_view file_list_id,
-	                                       git_info const& git,
-	                                       git_commit const& commit,
+	                                       git::oid_view git_id,
 	                                       std::chrono::sys_seconds add_time_utc,
-	                                       io::v1::coverage_stats const& stats,
-	                                       std::vector<std::unique_ptr<cov::report::build>>&& builds) {
+	                                       cov::report::builder::info const& build) {
 		new_head result{};
-
-		git_oid commit_id;
-		git_oid_from_prefix(&commit_id, git.head.data(), git.head.length(), GIT_OID_SHA1);
 
 		while (true) {
 			std::error_code ec{};
@@ -201,7 +170,7 @@ namespace cov::app::builtin::report {
 
 			auto parent = repo.lookup<cov::report>(parent_id, ec);
 			if (parent) {
-				if (same_commit(repo, commit_id, git.branch, *parent) && same_coverage(repo, file_list_id, *parent)) {
+				if (same_report(git_id, build, *parent)) {
 					auto HEAD_2 = repo.current_head();
 					result.branch = std::move(HEAD_2.branch);
 					if (HEAD_2.tip) result.tip = *HEAD_2.tip;
@@ -210,12 +179,14 @@ namespace cov::app::builtin::report {
 				}
 			}
 
-			auto const commit_obj = cov::commit_info::create(
-			    commit_id, git.branch,
-			    {.name = commit.author.name, .email = commit.author.mail, .date = commit.committed},
-			    {.name = commit.committer.name, .email = commit.committer.mail, .date = commit.committed}, {},
-			    commit.message);
-			auto const report_obj = cov::report::create(parent_id, commit_obj, add_time_utc, stats, std::move(builds));
+			auto const report_obj = cov::report::create(
+			    {
+			        .parent_id = parent_id,
+			        .git_id = git_id.oid(),
+			        .add_time_utc = add_time_utc,
+			        .stats = build.stats,
+			    },
+			    cov::report::builder{}.add_nfo(build).release());
 
 			if (!repo.write(result.tip, report_obj)) {
 				// GCOV_EXCL_START
@@ -292,7 +263,7 @@ namespace cov::app::builtin::report {
 		for (auto chunk : chunks)
 			format.append(chunk);
 
-		auto facade = placeholder::object_facade::present_report(report, nullptr);
+		auto facade = placeholder::object_facade::present_report(report, &repo);
 		auto env = placeholder::environment::from(repo, use_feature::yes, use_feature::yes);
 		env.prop_names = false;
 		auto const message = formatter::from(format).format(facade.get(), env);
@@ -392,9 +363,10 @@ namespace cov::app::builtin::report {
 			if (fun.count) ++stats.functions.visited;
 		}
 
-		if (!repo.write(lines_id, obj_cvg)) return false;
+		if (!repo.write(lines_id, obj_cvg) || !repo.calc_id(lines_hits, obj_cvg->hits())) return false;
 		// a file without functions does not have this object
-		return obj_functions->entries().empty() || repo.write(functions_id, obj_functions);
+		if (obj_functions->entries().empty()) return true;
+		return repo.write(functions_id, obj_functions) && repo.calc_id(functions_hits, obj_functions->hits());
 	}
 
 	bool stored_file::store_contents(cov::repository& repo, git::bytes const& contents) {
@@ -402,10 +374,12 @@ namespace cov::app::builtin::report {
 	}
 
 	bool stored_file::store_tree(git::oid& id,
+	                             git::oid& hits,
 	                             cov::repository& repo,
 	                             std::vector<file_info> const& file_infos,
 	                             std::vector<stored_file> const& files) {
 		cov::files::builder builder{};
+		cov::files::builder hits_builder{};
 		auto it = files.begin();
 		for (auto const& file : file_infos) {
 			auto& compiled = *it++;
@@ -415,10 +389,17 @@ namespace cov::app::builtin::report {
 			                                           compiled.functions_id, compiled.branches_id)))
 				return false;
 			builder.add(file.name, compiled.stats, coverage_id);
+
+			// there is no data on branches yet
+			git::oid coverage_hits{};
+			if (!repo.calc_id(coverage_hits,
+			                  cov::file_coverage::create(compiled.stats, compiled.stg.existing, compiled.lines_hits,
+			                                             compiled.functions_hits, compiled.branches_id)))
+				return false;
+			hits_builder.add(file.name, compiled.stats, coverage_hits);
 		}
 
-		auto const obj = builder.extract(git::oid{});
-		return repo.write(id, obj);
+		return repo.write(id, builder.extract(git::oid{})) && repo.calc_id(hits, hits_builder.extract(git::oid{}));
 	}
 
 }  // namespace cov::app::builtin::report

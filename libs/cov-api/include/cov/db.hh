@@ -18,6 +18,8 @@ namespace cov {
 			return as_a<Object>(lookup_object(id, character_count));
 		}
 		virtual bool write(git::oid&, ref_ptr<object> const&) = 0;
+		// The id this object would get from write(), but nothing is written
+		virtual bool calc_id(git::oid&, ref_ptr<object> const&) const = 0;
 
 		static ref_ptr<backend> loose_backend(std::filesystem::path const&);
 

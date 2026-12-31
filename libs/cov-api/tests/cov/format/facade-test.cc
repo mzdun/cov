@@ -8,6 +8,7 @@
 #include <span>
 #include <utility>
 #include "../setup.hh"
+#include "../write-report.hh"
 
 using namespace std::literals;
 using namespace git::literals;
@@ -362,6 +363,8 @@ namespace cov::placeholder::testing {
 		ASSERT_FALSE(ec) << ec.message();
 
 		auto const report_id = "92b91e27801bbd1ee4e2cc456b81be767a03fbbf"_oid;
+		auto const files_id = "0f0af157e8897ce4b29a524d9ef9fe75fc942ab4"_oid,
+		           git_id = "830c717a98fcd696771101d2ba9d76b45f3791b3"_oid;
 		git::oid zero{}, build_id{};
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
@@ -369,7 +372,12 @@ namespace cov::placeholder::testing {
 		using namespace std::chrono;
 		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
-		auto build_obj = cov::build::create(zero, feb29, R"("has_props": true)", stats);
+		auto build_obj = cov::build::create({.git_id = git_id,
+		                                     .files_id = files_id,
+		                                     .hits = any_hits(),
+		                                     .collect_time_utc = feb29,
+		                                     .props_json = R"("has_props":true)",
+		                                     .stats = stats});
 		ASSERT_TRUE(repo.write(build_id, build_obj));
 
 		auto report = cov::report::create(
@@ -397,7 +405,12 @@ namespace cov::placeholder::testing {
 			auto id = next->id('R');
 			ASSERT_TRUE(id);
 			ASSERT_EQ(build_id, *id);
-			ASSERT_FALSE(next->id('F'));
+			// the report does not know the list and the hits, but the build does:
+			ASSERT_TRUE(next->id('F'));
+			ASSERT_EQ(files_id, *next->id('F'));
+			ASSERT_TRUE(next->id('g'));
+			ASSERT_EQ(git_id, *next->id('g'));
+			ASSERT_FALSE(next->id('h'));
 			ASSERT_TRUE(next->condition({}));
 		}
 		ASSERT_EQ(1, count);
@@ -431,23 +444,46 @@ namespace cov::placeholder::testing {
 		auto files_obj = cov::files::builder{}.add("src/main.cc"sv, stats, file_coverage_id).extract(zero);
 		ASSERT_TRUE(repo.write(files_id, files_obj));
 
-		auto build_obj = cov::build::create(files_id, feb29, R"("has_props": true)", stats);
-		ASSERT_TRUE(repo.write(build_id, build_obj));
-
-		auto report_obj = cov::report::create(
-		    zero,
-		    cov::commit_info::create(
-		        zero, "develop"sv, {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
-		        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29}, {},
-		        "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
-		    feb29, stats,
-		    cov::report::builder{}.add_nfo({.build_id = build_id, .files_id = files_id, .stats = stats}).release());
-		ASSERT_TRUE(repo.write(report_id, report_obj));
+		ASSERT_TRUE(
+		    write_report(repo, report_id,
+		                 {.commit = cov::commit_info::create(
+		                      "36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid, "develop"sv,
+		                      {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
+		                      {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29}, {},
+		                      "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+		                  .files_id = files_id,
+		                  .added = feb29,
+		                  .props = R"("has_props": true)"sv,
+		                  .stats = stats}));
+		auto const report_obj = repo.lookup<cov::report>(report_id, ec);
+		ASSERT_FALSE(ec) << ec.message();
+		auto const git_id = *report_obj->git_id();
+		build_id = report_obj->entries().front()->build_id();
 
 		auto facade = object_facade::present_oid(report_id, repo);
 		ASSERT_TRUE(facade);
+		ASSERT_EQ("report"sv, facade->name());
+		ASSERT_EQ(git_id, *facade->id('g'));
+		ASSERT_EQ("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid, *facade->id('G'));
+		ASSERT_TRUE(facade->git());
+		ASSERT_EQ("develop"sv, facade->git()->branch);
 		facade = object_facade::present_oid(build_id, repo);
 		ASSERT_TRUE(facade);
+		ASSERT_EQ("build"sv, facade->name());
+		ASSERT_EQ(git_id, *facade->id('g'));
+		ASSERT_EQ(files_id, *facade->id('F'));
+		ASSERT_EQ(any_hits(), *facade->id('h'));
+		ASSERT_EQ("#!.*/"sv, facade->id_prefix('h'));
+		ASSERT_EQ(""sv, facade->id_prefix('F'));
+		facade = object_facade::present_oid(git_id, repo);
+		ASSERT_TRUE(facade);
+		ASSERT_EQ("git"sv, facade->name());
+		ASSERT_EQ(git_id, *facade->id('1'));
+		ASSERT_EQ("commit"sv, facade->label('2'));
+		ASSERT_EQ("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid, *facade->id('2'));
+		ASSERT_EQ("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid, *facade->id('G'));
+		ASSERT_TRUE(facade->git());
+		ASSERT_EQ("Johnny Committer"sv, facade->git()->committer.name);
 		facade = object_facade::present_oid(files_id, repo);
 		ASSERT_TRUE(facade);
 		facade = object_facade::present_oid(file_coverage_id, repo);

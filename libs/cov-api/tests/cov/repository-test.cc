@@ -15,6 +15,7 @@
 #include "db-helper.hh"
 #include "path-utils.hh"
 #include "setup.hh"
+#include "write-report.hh"
 
 namespace cov::testing {
 	using namespace std::literals;
@@ -386,7 +387,8 @@ namespace cov::testing {
 
 		report rprt = {
 		    .add_time_utc = sys_seconds{0x11223344556677s},
-		    .head = {.branch = "develop"s,
+		    .head = {.commit = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"),
+		             .branch = "develop"s,
 		             .author_name = "Johnny Appleseed"s,
 		             .author_email = "johnny@appleseed.com"s,
 		             .committer_name = "Johnny Appleseed"s,
@@ -431,13 +433,14 @@ namespace cov::testing {
 			git::oid files_id{};
 			ASSERT_TRUE(backend->write(files_id, cvg_files));
 
-			auto cvg_report =
-			    cov::report::create(rprt.parent, rprt.head.info(), rprt.add_time_utc, total,
-			                        cov::report::builder{}.add_nfo({.files_id = files_id, .stats = total}).release());
-			ASSERT_TRUE(cvg_report);
-			ASSERT_TRUE(backend->write(report_id, cvg_report));
+			ASSERT_TRUE(write_report(*backend, report_id,
+			                         {.parent = rprt.parent,
+			                          .commit = rprt.head.info(),
+			                          .files_id = files_id,
+			                          .added = rprt.add_time_utc,
+			                          .stats = total}));
 		}
-		ASSERT_EQ("0b4b640e655e4f2ab598cadad161db6bd7b69c4c"sv, report_id.str());
+		ASSERT_EQ("edf72db5bb6cd5149b8f605129201bfd054ab4b7"sv, report_id.str());
 
 		// read
 		std::error_code ec{};
@@ -449,11 +452,12 @@ namespace cov::testing {
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(cvg_report);
 
-		ASSERT_FALSE(cvg_report->git_id());
+		ASSERT_TRUE(cvg_report->git_id());
 		auto const commit = cvg_report->git(repo, ec);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(commit);
-		ASSERT_FALSE(commit->oid());
+		ASSERT_TRUE(commit->oid());
+		ASSERT_EQ(*cvg_report->git_id(), *commit->oid());
 		ASSERT_EQ(rprt.head.commit, commit->commit_id());
 		ASSERT_EQ(rprt.head.branch, commit->branch());
 		ASSERT_EQ(rprt.head.author_name, commit->author().name);
@@ -497,7 +501,8 @@ namespace cov::testing {
 
 		report rprt = {
 		    .add_time_utc = sys_seconds{0x11223344556677s},
-		    .head = {.branch = "develop"s,
+		    .head = {.commit = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"),
+		             .branch = "develop"s,
 		             .author_name = "Johnny Appleseed"s,
 		             .author_email = "johnny@appleseed.com"s,
 		             .committer_name = "Johnny Appleseed"s,
@@ -544,24 +549,26 @@ namespace cov::testing {
 			git::oid files_id{};
 			ASSERT_TRUE(repo.write(files_id, cvg_files));
 
-			auto cvg_report =
-			    cov::report::create(rprt.parent, rprt.head.info(), rprt.add_time_utc, total,
-			                        cov::report::builder{}.add_nfo({.files_id = files_id, .stats = total}).release());
-			ASSERT_TRUE(cvg_report);
-			ASSERT_TRUE(repo.write(report_id, cvg_report));
+			ASSERT_TRUE(write_report(repo, report_id,
+			                         {.parent = rprt.parent,
+			                          .commit = rprt.head.info(),
+			                          .files_id = files_id,
+			                          .added = rprt.add_time_utc,
+			                          .stats = total}));
 		}
-		ASSERT_EQ("0b4b640e655e4f2ab598cadad161db6bd7b69c4c"sv, report_id.str());
+		ASSERT_EQ("edf72db5bb6cd5149b8f605129201bfd054ab4b7"sv, report_id.str());
 
 		// read
 		auto cvg_report = repo.lookup<cov::report>(report_id, ec);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(cvg_report);
 
-		ASSERT_FALSE(cvg_report->git_id());
+		ASSERT_TRUE(cvg_report->git_id());
 		auto const commit = cvg_report->git(repo, ec);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(commit);
-		ASSERT_FALSE(commit->oid());
+		ASSERT_TRUE(commit->oid());
+		ASSERT_EQ(*cvg_report->git_id(), *commit->oid());
 		ASSERT_EQ(rprt.head.commit, commit->commit_id());
 		ASSERT_EQ(rprt.head.branch, commit->branch());
 		ASSERT_EQ(rprt.head.author_name, commit->author().name);

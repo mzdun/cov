@@ -35,27 +35,22 @@ namespace cov::app::builtin::report {
 			compiled.store(repo, file, p);
 		}
 
-		git::oid file_coverage{};
-		if (!stored_file::store_tree(file_coverage, repo, report.files, files)) {
+		cov::report::builder::info build{.props = props};
+		for (auto const& file : files) {
+			build.stats += file.stats;
+		}
+
+		auto const now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+		git::oid git_id{};
+		if (!repo.write(git_id, cov::commit_info::from(commit.commit, report.git.branch)) ||
+		    !stored_file::store_tree(build.files_id, build.hits, repo, report.files, files) ||
+		    !p.store_build(repo, git_id, now, build)) {
 			// GCOV_EXCL_START
 			[[unlikely]];
 			p.data_error(replng::ERROR_CANNOT_WRITE_TO_DB);
 		}  // GCOV_EXCL_STOP
 
-		auto coverage = io::v1::coverage_stats::init();
-		for (auto const& file : files) {
-			coverage += file.stats;
-		}
-		auto const now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-
-		git::oid build_id{};
-		p.store_build(build_id, repo, file_coverage, now, coverage, props);
-
-		cov::report::builder builds{};
-		builds.add(build_id, file_coverage, props, coverage);
-
-		auto const [branch, current_id, same_report] =
-		    p.update_current_branch(repo, file_coverage, report.git, commit, now, coverage, builds.release());
+		auto const [branch, current_id, same_report] = p.update_current_branch(repo, git_id, now, build);
 
 		if (same_report) {
 			fmt::print("{}\n", p.tr()(replng::WARNING_NO_CHANGES_IN_REPORT));

@@ -186,6 +186,8 @@ namespace cov {
 			return as_a<Object>(std::move(object), ec);
 		}
 		bool write(git::oid&, ref_ptr<object> const&);
+		// The id this object would get from write(), but nothing is written
+		bool calc_id(git::oid&, ref_ptr<object> const&) const;
 		bool write(git::oid& out, git::bytes const& bytes) { return git_.write(out, bytes); }
 
 		// Renames and copies (keyed by the path in `newer`) between two commits.

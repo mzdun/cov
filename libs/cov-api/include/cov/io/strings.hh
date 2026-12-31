@@ -66,16 +66,6 @@ namespace cov::io {
 
 		constexpr bool is_valid(io::str offset) const noexcept { return is_valid(std::to_underlying(offset)); }
 
-		template <typename Header>
-		constexpr block after() const noexcept {
-			return {.offset = static_cast<uint32_t>(sizeof(Header) / sizeof(uint32_t)),
-			        .size = static_cast<uint32_t>(size() / sizeof(uint32_t))};
-		}
-		template <typename Header, typename Entry>
-		constexpr array_ref align_array(size_t count) const noexcept {
-			return array_ref::from<Entry>(size() + sizeof(Header), count);
-		}
-
 	protected:
 		constexpr void update(char const* block, size_t size) noexcept {
 			block_ = block;

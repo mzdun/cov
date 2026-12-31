@@ -66,17 +66,4 @@ namespace cov::io::v1 {
 		return handler->load(hdr.magic, hdr.version, id, in, ec);
 	}
 
-	bool db_object::store(ref_ptr<counted> const& value, write_stream& out) const {
-		if (!value) return false;
-
-		for (auto const& [magic, pair] : handlers_) {
-			auto const& [version, handler] = pair;
-			if (!handler->recognized(value)) continue;
-			file_header hdr{.magic = magic, .version = version};
-			if (!out.store(hdr)) return false;
-			return handler->store(value, out);
-		}
-
-		return false;
-	}
 }  // namespace cov::io::v1

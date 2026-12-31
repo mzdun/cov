@@ -4,18 +4,11 @@
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
 #include <cov/io/v1/function_coverage.hh>
-#include <limits>
 #include <utility>
 #include <vector>
 
 namespace cov::io::v1::handlers {
 	namespace {
-		constexpr uint32_t uint_32(size_t value) {
-			return static_cast<uint32_t>(value & std::numeric_limits<uint32_t>::max());
-		}
-		static_assert(sizeof(1ull) > 4);
-		static_assert(uint_32(std::numeric_limits<size_t>::max()) == 0xFFFF'FFFF);
-
 		// v1 files count the lines from 0 and cannot tell the first line from
 		// a missing one. The start is always there, so an end on the first
 		// line, before the line with the start, is a missing one.
@@ -27,9 +20,6 @@ namespace cov::io::v1::handlers {
 			return {.line = add_u32(pos.line, 1), .column = pos.column};
 		}
 
-		io::v1::text_pos to_v1(io::v1::text_pos const& pos) {
-			return {.line = pos.line ? pos.line - 1 : 0, .column = pos.column};
-		}
 	}  // namespace
 
 	ref_ptr<counted> function_coverage::load(uint32_t,
@@ -93,54 +83,4 @@ namespace cov::io::v1::handlers {
 		return builder.extract();
 	}
 
-	bool function_coverage::store(ref_ptr<counted> const& value, write_stream& out) const {
-		auto const obj = as_a<cov::function_coverage>(static_cast<object const*>(value.get()));
-		if (!obj) return false;
-		auto entries = obj->entries();
-
-		auto stg = [&] {
-			strings_builder strings{};
-			for (auto const& entry_ptr : entries) {
-				auto& entry = *entry_ptr;
-				strings.insert(entry.name());
-				strings.insert(entry.demangled_name());
-			}
-
-			return strings.build();
-		}();
-
-		auto const locate = [&, size = stg.size()](std::string_view value) {
-			auto const offset = stg.locate_or(value, size + 1);
-			auto const offset32 = uint_32(offset);
-			if (offset != offset32) throw false;
-			return static_cast<io::str>(offset32);
-		};
-
-		v1::function_coverage hdr{
-		    .strings = stg.after<v1::function_coverage>(),
-		    .entries = stg.align_array<v1::function_coverage, v1::function_coverage::entry>(entries.size()),
-		};
-
-		if (!out.store(hdr)) {
-			return false;
-		}
-		if (!out.store({stg.data(), stg.size()})) {
-			return false;
-		}
-
-		for (auto const& entry_ptr : entries) {
-			auto& in = *entry_ptr;
-
-			if (!out.store(v1::function_coverage::entry{
-			        .name = locate(in.name()),
-			        .demangled_name = locate(in.demangled_name()),
-			        .count = in.count(),
-			        .start = to_v1(in.start()),
-			        .end = to_v1(in.end()),
-			    }))
-				return false;
-		}
-
-		return true;
-	}
 }  // namespace cov::io::v1::handlers

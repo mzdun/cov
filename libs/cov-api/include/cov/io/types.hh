@@ -36,19 +36,6 @@ namespace cov::io {
 		std::uint32_t hi;
 		std::uint32_t lo;
 		// GCOV_EXCL_START[Clang]
-		[[deprecated("use operator=(sys_seconds)")]] timestamp& operator=(std::uint64_t time) noexcept {
-			hi = static_cast<std::uint32_t>((time >> 32) & 0xFFFF'FFFF);
-			lo = static_cast<std::uint32_t>((time) & 0xFFFF'FFFF);
-			return *this;
-		}
-		// GCOV_EXCL_STOP
-		timestamp& operator=(sys_seconds seconds) noexcept {
-			auto const time = static_cast<std::uint64_t>(seconds.time_since_epoch().count());
-			hi = static_cast<std::uint32_t>((time >> 32) & 0xFFFF'FFFF);
-			lo = static_cast<std::uint32_t>((time) & 0xFFFF'FFFF);
-			return *this;
-		}
-		// GCOV_EXCL_START[Clang]
 		[[deprecated("use to_seconds()")]] std::uint64_t to_time_t() const noexcept {
 			return (static_cast<std::uint64_t>(hi) << 32) | static_cast<std::uint64_t>(lo);
 		}
@@ -57,11 +44,6 @@ namespace cov::io {
 			return sys_seconds{seconds{(static_cast<std::uint64_t>(hi) << 32) | static_cast<std::uint64_t>(lo)}};
 		}
 	};
-
-	inline constexpr std::uint32_t clip_u32(size_t raw) {
-		constexpr size_t max_u32 = std::numeric_limits<std::uint32_t>::max();
-		return static_cast<std::uint32_t>(std::min(raw, max_u32));
-	}
 
 	inline constexpr std::uint32_t add_u32(std::uint32_t lhs, std::uint32_t rhs) {
 		constexpr auto max_u32 = std::numeric_limits<std::uint32_t>::max();
@@ -113,14 +95,6 @@ namespace cov::io {
 		constexpr bool valid(block const& strings) const noexcept {
 			return ((size * sizeof(std::uint32_t)) >= sizeof(entry<Header>)) &&
 			       (offset >= (strings.offset + strings.size));
-		}
-
-		template <typename Entry>
-		static array_ref from(size_t byte_offset, size_t count) noexcept {
-			static const auto u32s = [](size_t bytes) {
-				return static_cast<std::uint32_t>(bytes / sizeof(std::uint32_t));
-			};
-			return {.offset = u32s(byte_offset), .size = u32s(sizeof(Entry)), .count = clip_u32(count)};
 		}
 	};
 

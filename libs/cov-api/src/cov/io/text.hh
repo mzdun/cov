@@ -33,6 +33,18 @@ namespace cov::io::text {
 
 	// Lowercase digits only; there is no "zero" id
 	std::optional<git::oid> parse_oid(std::string_view text);
+	// Zero, if there is no value; sets valid to false, if there is a wrong one
+	git::oid parse_optional_oid(std::optional<std::string_view> const& text, bool& valid);
+
+	std::optional<git::oid> parse_hits(std::string_view text);
+	std::string hits_to_string(git::oid_view hits);
+
+	std::optional<sys_seconds> parse_time(std::string_view text);
+	// Nothing, if the time is before the epoch
+	std::optional<std::string> time_to_string(sys_seconds time);
+
+	// Text from report::builder::normalize(), but never empty
+	bool is_valid_props(std::string_view text);
 
 	std::optional<v1::coverage_stats> parse_stats(std::string_view text);
 	std::string to_string(v1::coverage_stats const& stats);
@@ -68,33 +80,49 @@ namespace cov::io::text {
 		std::string_view rest_{};
 	};
 
-	// Values of the keys found, from lines of "{key} {value}\n". The keys known
-	// must be in the order given and without any repetitions; keys not on the
-	// list were added after this code was written and are skipped.
+	// Collects values of the keys known from lines of "{key} {value}". They must
+	// be in the order given and without any repetitions; keys not on the list
+	// were added after this code was written and are skipped.
+	template <size_t Count>
+	class key_reader {
+	public:
+		explicit key_reader(std::string_view const (&keys)[Count]) noexcept : keys_{keys} {}
+
+		bool add(std::string_view line) {
+			auto const space = line.find(' ');
+			auto const key = line.substr(0, space);
+			if (key.empty()) return false;
+
+			auto const it = std::find(keys_, keys_ + Count, key);
+			if (it == keys_ + Count) return true;
+
+			auto const index = static_cast<size_t>(it - keys_);
+			if (index < next_key_ || space == std::string_view::npos) return false;
+			values_[index] = line.substr(space + 1);
+			next_key_ = index + 1;
+			return true;
+		}
+
+		// None of the keys known can be here anymore
+		void close() noexcept { next_key_ = Count; }
+
+		std::array<std::optional<std::string_view>, Count> const& values() const noexcept { return values_; }
+
+	private:
+		std::string_view const* keys_{};
+		size_t next_key_{};
+		std::array<std::optional<std::string_view>, Count> values_{};
+	};
+
 	template <size_t Count>
 	std::optional<std::array<std::optional<std::string_view>, Count>> read_keys(git::bytes payload,
 	                                                                            std::string_view const (&keys)[Count]) {
-		std::array<std::optional<std::string_view>, Count> result{};
-		size_t next_key = 0;
-
+		key_reader<Count> result{keys};
 		line_reader lines{payload};
 		while (!lines.empty()) {
 			auto const line = lines.next();
-			if (!line) return std::nullopt;
-
-			auto const space = line->find(' ');
-			auto const key = line->substr(0, space);
-			if (key.empty()) return std::nullopt;
-
-			auto const it = std::find(std::begin(keys), std::end(keys), key);
-			if (it == std::end(keys)) continue;
-
-			auto const index = static_cast<size_t>(it - std::begin(keys));
-			if (index < next_key || space == std::string_view::npos) return std::nullopt;
-			result[index] = line->substr(space + 1);
-			next_key = index + 1;
+			if (!line || !result.add(*line)) return std::nullopt;
 		}
-
-		return result;
+		return result.values();
 	}
 }  // namespace cov::io::text

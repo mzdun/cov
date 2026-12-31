@@ -17,7 +17,6 @@
 #include <string_view>
 #include <vector>
 #include "setup.hh"
-#include "test_stream.hh"
 
 // The objects from existing repositories must stay readable, no matter what
 // the current code writes. The bytes below come from the description of the
@@ -454,20 +453,4 @@ namespace cov::testing {
 			EXPECT_EQ(build_id, build->oid());
 		}
 	}
-
-	// report_with_two_builds_v1 is not here: a list of files, which cannot be
-	// assigned to any of the builds, is never written
-	class v1_objects_store : public ::testing::TestWithParam<std::string_view> {};
-
-	TEST_P(v1_objects_store, same_bytes) {
-		auto const obj = load_object(GetParam());
-		ASSERT_TRUE(obj);
-		test_stream out{};
-		ASSERT_TRUE(v1_objects().store(obj, out));
-		EXPECT_EQ(GetParam(), out.view());
-	}
-
-	INSTANTIATE_TEST_SUITE_P(tests,
-	                         v1_objects_store,
-	                         ::testing::Values(lines_v1, functions_v1, files_v1, build_v1, report_v1));
 }  // namespace cov::testing

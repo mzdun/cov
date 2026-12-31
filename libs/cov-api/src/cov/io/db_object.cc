@@ -89,6 +89,6 @@ namespace cov::io {
 			return out.store(git::bytes{std::string_view{header}}) && out.store(git::bytes{std::string_view{payload}});
 		}
 
-		return v1_.store(value, out);
+		return false;
 	}
 }  // namespace cov::io

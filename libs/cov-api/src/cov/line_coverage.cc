@@ -20,6 +20,15 @@ namespace cov {
 		};
 	}  // namespace
 
+	ref_ptr<line_coverage> line_coverage::hits() const {
+		auto const lines = coverage();
+		std::vector<io::v1::coverage> result{lines.begin(), lines.end()};
+		for (auto& line : result) {
+			if (!line.is_null && line.value) line.value = 1;
+		}
+		return create(line_count(), std::move(result));
+	}
+
 	ref_ptr<line_coverage> line_coverage::create(uint32_t line_count, std::vector<io::v1::coverage>&& lines) {
 		return make_ref<impl>(line_count, std::move(lines));
 	}

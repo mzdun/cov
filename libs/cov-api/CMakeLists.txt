@@ -34,6 +34,7 @@ set(COV_SOURCES
   src/cov/branch-tag.hh
   src/cov/branch.cc
   src/cov/build.cc
+  src/cov/commit_info.cc
   src/cov/counted.cc
   src/cov/db.cc
   src/cov/discover.cc
@@ -51,6 +52,8 @@ set(COV_SOURCES
   src/cov/hash/sha1.cc
   src/cov/init.cc
   src/cov/io/binary.hh
+  src/cov/io/build.cc
+  src/cov/io/commit_info.cc
   src/cov/io/coverage.cc
   src/cov/io/db_object.cc
   src/cov/io/error.cc
@@ -59,6 +62,7 @@ set(COV_SOURCES
   src/cov/io/functions.cc
   src/cov/io/lines.cc
   src/cov/io/read_stream.cc
+  src/cov/io/report.cc
   src/cov/io/safe_stream.cc
   src/cov/io/strings.cc
   src/cov/io/text.cc
@@ -97,6 +101,8 @@ set(COV_SOURCES
   include/cov/hash/md5.hh
   include/cov/hash/sha1.hh
   include/cov/init.hh
+  include/cov/io/build.hh
+  include/cov/io/commit_info.hh
   include/cov/io/coverage.hh
   include/cov/io/db_object.hh
   include/cov/io/error.hh
@@ -105,6 +111,7 @@ set(COV_SOURCES
   include/cov/io/functions.hh
   include/cov/io/lines.hh
   include/cov/io/read_stream.hh
+  include/cov/io/report.hh
   include/cov/io/safe_stream.hh
   include/cov/io/strings.hh
   include/cov/io/types.hh
