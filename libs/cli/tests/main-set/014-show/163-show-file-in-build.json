@@ -5,8 +5,8 @@
         [
             "file src/main.cc",
             "contents d07753a5e8b4288620503b87170e8245281b2342",
-            "lines d3b9fe2ed816f528c23b083dd4aee6d74e8beb62",
-            "functions a31bc21c9db0c9d4d08c20b38e4fc9b21eb5db8b",
+            "lines d95ffc7a14112205bfe47ea2e950678a3153c795",
+            "functions 7c2b4859e9f6b291cc26fbbf9017eaa2ffbc4116",
             "stats 17 9 6, 2 1, 0 0",
             "",
             "      500x | foo()",

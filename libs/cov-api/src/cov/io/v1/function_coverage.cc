@@ -1,12 +1,10 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <algorithm>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
 #include <cov/io/v1/function_coverage.hh>
 #include <limits>
-#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -31,27 +29,6 @@ namespace cov::io::v1::handlers {
 
 		io::v1::text_pos to_v1(io::v1::text_pos const& pos) {
 			return {.line = pos.line ? pos.line - 1 : 0, .column = pos.column};
-		}
-
-		// Entries in v1 files can be in any order and can be repeated
-		ref_ptr<cov::function_coverage> sorted_and_merged(std::vector<cov::function_coverage::builder::info>&& items) {
-			auto const key = [](auto const& item) {
-				return std::tie(item.start, item.end, item.name, item.demangled_name);
-			};
-			std::sort(items.begin(), items.end(),
-			          [key](auto const& lhs, auto const& rhs) { return key(lhs) < key(rhs); });
-
-			cov::function_coverage::builder builder{};
-			builder.reserve(items.size());
-			for (auto it = items.begin(); it != items.end();) {
-				auto merged = *it++;
-				while (it != items.end() && key(*it) == key(merged)) {
-					merged.count = add_u32(merged.count, it->count);
-					++it;
-				}
-				builder.add_nfo(merged);
-			}
-			return builder.extract();
 		}
 	}  // namespace
 
@@ -107,7 +84,13 @@ namespace cov::io::v1::handlers {
 		}
 
 		ec.clear();
-		return sorted_and_merged(std::move(items));
+
+		// Entries in v1 files can be in any order and can be repeated
+		cov::function_coverage::builder builder{};
+		builder.reserve(items.size());
+		for (auto const& item : cov::function_coverage::builder::sorted_and_merged(std::move(items)))
+			builder.add_nfo(item);
+		return builder.extract();
 	}
 
 	bool function_coverage::store(ref_ptr<counted> const& value, write_stream& out) const {

@@ -6,6 +6,8 @@
 #include <cov/db.hh>
 #include <cov/io/db_object.hh>
 #include <cov/io/file.hh>
+#include <cov/io/functions.hh>
+#include <cov/io/lines.hh>
 #include <cov/io/safe_stream.hh>
 #include <cov/io/v1/build.hh>
 #include <cov/io/v1/files.hh>
@@ -46,6 +48,9 @@ namespace cov {
 	};
 
 	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
+		io_.add_handler<io::handlers::lines>("lines"sv);
+		io_.add_handler<io::handlers::functions>("functions"sv);
+
 		auto& v1 = io_.v1();
 		v1.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 		v1.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();

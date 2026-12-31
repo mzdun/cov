@@ -50,9 +50,12 @@ set(COV_SOURCES
   src/cov/hash/md5.cc
   src/cov/hash/sha1.cc
   src/cov/init.cc
+  src/cov/io/binary.hh
   src/cov/io/db_object.cc
   src/cov/io/error.cc
   src/cov/io/file.cc
+  src/cov/io/functions.cc
+  src/cov/io/lines.cc
   src/cov/io/read_stream.cc
   src/cov/io/safe_stream.cc
   src/cov/io/strings.cc
@@ -93,6 +96,8 @@ set(COV_SOURCES
   include/cov/io/db_object.hh
   include/cov/io/error.hh
   include/cov/io/file.hh
+  include/cov/io/functions.hh
+  include/cov/io/lines.hh
   include/cov/io/read_stream.hh
   include/cov/io/safe_stream.hh
   include/cov/io/strings.hh

@@ -337,6 +337,10 @@ namespace cov {
 
 			void reserve(size_t count) { entries_.reserve(count); }
 
+			// Sorted by the position and names; items different only by the
+			// count are replaced with one, with a sum of the counts
+			static std::vector<info> sorted_and_merged(std::vector<info>&& items);
+
 		private:
 			std::vector<std::unique_ptr<entry>> entries_{};
 		};

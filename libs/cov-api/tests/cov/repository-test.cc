@@ -437,7 +437,7 @@ namespace cov::testing {
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}
-		ASSERT_EQ("9934f9450aea36a94ad8c56030a53329caf17c9e"sv, report_id.str());
+		ASSERT_EQ("48dfdef7753219f3fe654ab99980d6381f32e6df"sv, report_id.str());
 
 		// read
 		std::error_code ec{};
@@ -550,7 +550,7 @@ namespace cov::testing {
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(repo.write(report_id, cvg_report));
 		}
-		ASSERT_EQ("9934f9450aea36a94ad8c56030a53329caf17c9e"sv, report_id.str());
+		ASSERT_EQ("48dfdef7753219f3fe654ab99980d6381f32e6df"sv, report_id.str());
 
 		// read
 		auto cvg_report = repo.lookup<cov::report>(report_id, ec);

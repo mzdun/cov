@@ -392,7 +392,9 @@ namespace cov::app::builtin::report {
 			if (fun.count) ++stats.functions.visited;
 		}
 
-		return repo.write(lines_id, obj_cvg) && repo.write(functions_id, obj_functions);
+		if (!repo.write(lines_id, obj_cvg)) return false;
+		// a file without functions does not have this object
+		return obj_functions->entries().empty() || repo.write(functions_id, obj_functions);
 	}
 
 	bool stored_file::store_contents(cov::repository& repo, git::bytes const& contents) {
