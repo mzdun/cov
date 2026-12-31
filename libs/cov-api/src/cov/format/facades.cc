@@ -5,6 +5,7 @@
 #include <cov/memory.hh>
 #include <cov/repository.hh>
 #include <memory>
+#include <span>
 #include "internal_environment.hh"
 
 using namespace std::literals;
@@ -27,16 +28,33 @@ namespace cov::placeholder {
 				if (ec) coverage_.reset();
 			}
 
-			std::string_view name() const noexcept override { return "blob"sv; }
-			std::string_view secondary_label() const noexcept override { return "lines"sv; }
-			std::string_view tertiary_label() const noexcept override { return "functions"sv; }
-			std::string_view quaternary_label() const noexcept override { return "branches"sv; }
-
-			git::oid const* primary_id() noexcept override { return coverage_ ? coverage_->contents_id() : nullptr; }
-			git::oid const* secondary_id() noexcept override { return coverage_ ? coverage_->lines_id() : nullptr; }
-			git::oid const* tertiary_id() noexcept override { return coverage_ ? coverage_->functions_id() : nullptr; }
-			git::oid const* quaternary_id() noexcept override { return coverage_ ? coverage_->branches_id() : nullptr; }
 			io::v1::coverage_stats const* stats() noexcept override { return data_ ? &data_->stats() : nullptr; }
+
+		protected:
+			std::span<id_name const> stored_ids() const noexcept override {
+				static constexpr id_name ids[] = {
+				    {'R', "coverage"sv},  {'C', "contents"sv}, {'L', "lines"sv},
+				    {'f', "functions"sv}, {'B', "branches"sv},
+				};
+				return ids;
+			}
+
+			git::oid const* id_from(char letter) noexcept override {
+				if (!coverage_) return nullptr;
+				switch (letter) {
+					case 'R':
+						return coverage_->oid();
+					case 'C':
+						return coverage_->contents_id();
+					case 'L':
+						return coverage_->lines_id();
+					case 'f':
+						return coverage_->functions_id();
+					case 'B':
+						return coverage_->branches_id();
+				}
+				return nullptr;
+			}
 
 		private:
 			cov::files::entry const* data_{};
@@ -47,9 +65,15 @@ namespace cov::placeholder {
 		public:
 			files_facade(ref_ptr<cov::files> const& data) : data_{data} {}
 
-			std::string_view name() const noexcept override { return "files"sv; }
+		protected:
+			std::span<id_name const> stored_ids() const noexcept override {
+				static constexpr id_name ids[] = {{'R', "files"sv}};
+				return ids;
+			}
 
-			git::oid const* primary_id() noexcept override { return data_ ? &data_->oid() : nullptr; }
+			git::oid const* id_from(char letter) noexcept override {
+				return data_ && letter == 'R' ? &data_->oid() : nullptr;
+			}
 
 		private:
 			ref_ptr<cov::files> data_{};
@@ -59,11 +83,10 @@ namespace cov::placeholder {
 		public:
 			build_facade(cov::report::build const* short_view,
 			             ref_ptr<cov::build> const& full_view,
+			             ref_ptr<cov::commit_info> const& commit,
 			             cov::repository const* repo)
-			    : data_{full_view}, short_view_{short_view}, repo_{repo} {}
+			    : data_{full_view}, short_view_{short_view}, commit_{commit}, repo_{repo} {}
 
-			std::string_view name() const noexcept override { return "build"sv; }
-			std::string_view secondary_label() const noexcept override { return "files"sv; }
 			std::unique_ptr<object_list> loop(std::string_view) override { return {}; }
 
 			bool condition(std::string_view ref) override {
@@ -84,15 +107,6 @@ namespace cov::placeholder {
 				auto const properties = cov::report::build::properties(props);
 				return context{this}.format_properties(out, env, wrapped, magic_colors, indent, properties);
 			}
-			git::oid const* primary_id() noexcept override {
-				return data_ ? &data_->oid() : short_view_ ? &short_view_->build_id() : nullptr;
-			}
-			git::oid const* secondary_id() noexcept override {
-				auto const* files_id = short_view_ ? short_view_->files_id() : nullptr;
-				if (files_id) return files_id;
-				ensure_data();
-				return data_ ? data_->files_id() : nullptr;
-			}
 			sys_seconds added() noexcept override {
 				ensure_data();
 				return data_ ? data_->collect_time_utc() : sys_seconds{};
@@ -101,7 +115,51 @@ namespace cov::placeholder {
 				return data_ ? &data_->stats() : short_view_ ? &short_view_->stats() : nullptr;
 			}
 
+		protected:
+			std::span<id_name const> stored_ids() const noexcept override {
+				static constexpr id_name ids[] = {
+				    {'R', "build"sv},
+				    {'g', "git"sv},
+				    {'F', "visits"sv},
+				    {'h', "hits"sv},
+				};
+				return ids;
+			}
+
+			git::oid const* id_from(char letter) noexcept override {
+				switch (letter) {
+					case 'R':
+						return data_ ? &data_->oid() : short_view_ ? &short_view_->build_id() : nullptr;
+					case 'g':
+						ensure_data();
+						return data_ ? data_->git_id() : nullptr;
+					case 'F':
+						return files_id();
+					case 'G':
+						ensure_commit();
+						return commit_ ? &commit_->commit_id() : nullptr;
+				}
+				// there are no 'h', hits, in v1
+				return nullptr;
+			}
+
 		private:
+			git::oid const* files_id() noexcept {
+				auto const* files_id = short_view_ ? short_view_->files_id() : nullptr;
+				if (files_id) return files_id;
+				ensure_data();
+				return data_ ? data_->files_id() : nullptr;
+			}
+
+			void ensure_commit() noexcept {
+				if (commit_) return;
+				ensure_data();
+				if (!data_) return;
+				std::error_code ec{};
+				commit_ = data_->git(repo_or_none(repo_), ec);
+				if (ec) commit_.reset();
+			}
+
 			void ensure_data() noexcept {
 				if (data_) return;
 				if (!short_view_ || !repo_) return;
@@ -120,6 +178,8 @@ namespace cov::placeholder {
 
 			ref_ptr<cov::build> data_{};
 			cov::report::build const* short_view_{};
+			// either from the report around this build, or from the build itself
+			ref_ptr<cov::commit_info> commit_{};
 			cov::repository const* repo_{};
 		};
 
@@ -127,14 +187,9 @@ namespace cov::placeholder {
 		public:
 			report_facade(ref_ptr<cov::report> const& data, cov::repository const* repo) : data_{data}, repo_{repo} {}
 
-			std::string_view name() const noexcept override { return "report"sv; }
-			std::string_view secondary_label() const noexcept override { return "files"sv; }
-			std::string_view tertiary_label() const noexcept override { return "parent"sv; }
-			std::string_view quaternary_label() const noexcept override { return "commit"sv; }
-
 			std::unique_ptr<object_list> loop(std::string_view ref) override {
 				if (ref == "B"sv || ref == "build"sv) {
-					return mk_unique<build_list>(data_, repo_);
+					return mk_unique<build_list>(data_, commit_, repo_);
 				}
 				return {};
 			}
@@ -144,22 +199,36 @@ namespace cov::placeholder {
 			              bool magic_colors,
 			              unsigned indent,
 			              internal_environment& env) override {
-				return env.client->names.format(out, primary_id(), wrapped, magic_colors, indent, this, env);
+				return env.client->names.format(out, id('R'), wrapped, magic_colors, indent, this, env);
 			}
-			git::oid const* primary_id() noexcept override { return data_ ? &data_->oid() : nullptr; }
-			git::oid const* secondary_id() noexcept override {
-				auto const* build = data_ ? data_->single_build() : nullptr;
-				return build ? build->files_id() : nullptr;
-			}
-			git::oid const* tertiary_id() noexcept override { return parent_id(); }
-			git::oid const* quaternary_id() noexcept override {
-				return commit_ && !commit_->commit_id().is_zero() ? &commit_->commit_id() : nullptr;
-			}
-			git::oid const* parent_id() noexcept override { return data_ ? data_->parent_id() : nullptr; }
-
 			sys_seconds added() noexcept override { return data_ ? data_->add_time_utc() : sys_seconds{}; }
 			io::v1::coverage_stats const* stats() noexcept override { return data_ ? &data_->stats() : nullptr; }
 			git_commit_view const* git() noexcept override { return commit_ ? &view_ : nullptr; }
+
+		protected:
+			std::span<id_name const> stored_ids() const noexcept override {
+				static constexpr id_name ids[] = {{'R', "report"sv}, {'P', "parent"sv}, {'g', "git"sv}};
+				return ids;
+			}
+
+			git::oid const* id_from(char letter) noexcept override {
+				if (!data_) return nullptr;
+				switch (letter) {
+					case 'R':
+						return &data_->oid();
+					case 'P':
+						return data_->parent_id();
+					case 'g':
+						return data_->git_id();
+					case 'G':
+						return commit_ ? &commit_->commit_id() : nullptr;
+					case 'F': {
+						auto const* build = data_->single_build();
+						return build ? build->files_id() : nullptr;
+					}
+				}
+				return nullptr;
+			}
 
 		private:
 			ref_ptr<cov::commit_info> load_commit() const {
@@ -177,18 +246,22 @@ namespace cov::placeholder {
 
 			class build_list : public object_list {
 			public:
-				build_list(ref_ptr<cov::report> const& data, cov::repository const* repo) : data_{data}, repo_{repo} {}
+				build_list(ref_ptr<cov::report> const& data,
+				           ref_ptr<cov::commit_info> const& commit,
+				           cov::repository const* repo)
+				    : data_{data}, commit_{commit}, repo_{repo} {}
 				std::unique_ptr<struct object_facade> next() override {
 					auto const& entries = data_->entries();
 					if (index_ >= entries.size()) return {};
 					auto const& entry = entries[index_];
 					++index_;
-					return mk_unique<build_facade>(entry.get(), nullptr, repo_);
+					return mk_unique<build_facade>(entry.get(), nullptr, commit_, repo_);
 				}
 
 			private:
 				size_t index_{0};
 				ref_ptr<cov::report> data_{};
+				ref_ptr<cov::commit_info> commit_{};
 				cov::repository const* repo_{};
 			};
 
@@ -204,11 +277,24 @@ namespace cov::placeholder {
 
 	object_facade::~object_facade() = default;
 
-	std::string_view object_facade::secondary_label() const noexcept { return {}; }
+	std::string_view object_facade::label(char digit) const noexcept {
+		auto const ids = stored_ids();
+		if (digit < '1' || digit > '9') return {};
+		auto const index = static_cast<size_t>(digit - '1');
+		return index < ids.size() ? ids[index].label : std::string_view{};
+	}
 
-	std::string_view object_facade::tertiary_label() const noexcept { return {}; }
-
-	std::string_view object_facade::quaternary_label() const noexcept { return {}; }
+	git::oid const* object_facade::id(char digit_or_letter) noexcept {
+		auto letter = digit_or_letter;
+		if (letter >= '1' && letter <= '9') {
+			auto const ids = stored_ids();
+			auto const index = static_cast<size_t>(letter - '1');
+			if (index >= ids.size()) return nullptr;
+			letter = ids[index].letter;
+		}
+		auto const* result = id_from(letter);
+		return result && !result->is_zero() ? result : nullptr;
+	}
 
 	std::unique_ptr<object_list> object_facade::loop(std::string_view) { return {}; }
 
@@ -217,11 +303,6 @@ namespace cov::placeholder {
 	if (ref == REF) {                          \
 		auto const* info = stats();            \
 		return info && info->OBJ.relevant > 0; \
-	}
-#define HAS_HASH(REF, METHOD)             \
-	if (ref == REF) {                     \
-		auto const* hash = METHOD##_id(); \
-		return hash && !hash->is_zero();  \
 	}
 		if (ref == "pT"sv) {
 			return !!stats();
@@ -233,10 +314,9 @@ namespace cov::placeholder {
 		STATS("pTL"sv, lines);
 		STATS("pTF"sv, functions);
 		STATS("pTB"sv, branches);
-		HAS_HASH("H1"sv, primary);
-		HAS_HASH("H2"sv, secondary);
-		HAS_HASH("H3"sv, tertiary);
-		HAS_HASH("H4"sv, quaternary);
+		if (ref.size() == 2 && ref.front() == 'H') {
+			return !!id(ref.back());
+		}
 		if (ref == "rd"sv) {
 			return added() != sys_seconds{};
 		}
@@ -250,14 +330,6 @@ namespace cov::placeholder {
 	iterator object_facade::refs(iterator out, bool, bool, unsigned, internal_environment&) { return out; }
 
 	iterator object_facade::props(iterator out, bool, bool, unsigned, internal_environment&) { return out; }
-
-	git::oid const* object_facade::secondary_id() noexcept { return nullptr; }
-
-	git::oid const* object_facade::tertiary_id() noexcept { return nullptr; }
-
-	git::oid const* object_facade::quaternary_id() noexcept { return nullptr; }
-
-	git::oid const* object_facade::parent_id() noexcept { return nullptr; }
 
 	std::chrono::sys_seconds object_facade::added() noexcept { return {}; }
 
@@ -291,12 +363,12 @@ namespace cov::placeholder {
 
 	std::unique_ptr<object_facade> object_facade::present_build(cov::report::build const* data,
 	                                                            cov::repository const* repo) {
-		return mk_unique<build_facade>(data, nullptr, repo);
+		return mk_unique<build_facade>(data, nullptr, nullptr, repo);
 	}
 
 	std::unique_ptr<object_facade> object_facade::present_build(ref_ptr<cov::build> const& data,
 	                                                            cov::repository const* repo) {
-		return mk_unique<build_facade>(nullptr, data, repo);
+		return mk_unique<build_facade>(nullptr, data, nullptr, repo);
 	}
 
 	std::unique_ptr<object_facade> object_facade::present_files(ref_ptr<cov::files> const& data,

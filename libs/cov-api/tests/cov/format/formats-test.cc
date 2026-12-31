@@ -323,16 +323,41 @@ namespace cov::testing {
 	    },
 	    {
 	        .name = "nary -- good"sv,
-	        .tmplt = "%h1 %h2 %h3 %h4",
-	        .expected = "112233445 7698a173c 876543210 36109a1c3"sv,
-	        .no_facade = "   ",
+	        .tmplt = "%h1 %h2 [%h3 %h4 %h5 %h6 %h7 %h8 %h9]"sv,
+	        .expected = "112233445 876543210 [      ]"sv,
+	        .no_facade = "  [      ]"sv,
 	    },
 	    {
 	        .name = "nary -- no parent"sv,
-	        .tmplt = "%h1 %h2 %h3 %h4",
-	        .expected = "112233445 7698a173c  36109a1c3"sv,
-	        .no_facade = "   ",
+	        .tmplt = "%h1 [%h2]"sv,
+	        .expected = "112233445 []"sv,
+	        .no_facade = " []"sv,
 	        .tweaks = {.has_parent = false},
+	    },
+	    {
+	        .name = "nary -- labels"sv,
+	        .tmplt = "%Ln %L1 %L2 %L3 [%L4%L9]"sv,
+	        .expected = "report report parent git []"sv,
+	        .no_facade = "    []"sv,
+	    },
+	    {
+	        .name = "letters"sv,
+	        .tmplt = "%hR %hP %hG %hF [%hg%hh%hC%hL%hf%hB]"sv,
+	        .expected = "112233445 876543210 36109a1c3 7698a173c []"sv,
+	        .no_facade = "    []"sv,
+	    },
+	    {
+	        .name = "letters -- build"sv,
+	        .tmplt = "%{B[%L1 %L2 %L3 %L4 [%L5] %hF %h3 %hG [%h2%h4%hg%hh%hP%hC%hL%hf%hB]%]}"sv,
+	        .expected = "build git visits hits [] 7698a173c 7698a173c 36109a1c3 []"sv,
+	        .no_facade = ""sv,
+	    },
+	    {
+	        .name = "hash conditions"sv,
+	        .tmplt = "%{?H1[1%]}%{?H2[2%]}%{?H3[3%]}%{?H9[9%]}%{?HR[R%]}%{?HP[P%]}"
+	                 "%{?HG[G%]}%{?HF[F%]}%{?Hg[g%]}%{?HL[L%]}%{?HX[X%]}"sv,
+	        .expected = "12RPGF"sv,
+	        .no_facade = ""sv,
 	    },
 	    {
 	        .name = "full body"sv,

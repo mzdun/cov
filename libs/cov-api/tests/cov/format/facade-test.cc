@@ -5,6 +5,7 @@
 #include <cov/format.hh>
 #include <cov/git2/global.hh>
 #include <cov/repository.hh>
+#include <span>
 #include <utility>
 #include "../setup.hh"
 
@@ -19,8 +20,8 @@ namespace cov::placeholder::testing {
 		object_facade* facade() noexcept { return this; }
 
 	private:
-		std::string_view name() const noexcept override { return {}; }
-		git::oid const* primary_id() noexcept override { return nullptr; }
+		std::span<id_name const> stored_ids() const noexcept override { return {}; }
+		git::oid const* id_from([[maybe_unused]] char letter) noexcept override { return nullptr; }
 	};
 
 	TEST(facade, generic) {
@@ -34,15 +35,15 @@ namespace cov::placeholder::testing {
 		ASSERT_FALSE(facade->condition("pTL"sv));
 		ASSERT_FALSE(facade->condition("pTF"sv));
 		ASSERT_FALSE(facade->condition("pTB"sv));
-		ASSERT_FALSE(facade->primary_id());
-		ASSERT_FALSE(facade->secondary_id());
-		ASSERT_FALSE(facade->tertiary_id());
-		ASSERT_FALSE(facade->quaternary_id());
+		ASSERT_FALSE(facade->id('1'));
+		ASSERT_FALSE(facade->id('2'));
+		ASSERT_FALSE(facade->id('3'));
+		ASSERT_FALSE(facade->id('4'));
 		ASSERT_FALSE(facade->git());
 		ASSERT_EQ(std::chrono::sys_seconds{}, facade->added());
-		ASSERT_EQ(""sv, facade->secondary_label());
-		ASSERT_EQ(""sv, facade->tertiary_label());
-		ASSERT_EQ(""sv, facade->quaternary_label());
+		ASSERT_EQ(""sv, facade->label('2'));
+		ASSERT_EQ(""sv, facade->label('3'));
+		ASSERT_EQ(""sv, facade->label('4'));
 
 		ASSERT_EQ(""sv, formatter::from("%d"sv).format(facade, {}));
 		ASSERT_EQ(""sv, formatter::from("%z"sv).format(facade, {}));
@@ -76,14 +77,21 @@ namespace cov::placeholder::testing {
 			ASSERT_FALSE(facade->condition({}));
 			ASSERT_FALSE(facade->condition("prop"sv));
 			ASSERT_FALSE(facade->condition("floaty mcfloat face"sv));
-			ASSERT_TRUE(facade->primary_id());
-			ASSERT_TRUE(facade->secondary_id());
-			ASSERT_TRUE(facade->tertiary_id());
-			ASSERT_TRUE(facade->quaternary_id());
-			ASSERT_EQ(contents_id, *facade->primary_id());
-			ASSERT_EQ(lines_id, *facade->secondary_id());
-			ASSERT_EQ(fn_id, *facade->tertiary_id());
-			ASSERT_EQ(branches_id, *facade->quaternary_id());
+			// a part of v1 files, so it does not have its own id:
+			ASSERT_FALSE(facade->id('1'));
+			ASSERT_FALSE(facade->id('R'));
+			ASSERT_TRUE(facade->id('2'));
+			ASSERT_TRUE(facade->id('3'));
+			ASSERT_TRUE(facade->id('4'));
+			ASSERT_TRUE(facade->id('5'));
+			ASSERT_EQ(contents_id, *facade->id('2'));
+			ASSERT_EQ(contents_id, *facade->id('C'));
+			ASSERT_EQ(lines_id, *facade->id('3'));
+			ASSERT_EQ(lines_id, *facade->id('L'));
+			ASSERT_EQ(fn_id, *facade->id('4'));
+			ASSERT_EQ(fn_id, *facade->id('f'));
+			ASSERT_EQ(branches_id, *facade->id('5'));
+			ASSERT_EQ(branches_id, *facade->id('B'));
 			// git commit is only attached to reports:
 			ASSERT_FALSE(facade->git());
 			// no repo behind, no added:
@@ -94,10 +102,11 @@ namespace cov::placeholder::testing {
 			ASSERT_TRUE(facade->condition("pTF"sv));
 			ASSERT_TRUE(facade->condition("pTB"sv));
 
-			ASSERT_EQ("blob"sv, facade->name());
-			ASSERT_EQ("lines"sv, facade->secondary_label());
-			ASSERT_EQ("functions"sv, facade->tertiary_label());
-			ASSERT_EQ("branches"sv, facade->quaternary_label());
+			ASSERT_EQ("coverage"sv, facade->name());
+			ASSERT_EQ("contents"sv, facade->label('2'));
+			ASSERT_EQ("lines"sv, facade->label('3'));
+			ASSERT_EQ("functions"sv, facade->label('4'));
+			ASSERT_EQ("branches"sv, facade->label('5'));
 		}
 
 		auto const facade = object_facade::present_files(files, nullptr);
@@ -108,17 +117,17 @@ namespace cov::placeholder::testing {
 		ASSERT_FALSE(facade->condition("pTL"sv));
 		ASSERT_FALSE(facade->condition("pTF"sv));
 		ASSERT_FALSE(facade->condition("pTB"sv));
-		ASSERT_TRUE(facade->primary_id());
-		ASSERT_EQ(files_id, *facade->primary_id());
-		ASSERT_FALSE(facade->secondary_id());
-		ASSERT_FALSE(facade->tertiary_id());
-		ASSERT_FALSE(facade->quaternary_id());
+		ASSERT_TRUE(facade->id('1'));
+		ASSERT_EQ(files_id, *facade->id('1'));
+		ASSERT_FALSE(facade->id('2'));
+		ASSERT_FALSE(facade->id('3'));
+		ASSERT_FALSE(facade->id('4'));
 		ASSERT_FALSE(facade->git());
 		ASSERT_EQ(std::chrono::sys_seconds{}, facade->added());
 		ASSERT_EQ("files"sv, facade->name());
-		ASSERT_EQ(""sv, facade->secondary_label());
-		ASSERT_EQ(""sv, facade->tertiary_label());
-		ASSERT_EQ(""sv, facade->quaternary_label());
+		ASSERT_EQ(""sv, facade->label('2'));
+		ASSERT_EQ(""sv, facade->label('3'));
+		ASSERT_EQ(""sv, facade->label('4'));
 	}
 
 	TEST(facade, builds) {
@@ -146,10 +155,10 @@ namespace cov::placeholder::testing {
 			ASSERT_TRUE(facade->condition("prop"sv));
 			ASSERT_FALSE(facade->condition("floaty mcfloat face"sv));
 			// no repo behind, no file list:
-			ASSERT_FALSE(facade->secondary_id());
-			// 3ary and 4ary have no meaning here:
-			ASSERT_FALSE(facade->tertiary_id());
-			ASSERT_FALSE(facade->quaternary_id());
+			ASSERT_FALSE(facade->id('3'));
+			// no hits in v1, and nothing after them:
+			ASSERT_FALSE(facade->id('4'));
+			ASSERT_FALSE(facade->id('5'));
 			// git commit is only attached to reports:
 			ASSERT_FALSE(facade->git());
 			// no repo behind, no added:
@@ -161,9 +170,10 @@ namespace cov::placeholder::testing {
 			ASSERT_EQ(has_stats, facade->condition("pTB"sv));
 
 			ASSERT_EQ("build"sv, facade->name());
-			ASSERT_EQ("files"sv, facade->secondary_label());
-			ASSERT_EQ(""sv, facade->tertiary_label());
-			ASSERT_EQ(""sv, facade->quaternary_label());
+			ASSERT_EQ("git"sv, facade->label('2'));
+			ASSERT_EQ("visits"sv, facade->label('3'));
+			ASSERT_EQ("hits"sv, facade->label('4'));
+			ASSERT_EQ(""sv, facade->label('5'));
 		}
 
 		// and now again, with no backing this time:
@@ -176,9 +186,9 @@ namespace cov::placeholder::testing {
 		ASSERT_FALSE(facade->condition("pTL"sv));
 		ASSERT_FALSE(facade->condition("pTF"sv));
 		ASSERT_FALSE(facade->condition("pTB"sv));
-		ASSERT_FALSE(facade->secondary_id());
-		ASSERT_FALSE(facade->tertiary_id());
-		ASSERT_FALSE(facade->quaternary_id());
+		ASSERT_FALSE(facade->id('3'));
+		ASSERT_FALSE(facade->id('4'));
+		ASSERT_FALSE(facade->id('5'));
 		ASSERT_FALSE(facade->git());
 		ASSERT_EQ(std::chrono::sys_seconds{}, facade->added());
 	}
@@ -219,14 +229,14 @@ namespace cov::placeholder::testing {
 		ASSERT_TRUE(report_facade->condition("pTL"sv));
 		ASSERT_TRUE(report_facade->condition("pTF"sv));
 		ASSERT_FALSE(report_facade->condition("pTB"sv));
-		ASSERT_TRUE(report_facade->primary_id());
+		ASSERT_TRUE(report_facade->id('R'));
 		// there is more than one build, so there is no single file list:
-		ASSERT_FALSE(report_facade->secondary_id());
-		ASSERT_TRUE(report_facade->tertiary_id());
-		ASSERT_TRUE(report_facade->quaternary_id());
-		ASSERT_EQ(report_id, *report_facade->primary_id());
-		ASSERT_EQ(parent_id, *report_facade->tertiary_id());
-		ASSERT_EQ(commit_id, *report_facade->quaternary_id());
+		ASSERT_FALSE(report_facade->id('F'));
+		ASSERT_TRUE(report_facade->id('P'));
+		ASSERT_TRUE(report_facade->id('G'));
+		ASSERT_EQ(report_id, *report_facade->id('R'));
+		ASSERT_EQ(parent_id, *report_facade->id('P'));
+		ASSERT_EQ(commit_id, *report_facade->id('G'));
 		ASSERT_TRUE(report_facade->git());
 		auto const& git = *report_facade->git();
 		ASSERT_EQ("develop"sv, git.branch);
@@ -243,20 +253,23 @@ namespace cov::placeholder::testing {
 		ASSERT_EQ("Johnny Committer"sv, git.committer.name);
 		ASSERT_EQ(feb29, report_facade->added());
 		ASSERT_EQ("report"sv, report_facade->name());
-		ASSERT_EQ("files"sv, report_facade->secondary_label());
-		ASSERT_EQ("parent"sv, report_facade->tertiary_label());
-		ASSERT_EQ("commit"sv, report_facade->quaternary_label());
+		ASSERT_EQ("parent"sv, report_facade->label('2'));
+		ASSERT_EQ("git"sv, report_facade->label('3'));
+		ASSERT_EQ(""sv, report_facade->label('4'));
 
 		auto const loop = report_facade->loop("B"sv);
 		ASSERT_TRUE(loop);
 		size_t count = 0;
 		for (auto next = loop->next(); next; next = loop->next()) {
 			++count;
-			auto id = next->primary_id();
+			auto id = next->id('R');
 			ASSERT_TRUE(id);
 			// this list is known without any repo:
-			ASSERT_TRUE(next->secondary_id());
-			ASSERT_EQ(files_id, *next->secondary_id());
+			ASSERT_TRUE(next->id('F'));
+			ASSERT_EQ(files_id, *next->id('F'));
+			// this one is from the report:
+			ASSERT_TRUE(next->id('G'));
+			ASSERT_EQ(commit_id, *next->id('G'));
 			if (*id == build1_id) {
 				ASSERT_EQ(build1_id, *id);
 			} else {
@@ -277,14 +290,14 @@ namespace cov::placeholder::testing {
 		};
 
 		auto facade = facade_for(cov::report::builder{}.add_nfo({.files_id = files_id}).release());
-		ASSERT_TRUE(facade->secondary_id());
-		ASSERT_EQ(files_id, *facade->secondary_id());
+		ASSERT_TRUE(facade->id('F'));
+		ASSERT_EQ(files_id, *facade->id('F'));
 
 		facade = facade_for(cov::report::builder{}.add_nfo({}).release());
-		ASSERT_FALSE(facade->secondary_id());
+		ASSERT_FALSE(facade->id('F'));
 
 		facade = facade_for({});
-		ASSERT_FALSE(facade->secondary_id());
+		ASSERT_FALSE(facade->id('F'));
 	}
 
 	TEST(facade, backed_by_repo_data_broken) {
@@ -315,11 +328,11 @@ namespace cov::placeholder::testing {
 		    feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		auto report_facade = object_facade::present_report(report, &repo);
 
-		ASSERT_TRUE(report_facade->primary_id());
-		ASSERT_FALSE(report_facade->secondary_id());
-		ASSERT_FALSE(report_facade->tertiary_id());
-		ASSERT_FALSE(report_facade->quaternary_id());
-		ASSERT_EQ(report_id, *report_facade->primary_id());
+		ASSERT_TRUE(report_facade->id('R'));
+		ASSERT_FALSE(report_facade->id('F'));
+		ASSERT_FALSE(report_facade->id('P'));
+		ASSERT_FALSE(report_facade->id('G'));
+		ASSERT_EQ(report_id, *report_facade->id('R'));
 		ASSERT_TRUE(report_facade->git());
 
 		auto loop = report_facade->loop("B"sv);
@@ -328,10 +341,10 @@ namespace cov::placeholder::testing {
 		for (auto next = loop->next(); next; next = loop->next()) {
 			++count;
 			ASSERT_EQ(std::chrono::sys_seconds{}, next->added());
-			auto id = next->primary_id();
+			auto id = next->id('R');
 			ASSERT_TRUE(id);
 			ASSERT_EQ(build_id, *id);
-			ASSERT_FALSE(next->secondary_id());
+			ASSERT_FALSE(next->id('F'));
 			ASSERT_FALSE(next->condition({}));
 		}
 		ASSERT_EQ(1, count);
@@ -368,11 +381,11 @@ namespace cov::placeholder::testing {
 		    feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		auto report_facade = object_facade::present_report(report, &repo);
 
-		ASSERT_TRUE(report_facade->primary_id());
-		ASSERT_FALSE(report_facade->secondary_id());
-		ASSERT_FALSE(report_facade->tertiary_id());
-		ASSERT_FALSE(report_facade->quaternary_id());
-		ASSERT_EQ(report_id, *report_facade->primary_id());
+		ASSERT_TRUE(report_facade->id('R'));
+		ASSERT_FALSE(report_facade->id('F'));
+		ASSERT_FALSE(report_facade->id('P'));
+		ASSERT_FALSE(report_facade->id('G'));
+		ASSERT_EQ(report_id, *report_facade->id('R'));
 		ASSERT_TRUE(report_facade->git());
 
 		auto loop = report_facade->loop("B"sv);
@@ -381,10 +394,10 @@ namespace cov::placeholder::testing {
 		for (auto next = loop->next(); next; next = loop->next()) {
 			++count;
 			ASSERT_EQ(feb29, next->added());
-			auto id = next->primary_id();
+			auto id = next->id('R');
 			ASSERT_TRUE(id);
 			ASSERT_EQ(build_id, *id);
-			ASSERT_FALSE(next->secondary_id());
+			ASSERT_FALSE(next->id('F'));
 			ASSERT_TRUE(next->condition({}));
 		}
 		ASSERT_EQ(1, count);

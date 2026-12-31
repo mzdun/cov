@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <map>
 #include <memory>
+#include <span>
 #include <string>
 #include <utility>
 #include <variant>
@@ -88,19 +89,18 @@ namespace cov::placeholder {
 		constexpr auto operator<=>(width const&) const noexcept = default;
 	};
 
-	enum class self {
-		primary_hash,
-		secondary_hash,
-		tertiary_hash,
-		quaternary_hash,
-		primary_hash_abbr,
-		secondary_hash_abbr,
-		tertiary_hash_abbr,
-		quaternary_hash_abbr,
-		primary_label,
-		secondary_label,
-		tertiary_label,
-		quaternary_label,
+	// %H and %h: either a digit, for an id at given position inside of the
+	// object, or a letter, for an id with given meaning
+	struct hash {
+		char key{};
+		bool abbr{};
+		constexpr auto operator<=>(hash const&) const noexcept = default;
+	};
+
+	// %L: a name of the id from %H with the same digit
+	struct label {
+		char digit{};
+		constexpr auto operator<=>(label const&) const noexcept = default;
 	};
 
 	enum class stats {
@@ -165,7 +165,7 @@ namespace cov::placeholder {
 		using type = std::variant<Variant..., Append>;
 	};
 
-	using common = std::variant<std::string, char, color, width, self, stats, names, commit, person_info>;
+	using common = std::variant<std::string, char, color, width, hash, label, stats, names, commit, person_info>;
 
 	enum class block_type { loop_start, if_start, end };
 	using block_token = std::pair<block_type, std::string>;
@@ -290,19 +290,16 @@ namespace cov::placeholder {
 	struct object_facade {
 		virtual ~object_facade();
 
-		virtual std::string_view name() const noexcept = 0;
-		virtual std::string_view secondary_label() const noexcept;
-		virtual std::string_view tertiary_label() const noexcept;
-		virtual std::string_view quaternary_label() const noexcept;
+		// type of the object
+		std::string_view name() const noexcept { return label('1'); }
+		// name of the id under this digit; empty, if there is none
+		std::string_view label(char digit) const noexcept;
+		// nullptr, if this object does not have such id
+		git::oid const* id(char digit_or_letter) noexcept;
 		virtual std::unique_ptr<object_list> loop(std::string_view);
 		virtual bool condition(std::string_view tag);
 		virtual iterator refs(iterator, bool wrapped, bool magic_colors, unsigned indent, internal_environment&);
 		virtual iterator props(iterator, bool wrapped, bool magic_colors, unsigned indent, internal_environment&);
-		virtual git::oid const* primary_id() noexcept = 0;
-		virtual git::oid const* secondary_id() noexcept;
-		virtual git::oid const* tertiary_id() noexcept;
-		virtual git::oid const* quaternary_id() noexcept;
-		virtual git::oid const* parent_id() noexcept;
 		virtual std::chrono::sys_seconds added() noexcept;
 		virtual io::v1::coverage_stats const* stats() noexcept;
 		virtual git_commit_view const* git() noexcept;
@@ -313,6 +310,18 @@ namespace cov::placeholder {
 		static std::unique_ptr<object_facade> present_build(ref_ptr<cov::build> const&, cov::repository const*);
 		static std::unique_ptr<object_facade> present_files(ref_ptr<cov::files> const&, cov::repository const*);
 		static std::unique_ptr<object_facade> present_file(cov::files::entry const*, cov::repository const*);
+
+	protected:
+		struct id_name {
+			char letter;
+			std::string_view label;
+		};
+
+		// The ids stored in the object, in the order of digits, starting with
+		// the object itself
+		virtual std::span<id_name const> stored_ids() const noexcept = 0;
+		// Called with letters only; some of them could be missing from stored_ids()
+		virtual git::oid const* id_from(char letter) noexcept = 0;
 	};
 
 	struct context {
@@ -322,7 +331,8 @@ namespace cov::placeholder {
 		context(object_facade* facade) : facade{facade} {}
 
 		iterator format(iterator out, internal_environment& env, color fld) const;
-		iterator format(iterator out, internal_environment& env, self fld) const;
+		iterator format(iterator out, internal_environment& env, hash const& fld) const;
+		iterator format(iterator out, internal_environment& env, label const& fld) const;
 		iterator format(iterator out, internal_environment& env, placeholder::stats fld) const;
 		iterator format(iterator out, internal_environment& env, placeholder::names const& names) const;
 		iterator format(iterator out, internal_environment& env, commit fld) const;

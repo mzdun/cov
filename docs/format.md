@@ -39,33 +39,44 @@ If there is an ✔ beside a color, it means this color could be prefixed with ei
 
 ### Object hashes
 
-|Placeholder|Meaning|
-|-|-|
-|`%HR`, `%H1`|report hash, build hash or file list hash|
-|`%hR`, `%h1`|abbreviated report hash|
-|`%HC`, `%H1`|contents hash (inside file object)|
-|`%hC`, `%h1`|abbreviated contents hash (inside file object)|
-|`%HF`, `%H2`|file list hash|
-|`%hf`, `%h2`|abbreviated file list hash|
-|`%HL`, `%H2`|line coverage hash (inside file object)|
-|`%hL`, `%h2`|abbreviated line coverage hash (inside file object)|
-|`%HP`, `%H3`|report parent hash|
-|`%hP`, `%h3`|abbreviated report parent hash|
-|`%Hf`, `%H3`|function coverage hash (inside file object)|
-|`%hf`, `%h3`|abbreviated function coverage hash (inside file object)|
-|`%HG`, `%H4`|commit hash|
-|`%hG`, `%h4`|abbreviated commit hash|
-|`%HB`, `%H4`|branch coverage hash (inside file object)|
-|`%hB`, `%h4`|abbreviated branch coverage hash (inside file object)|
+A hash can be selected either by a digit or by a letter. The digit is a position of the hash inside of the object, the letter is a meaning of the hash. Prefer letters in scripts: they will not change, if an object gets a new hash.
+
+With `%H`, the hash is printed in full; with `%h`, it is abbreviated. For example, `%HR` is a full hash of the object and `%hR` is the same hash, abbreviated. A hash which is not available in current context, or which is missing from the object, expands to an empty text.
+
+|Placeholder|Meaning|Available in|
+|-|-|-|
+|`%HR`, `%hR`|the object itself, same as `%H1`|report, build, file list, file|
+|`%HP`, `%hP`|parent report|report|
+|`%HG`, `%hG`|git commit|report, build|
+|`%Hg`, `%hg`|object with the information on git commit|report, build|
+|`%HF`, `%hF`|file list|build; report, if it has exactly one build|
+|`%Hh`, `%hh`|what was visited, without the number of visits|build|
+|`%HC`, `%hC`|contents|file|
+|`%HL`, `%hL`|line coverage|file|
+|`%Hf`, `%hf`|function coverage|file|
+|`%HB`, `%hB`|branch coverage|file|
+
+The digits go from 1 to 9:
+
+|Placeholder|Report|Build|File list|File|
+|-|-|-|-|-|
+|`%H1`, `%h1`|report (`R`)|build (`R`)|file list (`R`)|file coverage (`R`)|
+|`%H2`, `%h2`|parent (`P`)|git (`g`)||contents (`C`)|
+|`%H3`, `%h3`|git (`g`)|visits (`F`)||lines (`L`)|
+|`%H4`, `%h4`||hits (`h`)||functions (`f`)|
+|`%H5`, `%h5`||||branches (`B`)|
+|`%H6` to `%H9`, `%h6` to `%h9`|||||
+
+Some of the hashes are not stored in the database yet and are always empty: `%Hg`, `%Hh` and the hash of the file coverage (`%HR` and `%H1` inside a file). For the same reason, `%HG` of a build is only available, if the build is shown as a part of a report, that is inside `%{B[`.
 
 ### Labels
 
+A label is a name of the hash with the same digit. It depends only on the type of the object, so it is there even if the hash itself is missing.
+
 |Placeholder|Meaning|
 |-|-|
-|`%Ln`, `%L1`|type of the object|
-|`%L2`|name of secondary hash (e.g. `files` or `lines`)|
-|`%L3`|name of tertiary hash|
-|`%L4`|name of quaternary hash|
+|`%Ln`, `%L1`|type of the object: `report`, `build`, `files` or `coverage`|
+|`%L2` to `%L9`|name of the hash from `%H2` to `%H9` (e.g. `parent` or `contents`)|
 
 ### Git commit information
 
@@ -143,11 +154,14 @@ In context of a build, not only `%HR` changes meaning to "hash of current build"
 
 |Placeholder|Type|REPORT|BUILD|FILES|FILE|
 |-----------|----|------|-----|-----|----|
-|NAME|TEXT|report|build|files|file|
-|PRIMARY|HASH|report (self)|build (self)|file list (self)|contents|
-|SECONDARY|HASH|file list|file list||lines|
-|TERTIARY|HASH|parent|||functions|
-|QUATERNARY|HASH|commit|||branches|
+|NAME|TEXT|report|build|files|coverage|
+|HASH 1|HASH|report (self)|build (self)|file list (self)|file coverage (self)|
+|HASH 2|HASH|parent|git||contents|
+|HASH 3|HASH|git|visits||lines|
+|HASH 4|HASH||hits||functions|
+|HASH 5|HASH||||branches|
+|COMMIT|HASH|commit|commit|||
+|FILE LIST|HASH|file list, with one build|file list|||
 |ADDED|TIME|added|added|||
 |SUMMARY|COVERAGE|summary|summary||summary|
 |REFs|LIST|refs|props|||
@@ -168,7 +182,6 @@ Each context change starts with `%{<name>[` and ends with `%]}`. The `<name>` is
 |---|-------|----------|
 |_empty_|_none_||
 |`B`, `build`|report|builds|
-|`F`, `files`|report, build, file list|files|
 
 ## Optional output
 
@@ -184,7 +197,8 @@ build c5d8aeaa6 - javac, debug=true, qnx
 |`?pTL`|_any_|is total number of relevant lines non-zero|
 |`?pTF`|_any_|is total number of reported functions non-zero|
 |`?pTB`|_any_|is total number of reported branches non-zero|
-|`?H1`,`?H2`,`?H3`,`?H4`|_any_|is the hash in question available|
+|`?H1` to `?H9`|_any_|is the hash with this digit available|
+|`?HR`, `?HP`, `?HG`, ...|_any_|is the hash with this letter available|
 |`?pT`|_any_|does the object support any stats|
 |`?rd`|_any_|does the object support the date of putting into repo|
 |`?git`|_any_|does the object support commit information|

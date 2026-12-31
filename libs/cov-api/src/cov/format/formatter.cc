@@ -490,61 +490,16 @@ namespace cov::placeholder {
 		return out;
 	}
 
-	iterator context::format(iterator out, internal_environment& env, self fld) const {
+	iterator context::format(iterator out, internal_environment& env, hash const& fld) const {
 		width_cleaner clean{env};
-		if (!facade) return out;
+		auto const* id = facade ? facade->id(fld.key) : nullptr;
+		if (!id) return out;
+		return fld.abbr ? format_hash(out, id, env.client->hash_length) : format_hash(out, id);
+	}
 
-		git::oid const* id{};
-		bool abbr{false};
-
-		switch (fld) {
-			case self::primary_hash_abbr:
-				abbr = true;
-				[[fallthrough]];
-			case self::primary_hash:
-				id = facade->primary_id();
-				break;
-
-			case self::secondary_hash_abbr:
-				abbr = true;
-				[[fallthrough]];
-			case self::secondary_hash:
-				id = facade->secondary_id();
-				break;
-
-			case self::tertiary_hash_abbr:
-				abbr = true;
-				[[fallthrough]];
-			case self::tertiary_hash:
-				id = facade->tertiary_id();
-				break;
-
-			case self::quaternary_hash_abbr:
-				abbr = true;
-				[[fallthrough]];
-			case self::quaternary_hash:
-				id = facade->quaternary_id();
-				break;
-
-			case self::primary_label:
-				return format_str(out, facade->name());
-			case self::secondary_label:
-				return format_str(out, facade->secondary_label());
-			case self::tertiary_label:
-				return format_str(out, facade->tertiary_label());
-			case self::quaternary_label:
-				return format_str(out, facade->quaternary_label());
-		}
-
-		if (!id) {
-			return out;
-		}
-
-		if (abbr) {
-			return format_hash(out, id, env.client->hash_length);
-		}
-
-		return format_hash(out, id);
+	iterator context::format(iterator out, internal_environment& env, label const& fld) const {
+		width_cleaner clean{env};
+		return facade ? format_str(out, facade->label(fld.digit)) : out;
 	}
 
 	iterator context::format(iterator out, internal_environment& env, placeholder::stats fld) const {

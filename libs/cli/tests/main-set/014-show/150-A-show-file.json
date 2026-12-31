@@ -4,9 +4,9 @@
         0,
         [
             "file src/main.cc",
-            "blob 51d88066ac76696ca97f7cc36dcdd3a76833a3e0",
-            "functions 649634a28b7bab7dc0f28c1f8c27a02515a75fc7",
+            "contents 51d88066ac76696ca97f7cc36dcdd3a76833a3e0",
             "lines fa0d34b12a615d3b9bed7c04011ff7e88894e71b",
+            "functions 649634a28b7bab7dc0f28c1f8c27a02515a75fc7",
             "stats 5 3 2, 0 0, 0 0",
             "",
             " 1 |     |  #include <iostream>",

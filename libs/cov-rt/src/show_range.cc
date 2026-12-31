@@ -21,7 +21,7 @@ namespace cov::app {
 #define HEADER(HASH)       \
 	"%C(yellow)%Ln %" HASH \
 	"R%Creset%md%n"        \
-	"%{?H4[%L4 %" HASH "4%n%]}"
+	"%{?HG[commit %" HASH "G%n%]}"
 
 #define ALIGN_MARK "\xFF"
 
@@ -86,15 +86,19 @@ namespace cov::app {
 	"%]}"
 
 #define RAW_MSG                                            \
-	"%C(yellow)%Ln %HR%Creset%md%n"                        \
-	"%{?H3[%L3 %H3%n%]}"                                   \
+	"%{?H1[%C(yellow)%L1 %H1%Creset%md%n%]}"               \
 	"%{?H2[%L2 %H2%n%]}"                                   \
+	"%{?H3[%L3 %H3%n%]}"                                   \
+	"%{?H4[%L4 %H4%n%]}"                                   \
+	"%{?H5[%L5 %H5%n%]}"                                   \
 	"%{B["                                                 \
-	"build %H1 %pL %pTL %pVL, %pTF %pVF, %pTB %pTB%n"      \
+	"build %H1 %pL %pTL %pVL, %pTF %pVF, %pTB %pVB%n"      \
 	"%{?[      %mZ%n%]}"                                   \
+	"%{?H3[      %L3 %H3%n%]}"                             \
+	"%{?H4[      %L4 %H4%n%]}"                             \
 	"%]}"                                                  \
 	"%{?rd[added %rt%n%]}"                                 \
-	"%{?pT[stats %pL %pTL %pVL, %pTF %pVF, %pTB %pTB%n%]}" \
+	"%{?pT[stats %pL %pTL %pVL, %pTF %pVF, %pTB %pVB%n%]}" \
 	"%{?git[branch %rD%n"                                  \
 	"commit %HG%n"                                         \
 	"author %an <%ae>%n"                                   \
@@ -190,7 +194,7 @@ namespace cov::app {
 			if (!facade) break;
 
 			on_iter(facade.get());
-			auto parent = facade->parent_id();
+			auto parent = facade->id('P');
 			id = parent ? *parent : git::oid{};
 		}
 	}
