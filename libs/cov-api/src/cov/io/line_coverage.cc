@@ -9,18 +9,6 @@
 
 namespace cov::io::handlers {
 	namespace {
-		struct impl : counted_impl<cov::line_coverage> {
-			explicit impl(uint32_t line_count, std::vector<v1::coverage>&& lines)
-			    : line_count_{line_count}, lines_{std::move(lines)} {}
-
-			uint32_t line_count() const noexcept override { return line_count_; }
-			std::span<io::v1::coverage const> coverage() const noexcept override { return lines_; }
-
-		private:
-			uint32_t line_count_{};
-			std::vector<v1::coverage> lines_{};
-		};
-
 		void push_nulls(std::vector<v1::coverage>& out, uint32_t nulls) {
 			static constexpr auto max_u31 = (1u << 31) - 1;
 			while (nulls) {
@@ -105,9 +93,3 @@ namespace cov::io::handlers {
 		return true;
 	}
 }  // namespace cov::io::handlers
-
-namespace cov {
-	ref_ptr<line_coverage> line_coverage::create(uint32_t line_count, std::vector<io::v1::coverage>&& lines) {
-		return make_ref<io::handlers::impl>(line_count, std::move(lines));
-	}
-}  // namespace cov

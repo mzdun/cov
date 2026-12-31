@@ -33,16 +33,19 @@ set(GIT2_SOURCES
 set(COV_SOURCES
   src/cov/branch-tag.hh
   src/cov/branch.cc
+  src/cov/build.cc
   src/cov/counted.cc
   src/cov/db.cc
   src/cov/discover.cc
   src/cov/error.cc
+  src/cov/files.cc
   src/cov/format/defaults.cc
   src/cov/format/facades.cc
   src/cov/format/internal_environment.hh
   src/cov/format/formatter.cc
   src/cov/format/parser.cc
   src/cov/format/tabular.cc
+  src/cov/function_coverage.cc
   src/cov/hash/match.cc
   src/cov/hash/md5.cc
   src/cov/hash/sha1.cc
@@ -58,6 +61,7 @@ set(COV_SOURCES
   src/cov/io/report.cc
   src/cov/io/safe_stream.cc
   src/cov/io/strings.cc
+  src/cov/line_coverage.cc
   src/cov/module_config.cc
   src/cov/module.cc
   src/cov/path-utils.hh
@@ -66,6 +70,8 @@ set(COV_SOURCES
   src/cov/ref/reference_list.cc
   src/cov/ref/reference.cc
   src/cov/ref/references.cc
+  src/cov/report_impl.hh
+  src/cov/report.cc
   src/cov/repository.cc
   src/cov/revparse.cc
   src/cov/streams.cc
