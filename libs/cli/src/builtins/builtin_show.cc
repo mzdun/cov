@@ -66,7 +66,7 @@ namespace cov::app::builtin::show {
 			auto files = info.repo.lookup<cov::files>(info.range.to, ec2);
 			if (!ec1 && build) {
 				ec2.clear();
-				files = info.repo.lookup<cov::files>(build->file_list_id(), ec2);
+				files = build->files(info.repo, ec2);
 			}
 			if (!ec2 && files) {
 				std::vector<file_stats> result{};  // GCOV_EXCL_LINE -- NRVO exception cleanup
@@ -74,13 +74,15 @@ namespace cov::app::builtin::show {
 				for (auto const& entry : files->entries()) {
 					auto const path_view = entry->path();
 					auto path = std::string{path_view.data(), path_view.size()};
+					auto const* functions_id = entry->recount_functions_id();
+					auto const functions = functions_id ? *functions_id : git::oid{};
 					result.push_back({
 					    .filename = std::move(path),
 					    .current = entry->stats(),
 					    .previous = entry->stats(),
 					    .diff_kind = file_diff::normal,
-					    .current_functions = entry->function_coverage(),
-					    .previous_functions = entry->function_coverage(),
+					    .current_functions = functions,
+					    .previous_functions = functions,
 					});
 				}
 				return result;
@@ -106,13 +108,13 @@ namespace cov::app::builtin::show {
 		if (!generic || ec) return {};
 
 		if (auto report = as_a<cov::report>(generic); report) {
-			auto files = repo.lookup<cov::files>(report->file_list_id(), ec);
+			auto files = report->files(repo, ec);
 			if (ec) files.reset();
 			return files;
 		}
 
 		if (auto build = as_a<cov::build>(generic); build) {
-			auto files = repo.lookup<cov::files>(build->file_list_id(), ec);
+			auto files = build->files(repo, ec);
 			if (ec) files.reset();
 			return files;
 		}
@@ -222,7 +224,9 @@ namespace cov::app::builtin::show {
 		if (!files) return 1;
 
 		auto const* file_entry = files->by_path(entries.front().name.expanded);
-		if (!file_entry || file_entry->contents().is_zero()) return 1;
+		if (!file_entry) return 1;
+		auto const coverage = file_entry->coverage(info.repo, ec);
+		if (!coverage || ec || !coverage->contents_id()) return 1;
 
 		auto const replacements = core::load_replacements(platform::sys_root(), info.repo);
 
@@ -232,14 +236,13 @@ namespace cov::app::builtin::show {
 		auto const display_width =
 		    cov::platform::is_terminal(stdout) ? terminal_width(stdout) : std::numeric_limits<size_t>::max();
 
-		if (!file_entry->line_coverage().is_zero()) {
-			auto const file_cvg = info.repo.lookup<cov::line_coverage>(file_entry->line_coverage(), ec);
-			if (file_cvg && !ec) cvg = core::cvg_info::from_coverage(file_cvg->coverage());
+		if (auto const lines = file_entry->load_lines(info.repo, ec); lines && !ec) {
+			cvg = core::cvg_info::from_coverage(lines->coverage());
 		}
 
-		if (with_functions && !file_entry->function_coverage().is_zero()) {
-			auto const file_cvg = info.repo.lookup<cov::function_coverage>(file_entry->function_coverage(), ec);
-			if (file_cvg && !ec) cvg.add_functions(*file_cvg);
+		if (with_functions) {
+			auto const functions = file_entry->load_functions(info.repo, ec);
+			if (functions && !ec) cvg.add_functions(*functions);
 		}
 
 		cvg.find_chunks();

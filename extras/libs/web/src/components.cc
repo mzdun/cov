@@ -262,13 +262,13 @@ namespace cov::app::web {
 			if (!generic || ec) return {};
 
 			if (auto report = as_a<cov::report>(generic); report) {
-				auto files = repo.lookup<cov::files>(report->file_list_id(), ec);
+				auto files = report->files(repo, ec);
 				if (ec) files.reset();
 				return files;
 			}
 
 			if (auto build = as_a<cov::build>(generic); build) {
-				auto files = repo.lookup<cov::files>(build->file_list_id(), ec);
+				auto files = build->files(repo, ec);
 				if (ec) files.reset();
 				return files;
 			}
@@ -352,6 +352,8 @@ namespace cov::app::web {
 		};
 
 		if (auto const git = facade->git(); git) {
+			auto const commit = report->git(repo, ec);
+			if (ec || !commit) return result;
 			bool the_same = git->author.email == git->committer.email && git->author.name == git->committer.name;
 			commit_ctx = mstch::map{
 			    {"subject", str(subject_from(git->message))},
@@ -360,7 +362,7 @@ namespace cov::app::web {
 			    {"author", mstch_person(git->author)},
 			    {"committer", mstch_person(git->committer)},
 			    {"branch", str(git->branch)},
-			    {"commit-id", report->commit_id().str()},
+			    {"commit-id", commit->commit_id().str()},
 			    {"date-relative", date_relative(git->committer, int_env)},
 			    {"date-YmdHM", date_YmdHM(git->committer, int_env)},
 			};
@@ -795,21 +797,20 @@ namespace cov::app::web {
 		if (!files) return;
 
 		auto const* file_entry = files->by_path(path);
-		if (!file_entry || file_entry->contents().is_zero()) {
-			return;
-		}
+		if (!file_entry) return;
+		auto const coverage = file_entry->coverage(repo, ec);
+		if (!coverage || ec || !coverage->contents_id()) return;
 
 		core::cvg_info cvg{};
 		bool with_functions{true};
 
-		if (!file_entry->line_coverage().is_zero()) {
-			auto const file_cvg = repo.lookup<cov::line_coverage>(file_entry->line_coverage(), ec);
-			if (file_cvg && !ec) cvg = core::cvg_info::from_coverage(file_cvg->coverage());
+		if (auto const lines = file_entry->load_lines(repo, ec); lines && !ec) {
+			cvg = core::cvg_info::from_coverage(lines->coverage());
 		}
 
-		if (with_functions && !file_entry->function_coverage().is_zero()) {
-			auto const file_cvg = repo.lookup<cov::function_coverage>(file_entry->function_coverage(), ec);
-			if (file_cvg && !ec) cvg.add_functions(*file_cvg);
+		if (with_functions) {
+			auto const functions = file_entry->load_functions(repo, ec);
+			if (functions && !ec) cvg.add_functions(*functions);
 		}
 
 		cvg.find_chunks();
@@ -831,9 +832,9 @@ namespace cov::app::web {
 		auto first = true;
 		for (auto const& [start, stop] : cvg.chunks) {
 			mstch::map chunk_ctx{
-			    {"missing-before", first && start > 0},
+			    {"missing-before", first && start > 1},
 			    // GCOV_EXCL_START[GCC]
-			    {"missing-after", stop < last_line},
+			    {"missing-after", stop <= last_line},
 			    // GCOV_EXCL_STOP
 			};
 			first = false;
@@ -867,13 +868,13 @@ namespace cov::app::web {
 
 				auto const count = cvg.count_for(line_no);
 
-				auto const& line = cvg.syntax.lines[line_no];
+				auto const& line = cvg.syntax.lines[line_no - 1];
 				auto const length = length_of(line.contents);
 				auto const line_text = cvg.file_text.substr(line.start, length);
 
 				// TODO: add rest of the line
 				lines_ctx.push_back(mstch::map{
-				    {"line-no", line_no + 1},  // GCOV_EXCL_LINE[GCC]
+				    {"line-no", line_no},  // GCOV_EXCL_LINE[GCC]
 				    {"functions", std::move(fn_ctx)},
 				    {"is-null", !count},           // GCOV_EXCL_LINE[GCC]
 				    {"count", count.value_or(0)},  // GCOV_EXCL_LINE[GCC]

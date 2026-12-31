@@ -25,6 +25,7 @@ namespace cov::core {
 		unsigned count{};
 	};
 
+	// All the line numbers here are counted from 1
 	struct cvg_info {
 		std::map<unsigned, unsigned> coverage{};
 		std::vector<cov::function_coverage::function> functions{};
@@ -43,7 +44,7 @@ namespace cov::core {
 		std::optional<unsigned> max_count() const noexcept;
 		std::optional<unsigned> count_for(unsigned line_no) const noexcept;
 
-		bool has_line(size_t line_no) const noexcept { return syntax.lines.size() > line_no; }
+		bool has_line(size_t line_no) const noexcept { return line_no > 0 && syntax.lines.size() >= line_no; }
 		static std::vector<aliased_name> soft_alias(cov::function_coverage::function const& fn);
 		std::string to_string(aliased_name const& fn,
 		                      view_columns const& widths,

@@ -85,10 +85,13 @@ namespace cov::testing {
 			auto const files_id = git::oid::from("7698a173c0f8b9c38bd853ba767c71df40b9f669"sv);
 
 			io::v1::coverage_stats const default_stats{1250, {300, 299}, {0, 0}, {0, 0}};
-			return report::create(id, parent_id, files_id, commit_id, "develop"sv,
-			                      {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-			                      {"Johnny Committer"sv, "committer@appleseed.com"sv}, message, commit, add,
-			                      stats.value_or(default_stats), {});
+			return report::create(
+			    id, parent_id,
+			    commit_info::create(
+			        commit_id, "develop"sv,
+			        {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = commit},
+			        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = commit}, {}, message),
+			    add, stats.value_or(default_stats), report::builder{}.add_nfo({.files_id = files_id}).release());
 		}
 	};
 

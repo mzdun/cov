@@ -20,25 +20,77 @@ namespace cov::io::handlers {
 	namespace {
 		std::string S(std::string_view value) { return {value.data(), value.size()}; }
 
-		struct signature {
+		struct person {
 			std::string name;
 			std::string email;
+			sys_seconds date;
+			std::chrono::minutes utc_offset;
+
+			static person from(cov::commit_info::person const& value) {
+				return {
+				    .name = S(value.name),
+				    .email = S(value.email),
+				    .date = value.date,
+				    .utc_offset = value.utc_offset,
+				};
+			}
+
+			cov::commit_info::person view() const noexcept {
+				return {.name = name, .email = email, .date = date, .utc_offset = utc_offset};
+			}
 		};
 
-		signature S(cov::report::signature_view value) { return {.name = S(value.name), .email = S(value.email)}; }
+		struct commit_impl : counted_impl<cov::commit_info> {
+			commit_impl(git::oid_view commit,
+			            std::string_view branch,
+			            cov::commit_info::person const& author,
+			            cov::commit_info::person const& committer,
+			            std::string_view encoding,
+			            std::string_view message)
+			    : commit_{commit.oid()}
+			    , branch_{S(branch)}
+			    , author_{handlers::person::from(author)}
+			    , committer_{handlers::person::from(committer)}
+			    , encoding_{S(encoding)}
+			    , message_{S(message)} {}
+
+			git::oid const* oid() const noexcept override { return nullptr; }
+			git::oid const& commit_id() const noexcept override { return commit_; }
+			std::string_view branch() const noexcept override { return branch_; }
+			cov::commit_info::person author() const noexcept override { return author_.view(); }
+			cov::commit_info::person committer() const noexcept override { return committer_.view(); }
+			std::string_view encoding() const noexcept override { return encoding_; }
+			std::string_view message() const noexcept override { return message_; }
+
+		private:
+			git::oid commit_{};
+			std::string branch_{};
+			handlers::person author_{};
+			handlers::person committer_{};
+			std::string encoding_{};
+			std::string message_{};
+		};
 
 		struct build_impl : cov::report::build {
-			build_impl(git::oid_view build_id, std::string_view props, io::v1::coverage_stats const& stats)
-			    : build_id_{build_id.oid()}, props_{cov::report::builder::normalize(props)}, stats_{stats} {}
+			build_impl(git::oid_view build_id,
+			           git::oid_view files_id,
+			           std::string_view props,
+			           io::v1::coverage_stats const& stats)
+			    : build_id_{build_id.oid()}
+			    , files_id_{files_id.oid()}
+			    , props_{cov::report::builder::normalize(props)}
+			    , stats_{stats} {}
 
 			~build_impl() = default;
 
 			git::oid const& build_id() const noexcept override { return build_id_; }
+			git::oid const* files_id() const noexcept override { return files_id_.is_zero() ? nullptr : &files_id_; }
 			std::string_view props_json() const noexcept override { return props_; }
 			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
 
 		private:
 			git::oid build_id_{};
+			git::oid files_id_{};
 			std::string props_{};
 			io::v1::coverage_stats stats_{};
 		};
@@ -47,39 +99,27 @@ namespace cov::io::handlers {
 			explicit impl(git::oid_view oid,
 			              git::oid_view parent,
 			              git::oid_view file_list,
-			              git::oid_view commit,
-			              std::string_view branch,
-			              signature_view author,
-			              signature_view committer,
-			              std::string_view message,
-			              sys_seconds commit_time_utc,
+			              ref_ptr<commit_info> const& commit,
 			              sys_seconds add_time_utc,
 			              io::v1::coverage_stats const& stats,
 			              std::vector<std::unique_ptr<build>>&& builds)
 			    : oid_{oid.oid()}
 			    , parent_{parent.oid()}
 			    , file_list_{file_list.oid()}
-			    , commit_{commit.oid()}
-			    , branch_{S(branch)}
-			    , author_{S(author)}
-			    , committer_{S(committer)}
-			    , message_{S(message)}
-			    , commit_time_utc_{commit_time_utc}
+			    , commit_{commit}
 			    , add_time_utc_{add_time_utc}
 			    , stats_{stats}
 			    , builds_{std::move(builds)} {}
 
 			git::oid const& oid() const noexcept override { return oid_; }
-			git::oid const& parent_id() const noexcept override { return parent_; }
-			git::oid const& file_list_id() const noexcept override { return file_list_; }
-			git::oid const& commit_id() const noexcept override { return commit_; }
-			std::string_view branch() const noexcept override { return branch_; }
-			std::string_view author_name() const noexcept override { return author_.name; }
-			std::string_view author_email() const noexcept override { return author_.email; }
-			std::string_view committer_name() const noexcept override { return committer_.name; }
-			std::string_view committer_email() const noexcept override { return committer_.email; }
-			std::string_view message() const noexcept override { return message_; }
-			sys_seconds commit_time_utc() const noexcept override { return commit_time_utc_; }
+			git::oid const* parent_id() const noexcept override { return parent_.is_zero() ? nullptr : &parent_; }
+			git::oid const* git_id() const noexcept override { return commit_ ? commit_->oid() : nullptr; }
+			ref_ptr<commit_info> git(repository const&, std::error_code&) const override { return commit_; }
+			ref_ptr<cov::files> files(repository const& repo, std::error_code& ec) const override {
+				auto const* build = single_build();
+				auto const* files_id = build ? build->files_id() : nullptr;
+				return repo.lookup<cov::files>(files_id ? *files_id : file_list_, ec);
+			}
 			sys_seconds add_time_utc() const noexcept override { return add_time_utc_; }
 			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
 			std::span<std::unique_ptr<build> const> entries() const noexcept override { return builds_; }
@@ -87,13 +127,8 @@ namespace cov::io::handlers {
 		private:
 			git::oid oid_{};
 			git::oid parent_{};
-			git::oid file_list_{};
-			git::oid commit_{};
-			std::string branch_{};
-			signature author_{};
-			signature committer_{};
-			std::string message_{};
-			sys_seconds commit_time_utc_{};
+			git::oid file_list_{};  // only from v1, when there is no single build to ask
+			ref_ptr<commit_info> commit_{};
 			sys_seconds add_time_utc_{};
 			io::v1::coverage_stats stats_{};
 			std::vector<std::unique_ptr<build>> builds_{};
@@ -108,10 +143,14 @@ namespace cov::io::handlers {
 		bool load_resources(std::vector<std::unique_ptr<cov::report::build>>& builds,
 		                    read_stream& in,
 		                    strings_view_base const& strings,
+		                    git::oid_view file_list,
 		                    uint32_t entry_size,
 		                    uint32_t entry_count) {
 			std::vector<std::byte> buffer{};
 			builds.reserve(entry_count);
+
+			// v1 entries do not have the list of files, but a single build has the same list as its report
+			auto const files_id = entry_count == 1 ? file_list.oid() : git::oid{};
 
 			for (uint32_t index = 0; index < entry_count; ++index) {
 				if (!in.load(buffer, entry_size)) return {};
@@ -119,7 +158,8 @@ namespace cov::io::handlers {
 
 				if (!strings.is_valid(entry.propset)) return false;
 
-				builds.push_back(mk_unique<build_impl>(entry.build.sha1(), strings.at(entry.propset), entry.stats));
+				builds.push_back(
+				    mk_unique<build_impl>(entry.build.sha1(), files_id, strings.at(entry.propset), entry.stats));
 			}
 
 			return true;
@@ -162,30 +202,40 @@ namespace cov::io::handlers {
 		}
 
 		std::vector<std::unique_ptr<cov::report::build>> builds{};
-		if (!load_resources(builds, in, strings, static_cast<uint32_t>(header.entries.size * sizeof(uint32_t)),
-		                    header.entries.count)) {
+		if (!load_resources(builds, in, strings, header.file_list.sha1(),
+		                    static_cast<uint32_t>(header.entries.size * sizeof(uint32_t)), header.entries.count)) {
 			return {};
 		}
 
 		ec.clear();
-		return cov::report::create(id, header.parent.sha1(), header.file_list.sha1(), header.git.commit_id.sha1(),
-		                           branch, {author_name, author_email}, {committer_name, committer_email}, message,
-		                           header.git.committed.to_seconds(), header.added.to_seconds(), header.stats,
-		                           std::move(builds));
+		// v1 has only one date and no time zones
+		auto const committed = header.git.committed.to_seconds();
+		auto const commit = commit_info::create(
+		    header.git.commit_id.sha1(), branch, {.name = author_name, .email = author_email, .date = committed},
+		    {.name = committer_name, .email = committer_email, .date = committed}, {}, message);
+		return make_ref<impl>(id, header.parent.sha1(), header.file_list.sha1(), commit, header.added.to_seconds(),
+		                      header.stats, std::move(builds));
 	}
 
 	bool report::store(ref_ptr<counted> const& value, write_stream& out) const {
 		auto const obj = as_a<cov::report>(static_cast<object const*>(value.get()));
 		if (!obj) return false;
 
-		auto stg = [obj] {
+		// The commit_info inside of a v1 report does not need any repository
+		std::error_code ec{};
+		auto const commit = obj->git(repository{}, ec);
+		if (!commit || ec) return false;
+		auto const author = commit->author();
+		auto const committer = commit->committer();
+
+		auto stg = [&] {
 			strings_builder strings{};
-			strings.insert(obj->branch());
-			strings.insert(obj->author_name());
-			strings.insert(obj->author_email());
-			strings.insert(obj->committer_name());
-			strings.insert(obj->committer_email());
-			strings.insert(obj->message());
+			strings.insert(commit->branch());
+			strings.insert(author.name);
+			strings.insert(author.email);
+			strings.insert(committer.name);
+			strings.insert(committer.email);
+			strings.insert(commit->message());
 
 			for (auto const& entry : obj->entries()) {
 				strings.insert(entry->props_json());
@@ -207,18 +257,22 @@ namespace cov::io::handlers {
 			return ts;
 		};
 
+		auto const id_or_zero = [](git::oid const* id) { return id ? id->id : git::oid{}.id; };
+
+		auto const* build = obj->single_build();
+
 		v1::report report{
 		    .strings = stg.after<v1::report>(),
-		    .parent = obj->parent_id().id,
-		    .file_list = obj->file_list_id().id,
+		    .parent = id_or_zero(obj->parent_id()),
+		    .file_list = id_or_zero(build ? build->files_id() : nullptr),
 		    .entries = stg.align_array<v1::report, v1::report::entry>(obj->entries().size()),
 		    .added = time_stamp(obj->add_time_utc()),
-		    .git = {.branch = locate(obj->branch()),
-		            .author = {.name = locate(obj->author_name()), .email = locate(obj->author_email())},
-		            .committer = {.name = locate(obj->committer_name()), .email = locate(obj->committer_email())},
-		            .message = locate(obj->message()),
-		            .commit_id = obj->commit_id().id,
-		            .committed = time_stamp(obj->commit_time_utc())},
+		    .git = {.branch = locate(commit->branch()),
+		            .author = {.name = locate(author.name), .email = locate(author.email)},
+		            .committer = {.name = locate(committer.name), .email = locate(committer.email)},
+		            .message = locate(commit->message()),
+		            .commit_id = commit->commit_id().id,
+		            .committed = time_stamp(committer.date)},
 		    .stats = obj->stats(),
 		};
 
@@ -294,22 +348,24 @@ namespace cov {
 		}
 	}  // namespace
 
+	ref_ptr<commit_info> commit_info::create(git::oid_view commit,
+	                                         std::string_view branch,
+	                                         person const& author,
+	                                         person const& committer,
+	                                         std::string_view encoding,
+	                                         std::string_view message) {
+		return make_ref<io::handlers::commit_impl>(commit, branch, author, committer, encoding, message);
+	}
+
 	report::build::~build() {}
 
 	ref_ptr<report> report::create(git::oid_view oid,
 	                               git::oid_view parent,
-	                               git::oid_view file_list,
-	                               git::oid_view commit,
-	                               std::string_view branch,
-	                               signature_view author,
-	                               signature_view committer,
-	                               std::string_view message,
-	                               sys_seconds commit_time_utc,
+	                               ref_ptr<commit_info> const& commit,
 	                               sys_seconds add_time_utc,
 	                               io::v1::coverage_stats const& stats,
 	                               std::vector<std::unique_ptr<build>>&& builds) {
-		return make_ref<io::handlers::impl>(oid, parent, file_list, commit, branch, author, committer, message,
-		                                    commit_time_utc, add_time_utc, stats, std::move(builds));
+		return make_ref<io::handlers::impl>(oid, parent, git::oid{}, commit, add_time_utc, stats, std::move(builds));
 	}
 
 	report::builder& report::builder::add(std::unique_ptr<build>&& entry) {
@@ -319,9 +375,10 @@ namespace cov {
 	}
 
 	report::builder& report::builder::add(git::oid_view build_id,
+	                                      git::oid_view files_id,
 	                                      std::string_view props,
 	                                      io::v1::coverage_stats stats) {
-		return add(mk_unique<io::handlers::build_impl>(build_id, props, stats));
+		return add(mk_unique<io::handlers::build_impl>(build_id, files_id, props, stats));
 	}
 
 	bool report::builder::remove(std::string_view props_json) {

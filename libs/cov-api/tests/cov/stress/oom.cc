@@ -24,14 +24,17 @@ namespace cov::testing {
 	                                 std::string const& message,
 	                                 sys_seconds commit,
 	                                 sys_seconds add) {
-		git::oid zero{};
 		auto const parent_id = git::oid::from("8765432100ffeeddccbbaa998877665544332211"sv);
 		auto const commit_id = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"sv);
 
 		io::v1::coverage_stats const default_stats{1250, {300, 299}, {0, 0}, {0, 0}};
 		return report::create(
-		    id, parent_id, zero, commit_id, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, message, commit, add, default_stats, {});
+		    id, parent_id,
+		    commit_info::create(commit_id, "develop"sv,
+		                        {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = commit},
+		                        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = commit},
+		                        {}, message),
+		    add, default_stats, {});
 	}
 
 	static constexpr auto message =

@@ -50,15 +50,17 @@ namespace cov::testing {
 		    .locale = locale,
 		};
 
-		git::oid zero{};
 		auto const id = "112233445566778899aabbccddeeff0012345678"_oid;
 		auto const parent_id = "8765432100ffeeddccbbaa998877665544332211"_oid;
 		auto const commit_id = "36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid;
 
 		auto report = report::create(
-		    id, parent_id, zero, commit_id, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
-		    commit, add, {1250, {300, 299}, {0, 0}, {0, 0}}, {});
+		    id, parent_id,
+		    commit_info::create(commit_id, "develop"sv,
+		                        {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = commit},
+		                        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = commit},
+		                        {}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+		    add, {1250, {300, 299}, {0, 0}, {0, 0}}, {});
 		ASSERT_TRUE(report);
 
 		auto facade = ph::object_facade::present_report(report, nullptr);

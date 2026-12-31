@@ -5,6 +5,7 @@
 #include <cov/format.hh>
 #include <cov/git2/global.hh>
 #include <cov/repository.hh>
+#include <utility>
 #include "../setup.hh"
 
 using namespace std::literals;
@@ -196,12 +197,16 @@ namespace cov::placeholder::testing {
 		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto report = cov::report::create(
-		    report_id, parent_id, files_id, commit_id, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
-		    feb29, feb29, stats,
+		    report_id, parent_id,
+		    cov::commit_info::create(
+		        commit_id, "develop"sv,
+		        {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
+		        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29}, {},
+		        "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+		    feb29, stats,
 		    cov::report::builder{}
-		        .add_nfo({.build_id = build1_id, .props = R"("name":"build-1")", .stats = stats})
-		        .add_nfo({.build_id = build2_id, .props = R"("name":"build-2")", .stats = stats})
+		        .add_nfo({.build_id = build1_id, .files_id = files_id, .props = R"("name":"build-1")", .stats = stats})
+		        .add_nfo({.build_id = build2_id, .files_id = files_id, .props = R"("name":"build-2")", .stats = stats})
 		        .release());
 		auto report_facade = object_facade::present_report(report, nullptr);
 
@@ -215,11 +220,11 @@ namespace cov::placeholder::testing {
 		ASSERT_TRUE(report_facade->condition("pTF"sv));
 		ASSERT_FALSE(report_facade->condition("pTB"sv));
 		ASSERT_TRUE(report_facade->primary_id());
-		ASSERT_TRUE(report_facade->secondary_id());
+		// there is more than one build, so there is no single file list:
+		ASSERT_FALSE(report_facade->secondary_id());
 		ASSERT_TRUE(report_facade->tertiary_id());
 		ASSERT_TRUE(report_facade->quaternary_id());
 		ASSERT_EQ(report_id, *report_facade->primary_id());
-		ASSERT_EQ(files_id, *report_facade->secondary_id());
 		ASSERT_EQ(parent_id, *report_facade->tertiary_id());
 		ASSERT_EQ(commit_id, *report_facade->quaternary_id());
 		ASSERT_TRUE(report_facade->git());
@@ -249,6 +254,9 @@ namespace cov::placeholder::testing {
 			++count;
 			auto id = next->primary_id();
 			ASSERT_TRUE(id);
+			// this list is known without any repo:
+			ASSERT_TRUE(next->secondary_id());
+			ASSERT_EQ(files_id, *next->secondary_id());
 			if (*id == build1_id) {
 				ASSERT_EQ(build1_id, *id);
 			} else {
@@ -256,6 +264,27 @@ namespace cov::placeholder::testing {
 			}
 		}
 		ASSERT_EQ(2, count);
+	}
+
+	TEST(facade, report_with_single_build) {
+		auto const files_id = "0f0af157e8897ce4b29a524d9ef9fe75fc942ab4"_oid;
+		git::oid zero{};
+
+		auto const facade_for = [&](std::vector<std::unique_ptr<cov::report::build>>&& builds) {
+			auto const report = cov::report::create(zero, cov::commit_info::create(zero, {}, {}, {}, {}, {}), {}, {},
+			                                        std::move(builds));
+			return object_facade::present_report(report, nullptr);
+		};
+
+		auto facade = facade_for(cov::report::builder{}.add_nfo({.files_id = files_id}).release());
+		ASSERT_TRUE(facade->secondary_id());
+		ASSERT_EQ(files_id, *facade->secondary_id());
+
+		facade = facade_for(cov::report::builder{}.add_nfo({}).release());
+		ASSERT_FALSE(facade->secondary_id());
+
+		facade = facade_for({});
+		ASSERT_FALSE(facade->secondary_id());
 	}
 
 	TEST(facade, backed_by_repo_data_broken) {
@@ -278,9 +307,12 @@ namespace cov::placeholder::testing {
 		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
 		auto report = cov::report::create(
-		    report_id, zero, zero, zero, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
-		    feb29, feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
+		    report_id, zero,
+		    cov::commit_info::create(
+		        zero, "develop"sv, {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
+		        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29}, {},
+		        "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+		    feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		auto report_facade = object_facade::present_report(report, &repo);
 
 		ASSERT_TRUE(report_facade->primary_id());
@@ -328,9 +360,12 @@ namespace cov::placeholder::testing {
 		ASSERT_TRUE(repo.write(build_id, build_obj));
 
 		auto report = cov::report::create(
-		    report_id, zero, zero, zero, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
-		    feb29, feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
+		    report_id, zero,
+		    cov::commit_info::create(
+		        zero, "develop"sv, {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
+		        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29}, {},
+		        "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+		    feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
 		auto report_facade = object_facade::present_report(report, &repo);
 
 		ASSERT_TRUE(report_facade->primary_id());
@@ -349,8 +384,7 @@ namespace cov::placeholder::testing {
 			auto id = next->primary_id();
 			ASSERT_TRUE(id);
 			ASSERT_EQ(build_id, *id);
-			ASSERT_TRUE(next->secondary_id());
-			ASSERT_EQ(zero, *next->secondary_id());
+			ASSERT_FALSE(next->secondary_id());
 			ASSERT_TRUE(next->condition({}));
 		}
 		ASSERT_EQ(1, count);
@@ -374,7 +408,7 @@ namespace cov::placeholder::testing {
 		using namespace std::chrono;
 		static constexpr auto feb29 = sys_days{2000y / February / 29} + 12h + 34min + 56s;
 
-		auto cvg_obj = cov::line_coverage::create({});
+		auto cvg_obj = cov::line_coverage::create(0, {});
 		ASSERT_TRUE(repo.write(line_coverage_id, cvg_obj));
 
 		auto files_obj = cov::files::builder{}
@@ -386,9 +420,13 @@ namespace cov::placeholder::testing {
 		ASSERT_TRUE(repo.write(build_id, build_obj));
 
 		auto report_obj = cov::report::create(
-		    zero, files_id, zero, "develop"sv, {"Johnny Appleseed"sv, "johnny@appleseed.com"sv},
-		    {"Johnny Committer"sv, "committer@appleseed.com"sv}, "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv,
-		    feb29, feb29, stats, cov::report::builder{}.add_nfo({.build_id = build_id, .stats = stats}).release());
+		    zero,
+		    cov::commit_info::create(
+		        zero, "develop"sv, {.name = "Johnny Appleseed"sv, .email = "johnny@appleseed.com"sv, .date = feb29},
+		        {.name = "Johnny Committer"sv, .email = "committer@appleseed.com"sv, .date = feb29}, {},
+		        "Subject, isn't it?\n\nBody para 1\n\nBody para 2\n"sv),
+		    feb29, stats,
+		    cov::report::builder{}.add_nfo({.build_id = build_id, .files_id = files_id, .stats = stats}).release());
 		ASSERT_TRUE(repo.write(report_id, report_obj));
 
 		auto facade = object_facade::present_oid(report_id, repo);

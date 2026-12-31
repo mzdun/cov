@@ -27,7 +27,7 @@ namespace cov::app::report_export {
 			auto files = info.repo.lookup<cov::files>(info.range.to, ec2);
 			if (!ec1 && build) {
 				ec2.clear();
-				files = info.repo.lookup<cov::files>(build->file_list_id(), ec2);
+				files = build->files(info.repo, ec2);
 			}
 			if (!ec2 && files) {
 				std::vector<file_stats> result{};  // GCOV_EXCL_LINE -- NRVO exception cleanup
@@ -35,13 +35,15 @@ namespace cov::app::report_export {
 				for (auto const& entry : files->entries()) {
 					auto const path_view = entry->path();
 					auto path = std::string{path_view.data(), path_view.size()};
+					auto const* functions_id = entry->recount_functions_id();
+					auto const functions = functions_id ? *functions_id : git::oid{};
 					result.push_back({
 					    .filename = std::move(path),
 					    .current = entry->stats(),
 					    .previous = entry->stats(),
 					    .diff_kind = file_diff::normal,
-					    .current_functions = entry->function_coverage(),
-					    .previous_functions = entry->function_coverage(),
+					    .current_functions = functions,
+					    .previous_functions = functions,
 					});
 				}
 				return result;

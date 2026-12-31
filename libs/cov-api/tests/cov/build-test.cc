@@ -31,15 +31,18 @@ namespace cov::testing {
 	struct build_impl : counted_impl<cov::build> {
 		struct {
 			git::oid oid{};
-			git::oid file_list_id{};
-			sys_seconds add_time_utc{};
+			git::oid files_id{};
+			sys_seconds collect_time_utc{};
 			std::string_view props_json{};
 			io::v1::coverage_stats stats{};
 		} info;
 
 		git::oid const& oid() const noexcept override { return info.oid; }
-		git::oid const& file_list_id() const noexcept override { return info.file_list_id; }
-		sys_seconds add_time_utc() const noexcept override { return info.add_time_utc; }
+		git::oid const* git_id() const noexcept override { return nullptr; }
+		ref_ptr<commit_info> git(repository const&, std::error_code&) const override { return {}; }
+		git::oid const* files_id() const noexcept override { return &info.files_id; }
+		ref_ptr<cov::files> files(repository const&, std::error_code&) const override { return {}; }
+		sys_seconds collect_time_utc() const noexcept override { return info.collect_time_utc; }
 		std::string_view props_json() const noexcept override { return info.props_json; }
 		io::v1::coverage_stats const& stats() const noexcept override { return info.stats; }
 	};
@@ -88,7 +91,7 @@ namespace cov::testing {
 		ASSERT_EQ(obj_build, obj->type());
 		auto const build = as_a<cov::build>(obj);
 		ASSERT_TRUE(build);
-		ASSERT_TRUE(build->file_list_id().is_zero());
+		ASSERT_FALSE(build->files_id());
 	}
 
 	TEST(build, partial_load_no_space) {
@@ -314,7 +317,7 @@ namespace cov::testing {
 		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
 
 		auto const obj = make_ref<build_impl>();
-		obj->info.add_time_utc = sys_seconds{0x11223344556677s};
+		obj->info.collect_time_utc = sys_seconds{0x11223344556677s};
 		obj->info.stats = {
 		    .lines_total = 1250,
 		    .lines = {.relevant = 300, .visited = 299},

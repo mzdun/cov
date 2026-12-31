@@ -52,7 +52,7 @@ namespace cov::app::builtin::report {
 		p.store_build(build_id, repo, file_coverage, now, coverage, props);
 
 		cov::report::builder builds{};
-		builds.add(build_id, props, coverage);
+		builds.add(build_id, file_coverage, props, coverage);
 
 		auto const [branch, current_id, same_report] =
 		    p.update_current_branch(repo, file_coverage, report.git, commit, now, coverage, builds.release());

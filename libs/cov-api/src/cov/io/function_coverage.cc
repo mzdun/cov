@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/git2/blob.hh>
 #include <cov/io/function_coverage.hh>
 #include <cov/io/strings.hh>
@@ -11,6 +12,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -56,6 +58,42 @@ namespace cov::io::handlers {
 		}
 		static_assert(sizeof(1ull) > 4);
 		static_assert(uint_32(std::numeric_limits<size_t>::max()) == 0xFFFF'FFFF);
+
+		// v1 files count the lines from 0 and cannot tell the first line from
+		// a missing one. The start is always there, so an end on the first
+		// line, before the line with the start, is a missing one.
+		bool end_is_missing(v1::function_coverage::entry const& entry) {
+			return entry.end.line == 0 && entry.start.line > 0;
+		}
+
+		io::v1::text_pos from_v1(io::v1::text_pos const& pos) {
+			return {.line = add_u32(pos.line, 1), .column = pos.column};
+		}
+
+		io::v1::text_pos to_v1(io::v1::text_pos const& pos) {
+			return {.line = pos.line ? pos.line - 1 : 0, .column = pos.column};
+		}
+
+		// Entries in v1 files can be in any order and can be repeated
+		ref_ptr<cov::function_coverage> sorted_and_merged(std::vector<cov::function_coverage::builder::info>&& items) {
+			auto const key = [](auto const& item) {
+				return std::tie(item.start, item.end, item.name, item.demangled_name);
+			};
+			std::sort(items.begin(), items.end(),
+			          [key](auto const& lhs, auto const& rhs) { return key(lhs) < key(rhs); });
+
+			cov::function_coverage::builder builder{};
+			builder.reserve(items.size());
+			for (auto it = items.begin(); it != items.end();) {
+				auto merged = *it++;
+				while (it != items.end() && key(*it) == key(merged)) {
+					merged.count = add_u32(merged.count, it->count);
+					++it;
+				}
+				builder.add_nfo(merged);
+			}
+			return builder.extract();
+		}
 	}  // namespace
 
 	ref_ptr<counted> function_coverage::load(uint32_t,
@@ -85,7 +123,7 @@ namespace cov::io::handlers {
 			return {};
 		}
 
-		cov::function_coverage::builder builder{};
+		std::vector<cov::function_coverage::builder::info> items{};
 		std::vector<std::byte> buffer{};
 
 		auto const entry_size = header.entries.size * sizeof(uint32_t);
@@ -96,16 +134,21 @@ namespace cov::io::handlers {
 			auto const& entry = *reinterpret_cast<v1::function_coverage::entry const*>(buffer.data());
 
 			if (!strings.is_valid(entry.name) || !strings.is_valid(entry.demangled_name) ||
-			    (entry.start.line > entry.end.line) ||
-			    ((entry.start.line == entry.end.line) && (entry.start.column > entry.end.column))) {
+			    (!end_is_missing(entry) && (entry.start > entry.end))) {
 				return {};
 			}
 
-			builder.add(strings.at(entry.name), strings.at(entry.demangled_name), entry.count, entry.start, entry.end);
+			items.push_back({
+			    .name = strings.at(entry.name),
+			    .demangled_name = strings.at(entry.demangled_name),
+			    .count = entry.count,
+			    .start = from_v1(entry.start),
+			    .end = end_is_missing(entry) ? io::v1::text_pos{} : from_v1(entry.end),
+			});
 		}
 
 		ec.clear();
-		return builder.extract();
+		return sorted_and_merged(std::move(items));
 	}
 
 	bool function_coverage::store(ref_ptr<counted> const& value, write_stream& out) const {
@@ -150,8 +193,8 @@ namespace cov::io::handlers {
 			        .name = locate(in.name()),
 			        .demangled_name = locate(in.demangled_name()),
 			        .count = in.count(),
-			        .start = in.start(),
-			        .end = in.end(),
+			        .start = to_v1(in.start()),
+			        .end = to_v1(in.end()),
 			    }))
 				return false;
 		}
@@ -176,7 +219,8 @@ namespace cov {
 		for (auto const& entry : entries()) {
 			function_pos pos{.start = entry->start(), .end = entry->end()};
 			simple_function_name alias_name{.link = entry->name(), .demangled = entry->demangled_name()};
-			aliases[pos][alias_name] += entry->count();
+			auto& count = aliases[pos][alias_name];
+			count = io::add_u32(count, entry->count());
 		}
 
 		std::vector<function> result{};
@@ -191,7 +235,7 @@ namespace cov {
 				auto& dst = call.names.back();
 				dst.link.assign(name.link);
 				dst.demangled.assign(name.demangled);
-				call.count += count;
+				call.count = io::add_u32(call.count, count);
 			}
 		}
 		return result;

@@ -53,7 +53,7 @@ namespace cov::core {
 		auto fn = funcs();
 
 		auto const mark_line = [&chunks = this->chunks](unsigned line) {
-			auto const start = line < 3 ? 0u : line - 3;
+			auto const start = line <= 3 ? 1u : line - 3;
 			auto const stop = line + 3;
 			if (chunks.empty() || chunks.back().second + 3 < start) {
 				chunks.push_back({start, stop});
@@ -85,7 +85,7 @@ namespace cov::core {
 			syntax.lines.pop_back();
 		}
 
-		if (chunks.empty()) chunks.push_back({0, static_cast<unsigned>(syntax.lines.size())});
+		if (chunks.empty()) chunks.push_back({1, static_cast<unsigned>(syntax.lines.size()) + 1});
 	}
 
 	std::optional<unsigned> cvg_info::max_count() const noexcept {
@@ -110,7 +110,7 @@ namespace cov::core {
 	view_columns cvg_info::column_widths() const noexcept {
 		auto max = max_count();
 		return {
-		    .line_no_width = column_width(chunks.back().second + 1),
+		    .line_no_width = column_width(chunks.back().second),
 		    .count_width = max ? column_width(*max) : 0,
 		};
 	}
@@ -180,14 +180,14 @@ namespace cov::core {
 
 	std::string cvg_info::to_string(size_t line_no, view_columns const& widths, bool use_color) const {
 		auto const count = count_for(static_cast<unsigned>(line_no));
-		auto const& line = syntax.lines[line_no];
+		auto const& line = syntax.lines[line_no - 1];
 		auto const length = length_of(line.contents);
 		auto const line_text = file_text.substr(line.start, length);
 
 		auto const count_column = count ? fmt::format("{}x", *count) : " "s;
 		return fmt::format(
 		    // GCOV_EXCL_START[gcc]
-		    " {:>{}} | {:>{}} | {}", line_no + 1, widths.line_no_width, count_column, widths.count_width + 1,
+		    " {:>{}} | {:>{}} | {}", line_no, widths.line_no_width, count_column, widths.count_width + 1,
 		    line_printer::to_string(count, line_text, line.contents,
 		                            // GCOV_EXCL_STOP
 		                            syntax.dict, use_color));

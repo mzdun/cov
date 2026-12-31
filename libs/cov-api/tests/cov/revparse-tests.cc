@@ -19,9 +19,9 @@ namespace cov::testing {
 
 	bool report(git::oid& object_id, git::oid_view parent, std::string_view tag) {
 		using namespace std::chrono;
-		auto const johnny =
-		    cov::report::signature_view{.name = "Johnny Appleseed"sv, .email = "johnny.applessed@example.com"sv};
 		auto const now = floor<seconds>(system_clock::now());
+		auto const johnny = cov::commit_info::person{
+		    .name = "Johnny Appleseed"sv, .email = "johnny.applessed@example.com"sv, .date = now};
 
 		auto const empty_stats = io::v1::coverage_stats::init();
 
@@ -33,8 +33,9 @@ namespace cov::testing {
 		git::oid build_id{};
 		if (!repo.write(build_id, build)) return false;
 
-		auto obj = cov::report::create(parent, files_id, git::oid{}, "main"sv, johnny, johnny, tag, now, now,
-		                               empty_stats, cov::report::builder{}.add(build_id, {}, empty_stats).release());
+		auto obj =
+		    cov::report::create(parent, cov::commit_info::create(git::oid{}, "main"sv, johnny, johnny, {}, tag), now,
+		                        empty_stats, cov::report::builder{}.add(build_id, files_id, {}, empty_stats).release());
 		if (!repo.write(object_id, obj)) return false;
 
 		repo.refs()->create(fmt::format("refs/tags/{}"sv, tag), object_id);
@@ -213,13 +214,17 @@ namespace cov::testing {
 		ASSERT_TRUE(report);
 		ASSERT_FALSE(report->entries().empty());
 
-		auto const build_id = report->entries().front()->build_id();
+		auto const* build = report->single_build();
+		ASSERT_TRUE(build);
+		auto const build_id = build->build_id();
+		auto const* files_id = build->files_id();
+		ASSERT_TRUE(files_id);
 
 		revs result{};
-		ec = revs::parse(repo, report->file_list_id().str(), result);
+		ec = revs::parse(repo, files_id->str(), result);
 		ASSERT_FALSE(ec);
 		ASSERT_TRUE(result.single);
-		ASSERT_EQ(result.to, report->file_list_id());
+		ASSERT_EQ(result.to, *files_id);
 
 		ec = revs::parse(repo, build_id.str(), result);
 		ASSERT_FALSE(ec);

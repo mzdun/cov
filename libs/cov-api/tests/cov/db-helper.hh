@@ -38,6 +38,12 @@ namespace cov::testing {
 		std::string committer_email{};
 		std::string message{};
 		sys_seconds commit_time_utc{};
+
+		ref_ptr<commit_info> info() const {
+			return commit_info::create(
+			    commit, branch, {.name = author_name, .email = author_email, .date = commit_time_utc},
+			    {.name = committer_name, .email = committer_email, .date = commit_time_utc}, {}, message);
+		}
 	};
 
 	struct report {
@@ -48,7 +54,7 @@ namespace cov::testing {
 	};
 
 	inline ref_ptr<line_coverage> from_lines(line_cvg const& lines, unsigned finish = 0) {
-		size_t need = finish ? 1 : 0 + lines.size();
+		size_t need = lines.size();
 		unsigned prev_line = 0;
 		for (auto&& [line, count] : lines) {
 			auto const nulls = line - prev_line - 1;
@@ -70,18 +76,17 @@ namespace cov::testing {
 			result.push_back({.value = count, .is_null = 0});
 			prev_line = line;
 		}
-		if (finish) result.push_back({.value = finish, .is_null = 1});
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
 
-		return line_coverage::create(std::move(result));
+		return line_coverage::create(prev_line + finish, std::move(result));
 	}
 
-	inline line_cvg from_coverage(std::span<io::v1::coverage const> const& lines, unsigned& finish) {
+	inline line_cvg from_coverage(line_coverage const& lines, unsigned& finish) {
 		line_cvg result{};
 		unsigned line = 0;
-		for (auto&& cvg : lines) {
+		for (auto&& cvg : lines.coverage()) {
 			if (cvg.is_null) {
 				line += cvg.value;
 				continue;
@@ -90,17 +95,17 @@ namespace cov::testing {
 			result[line] = cvg.value;
 		}
 
-		finish = 0;
-		if (!lines.empty() && lines.back().is_null) finish = lines.back().value;
+		finish = lines.line_count() - line;
 
 		return result;
 	}
 
-	inline io::v1::coverage_stats stats(std::span<io::v1::coverage const> const& lines) {
+	inline io::v1::coverage_stats stats(line_coverage const& lines) {
 		auto result = io::v1::coverage_stats::init();
-		for (auto&& cvg : lines) {
+		for (auto&& cvg : lines.coverage()) {
 			result += cvg;
 		}
+		result.lines_total = lines.line_count();
 		return result;
 	}
 }  // namespace cov::testing

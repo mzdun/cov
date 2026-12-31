@@ -11,30 +11,36 @@ using namespace std::literals;
 
 namespace cov::placeholder {
 	namespace {
+		// Objects, which do not need to look for their parts in the database,
+		// can be presented without any repository
+		cov::repository const& repo_or_none(cov::repository const* repo) {
+			static cov::repository const none{};
+			return repo ? *repo : none;
+		}
 
 		class file_facade : public object_facade {
 		public:
-			file_facade(cov::files::entry const* data) : data_{data} {}
+			file_facade(cov::files::entry const* data, cov::repository const* repo) : data_{data} {
+				if (!data_) return;
+				std::error_code ec{};
+				coverage_ = data_->coverage(repo_or_none(repo), ec);
+				if (ec) coverage_.reset();
+			}
 
 			std::string_view name() const noexcept override { return "blob"sv; }
 			std::string_view secondary_label() const noexcept override { return "lines"sv; }
 			std::string_view tertiary_label() const noexcept override { return "functions"sv; }
 			std::string_view quaternary_label() const noexcept override { return "branches"sv; }
 
-			git::oid const* primary_id() noexcept override { return data_ ? &data_->contents() : nullptr; }
-			git::oid const* secondary_id() noexcept override {
-				return data_ && !data_->line_coverage().is_zero() ? &data_->line_coverage() : nullptr;
-			}
-			git::oid const* tertiary_id() noexcept override {
-				return data_ && !data_->function_coverage().is_zero() ? &data_->function_coverage() : nullptr;
-			}
-			git::oid const* quaternary_id() noexcept override {
-				return data_ && !data_->branch_coverage().is_zero() ? &data_->branch_coverage() : nullptr;
-			}
+			git::oid const* primary_id() noexcept override { return coverage_ ? coverage_->contents_id() : nullptr; }
+			git::oid const* secondary_id() noexcept override { return coverage_ ? coverage_->lines_id() : nullptr; }
+			git::oid const* tertiary_id() noexcept override { return coverage_ ? coverage_->functions_id() : nullptr; }
+			git::oid const* quaternary_id() noexcept override { return coverage_ ? coverage_->branches_id() : nullptr; }
 			io::v1::coverage_stats const* stats() noexcept override { return data_ ? &data_->stats() : nullptr; }
 
 		private:
 			cov::files::entry const* data_{};
+			ref_ptr<cov::file_coverage> coverage_{};
 		};
 
 		class files_facade : public object_facade {
@@ -82,12 +88,14 @@ namespace cov::placeholder {
 				return data_ ? &data_->oid() : short_view_ ? &short_view_->build_id() : nullptr;
 			}
 			git::oid const* secondary_id() noexcept override {
+				auto const* files_id = short_view_ ? short_view_->files_id() : nullptr;
+				if (files_id) return files_id;
 				ensure_data();
-				return data_ ? &data_->file_list_id() : nullptr;
+				return data_ ? data_->files_id() : nullptr;
 			}
 			sys_seconds added() noexcept override {
 				ensure_data();
-				return data_ ? data_->add_time_utc() : sys_seconds{};
+				return data_ ? data_->collect_time_utc() : sys_seconds{};
 			}
 			io::v1::coverage_stats const* stats() noexcept override {
 				return data_ ? &data_->stats() : short_view_ ? &short_view_->stats() : nullptr;
@@ -140,26 +148,31 @@ namespace cov::placeholder {
 			}
 			git::oid const* primary_id() noexcept override { return data_ ? &data_->oid() : nullptr; }
 			git::oid const* secondary_id() noexcept override {
-				return data_ && !data_->file_list_id().is_zero() ? &data_->file_list_id() : nullptr;
+				auto const* build = data_ ? data_->single_build() : nullptr;
+				return build ? build->files_id() : nullptr;
 			}
-			git::oid const* tertiary_id() noexcept override {
-				return data_ && !data_->parent_id().is_zero() ? &data_->parent_id() : nullptr;
-			}
+			git::oid const* tertiary_id() noexcept override { return parent_id(); }
 			git::oid const* quaternary_id() noexcept override {
-				return data_ && !data_->commit_id().is_zero() ? &data_->commit_id() : nullptr;
+				return commit_ && !commit_->commit_id().is_zero() ? &commit_->commit_id() : nullptr;
 			}
-			git::oid const* parent_id() noexcept override {
-				return data_ && !data_->parent_id().is_zero() ? &data_->parent_id() : nullptr;
-			}
+			git::oid const* parent_id() noexcept override { return data_ ? data_->parent_id() : nullptr; }
 
 			sys_seconds added() noexcept override { return data_ ? data_->add_time_utc() : sys_seconds{}; }
 			io::v1::coverage_stats const* stats() noexcept override { return data_ ? &data_->stats() : nullptr; }
-			git_commit_view const* git() noexcept override { return data_ ? &view_ : nullptr; }
+			git_commit_view const* git() noexcept override { return commit_ ? &view_ : nullptr; }
 
 		private:
-			git_commit_view setup_view() const noexcept {
+			ref_ptr<cov::commit_info> load_commit() const {
 				if (!data_) return {};
-				return git_commit_view::from(*data_);
+				std::error_code ec{};
+				auto result = data_->git(repo_or_none(repo_), ec);
+				if (ec) result.reset();
+				return result;
+			}
+
+			git_commit_view setup_view() const noexcept {
+				if (!commit_) return {};
+				return git_commit_view::from(*commit_);
 			}
 
 			class build_list : public object_list {
@@ -181,6 +194,8 @@ namespace cov::placeholder {
 
 			ref_ptr<cov::report> data_{};
 			cov::repository const* repo_{};
+			// view_ has only string_views, commit_ keeps the texts alive
+			ref_ptr<cov::commit_info> commit_{load_commit()};
 			git_commit_view view_{setup_view()};
 		};
 	}  // namespace
@@ -289,7 +304,8 @@ namespace cov::placeholder {
 		return mk_unique<files_facade>(data);
 	}
 
-	std::unique_ptr<object_facade> object_facade::present_file(cov::files::entry const* data, cov::repository const*) {
-		return mk_unique<file_facade>(data);
+	std::unique_ptr<object_facade> object_facade::present_file(cov::files::entry const* data,
+	                                                           cov::repository const* repo) {
+		return mk_unique<file_facade>(data, repo);
 	}
 }  // namespace cov::placeholder

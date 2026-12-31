@@ -44,13 +44,14 @@ namespace cov::app::report {
 			return digest::unknown;
 		}
 
-		bool conv_rebase(std::u8string_view key, unsigned& out) {
+		bool line_from(std::u8string_view key, unsigned& out) {
 			auto const view = from_json(key);
 			auto const first = view.data();
 			auto const last = first + view.size();
 			auto const [ptr, ec] = std::from_chars(first, last, out);
 			auto const ok = ptr == last && ec == std::errc{};
-			if (ok && out) --out;
+			// lines are counted from 1
+			if (ok && !out) out = 1;
 			return ok;
 		}
 
@@ -132,17 +133,10 @@ namespace cov::app::report {
 				prev_line = line;
 			}
 
-			auto const result = std::max(prev_line, static_cast<unsigned>(line_count));
-			if (prev_line < result) {
-				auto null_lines = result - prev_line - 1;
-				while (null_lines) {
-					auto const chunk = std::min(max_u31, null_lines);
-					null_lines -= chunk;
-					visitor(chunk, true);
-				}
-			}
-
-			return result;
+			// If the coverage goes past the known end of the file, v1 stats are
+			// one line short. Fixing this would change ids of the reports.
+			auto const v1_last_line = prev_line ? prev_line - 1 : 0;
+			return std::max(v1_last_line, static_cast<unsigned>(line_count));
 		}
 	}  // namespace
 
@@ -237,7 +231,7 @@ namespace cov::app::report {
 				auto const hits = cast<long long>(node_value);
 
 				unsigned line{};
-				if (!hits || !conv_rebase(node_key, line)) {
+				if (!hits || !line_from(node_key, line)) {
 					json::string val;
 					json::write_json(val, node_value, json::concise);
 					fmt::print(stderr, "cov report: /file[{}]/line_coverage[{}]: {}\n", file_index,
@@ -287,14 +281,10 @@ namespace cov::app::report {
 					nfo.name.assign(from_json(*name));
 					if (demangled) nfo.demangled_name.assign(from_json(*demangled));
 					nfo.count = u32_from(*count);
-					nfo.start.line = u32_from(*start_line);
+					nfo.start.line = std::max(1u, u32_from(*start_line));
 					nfo.start.column = u32_from(start_column ? *start_column : 0);
-					nfo.end.line = u32_from(end_line ? *end_line : *start_line);
+					nfo.end.line = end_line ? u32_from(*end_line) : nfo.start.line;
 					nfo.end.column = u32_from(end_column ? *end_column : 0);
-
-					// rebase line indexes
-					if (nfo.start.line > 0) --nfo.start.line;
-					if (nfo.end.line > 0) --nfo.end.line;
 				}
 
 				std::sort(cvg.begin(), cvg.end());

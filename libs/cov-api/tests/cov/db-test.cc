@@ -6,6 +6,7 @@
 #include <cov/hash/sha1.hh>
 #include <cov/io/types.hh>
 #include <cov/report.hh>
+#include <cov/repository.hh>
 #include <cstdio>
 #include <filesystem>
 #include <map>
@@ -64,7 +65,7 @@ namespace cov::testing {
 				git::oid line_cvg_id{};
 				ASSERT_TRUE(backend->write(line_cvg_id, cvg_object));
 
-				auto file_stats = stats(cvg_object->coverage());
+				auto file_stats = stats(*cvg_object);
 				total += file_stats;
 
 				file.add_to(files, file_stats, line_cvg_id, zero_id, zero_id);
@@ -81,28 +82,35 @@ namespace cov::testing {
 			ASSERT_TRUE(cvg_build);
 			git::oid build_id{};
 			ASSERT_TRUE(backend->write(build_id, cvg_build));
-			builds.add_nfo({.build_id = build_id, .props = props, .stats = total});
+			builds.add_nfo({.build_id = build_id, .files_id = files_id, .props = props, .stats = total});
 
-			auto cvg_report = cov::report::create(
-			    rprt.parent, files_id, rprt.head.commit, rprt.head.branch,
-			    {rprt.head.author_name, rprt.head.author_email}, {rprt.head.committer_name, rprt.head.committer_email},
-			    rprt.head.message, rprt.head.commit_time_utc, rprt.add_time_utc, total, builds.release());
+			auto cvg_report =
+			    cov::report::create(rprt.parent, rprt.head.info(), rprt.add_time_utc, total, builds.release());
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}
-		ASSERT_EQ("696ea44aaf1babdcd2cd3c81eafeadbb3f19ce30"sv, report_id.str());
+		ASSERT_EQ("6a1838adae429809f62f32f141bdc0aefbd43a0f"sv, report_id.str());
 
 		// read
 		{
 			auto cvg_report = backend->lookup<cov::report>(report_id);
 			ASSERT_TRUE(cvg_report);
-			ASSERT_EQ(rprt.head.branch, cvg_report->branch());
-			ASSERT_EQ(rprt.head.author_name, cvg_report->author_name());
-			ASSERT_EQ(rprt.head.author_email, cvg_report->author_email());
-			ASSERT_EQ(rprt.head.committer_name, cvg_report->committer_name());
-			ASSERT_EQ(rprt.head.committer_email, cvg_report->committer_email());
-			ASSERT_EQ(rprt.head.message, cvg_report->message());
-			ASSERT_EQ(rprt.head.commit_time_utc, cvg_report->commit_time_utc());
+			std::error_code ec{};
+			ASSERT_FALSE(cvg_report->git_id());
+			auto const commit = cvg_report->git(cov::repository{}, ec);
+			ASSERT_FALSE(ec);
+			ASSERT_TRUE(commit);
+			ASSERT_FALSE(commit->oid());
+			ASSERT_EQ(rprt.head.commit, commit->commit_id());
+			ASSERT_EQ(rprt.head.branch, commit->branch());
+			ASSERT_EQ(rprt.head.author_name, commit->author().name);
+			ASSERT_EQ(rprt.head.author_email, commit->author().email);
+			ASSERT_EQ(rprt.head.commit_time_utc, commit->author().date);
+			ASSERT_EQ(rprt.head.committer_name, commit->committer().name);
+			ASSERT_EQ(rprt.head.committer_email, commit->committer().email);
+			ASSERT_EQ(rprt.head.commit_time_utc, commit->committer().date);
+			ASSERT_EQ(""sv, commit->encoding());
+			ASSERT_EQ(rprt.head.message, commit->message());
 			ASSERT_EQ(rprt.add_time_utc, cvg_report->add_time_utc());
 
 			auto builds = cvg_report->entries();
@@ -114,11 +122,17 @@ namespace cov::testing {
 			ASSERT_TRUE(cvg_build);
 			ASSERT_EQ(cov::obj_build, obj_build->type());
 			ASSERT_EQ(builds[0]->build_id(), obj_build->oid());
-			ASSERT_EQ(rprt.add_time_utc, cvg_build->add_time_utc());
+			ASSERT_EQ(rprt.add_time_utc, cvg_build->collect_time_utc());
 			ASSERT_EQ(expected_props, cvg_build->props_json());
-			ASSERT_EQ(cvg_report->file_list_id(), cvg_build->file_list_id());
+			ASSERT_EQ(builds[0].get(), cvg_report->single_build());
+			ASSERT_TRUE(builds[0]->files_id());
+			ASSERT_TRUE(cvg_build->files_id());
+			ASSERT_EQ(*builds[0]->files_id(), *cvg_build->files_id());
+			ASSERT_FALSE(cvg_build->git_id());
+			ASSERT_FALSE(cvg_build->git(cov::repository{}, ec));
+			ASSERT_FALSE(ec);
 
-			auto cvg_files = backend->lookup<cov::files>(cvg_report->file_list_id());
+			auto cvg_files = backend->lookup<cov::files>(*builds[0]->files_id());
 			ASSERT_TRUE(cvg_files);
 			auto entries = cvg_files->entries();
 			ASSERT_EQ(rprt.files.size(), entries.size());
@@ -129,10 +143,22 @@ namespace cov::testing {
 				auto& file = rprt.files[index];
 				ASSERT_EQ(file.name, entry->path());
 
-				auto cvg_lines = backend->lookup<cov::line_coverage>(entry->line_coverage());
+				ASSERT_FALSE(entry->coverage_id());
+				auto const coverage = entry->coverage(cov::repository{}, ec);
+				ASSERT_FALSE(ec);
+				ASSERT_TRUE(coverage);
+				ASSERT_FALSE(coverage->oid());
+				ASSERT_EQ(entry->stats(), coverage->stats());
+				ASSERT_FALSE(coverage->contents_id());
+				ASSERT_TRUE(coverage->lines_id());
+				ASSERT_FALSE(coverage->functions_id());
+				ASSERT_FALSE(coverage->branches_id());
+				ASSERT_FALSE(entry->recount_functions_id());
+
+				auto cvg_lines = backend->lookup<cov::line_coverage>(*coverage->lines_id());
 				ASSERT_TRUE(cvg_lines);
 				unsigned finish{0};
-				auto const cvg = from_coverage(cvg_lines->coverage(), finish);
+				auto const cvg = from_coverage(*cvg_lines, finish);
 				ASSERT_EQ(file.finish, finish);
 				ASSERT_EQ(file.lines, cvg);
 			}
@@ -199,7 +225,7 @@ namespace cov::testing {
 
 		{
 			git::oid z{};
-			auto cvg_report = cov::report::create(z, z, z, {}, {}, {}, {}, {}, {}, {}, {});
+			auto cvg_report = cov::report::create(z, cov::commit_info::create(z, {}, {}, {}, {}, {}), {}, {}, {});
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}

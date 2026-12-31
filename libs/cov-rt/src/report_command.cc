@@ -1,6 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/app/path.hh>
 #include <cov/app/report_command.hh>
 #include <cov/app/rt_path.hh>
@@ -21,31 +22,43 @@ namespace cov::app::builtin::report {
 	namespace {
 		std::string quoted(std::string_view item) { return fmt::format("\xE2\x80\x98{}\xE2\x80\x99", item); }
 
-		struct oid_ptr {
-			git_oid const* ref;
-			bool operator==(oid_ptr const& right) const noexcept {
-				if (!ref) return !right.ref;
-				if (!right.ref) return false;
-				return git_oid_equal(ref, right.ref);
-			}
-		};
+		using coverage_map = std::map<std::string_view, std::pair<cov::io::v1::coverage_stats, git::oid>>;
 
-		bool same_coverage(cov::repository& repo, git::oid_view left_id, git::oid_view right_id) {
+		coverage_map coverage_from(cov::repository const& repo, cov::files const& files, std::error_code& ec) {
+			coverage_map result{};
+			for (auto const& entry : files.entries()) {
+				auto const coverage = entry->coverage(repo, ec);
+				if (ec || !coverage) return {};
+				auto const* contents = coverage->contents_id();
+				result[entry->path()] = {entry->stats(), contents ? *contents : git::oid{}};
+			}
+			return result;
+		}
+
+		bool same_coverage(cov::repository const& repo, git::oid_view files_id, cov::report const& report) {
+			auto const* build = report.single_build();
+			auto const* report_files_id = build ? build->files_id() : nullptr;
+			if (report_files_id && files_id == *report_files_id) return true;
+
 			std::error_code ec{};
-			auto const left = repo.lookup<cov::files>(left_id, ec);
+			auto const left = repo.lookup<cov::files>(files_id, ec);
 			if (ec || !left) return false;
-			auto const right = repo.lookup<cov::files>(right_id, ec);
+			auto const right = report.files(repo, ec);
 			if (ec || !right) return false;
 
-			std::map<std::string_view, std::pair<cov::io::v1::coverage_stats, oid_ptr>> left_data, right_data;
-			for (auto const& entry : left->entries()) {
-				left_data[entry->path()] = {entry->stats(), {&entry->contents().id}};
-			}
-			for (auto const& entry : right->entries()) {
-				right_data[entry->path()] = {entry->stats(), {&entry->contents().id}};
-			}
+			auto const left_data = coverage_from(repo, *left, ec);
+			if (ec) return false;
+			auto const right_data = coverage_from(repo, *right, ec);
+			return !ec && left_data == right_data;
+		}
 
-			return left_data == right_data;
+		bool same_commit(cov::repository const& repo,
+		                 git::oid_view commit_id,
+		                 std::string_view branch,
+		                 cov::report const& report) {
+			std::error_code ec{};
+			auto const commit = report.git(repo, ec);
+			return !ec && commit && commit_id == commit->commit_id() && branch == commit->branch();
 		}
 	}  // namespace
 
@@ -182,15 +195,13 @@ namespace cov::app::builtin::report {
 					auto const msg = tr_(replng::ERROR_AMEND_IN_FRESH_REPO);
 					error({msg.data(), msg.size()});
 				}
-				parent_id = current->parent_id();
+				auto const* current_parent = current->parent_id();
+				parent_id = current_parent ? *current_parent : git::oid{};
 			}
 
 			auto parent = repo.lookup<cov::report>(parent_id, ec);
 			if (parent) {
-				const bool hard_equiv = commit_id == parent->commit_id() && git.branch == parent->branch();
-				const bool loose_equiv =
-				    file_list_id == parent->file_list_id() || same_coverage(repo, file_list_id, parent->file_list_id());
-				if (hard_equiv && loose_equiv) {
+				if (same_commit(repo, commit_id, git.branch, *parent) && same_coverage(repo, file_list_id, *parent)) {
 					auto HEAD_2 = repo.current_head();
 					result.branch = std::move(HEAD_2.branch);
 					if (HEAD_2.tip) result.tip = *HEAD_2.tip;
@@ -199,10 +210,12 @@ namespace cov::app::builtin::report {
 				}
 			}
 
-			auto const report_obj = cov::report::create(
-			    parent_id, file_list_id, commit_id, git.branch, {commit.author.name, commit.author.mail},
-			    {commit.committer.name, commit.committer.mail}, commit.message, sys_seconds{commit.committed},
-			    add_time_utc, stats, std::move(builds));
+			auto const commit_obj = cov::commit_info::create(
+			    commit_id, git.branch,
+			    {.name = commit.author.name, .email = commit.author.mail, .date = commit.committed},
+			    {.name = commit.committer.name, .email = commit.committer.mail, .date = commit.committed}, {},
+			    commit.message);
+			auto const report_obj = cov::report::create(parent_id, commit_obj, add_time_utc, stats, std::move(builds));
 
 			if (!repo.write(result.tip, report_obj)) {
 				// GCOV_EXCL_START
@@ -257,7 +270,7 @@ namespace cov::app::builtin::report {
 			change = fmt::format(", -{}"sv, stats.lines.relevant - stats.lines.visited);
 		}
 
-		if (!report->parent_id().is_zero()) {
+		if (report->parent_id()) {
 			parent = fmt::format(" {} %hP%n"sv, tr(replng::MESSAGE_FIELD_PARENT_REPORT));
 		}
 
@@ -362,7 +375,8 @@ namespace cov::app::builtin::report {
 	bool stored_file::store_coverage(cov::repository& repo, file_info const& info) {
 		std::vector<io::v1::coverage> cvg{};
 		std::tie(cvg, stats) = info.expand_coverage(stg.lines);
-		auto const obj_cvg = cov::line_coverage::create(std::move(cvg));
+		auto const last_line = info.line_coverage.empty() ? 0u : info.line_coverage.rbegin()->first;
+		auto const obj_cvg = cov::line_coverage::create(std::max(stats.lines_total, last_line), std::move(cvg));
 
 		cov::function_coverage::builder builder{};
 		builder.reserve(info.function_coverage.size());

@@ -6,9 +6,11 @@
 
 namespace cov {
 #define KNOWN_OBJECTS(X) \
+	X(commit_info)       \
 	X(report)            \
 	X(build)             \
 	X(files)             \
+	X(file_coverage)     \
 	X(line_coverage)     \
 	X(function_coverage) \
 	X(blob)              \
