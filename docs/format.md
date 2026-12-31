@@ -45,9 +45,9 @@ With `%H`, the hash is printed in full; with `%h`, it is abbreviated. For exampl
 
 |Placeholder|Meaning|Available in|
 |-|-|-|
-|`%HR`, `%hR`|the object itself, same as `%H1`|report, build, file list, file|
+|`%HR`, `%hR`|the object itself, same as `%H1`|report, build, git, file list, file|
 |`%HP`, `%hP`|parent report|report|
-|`%HG`, `%hG`|git commit|report, build|
+|`%HG`, `%hG`|git commit|report, build, git|
 |`%Hg`, `%hg`|object with the information on git commit|report, build|
 |`%HF`, `%hF`|file list|build; report, if it has exactly one build|
 |`%Hh`, `%hh`|what was visited, without the number of visits|build|
@@ -58,16 +58,18 @@ With `%H`, the hash is printed in full; with `%h`, it is abbreviated. For exampl
 
 The digits go from 1 to 9:
 
-|Placeholder|Report|Build|File list|File|
-|-|-|-|-|-|
-|`%H1`, `%h1`|report (`R`)|build (`R`)|file list (`R`)|file coverage (`R`)|
-|`%H2`, `%h2`|parent (`P`)|git (`g`)||contents (`C`)|
-|`%H3`, `%h3`|git (`g`)|visits (`F`)||lines (`L`)|
-|`%H4`, `%h4`||hits (`h`)||functions (`f`)|
-|`%H5`, `%h5`||||branches (`B`)|
-|`%H6` to `%H9`, `%h6` to `%h9`|||||
+|Placeholder|Report|Build|Git|File list|File|
+|-|-|-|-|-|-|
+|`%H1`, `%h1`|report (`R`)|build (`R`)|git (`R`)|file list (`R`)|file coverage (`R`)|
+|`%H2`, `%h2`|parent (`P`)|git (`g`)|commit (`G`)||contents (`C`)|
+|`%H3`, `%h3`|git (`g`)|visits (`F`)|||lines (`L`)|
+|`%H4`, `%h4`||hits (`h`)|||functions (`f`)|
+|`%H5`, `%h5`|||||branches (`B`)|
+|`%H6` to `%H9`, `%h6` to `%h9`||||||
 
-Some of the hashes are not stored in the database yet and are always empty: `%Hg` and `%Hh`. The hash of the file coverage (`%HR` and `%H1` inside a file) is empty in the reports written before it was stored. For the same reason as `%Hg`, `%HG` of a build is only available, if the build is shown as a part of a report, that is inside `%{B[`.
+Objects written in the [old format](objects-v1.md) do not have some of the hashes, which are always empty then: `%Hg`, `%Hh` and the hash of the file coverage (`%HR` and `%H1` inside a file). A build in the old format does not know its git commit, so its `%HG` is only available, if the build is shown as a part of a report, that is inside `%{B[`.
+
+What `%Hh` and `%hh` expand to is not a hash of any object, it can be only compared with another one. It starts with `#!.*/`, so it is not mistaken for a hash; `%hh` abbreviates only the digits after this prefix.
 
 ### Labels
 
@@ -75,7 +77,7 @@ A label is a name of the hash with the same digit. It depends only on the type o
 
 |Placeholder|Meaning|
 |-|-|
-|`%Ln`, `%L1`|type of the object: `report`, `build`, `files` or `coverage`|
+|`%Ln`, `%L1`|type of the object: `report`, `build`, `git`, `files` or `coverage`|
 |`%L2` to `%L9`|name of the hash from `%H2` to `%H9` (e.g. `parent` or `contents`)|
 
 ### Git commit information
@@ -87,16 +89,18 @@ Below, "person" is either author or committer.
 |`%an`, `%cn`|person name|
 |`%ae`, `%ce`|person email|
 |`%al`, `%cl`|person email local-part (the part before the @ sign)|
-|`%ad`, `%cd`|commit date (as if with strftime' `%c`)|
-|`%ar`, `%cr`|commit date, relative|
-|`%at`, `%ct`|commit date, UNIX timestamp|
-|`%ai`, `%ci`|commit date, ISO 8601-like format|
-|`%aI`, `%cI`|commit date, strict ISO 8601 format|
-|`%as`, `%cs`|commit date, short format (YYYY-MM-DD)|
+|`%ad`, `%cd`|author or commit date (as if with strftime' `%c`)|
+|`%ar`, `%cr`|author or commit date, relative|
+|`%at`, `%ct`|author or commit date, UNIX timestamp|
+|`%ai`, `%ci`|author or commit date, ISO 8601-like format|
+|`%aI`, `%cI`|author or commit date, strict ISO 8601 format|
+|`%as`, `%cs`|author or commit date, short format (YYYY-MM-DD)|
 |`%s`|subject|
 |`%f`|sanitized subject line, suitable for a filename|
 |`%b`|body|
 |`%B`|raw body (unwrapped subject and body)|
+
+Reports in the old format have only the commit date, so it is also shown as the author date.
 
 ### Coverage summaries
 
@@ -150,23 +154,25 @@ In context of a build, not only `%HR` changes meaning to "hash of current build"
 |`%md`|build properties, each group colored separately|
 |`%mD`|build properties without the " (", ")" wrapping, each group colored separately|
 
+The build date is the time the coverage was collected.
+
 ## Summary of information available in each context
 
-|Placeholder|Type|REPORT|BUILD|FILES|FILE|
-|-----------|----|------|-----|-----|----|
-|NAME|TEXT|report|build|files|coverage|
-|HASH 1|HASH|report (self)|build (self)|file list (self)|file coverage (self)|
-|HASH 2|HASH|parent|git||contents|
-|HASH 3|HASH|git|visits||lines|
-|HASH 4|HASH||hits||functions|
-|HASH 5|HASH||||branches|
-|COMMIT|HASH|commit|commit|||
-|FILE LIST|HASH|file list, with one build|file list|||
-|ADDED|TIME|added|added|||
-|SUMMARY|COVERAGE|summary|summary||summary|
-|REFs|LIST|refs|props|||
-|BRANCH|TEXT|branch|||
-|GIT INFO||git info|||
+|Placeholder|Type|REPORT|BUILD|GIT|FILES|FILE|
+|-----------|----|------|-----|---|-----|----|
+|NAME|TEXT|report|build|git|files|coverage|
+|HASH 1|HASH|report (self)|build (self)|git (self)|file list (self)|file coverage (self)|
+|HASH 2|HASH|parent|git|commit||contents|
+|HASH 3|HASH|git|visits|||lines|
+|HASH 4|HASH||hits|||functions|
+|HASH 5|HASH|||||branches|
+|COMMIT|HASH|commit|commit|commit|||
+|FILE LIST|HASH|file list, with one build|file list||||
+|ADDED|TIME|added|added||||
+|SUMMARY|COVERAGE|summary|summary|||summary|
+|REFs|LIST|refs|props||||
+|BRANCH|TEXT|branch||branch||
+|GIT INFO||git info||git info||
 
 ## Changing context
 
