@@ -9,6 +9,7 @@ namespace cov::io {
 		bad_syntax = 1,
 		unknown_magic,
 		unsupported_version,
+		unknown_type,
 	};
 
 	std::error_category const& category();

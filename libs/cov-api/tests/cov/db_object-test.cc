@@ -42,6 +42,7 @@ namespace cov::testing {
 	    io::errc::bad_syntax,
 	    io::errc::unknown_magic,
 	    io::errc::unsupported_version,
+	    io::errc::unknown_type,
 	};
 	INSTANTIATE_TEST_SUITE_P(values, errc, ValuesIn(values));
 
