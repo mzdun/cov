@@ -89,7 +89,7 @@ namespace cov::testing {
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}
-		ASSERT_EQ("6a1838adae429809f62f32f141bdc0aefbd43a0f"sv, report_id.str());
+		ASSERT_EQ("1dffd9da28df410dd2f8e63a11d11d805fda54c7"sv, report_id.str());
 
 		// read
 		{

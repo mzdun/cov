@@ -1,10 +1,12 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
+#include <algorithm>
 #include <cov/memory.hh>
 #include <cov/report.hh>
 #include <map>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -102,6 +104,25 @@ namespace cov {
 	}
 
 	ref_ptr<function_coverage> function_coverage::builder::extract() { return function_coverage::create(release()); }
+
+	std::vector<function_coverage::builder::info> function_coverage::builder::sorted_and_merged(
+	    std::vector<info>&& items) {
+		auto const key = [](auto const& item) {
+			return std::tie(item.start, item.end, item.name, item.demangled_name);
+		};
+		std::sort(items.begin(), items.end(), [key](auto const& lhs, auto const& rhs) { return key(lhs) < key(rhs); });
+
+		std::vector<info> result{};
+		result.reserve(items.size());
+		for (auto const& item : items) {
+			if (!result.empty() && key(result.back()) == key(item)) {
+				result.back().count = io::add_u32(result.back().count, item.count);
+				continue;
+			}
+			result.push_back(item);
+		}
+		return result;
+	}
 
 	std::vector<std::unique_ptr<function_coverage::entry>> function_coverage::builder::release() {
 		auto entries = std::move(entries_);
