@@ -51,14 +51,18 @@ set(COV_SOURCES
   src/cov/hash/sha1.cc
   src/cov/init.cc
   src/cov/io/binary.hh
+  src/cov/io/coverage.cc
   src/cov/io/db_object.cc
   src/cov/io/error.cc
   src/cov/io/file.cc
+  src/cov/io/files.cc
   src/cov/io/functions.cc
   src/cov/io/lines.cc
   src/cov/io/read_stream.cc
   src/cov/io/safe_stream.cc
   src/cov/io/strings.cc
+  src/cov/io/text.cc
+  src/cov/io/text.hh
   src/cov/io/v1/build.cc
   src/cov/io/v1/db_object.cc
   src/cov/io/v1/files.cc
@@ -93,9 +97,11 @@ set(COV_SOURCES
   include/cov/hash/md5.hh
   include/cov/hash/sha1.hh
   include/cov/init.hh
+  include/cov/io/coverage.hh
   include/cov/io/db_object.hh
   include/cov/io/error.hh
   include/cov/io/file.hh
+  include/cov/io/files.hh
   include/cov/io/functions.hh
   include/cov/io/lines.hh
   include/cov/io/read_stream.hh

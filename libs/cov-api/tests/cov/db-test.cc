@@ -68,7 +68,7 @@ namespace cov::testing {
 				auto file_stats = stats(*cvg_object);
 				total += file_stats;
 
-				file.add_to(files, file_stats, line_cvg_id, zero_id, zero_id);
+				ASSERT_TRUE(file.add_to(files, *backend, file_stats, line_cvg_id, zero_id, zero_id));
 			}
 
 			auto cvg_files = files.extract(git::oid{});
@@ -89,7 +89,7 @@ namespace cov::testing {
 			ASSERT_TRUE(cvg_report);
 			ASSERT_TRUE(backend->write(report_id, cvg_report));
 		}
-		ASSERT_EQ("1dffd9da28df410dd2f8e63a11d11d805fda54c7"sv, report_id.str());
+		ASSERT_EQ("18b239ee1476fe8e7f183d322a2a4a497dcb2404"sv, report_id.str());
 
 		// read
 		{
@@ -143,13 +143,14 @@ namespace cov::testing {
 				auto& file = rprt.files[index];
 				ASSERT_EQ(file.name, entry->path());
 
-				ASSERT_FALSE(entry->coverage_id());
-				auto const coverage = entry->coverage(cov::repository{}, ec);
-				ASSERT_FALSE(ec);
+				ASSERT_TRUE(entry->coverage_id());
+				auto const coverage = backend->lookup<cov::file_coverage>(*entry->coverage_id());
 				ASSERT_TRUE(coverage);
-				ASSERT_FALSE(coverage->oid());
+				ASSERT_TRUE(coverage->oid());
+				ASSERT_EQ(*entry->coverage_id(), *coverage->oid());
 				ASSERT_EQ(entry->stats(), coverage->stats());
-				ASSERT_FALSE(coverage->contents_id());
+				ASSERT_TRUE(coverage->contents_id());
+				ASSERT_EQ(file.contents_id(), *coverage->contents_id());
 				ASSERT_TRUE(coverage->lines_id());
 				ASSERT_FALSE(coverage->functions_id());
 				ASSERT_FALSE(coverage->branches_id());

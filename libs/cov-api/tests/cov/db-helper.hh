@@ -20,13 +20,23 @@ namespace cov::testing {
 		line_cvg lines{};
 		unsigned finish{};
 
-		void add_to(files::builder& builder,
+		// Database is anything with write(id, object)
+		template <typename Database>
+		bool add_to(files::builder& builder,
+		            Database& db,
 		            io::v1::coverage_stats const& stats,
 		            git::oid_view lines_id,
 		            git::oid_view functions_id,
 		            git::oid_view branch_id) const {
-			builder.add(name, stats, git::oid{}, lines_id, functions_id, branch_id);
+			git::oid coverage_id{};
+			if (!db.write(coverage_id, file_coverage::create(stats, contents_id(), lines_id, functions_id, branch_id)))
+				return false;
+			builder.add(name, stats, coverage_id);
+			return true;
 		}
+
+		// There is no such blob, but the id cannot be missing
+		static git::oid contents_id() { return git::oid::from("92b91e27801bbd1ee4e2cc456b81be767a03fbbf"); }
 	};
 
 	struct git_commit {

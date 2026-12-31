@@ -4,6 +4,7 @@
         0,
         [
             "\u001b[33mfile src/main.cc\u001b[m",
+            "\u001b[33mcoverage b000e7c69739585074b860c393a26ec452805cfd\u001b[m",
             "contents d07753a5e8b4288620503b87170e8245281b2342",
             "lines d95ffc7a14112205bfe47ea2e950678a3153c795",
             "stats 17 9 6, 0 0, 0 0",
