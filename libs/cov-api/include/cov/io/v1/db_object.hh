@@ -3,6 +3,7 @@
 
 #pragma once
 #include <concepts>
+#include <cov/git2/bytes.hh>
 #include <cov/git2/oid.hh>
 #include <cov/io/error.hh>
 #include <cov/io/types.hh>
@@ -64,6 +65,9 @@ namespace cov::io::v1 {
 		}
 		void remove_handler(uint32_t magic);
 		void remove_handler(OBJECT magic) { return remove_handler(static_cast<uint32_t>(magic)); }
+
+		// Looks only for the magic value of any of the v1 objects
+		static bool is_v1(git::bytes data) noexcept;
 
 		ref_ptr<counted> load(git::oid_view id, read_stream& in, std::error_code& ec) const;
 		bool store(ref_ptr<counted> const& value, write_stream& in) const;

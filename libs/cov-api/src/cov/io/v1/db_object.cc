@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/io/v1/db_object.hh>
+#include <cstring>
 #include <memory>
 #include <utility>
 
@@ -20,6 +21,23 @@ namespace cov::io::v1 {
 	}
 
 	void db_object::remove_handler(uint32_t magic) { handlers_.erase(magic); }
+
+	bool db_object::is_v1(git::bytes data) noexcept {
+		uint32_t magic{};
+		if (data.size() < sizeof(magic)) return false;
+		std::memcpy(&magic, data.data(), sizeof(magic));
+
+		switch (static_cast<OBJECT>(magic)) {
+			case OBJECT::REPORT:
+			case OBJECT::BUILD:
+			case OBJECT::FILES:
+			case OBJECT::COVERAGE:
+			case OBJECT::FUNCTIONS:
+			case OBJECT::BRANCHES:
+				return true;
+		}
+		return false;
+	}
 
 	ref_ptr<counted> db_object::load(git::oid_view id, read_stream& in, std::error_code& ec) const {
 		auto const error = [&ec](errc code) -> ref_ptr<counted> {

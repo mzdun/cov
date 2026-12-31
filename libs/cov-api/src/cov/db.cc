@@ -4,11 +4,10 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <cov/db.hh>
+#include <cov/io/db_object.hh>
 #include <cov/io/file.hh>
-#include <cov/io/read_stream.hh>
 #include <cov/io/safe_stream.hh>
 #include <cov/io/v1/build.hh>
-#include <cov/io/v1/db_object.hh>
 #include <cov/io/v1/files.hh>
 #include <cov/io/v1/function_coverage.hh>
 #include <cov/io/v1/line_coverage.hh>
@@ -43,24 +42,24 @@ namespace cov {
 
 	private:
 		std::filesystem::path root_{};
-		io::v1::db_object io_{};
+		io::db_object io_{};
 	};
 
 	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
-		io_.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
-		io_.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
-		io_.add_handler<io::v1::OBJECT::FILES, io::v1::handlers::files>();
-		io_.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
-		io_.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
+		auto& v1 = io_.v1();
+		v1.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
+		v1.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
+		v1.add_handler<io::v1::OBJECT::FILES, io::v1::handlers::files>();
+		v1.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
+		v1.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 	}
 
 	ref_ptr<object> loose_backend::lookup_object(git::oid_view id) const {
 		std::vector<std::byte> bytes;
 		if (!load_zstream(root_ / id.path(), bytes)) return {};
 
-		io::bytes_read_stream stream{{bytes.data(), bytes.size()}};
 		std::error_code ec{};
-		auto result = io_.load(id, stream, ec);
+		auto result = io_.load(id, {bytes.data(), bytes.size()}, ec);
 		if (!result || ec || !result->is_object()) return {};
 
 		return ref_ptr{take(static_cast<cov::object*>(result.unlink()))};
@@ -97,8 +96,7 @@ namespace cov {
 		std::vector<std::byte> bytes;
 		if (!load_zstream(paths.front(), bytes)) return {};
 
-		io::bytes_read_stream stream{{bytes.data(), bytes.size()}};
-		auto result = io_.load(id, stream, ec);
+		auto result = io_.load(id, {bytes.data(), bytes.size()}, ec);
 		if (!result || ec || !result->is_object()) return {};
 
 		return ref_ptr{take(static_cast<cov::object*>(result.unlink()))};

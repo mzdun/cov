@@ -18,6 +18,8 @@ namespace cov::io {
 						return "Magic value not registered";
 					case errc::unsupported_version:
 						return "Version not supported";
+					case errc::unknown_type:
+						return "Object type not registered";
 				}
 				return "cov::io::errc{" + std::to_string(value) + "}";
 			}
