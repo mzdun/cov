@@ -4,9 +4,9 @@
         0,
         [
             "\u001b[33mfile src/main.cc\u001b[m",
-            "\u001b[33mblob d07753a5e8b4288620503b87170e8245281b2342\u001b[m",
-            "functions 649634a28b7bab7dc0f28c1f8c27a02515a75fc7",
+            "contents d07753a5e8b4288620503b87170e8245281b2342",
             "lines d3b9fe2ed816f528c23b083dd4aee6d74e8beb62",
+            "functions 649634a28b7bab7dc0f28c1f8c27a02515a75fc7",
             "stats 17 9 6, 0 0, 0 0",
             "",
             "  1 |  0x | \u001b[0;49;31m-\u001b[1;31mvoid\u001b[0;49;31m foo() {\u001b[m",

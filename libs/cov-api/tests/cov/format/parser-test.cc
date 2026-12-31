@@ -40,7 +40,8 @@ namespace cov::testing {
 			std::ostream& operator()(ph::width const& w) {
 				return out << "%w(" << w.total << ',' << w.indent1 << ',' << w.indent2 << ')';
 			}
-			std::ostream& operator()(ph::self s) { return out << "%self{" << static_cast<int>(s) << '}'; }
+			std::ostream& operator()(ph::hash const& h) { return out << (h.abbr ? "%h{" : "%H{") << h.key << '}'; }
+			std::ostream& operator()(ph::label const& l) { return out << "%L{" << l.digit << '}'; }
 			std::ostream& operator()(ph::stats s) { return out << "%stats{" << static_cast<int>(s) << '}'; }
 			std::ostream& operator()(ph::names r) {
 				return out << "%names{" << static_cast<int>(r.type) << ", " << r.indent << '}';
@@ -193,43 +194,56 @@ namespace cov::testing {
 	    MAKE_COLOR_TEST("C(bg rating:B)", ph::color::bg_rating_branches),
 	    MAKE_COLOR_TEST("C(faint rating:B)", ph::color::faint_rating_branches),
 
-	    MAKE_TEST("report hash", "%HR", ph::self::primary_hash),
-	    MAKE_TEST("contents hash", "%HC", ph::self::primary_hash),
-	    MAKE_TEST("primary hash", "%H1", ph::self::primary_hash),
+	    MAKE_TEST("object hash", "%HR", (ph::hash{'R', false})),
+	    MAKE_TEST("contents hash", "%HC", (ph::hash{'C', false})),
+	    MAKE_TEST("file list hash", "%HF", (ph::hash{'F', false})),
+	    MAKE_TEST("lines hash", "%HL", (ph::hash{'L', false})),
+	    MAKE_TEST("parent hash", "%HP", (ph::hash{'P', false})),
+	    MAKE_TEST("functions hash", "%Hf", (ph::hash{'f', false})),
+	    MAKE_TEST("git commit hash", "%HG", (ph::hash{'G', false})),
+	    MAKE_TEST("git object hash", "%Hg", (ph::hash{'g', false})),
+	    MAKE_TEST("branches hash", "%HB", (ph::hash{'B', false})),
+	    MAKE_TEST("hits hash", "%Hh", (ph::hash{'h', false})),
+	    MAKE_TEST("hash #1", "%H1", (ph::hash{'1', false})),
+	    MAKE_TEST("hash #2", "%H2", (ph::hash{'2', false})),
+	    MAKE_TEST("hash #3", "%H3", (ph::hash{'3', false})),
+	    MAKE_TEST("hash #4", "%H4", (ph::hash{'4', false})),
+	    MAKE_TEST("hash #5", "%H5", (ph::hash{'5', false})),
+	    MAKE_TEST("hash #6", "%H6", (ph::hash{'6', false})),
+	    MAKE_TEST("hash #7", "%H7", (ph::hash{'7', false})),
+	    MAKE_TEST("hash #8", "%H8", (ph::hash{'8', false})),
+	    MAKE_TEST("hash #9", "%H9", (ph::hash{'9', false})),
 
-	    MAKE_TEST("file list hash", "%HF", ph::self::secondary_hash),
-	    MAKE_TEST("lines hash", "%HL", ph::self::secondary_hash),
-	    MAKE_TEST("secondary hash", "%H2", ph::self::secondary_hash),
+	    MAKE_TEST("object hash (abbr)", "%hR", (ph::hash{'R', true})),
+	    MAKE_TEST("contents hash (abbr)", "%hC", (ph::hash{'C', true})),
+	    MAKE_TEST("file list hash (abbr)", "%hF", (ph::hash{'F', true})),
+	    MAKE_TEST("lines hash (abbr)", "%hL", (ph::hash{'L', true})),
+	    MAKE_TEST("parent hash (abbr)", "%hP", (ph::hash{'P', true})),
+	    MAKE_TEST("functions hash (abbr)", "%hf", (ph::hash{'f', true})),
+	    MAKE_TEST("git commit hash (abbr)", "%hG", (ph::hash{'G', true})),
+	    MAKE_TEST("git object hash (abbr)", "%hg", (ph::hash{'g', true})),
+	    MAKE_TEST("branches hash (abbr)", "%hB", (ph::hash{'B', true})),
+	    MAKE_TEST("hits hash (abbr)", "%hh", (ph::hash{'h', true})),
+	    MAKE_TEST("hash #1 (abbr)", "%h1", (ph::hash{'1', true})),
+	    MAKE_TEST("hash #2 (abbr)", "%h2", (ph::hash{'2', true})),
+	    MAKE_TEST("hash #3 (abbr)", "%h3", (ph::hash{'3', true})),
+	    MAKE_TEST("hash #4 (abbr)", "%h4", (ph::hash{'4', true})),
+	    MAKE_TEST("hash #5 (abbr)", "%h5", (ph::hash{'5', true})),
+	    MAKE_TEST("hash #6 (abbr)", "%h6", (ph::hash{'6', true})),
+	    MAKE_TEST("hash #7 (abbr)", "%h7", (ph::hash{'7', true})),
+	    MAKE_TEST("hash #8 (abbr)", "%h8", (ph::hash{'8', true})),
+	    MAKE_TEST("hash #9 (abbr)", "%h9", (ph::hash{'9', true})),
 
-	    MAKE_TEST("parent hash", "%HP", ph::self::tertiary_hash),
-	    MAKE_TEST("functions hash", "%Hf", ph::self::tertiary_hash),
-	    MAKE_TEST("tertiary hash", "%H3", ph::self::tertiary_hash),
-
-	    MAKE_TEST("git commit hash", "%HG", ph::self::quaternary_hash),
-	    MAKE_TEST("branches hash", "%HB", ph::self::quaternary_hash),
-	    MAKE_TEST("quaternary hash", "%H4", ph::self::quaternary_hash),
-
-	    MAKE_TEST("report hash (abbr)", "%hR", ph::self::primary_hash_abbr),
-	    MAKE_TEST("contents hash (abbr)", "%hC", ph::self::primary_hash_abbr),
-	    MAKE_TEST("primary hash (abbr)", "%h1", ph::self::primary_hash_abbr),
-
-	    MAKE_TEST("file list hash (abbr)", "%hF", ph::self::secondary_hash_abbr),
-	    MAKE_TEST("lines hash (abbr)", "%hL", ph::self::secondary_hash_abbr),
-	    MAKE_TEST("secondary hash (abbr)", "%h2", ph::self::secondary_hash_abbr),
-
-	    MAKE_TEST("parent hash (abbr)", "%hP", ph::self::tertiary_hash_abbr),
-	    MAKE_TEST("functions hash (abbr)", "%hf", ph::self::tertiary_hash_abbr),
-	    MAKE_TEST("tertiary hash (abbr)", "%h3", ph::self::tertiary_hash_abbr),
-
-	    MAKE_TEST("object name", "%Ln", ph::self::primary_label),
-	    MAKE_TEST("primary label", "%L1", ph::self::primary_label),
-	    MAKE_TEST("secondary label", "%L2", ph::self::secondary_label),
-	    MAKE_TEST("tertiary label", "%L3", ph::self::tertiary_label),
-	    MAKE_TEST("quaternary label", "%L4", ph::self::quaternary_label),
-
-	    MAKE_TEST("git commit hash (abbr)", "%hG", ph::self::quaternary_hash_abbr),
-	    MAKE_TEST("branches hash (abbr)", "%hB", ph::self::quaternary_hash_abbr),
-	    MAKE_TEST("quaternary hash (abbr)", "%h4", ph::self::quaternary_hash_abbr),
+	    MAKE_TEST("object name", "%Ln", ph::label{'1'}),
+	    MAKE_TEST("label #1", "%L1", ph::label{'1'}),
+	    MAKE_TEST("label #2", "%L2", ph::label{'2'}),
+	    MAKE_TEST("label #3", "%L3", ph::label{'3'}),
+	    MAKE_TEST("label #4", "%L4", ph::label{'4'}),
+	    MAKE_TEST("label #5", "%L5", ph::label{'5'}),
+	    MAKE_TEST("label #6", "%L6", ph::label{'6'}),
+	    MAKE_TEST("label #7", "%L7", ph::label{'7'}),
+	    MAKE_TEST("label #8", "%L8", ph::label{'8'}),
+	    MAKE_TEST("label #9", "%L9", ph::label{'9'}),
 
 	    MAKE_TEST("refs", "%d", (ph::names{ph::name_type::ref_names, 0})),
 	    MAKE_TEST("refs unwrapped", "%D", (ph::names{ph::name_type::ref_names_unwrapped, 0})),
@@ -307,6 +321,11 @@ namespace cov::testing {
 	        "not hash"sv,
 	        "pre %Ha post"sv,
 	        {"pre %Ha post"s},
+	    },
+	    {
+	        "not a hash digit"sv,
+	        "pre %H0 post"sv,
+	        {"pre %H0 post"s},
 	    },
 	    {
 	        "not abbr hash"sv,
@@ -460,8 +479,8 @@ namespace cov::testing {
 	    },
 	    {
 	        "not a label"sv,
-	        "pre %L5 post"sv,
-	        {"pre %L5 post"s},
+	        "pre %L0 post"sv,
+	        {"pre %L0 post"s},
 	    },
 	};
 

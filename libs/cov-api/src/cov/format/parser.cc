@@ -44,16 +44,6 @@ namespace cov {
 		++cur;                      \
 		DBG("<< " #RESULT);         \
 		return token { RESULT }
-#define HASH_FORMAT(CHAR, RESULT)        \
-	case CHAR:                           \
-		++cur;                           \
-		if (abbr) {                      \
-			DBG("<< " #RESULT "_abbr");  \
-			return token{RESULT##_abbr}; \
-		} else {                         \
-			DBG("<< " #RESULT);          \
-			return token{RESULT};        \
-		}
 #define DEEPER_FORMAT(CHAR, CB) \
 	case CHAR:                  \
 		++cur;                  \
@@ -320,21 +310,13 @@ namespace cov {
 		std::optional<token> parse_hash(It& cur, It end, bool abbr) {
 			if (cur == end) return std::nullopt;
 
-			switch (*cur) {
-				HASH_FORMAT('R', placeholder::self::primary_hash);
-				HASH_FORMAT('C', placeholder::self::primary_hash);
-				HASH_FORMAT('1', placeholder::self::primary_hash);
-				HASH_FORMAT('F', placeholder::self::secondary_hash);
-				HASH_FORMAT('L', placeholder::self::secondary_hash);
-				HASH_FORMAT('2', placeholder::self::secondary_hash);
-				HASH_FORMAT('P', placeholder::self::tertiary_hash);
-				HASH_FORMAT('f', placeholder::self::tertiary_hash);
-				HASH_FORMAT('3', placeholder::self::tertiary_hash);
-				HASH_FORMAT('G', placeholder::self::quaternary_hash);
-				HASH_FORMAT('B', placeholder::self::quaternary_hash);
-				HASH_FORMAT('4', placeholder::self::quaternary_hash);
-			}
-			return std::nullopt;
+			// digits for ids by their position, letters for ids by their meaning
+			static constexpr auto keys = "123456789BCFGLPRfgh"sv;
+			auto const key = *cur;
+			if (!keys.contains(key)) return std::nullopt;
+			++cur;
+			DBG("<< placeholder::hash");
+			return token{placeholder::hash{.key = key, .abbr = abbr}};
 		}
 		template <typename It>
 		std::optional<placeholder::person> parse_date(It& cur, It end) {
@@ -459,14 +441,11 @@ namespace cov {
 		std::optional<token> parse_labels(It& cur, It end) {
 			if (cur == end) return std::nullopt;
 
-			switch (*cur) {
-				SIMPLE_FORMAT('n', placeholder::self::primary_label);
-				SIMPLE_FORMAT('1', placeholder::self::primary_label);
-				SIMPLE_FORMAT('2', placeholder::self::secondary_label);
-				SIMPLE_FORMAT('3', placeholder::self::tertiary_label);
-				SIMPLE_FORMAT('4', placeholder::self::quaternary_label);
-			}
-			return std::nullopt;
+			auto const digit = *cur == 'n' ? '1' : *cur;
+			if (digit < '1' || digit > '9') return std::nullopt;
+			++cur;
+			DBG("<< placeholder::label");
+			return token{placeholder::label{digit}};
 		}
 
 		template <typename It>
@@ -518,6 +497,16 @@ namespace cov {
 
 			placeholder::block_token* operator()(placeholder::names const& n) {
 				dst.push_back(n);
+				return nullptr;
+			}
+
+			placeholder::block_token* operator()(placeholder::hash const& h) {
+				dst.push_back(h);
+				return nullptr;
+			}
+
+			placeholder::block_token* operator()(placeholder::label const& l) {
+				dst.push_back(l);
 				return nullptr;
 			}
 
