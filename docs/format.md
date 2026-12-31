@@ -67,7 +67,7 @@ The digits go from 1 to 9:
 |`%H5`, `%h5`||||branches (`B`)|
 |`%H6` to `%H9`, `%h6` to `%h9`|||||
 
-Some of the hashes are not stored in the database yet and are always empty: `%Hg`, `%Hh` and the hash of the file coverage (`%HR` and `%H1` inside a file). For the same reason, `%HG` of a build is only available, if the build is shown as a part of a report, that is inside `%{B[`.
+Some of the hashes are not stored in the database yet and are always empty: `%Hg` and `%Hh`. The hash of the file coverage (`%HR` and `%H1` inside a file) is empty in the reports written before it was stored. For the same reason as `%Hg`, `%HG` of a build is only available, if the build is shown as a part of a report, that is inside `%{B[`.
 
 ### Labels
 

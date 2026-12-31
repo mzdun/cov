@@ -4,8 +4,10 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <cov/db.hh>
+#include <cov/io/coverage.hh>
 #include <cov/io/db_object.hh>
 #include <cov/io/file.hh>
+#include <cov/io/files.hh>
 #include <cov/io/functions.hh>
 #include <cov/io/lines.hh>
 #include <cov/io/safe_stream.hh>
@@ -48,6 +50,8 @@ namespace cov {
 	};
 
 	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
+		io_.add_handler<io::handlers::files>("files"sv);
+		io_.add_handler<io::handlers::coverage>("coverage"sv);
 		io_.add_handler<io::handlers::lines>("lines"sv);
 		io_.add_handler<io::handlers::functions>("functions"sv);
 

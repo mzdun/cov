@@ -13,18 +13,20 @@
 namespace cov {
 	namespace {
 		struct coverage_impl : counted_impl<cov::file_coverage> {
-			coverage_impl(io::v1::coverage_stats const& stats,
+			coverage_impl(git::oid_view oid,
+			              io::v1::coverage_stats const& stats,
 			              git::oid_view contents,
 			              git::oid_view lines,
 			              git::oid_view functions,
 			              git::oid_view branches)
-			    : stats_{stats}
+			    : oid_{oid.oid()}
+			    , stats_{stats}
 			    , contents_{contents.oid()}
 			    , lines_{lines.oid()}
 			    , functions_{functions.oid()}
 			    , branches_{branches.oid()} {}
 
-			git::oid const* oid() const noexcept override { return nullptr; }
+			git::oid const* oid() const noexcept override { return non_zero(oid_); }
 			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
 			git::oid const* contents_id() const noexcept override { return non_zero(contents_); }
 			git::oid const* lines_id() const noexcept override { return non_zero(lines_); }
@@ -34,6 +36,7 @@ namespace cov {
 		private:
 			static git::oid const* non_zero(git::oid const& id) noexcept { return id.is_zero() ? nullptr : &id; }
 
+			git::oid oid_{};
 			io::v1::coverage_stats stats_{};
 			git::oid contents_{};
 			git::oid lines_{};
@@ -47,6 +50,22 @@ namespace cov {
 			return repo.lookup<Object>(*id, ec);
 		}
 
+		std::vector<std::byte> contents_of(repository const& repo,
+		                                   file_coverage const& coverage,
+		                                   std::string const& path,
+		                                   std::error_code& ec) {
+			auto const* contents = coverage.contents_id();
+			auto const obj = repo.lookup<cov::blob>(contents ? *contents : git::oid{}, ec);
+			if (!obj || ec) return {};
+			auto blob = obj->peek().filtered(path.c_str(), ec);
+			if (ec) return {};
+			auto const data = git::bytes{blob};
+			auto result = std::vector<std::byte>{data.begin(), data.end()};
+			git_buf_dispose(&blob);
+			return result;
+		}
+
+		// Everything is a part of files
 		struct entry_impl : cov::files::entry {
 			entry_impl(std::string_view path,
 			           io::v1::coverage_stats const& stats,
@@ -72,20 +91,46 @@ namespace cov {
 			// Stats in some of the v1 reports count names and not positions
 			git::oid const* recount_functions_id() const noexcept override { return coverage_->functions_id(); }
 			std::vector<std::byte> get_contents(repository const& repo, std::error_code& ec) const noexcept override {
-				auto const* contents = coverage_->contents_id();
-				auto const obj = repo.lookup<cov::blob>(contents ? *contents : git::oid{}, ec);
-				if (!obj || ec) return {};
-				auto blob = obj->peek().filtered(path_.c_str(), ec);
-				if (ec) return {};
-				auto const data = git::bytes{blob};
-				auto result = std::vector<std::byte>{data.begin(), data.end()};
-				git_buf_dispose(&blob);
-				return result;
+				return contents_of(repo, *coverage_, path_, ec);
 			}
 
 		private:
 			std::string path_{};
 			ref_ptr<file_coverage> coverage_{};
+		};
+
+		// Files have only a path, stats and an id of the rest
+		struct linked_entry_impl : cov::files::entry {
+			linked_entry_impl(std::string_view path, io::v1::coverage_stats const& stats, git::oid_view coverage_id)
+			    : path_{path.data(), path.size()}, stats_{stats}, coverage_id_{coverage_id.oid()} {}
+
+			std::string_view path() const noexcept override { return path_; }
+			io::v1::coverage_stats const& stats() const noexcept override { return stats_; }
+			git::oid const* coverage_id() const noexcept override { return &coverage_id_; }
+			ref_ptr<file_coverage> coverage(repository const& repo, std::error_code& ec) const override {
+				return repo.lookup<file_coverage>(coverage_id_, ec);
+			}
+			ref_ptr<cov::line_coverage> load_lines(repository const& repo, std::error_code& ec) const override {
+				auto const obj = coverage(repo, ec);
+				if (!obj || ec) return {};
+				return optional_lookup<cov::line_coverage>(repo, obj->lines_id(), ec);
+			}
+			ref_ptr<cov::function_coverage> load_functions(repository const& repo, std::error_code& ec) const override {
+				auto const obj = coverage(repo, ec);
+				if (!obj || ec) return {};
+				return optional_lookup<cov::function_coverage>(repo, obj->functions_id(), ec);
+			}
+			git::oid const* recount_functions_id() const noexcept override { return nullptr; }
+			std::vector<std::byte> get_contents(repository const& repo, std::error_code& ec) const noexcept override {
+				auto const obj = coverage(repo, ec);
+				if (!obj || ec) return {};
+				return contents_of(repo, *obj, path_, ec);
+			}
+
+		private:
+			std::string path_{};
+			io::v1::coverage_stats stats_{};
+			git::oid coverage_id_{};
 		};
 
 		struct impl : counted_impl<cov::files> {
@@ -108,12 +153,13 @@ namespace cov {
 		};
 	}  // namespace
 
-	ref_ptr<file_coverage> file_coverage::create(io::v1::coverage_stats const& stats,
+	ref_ptr<file_coverage> file_coverage::create(git::oid_view oid,
+	                                             io::v1::coverage_stats const& stats,
 	                                             git::oid_view contents,
 	                                             git::oid_view lines,
 	                                             git::oid_view functions,
 	                                             git::oid_view branches) {
-		return make_ref<coverage_impl>(stats, contents, lines, functions, branches);
+		return make_ref<coverage_impl>(oid, stats, contents, lines, functions, branches);
 	}
 
 	files::entry::~entry() {}
@@ -135,6 +181,12 @@ namespace cov {
 	                                    git::oid_view function_coverage,
 	                                    git::oid_view branch_coverage) {
 		return add(mk_unique<entry_impl>(path, stats, contents, line_coverage, function_coverage, branch_coverage));
+	}
+
+	files::builder& files::builder::add(std::string_view path,
+	                                    io::v1::coverage_stats const& stats,
+	                                    git::oid_view coverage_id) {
+		return add(mk_unique<linked_entry_impl>(path, stats, coverage_id));
 	}
 
 	bool files::builder::remove(std::string_view path) {

@@ -161,7 +161,7 @@ namespace cov {
 	struct file_coverage : object {
 		obj_type type() const noexcept override { return obj_file_coverage; };
 		bool is_file_coverage() const noexcept final { return true; }
-		// nullptr, if this object is a part of files
+		// nullptr, if this object is a part of files, or is not written yet
 		virtual git::oid const* oid() const noexcept = 0;
 		virtual io::v1::coverage_stats const& stats() const noexcept = 0;
 		virtual git::oid const* contents_id() const noexcept = 0;
@@ -171,6 +171,15 @@ namespace cov {
 
 		// A zero oid means there is no such data
 		static ref_ptr<file_coverage> create(io::v1::coverage_stats const& stats,
+		                                     git::oid_view contents,
+		                                     git::oid_view lines,
+		                                     git::oid_view functions,
+		                                     git::oid_view branches) {
+			return create(git::oid{}, stats, contents, lines, functions, branches);
+		}
+
+		static ref_ptr<file_coverage> create(git::oid_view oid,
+		                                     io::v1::coverage_stats const& stats,
 		                                     git::oid_view contents,
 		                                     git::oid_view lines,
 		                                     git::oid_view functions,
@@ -220,6 +229,8 @@ namespace cov {
 			             git::oid_view line_coverage,
 			             git::oid_view function_coverage,
 			             git::oid_view branch_coverage);
+			// The rest is read from the file_coverage, once it is needed
+			builder& add(std::string_view path, io::v1::coverage_stats const& stats, git::oid_view coverage_id);
 			builder& add_nfo(info const& nfo) {
 				return add(nfo.path, nfo.stats, nfo.contents, nfo.line_coverage, nfo.function_coverage,
 				           nfo.branch_coverage);

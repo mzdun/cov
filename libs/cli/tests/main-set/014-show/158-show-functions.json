@@ -23,6 +23,7 @@
             " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 67%\u001b[m",
             "",
             "\u001b[33mfile src/main.cc\u001b[m",
+            "\u001b[33mcoverage f0205152bed9ee0d3da1ece25e3b49582305e2d3\u001b[m",
             "contents d07753a5e8b4288620503b87170e8245281b2342",
             "lines d95ffc7a14112205bfe47ea2e950678a3153c795",
             "functions 7c2b4859e9f6b291cc26fbbf9017eaa2ffbc4116",

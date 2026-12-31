@@ -2,13 +2,13 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <algorithm>
-#include <charconv>
 #include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
 #include <memory>
 #include <optional>
 #include <string>
 #include <utility>
+#include "text.hh"
 
 namespace cov::io {
 	namespace {
@@ -18,17 +18,6 @@ namespace cov::io {
 			std::string_view type{};
 			git::bytes payload{};
 		};
-
-		std::optional<size_t> parse_size(std::string_view text) {
-			// equal contents must have equal ids, so there is only one way to write a number
-			if (text.empty() || (text.size() > 1 && text.front() == '0')) return std::nullopt;
-
-			size_t result{};
-			auto const end = text.data() + text.size();
-			auto const [ptr, err] = std::from_chars(text.data(), end, result);
-			if (ptr != end || err != std::errc{}) return std::nullopt;
-			return result;
-		}
 
 		std::optional<typed_payload> parse_header(git::bytes data) {
 			auto const text = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
@@ -43,7 +32,7 @@ namespace cov::io {
 			if (type.empty() || !std::all_of(type.begin(), type.end(), is_letter)) return std::nullopt;
 
 			auto const payload = data.subview(header.size() + 1);
-			if (parse_size(header.substr(space + 1)) != payload.size()) return std::nullopt;
+			if (text::parse_number<size_t>(header.substr(space + 1)) != payload.size()) return std::nullopt;
 
 			return typed_payload{.type = type, .payload = payload};
 		}

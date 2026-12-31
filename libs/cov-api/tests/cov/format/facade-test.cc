@@ -414,7 +414,7 @@ namespace cov::placeholder::testing {
 		                                  setup::test_dir() / "clean/.git"sv, ec);
 		ASSERT_FALSE(ec) << ec.message();
 
-		git::oid zero{}, report_id{}, build_id{}, files_id{}, line_coverage_id{};
+		git::oid zero{}, report_id{}, build_id{}, files_id{}, file_coverage_id{}, line_coverage_id{};
 
 		io::v1::coverage_stats const stats{1250, {300, 299}, {1, 1}, {0, 0}};
 
@@ -424,9 +424,11 @@ namespace cov::placeholder::testing {
 		auto cvg_obj = cov::line_coverage::create(0, {});
 		ASSERT_TRUE(repo.write(line_coverage_id, cvg_obj));
 
-		auto files_obj = cov::files::builder{}
-		                     .add_nfo({.path = "src/main.cc"sv, .stats = stats, .line_coverage = line_coverage_id})
-		                     .extract(zero);
+		auto const contents_id = "92b91e27801bbd1ee4e2cc456b81be767a03fbbf"_oid;
+		ASSERT_TRUE(
+		    repo.write(file_coverage_id, cov::file_coverage::create(stats, contents_id, line_coverage_id, zero, zero)));
+
+		auto files_obj = cov::files::builder{}.add("src/main.cc"sv, stats, file_coverage_id).extract(zero);
 		ASSERT_TRUE(repo.write(files_id, files_obj));
 
 		auto build_obj = cov::build::create(files_id, feb29, R"("has_props": true)", stats);
@@ -448,7 +450,24 @@ namespace cov::placeholder::testing {
 		ASSERT_TRUE(facade);
 		facade = object_facade::present_oid(files_id, repo);
 		ASSERT_TRUE(facade);
+		facade = object_facade::present_oid(file_coverage_id, repo);
+		ASSERT_FALSE(facade);
 		facade = object_facade::present_oid(line_coverage_id, repo);
 		ASSERT_FALSE(facade);
+
+		facade = object_facade::present_file(files_obj->entries().front().get(), &repo);
+		ASSERT_TRUE(facade);
+		ASSERT_TRUE(facade->id('1'));
+		ASSERT_EQ(file_coverage_id, *facade->id('1'));
+		ASSERT_EQ(file_coverage_id, *facade->id('R'));
+		ASSERT_EQ(contents_id, *facade->id('C'));
+		ASSERT_EQ(line_coverage_id, *facade->id('L'));
+		ASSERT_FALSE(facade->id('f'));
+
+		// the coverage cannot be read
+		facade = object_facade::present_file(files_obj->entries().front().get(), nullptr);
+		ASSERT_FALSE(facade->id('1'));
+		ASSERT_FALSE(facade->id('C'));
+		ASSERT_EQ(stats, *facade->stats());
 	}
 }  // namespace cov::placeholder::testing

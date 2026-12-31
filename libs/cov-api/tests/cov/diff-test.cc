@@ -56,17 +56,20 @@ namespace cov::testing {
 		std::string_view path;
 		io::v1::coverage_stats stats{};
 
-		std::unique_ptr<cov::files::entry> with(git::tree const& tree) const {
-			files::builder::info nfo{
-			    .path = path,
-			    .stats = stats,
-			};
+		std::unique_ptr<cov::files::entry> with(git::tree const& tree, repository& repo) const {
+			// lines, and contents of files not in the tree, are never read
+			auto const not_used = git::oid::from("0123456789abcdef0123456789abcdef01234567"sv);
+			auto contents = not_used;
 
 			std::error_code ignore;
 			auto entry = tree.entry_bypath(path.data(), ignore);
-			if (!ignore && entry) nfo.contents = entry.oid().oid();
+			if (!ignore && entry) contents = entry.oid().oid();
 
-			auto list_of_one = files::builder{}.add_nfo(nfo).release();
+			git::oid const none{};
+			git::oid coverage_id{};
+			if (!repo.write(coverage_id, file_coverage::create(stats, contents, not_used, none, none))) return {};
+
+			auto list_of_one = files::builder{}.add(path, stats, coverage_id).release();
 			return std::move(list_of_one.front());
 		}
 	};
@@ -93,7 +96,8 @@ namespace cov::testing {
 		entries.reserve(files.size());
 		for (auto const& file : files) {
 			stats += file.stats;
-			entries.emplace_back(file.with(tree));
+			entries.emplace_back(file.with(tree, repo));
+			if (!entries.back()) return git::make_error_code(git::errc::error);
 		}
 
 		git::oid peeled_id{};

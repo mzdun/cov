@@ -15,6 +15,7 @@
             " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 38%\u001b[m",
             "",
             "file main.cc",
+            "coverage 9d114c995f85396fe89d8e5555257bcaecaa754b",
             "contents 8413b254a0751500a3f50ecb1dd93ae4fbf12658",
             "lines 5e538a72e6e29d91363d797e3f08c40872ed0e96",
             "functions 960ea2075d5f7d6bf1ddeda42b2cb6eb3e6de933",

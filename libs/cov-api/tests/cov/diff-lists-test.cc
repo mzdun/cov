@@ -32,10 +32,13 @@ namespace cov::testing {
 			io::v1::coverage_stats stats{};
 		};
 
+		// Not in the database: only the paths and stats are compared
+		auto const coverage_id = git::oid::from("0123456789abcdef0123456789abcdef01234567"sv);
+
 		ref_ptr<files> make_list(std::vector<path_stat> const& entries) {
 			files::builder builder{};
 			for (auto const& [path, stats] : entries) {
-				builder.add_nfo({.path = path, .stats = stats});
+				builder.add(path, stats, coverage_id);
 			}
 			return files::create(builder.release());
 		}

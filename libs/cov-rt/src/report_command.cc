@@ -409,8 +409,12 @@ namespace cov::app::builtin::report {
 		auto it = files.begin();
 		for (auto const& file : file_infos) {
 			auto& compiled = *it++;
-			builder.add(file.name, compiled.stats, compiled.stg.existing, compiled.lines_id, compiled.functions_id,
-			            compiled.branches_id);
+			git::oid coverage_id{};
+			if (!repo.write(coverage_id,
+			                cov::file_coverage::create(compiled.stats, compiled.stg.existing, compiled.lines_id,
+			                                           compiled.functions_id, compiled.branches_id)))
+				return false;
+			builder.add(file.name, compiled.stats, coverage_id);
 		}
 
 		auto const obj = builder.extract(git::oid{});
