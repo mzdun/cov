@@ -37,7 +37,7 @@ namespace cov::io {
 	};
 
 	// Objects starting with "{type} {size}\0". The v1 objects can still be
-	// read and, as long as there is no handler for the new type, also written.
+	// read, but they are never written.
 	class db_object {
 	public:
 		template <std::derived_from<db_handler> Handler>

@@ -12,6 +12,7 @@
 #include <utility>
 #include "path-utils.hh"
 #include "print-view.hh"
+#include "write-report.hh"
 
 namespace cov::testing {
 	using namespace ::std::literals;
@@ -29,14 +30,14 @@ namespace cov::testing {
 		git::oid files_id{};
 		if (!repo.write(files_id, files)) return false;
 
-		auto build = cov::build::create(files_id, now, {}, empty_stats);
-		git::oid build_id{};
-		if (!repo.write(build_id, build)) return false;
-
-		auto obj =
-		    cov::report::create(parent, cov::commit_info::create(git::oid{}, "main"sv, johnny, johnny, {}, tag), now,
-		                        empty_stats, cov::report::builder{}.add(build_id, files_id, {}, empty_stats).release());
-		if (!repo.write(object_id, obj)) return false;
+		auto const commit_id = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525");
+		if (!write_report(repo, object_id,
+		                  {.parent = parent.oid(),
+		                   .commit = cov::commit_info::create(commit_id, "main"sv, johnny, johnny, {}, tag),
+		                   .files_id = files_id,
+		                   .added = now,
+		                   .stats = empty_stats}))
+			return false;
 
 		repo.refs()->create(fmt::format("refs/tags/{}"sv, tag), object_id);
 		return true;

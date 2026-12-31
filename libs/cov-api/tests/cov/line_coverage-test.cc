@@ -22,16 +22,6 @@ namespace cov::testing {
 			data.insert(data.end(), block.begin(), block.end());
 			return data.size() - size;
 		}
-
-		std::string_view view() const noexcept { return {reinterpret_cast<char const*>(data.data()), data.size()}; }
-	};
-
-	struct line_coverage_impl : counted_impl<cov::line_coverage> {
-		std::vector<io::v1::coverage> lines{};
-		uint32_t count{};
-
-		uint32_t line_count() const noexcept override { return count; }
-		std::span<io::v1::coverage const> coverage() const noexcept override { return lines; }
 	};
 
 	TEST(line_coverage, load) {
@@ -96,38 +86,6 @@ namespace cov::testing {
 		ASSERT_EQ(ec, io::errc::bad_syntax);
 	}
 
-	TEST(line_coverage, store) {
-		static constexpr auto expected =
-		    "lnes\x00\x00\x01\x00"
-		    "\x00\x00\x00\x00"sv;
-		memory stream{};
-
-		io::v1::db_object dbo{};
-		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
-
-		auto const obj = make_ref<line_coverage_impl>();
-		auto const result = dbo.store(obj, stream);
-		ASSERT_TRUE(result);
-		ASSERT_EQ(expected, stream.view());
-	}
-
-	TEST(line_coverage, store_1) {
-		static constexpr auto expected =
-		    "lnes\x00\x00\x01\x00"
-		    "\x01\x00\x00\x00"
-		    "\x20\x00\x00\x80"sv;
-		memory stream{};
-
-		io::v1::db_object dbo{};
-		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
-
-		auto const obj = make_ref<line_coverage_impl>();
-		obj->count = 33;
-		auto const result = dbo.store(obj, stream);
-		ASSERT_TRUE(result);
-		ASSERT_EQ(expected, stream.view());
-	}
-
 	struct v1_lines_test {
 		std::string_view title{};
 		std::vector<io::v1::coverage> v1{};
@@ -153,7 +111,7 @@ namespace cov::testing {
 		}
 	};
 
-	TEST_P(v1_lines, load_and_store) {
+	TEST_P(v1_lines, load) {
 		auto const& [_, v1, line_count, expected] = GetParam();
 		auto const file = v1_file(v1);
 
@@ -171,10 +129,6 @@ namespace cov::testing {
 		ASSERT_EQ(line_count, lines->line_count());
 		auto const actual = lines->coverage();
 		ASSERT_EQ(expected, (std::vector<io::v1::coverage>{actual.begin(), actual.end()}));
-
-		memory stored{};
-		ASSERT_TRUE(dbo.store(loaded, stored));
-		ASSERT_EQ(file.view(), stored.view());
 	}
 
 	static v1_lines_test const v1_lines_tests[] = {

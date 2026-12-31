@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 #include "setup.hh"
+#include "write-report.hh"
 
 namespace cov {
 	using namespace std::literals;
@@ -107,29 +108,19 @@ namespace cov::testing {
 		}
 		std::cout << "files " << peeled_id.str() << '\n';
 
-		cov::report::builder builds{};
-		{
-			git::oid build_id{};
-			auto const build = cov::build::create(peeled_id, now, {}, stats);
-			if (!repo.write(build_id, build)) {
-				return git::make_error_code(git::errc::error);
-			}
-			builds.add_nfo({.build_id = build_id, .files_id = peeled_id, .props = {}, .stats = stats});
-			std::cout << "build " << build_id << '\n';
-		}
-
 		auto author = commit.author();
 		auto committer = commit.committer();
 
-		git::oid zero{};
-		auto result = cov::report::create(
-		    parent ? *parent : zero,
-		    cov::commit_info::create(
-		        commit.oid(), "main"sv, {.name = author.name, .email = author.email, .date = committer.when},
-		        {.name = committer.name, .email = committer.email, .date = committer.when}, {}, commit.message_raw()),
-		    now, stats, builds.release());
-
-		if (!repo.write(report, result)) {
+		if (!write_report(
+		        repo, report,
+		        {.parent = parent ? *parent : git::oid{},
+		         .commit = cov::commit_info::create(
+		             commit.oid(), "main"sv, {.name = author.name, .email = author.email, .date = committer.when},
+		             {.name = committer.name, .email = committer.email, .date = committer.when}, {},
+		             commit.message_raw()),
+		         .files_id = peeled_id,
+		         .added = now,
+		         .stats = stats})) {
 			return git::make_error_code(git::errc::error);
 		}
 		std::cout << "report " << report << '\n';
@@ -213,11 +204,11 @@ namespace cov::testing {
 		row_size,
 	};
 
-	void print(ref_ptr<cov::report> report, std::vector<file_stats> const& files) {
+	void print(cov::repository const& repo, ref_ptr<cov::report> report, std::vector<file_stats> const& files) {
 		std::cout << "report " << report->oid() << '\n';
 		if (report->parent_id()) std::cout << "parent " << *report->parent_id() << '\n';
 		std::error_code ec{};
-		std::cout << "commit " << report->git(cov::repository{}, ec)->commit_id() << '\n';
+		std::cout << "commit " << report->git(repo, ec)->commit_id() << '\n';
 		for (auto const& build : report->entries()) {
 			std::cout << "build  " << build->build_id() << " '" << build->props_json() << "'\n";
 		}
@@ -329,7 +320,7 @@ namespace cov::testing {
 		}
 		ASSERT_FALSE(ec);
 
-		print(report, files);
+		print(repo, report, files);
 
 		ASSERT_EQ(expected, files);
 	}

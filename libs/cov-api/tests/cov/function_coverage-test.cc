@@ -10,7 +10,6 @@
 #include <vector>
 #include "print-view.hh"
 #include "setup.hh"
-#include "test_stream.hh"
 
 namespace cov {
 	static std::ostream& operator<<(std::ostream& out, function_coverage::function_name const& name) {
@@ -32,14 +31,6 @@ namespace cov::testing {
 	namespace {
 		using namespace std::literals;
 		using namespace git::literals;
-
-		struct function_coverage_impl : counted_impl<cov::function_coverage> {
-			std::vector<std::unique_ptr<cov::function_coverage::entry>> functions{};
-
-			std::span<std::unique_ptr<cov::function_coverage::entry> const> entries() const noexcept override {
-				return functions;
-			}
-		};
 	}  // namespace
 
 	TEST(function_coverage, load) {
@@ -481,111 +472,6 @@ namespace cov::testing {
 		auto const result = dbo.load(git::oid{}, stream, ec);
 		ASSERT_TRUE(ec);
 		ASSERT_FALSE(result);
-	}
-
-	TEST(function_coverage, store) {
-		static constexpr auto expected =
-		    "fnct\x00\x00\x01\x00"
-
-		    // strings
-		    "\x05\x00\x00\x00"
-		    "\x04\x00\x00\x00"
-
-		    // entries
-		    "\x09\x00\x00\x00"
-		    "\x07\x00\x00\x00"
-		    "\x01\x00\x00\x00"
-
-		    "_main\x00"
-		    "main()\x00"
-		    "\x00\x00\x00"
-
-		    // name
-		    "\x00\x00\x00\x00"
-		    // demangled_name
-		    "\x06\x00\x00\x00"
-		    // count
-		    "\xE2\x04\x00\x00"
-		    // start
-		    "\x10\x00\x00\x00"
-		    "\x05\x00\x00\x00"
-		    // end
-		    "\x20\x00\x00\x00"
-		    "\x14\x00\x00\x00"
-		    ""sv;
-		test_stream stream{};
-
-		io::v1::db_object dbo{};
-		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
-
-		auto const obj = make_ref<function_coverage_impl>();
-		cov::function_coverage::builder builder{};
-		builder.add_nfo({
-		    .name = "_main"sv,
-		    .demangled_name = "main()"sv,
-		    .count = 1250,
-		    .start = {.line = 17, .column = 5},
-		    .end = {.line = 33, .column = 20},
-		});
-		obj->functions = builder.release();
-		auto const result = dbo.store(obj, stream);
-		ASSERT_TRUE(result);
-		ASSERT_EQ(expected, stream.view());
-	}
-
-	TEST(function_coverage, store_limited) {
-		static constexpr auto expected =
-		    "fnct\x00\x00\x01\x00"
-
-		    // strings
-		    "\x05\x00\x00\x00"
-		    "\x04\x00\x00\x00"
-
-		    // entries
-		    "\x09\x00\x00\x00"
-		    "\x07\x00\x00\x00"
-		    "\x01\x00\x00\x00"
-
-		    "_main\x00"
-		    "main()\x00"
-		    "\x00\x00\x00"
-
-		    // name
-		    "\x00\x00\x00\x00"
-		    // demangled_name
-		    "\x06\x00\x00\x00"
-		    // count
-		    "\xE2\x04\x00\x00"
-		    // start
-		    "\x10\x00\x00\x00"
-		    "\x05\x00\x00\x00"
-		    // end
-		    "\x20\x00\x00\x00"
-		    "\x14\x00\x00\x00"
-		    ""sv;
-
-		io::v1::db_object dbo{};
-		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
-
-		auto const obj = make_ref<function_coverage_impl>();
-		cov::function_coverage::builder builder{};
-		builder.add_nfo({
-		    .name = "_main"sv,
-		    .demangled_name = "main()"sv,
-		    .count = 1250,
-		    .start = {.line = 17, .column = 5},
-		    .end = {.line = 33, .column = 20},
-		});
-		obj->functions = builder.release();
-
-		for (size_t limit = 4 * sizeof(uint32_t); limit < expected.size(); limit += sizeof(uint32_t)) {
-			test_stream stream{};
-			stream.free_size = limit;
-
-			auto const result = dbo.store(obj, stream);
-			ASSERT_FALSE(result);
-			ASSERT_EQ(expected.substr(0, limit), stream.view());
-		}
 	}
 
 	TEST(function_coverage, load_sorts_and_merges) {

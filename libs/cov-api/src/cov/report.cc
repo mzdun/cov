@@ -10,63 +10,11 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "io/text.hh"
 #include "report_impl.hh"
 
 namespace cov {
 	namespace {
-		std::string S(std::string_view value) { return {value.data(), value.size()}; }
-
-		struct person_impl {
-			std::string name;
-			std::string email;
-			sys_seconds date;
-			std::chrono::minutes utc_offset;
-
-			static person_impl from(cov::commit_info::person const& value) {
-				return {
-				    .name = S(value.name),
-				    .email = S(value.email),
-				    .date = value.date,
-				    .utc_offset = value.utc_offset,
-				};
-			}
-
-			cov::commit_info::person view() const noexcept {
-				return {.name = name, .email = email, .date = date, .utc_offset = utc_offset};
-			}
-		};
-
-		struct commit_impl : counted_impl<cov::commit_info> {
-			commit_impl(git::oid_view commit,
-			            std::string_view branch,
-			            cov::commit_info::person const& author,
-			            cov::commit_info::person const& committer,
-			            std::string_view encoding,
-			            std::string_view message)
-			    : commit_{commit.oid()}
-			    , branch_{S(branch)}
-			    , author_{person_impl::from(author)}
-			    , committer_{person_impl::from(committer)}
-			    , encoding_{S(encoding)}
-			    , message_{S(message)} {}
-
-			git::oid const* oid() const noexcept override { return nullptr; }
-			git::oid const& commit_id() const noexcept override { return commit_; }
-			std::string_view branch() const noexcept override { return branch_; }
-			cov::commit_info::person author() const noexcept override { return author_.view(); }
-			cov::commit_info::person committer() const noexcept override { return committer_.view(); }
-			std::string_view encoding() const noexcept override { return encoding_; }
-			std::string_view message() const noexcept override { return message_; }
-
-		private:
-			git::oid commit_{};
-			std::string branch_{};
-			person_impl author_{};
-			person_impl committer_{};
-			std::string encoding_{};
-			std::string message_{};
-		};
-
 		std::string_view strip(std::string_view str) {
 			while (!str.empty() && std::isspace(static_cast<unsigned char>(str.front())))
 				str = str.substr(1);
@@ -83,17 +31,17 @@ namespace cov {
 			return {reinterpret_cast<char const*>(view.data()), view.size()};
 		}
 
-		json::node node(std::string_view value) {
-			if (value.empty()) return json::string{};
+		report::property property_from(std::string_view value) {
+			if (value.empty()) return std::string{};
 			if (value.front() == '\'') {
 				value = value.substr(1);
 				if (!value.empty() && value.back() == '\'') value = value.substr(0, value.size() - 1);
-				return to_u8s(value);
+				return std::string{value};
 			}
 			if (value.front() == '"') {
 				value = value.substr(1);
 				if (!value.empty() && value.back() == '"') value = value.substr(0, value.size() - 1);
-				return to_u8s(value);
+				return std::string{value};
 			}
 			if (value == "true"sv || value == "on"sv) return true;
 			if (value == "false"sv || value == "off"sv) return false;
@@ -104,31 +52,31 @@ namespace cov {
 			auto const [ptr, err] = std::from_chars(begin, end, result);
 			if (ptr == end && err == std::errc{}) return result;
 
-			return to_u8s(value);
+			return std::string{value};
 		}
 
-		std::string escape_dict(json::node const& data) {
-			if (!std::holds_alternative<json::map>(data)) return {};
-			json::string result;
-			json::write_json(result, data, json::concise);
-			auto view = std::basic_string_view{result};
-			if (!view.empty() && view.front() == u8'{') {
-				view = view.substr(1, view.size() - 2);
+		std::string to_string(std::map<std::string, report::property> const& props) {
+			std::string result{};
+			for (auto const& [key, value] : props) {
+				if (!result.empty()) result.append(", "sv);
+				io::text::put_json_string(result, key);
+				result.push_back(':');
+				if (auto const* text = std::get_if<std::string>(&value))
+					io::text::put_json_string(result, *text);
+				else if (auto const* number = std::get_if<long long>(&value))
+					result.append(std::to_string(*number));
+				else
+					result.append(std::get<bool>(value) ? "true"sv : "false"sv);
 			}
-			return from_u8s(view);
+			return result;
 		}
 	}  // namespace
 
-	ref_ptr<commit_info> commit_info::create(git::oid_view commit,
-	                                         std::string_view branch,
-	                                         person const& author,
-	                                         person const& committer,
-	                                         std::string_view encoding,
-	                                         std::string_view message) {
-		return make_ref<commit_impl>(commit, branch, author, committer, encoding, message);
-	}
-
 	report::build::~build() {}
+
+	ref_ptr<report> report::create(git::oid_view oid, info const& nfo, std::vector<std::unique_ptr<build>>&& builds) {
+		return make_ref<report_impl>(oid, nfo, ref_ptr<commit_info>{}, std::move(builds));
+	}
 
 	ref_ptr<report> report::create(git::oid_view oid,
 	                               git::oid_view parent,
@@ -136,7 +84,14 @@ namespace cov {
 	                               sys_seconds add_time_utc,
 	                               io::v1::coverage_stats const& stats,
 	                               std::vector<std::unique_ptr<build>>&& builds) {
-		return make_ref<report_impl>(oid, parent, commit, add_time_utc, stats, std::move(builds));
+		auto const* git_id = commit ? commit->oid() : nullptr;
+		info const nfo{
+		    .parent_id = parent.oid(),
+		    .git_id = git_id ? *git_id : git::oid{},
+		    .add_time_utc = add_time_utc,
+		    .stats = stats,
+		};
+		return make_ref<report_impl>(oid, nfo, commit, std::move(builds));
 	}
 
 	report::builder& report::builder::add(std::unique_ptr<build>&& entry) {
@@ -149,8 +104,10 @@ namespace cov {
 	                                      git::oid_view files_id,
 	                                      std::string_view props,
 	                                      io::v1::coverage_stats stats) {
-		return add(mk_unique<report_build_impl>(build_id, files_id, props, stats));
+		return add_nfo({.build_id = build_id.oid(), .files_id = files_id.oid(), .props = props, .stats = stats});
 	}
+
+	report::builder& report::builder::add_nfo(info const& nfo) { return add(mk_unique<report_build_impl>(nfo)); }
 
 	bool report::builder::remove(std::string_view props_json) {
 		auto const props = normalize(props_json);
@@ -170,36 +127,19 @@ namespace cov {
 	}
 
 	std::string report::builder::properties(std::span<std::string const> const& propset) {
-		json::map result{};
+		std::map<std::string, property> result{};
 		for (auto const& prop : propset) {
-			auto const property = strip(prop);
-			auto const pos = property.find('=');
-			if (pos == std::string_view::npos) {
-				result.set(to_u8s(property), json::string{});
-				continue;
-			}
-			auto const name = strip(property.substr(0, pos));
-			auto const value = strip(property.substr(pos + 1));
-			result.set(to_u8s(name), node(value));
+			auto const text = strip(prop);
+			auto const pos = text.find('=');
+			auto const name = strip(text.substr(0, pos));
+			auto const value = pos == std::string_view::npos ? std::string_view{} : strip(text.substr(pos + 1));
+			result.insert_or_assign(std::string{name}, property_from(value));
 		}
-		return escape_dict(result);
+		return to_string(result);
 	}
 
 	std::string report::builder::normalize(std::string_view props) {
-		props = strip(props);
-		if (props.empty()) return {};
-
-		std::string text{};
-		if (props.front() != '{') {
-			text.reserve(props.size() + 2);
-			text.push_back('{');
-			text.append(props);
-			text.push_back('}');
-			props = text;
-		}
-
-		auto const node = json::read_json(to_u8s(props));
-		return escape_dict(node);
+		return to_string(report::build::properties(strip(props)));
 	}
 
 	std::map<std::string, report::property> report::build::properties(std::string_view props) {

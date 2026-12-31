@@ -81,18 +81,6 @@ namespace cov::app::report {
 			return unsigned_cast<uint32_t>(u_hits);
 		}
 
-		inline std::string stored(std::string_view view) { return {view.data(), view.size()}; }
-
-		inline std::string_view rstrip(std::string_view view) {
-			while (!view.empty() && std::isspace(static_cast<unsigned char>(view.back())))
-				view = view.substr(0, view.size() - 1);
-			return view;
-		}
-
-		git_signature signature(git::commit::signature const& sign) {
-			return {.name = stored(sign.name), .mail = stored(sign.email)};
-		}
-
 		using ::hash::matching;
 
 		matching match(digest type, std::string_view hash, git::bytes data) {
@@ -297,17 +285,11 @@ namespace cov::app::report {
 	}
 
 	git_commit git_commit::load(git::repository_handle repo, std::string_view commit_id, std::error_code& ec) {
-		auto const commit = repo.lookup<git::commit>(commit_id, ec);
+		auto commit = repo.lookup<git::commit>(commit_id, ec);
 		if (ec) return {};
 		auto tree = commit.tree(ec);
 		if (ec) return {};
-		return {
-		    .author = signature(commit.author()),
-		    .committer = signature(commit.committer()),  // GCOV_EXCL_LINE[GCC]
-		    .committed = commit.committer().when,        // GCOV_EXCL_LINE[GCC]
-		    .message = stored(rstrip(commit.message_raw())),
-		    .tree = std::move(tree),
-		};
+		return {.commit = std::move(commit), .tree = std::move(tree)};
 	}
 
 	blob_info git_commit::verify(file_info const& file) const {

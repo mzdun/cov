@@ -18,6 +18,7 @@
 #include <vector>
 #include "print-view.hh"
 #include "setup.hh"
+#include "write-report.hh"
 
 #ifdef _WIN32
 #define NOMINMAX
@@ -487,9 +488,8 @@ namespace cov::testing {
 
 		git::oid report_id{};
 		{
-			auto report =
-			    cov::report::create(git::oid{}, cov::commit_info::create(commit_id, {}, {}, {}, {}, {}), {}, {}, {});
-			ASSERT_TRUE(cov_repo.write(report_id, report));
+			ASSERT_TRUE(
+			    write_report(cov_repo, report_id, {.commit = cov::commit_info::create(commit_id, {}, {}, {}, {}, {})}));
 		}
 
 		std::ofstream{setup::test_dir() / "modules-at-HEAD/.covmodules"sv} << modified_project;
@@ -521,9 +521,8 @@ namespace cov::testing {
 
 		git::oid report_id{};
 		{
-			auto report =
-			    cov::report::create(git::oid{}, cov::commit_info::create(commit_id, {}, {}, {}, {}, {}), {}, {}, {});
-			ASSERT_TRUE(cov_repo.write(report_id, report));
+			ASSERT_TRUE(
+			    write_report(cov_repo, report_id, {.commit = cov::commit_info::create(commit_id, {}, {}, {}, {}, {})}));
 		}
 
 		auto const mods = cov::modules::from_report(report_id, cov_repo, ec);
@@ -552,9 +551,8 @@ namespace cov::testing {
 
 		git::oid report_id{};
 		{
-			auto report =
-			    cov::report::create(git::oid{}, cov::commit_info::create(commit_id, {}, {}, {}, {}, {}), {}, {}, {});
-			ASSERT_TRUE(cov_repo.write(report_id, report));
+			ASSERT_TRUE(
+			    write_report(cov_repo, report_id, {.commit = cov::commit_info::create(commit_id, {}, {}, {}, {}, {})}));
 		}
 
 		std::ofstream{setup::test_dir() / "modules-in-commit/.covmodules"sv} << modified_project;

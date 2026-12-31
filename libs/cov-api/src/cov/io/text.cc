@@ -5,6 +5,8 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <algorithm>
+#include <chrono>
+#include <cov/report.hh>
 #include <iterator>
 #include <string>
 #include <utility>
@@ -72,6 +74,36 @@ namespace cov::io::text {
 		auto const result = git::oid::from(text);
 		if (result.is_zero()) return std::nullopt;
 		return result;
+	}
+
+	git::oid parse_optional_oid(std::optional<std::string_view> const& text, bool& valid) {
+		if (!text) return {};
+		auto const result = parse_oid(*text);
+		if (!result) valid = false;
+		return result.value_or(git::oid{});
+	}
+
+	std::optional<git::oid> parse_hits(std::string_view text) {
+		if (!text.starts_with(hits_prefix)) return std::nullopt;
+		return parse_oid(text.substr(hits_prefix.size()));
+	}
+
+	std::string hits_to_string(git::oid_view hits) { return std::string{hits_prefix} + hits.str(); }
+
+	std::optional<sys_seconds> parse_time(std::string_view text) {
+		auto const value = parse_number<std::uint64_t>(text);
+		if (!value || !std::in_range<std::int64_t>(*value)) return std::nullopt;
+		return sys_seconds{std::chrono::seconds{static_cast<std::int64_t>(*value)}};
+	}
+
+	std::optional<std::string> time_to_string(sys_seconds time) {
+		auto const value = time.time_since_epoch().count();
+		if (value < 0) return std::nullopt;
+		return std::to_string(value);
+	}
+
+	bool is_valid_props(std::string_view text) {
+		return !text.empty() && cov::report::builder::normalize(text) == text;
 	}
 
 	std::optional<v1::coverage_stats> parse_stats(std::string_view text) {

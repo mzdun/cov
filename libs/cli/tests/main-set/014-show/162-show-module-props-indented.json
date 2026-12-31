@@ -4,6 +4,7 @@
         0,
         [
             "build $BUILD_HASH",
+            "commit $COMMIT_HASH",
             "Coverage: [ 67%] 2/3 (fail)",
             "Added:    $DATE",
             "Config:   build_type: Debug,",

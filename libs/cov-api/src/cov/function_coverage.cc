@@ -85,6 +85,32 @@ namespace cov {
 		return result;
 	}
 
+	ref_ptr<function_coverage> function_coverage::hits() const {
+		std::vector<builder::info> items{};
+		items.reserve(entries().size());
+		for (auto const& entry : entries()) {
+			items.push_back({
+			    .name = entry->name(),
+			    .demangled_name = entry->demangled_name(),
+			    .count = entry->count(),
+			    .start = entry->start(),
+			    .end = entry->end(),
+			});
+		}
+
+		// The counts of repeated entries are added together, so this needs to be
+		// done before they are lowered
+		items = builder::sorted_and_merged(std::move(items));
+
+		builder result{};
+		result.reserve(items.size());
+		for (auto& item : items) {
+			item.count = std::min(item.count, 1u);
+			result.add_nfo(item);
+		}
+		return result.extract();
+	}
+
 	ref_ptr<function_coverage> function_coverage::create(
 	    std::vector<std::unique_ptr<function_coverage::entry>>&& entries) {
 		return make_ref<impl>(std::move(entries));

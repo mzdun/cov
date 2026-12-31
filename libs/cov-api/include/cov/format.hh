@@ -296,6 +296,9 @@ namespace cov::placeholder {
 		std::string_view label(char digit) const noexcept;
 		// nullptr, if this object does not have such id
 		git::oid const* id(char digit_or_letter) noexcept;
+		// goes before the digits, if this is not an id of an object; it is never
+		// abbreviated
+		std::string_view id_prefix(char digit_or_letter) const noexcept;
 		virtual std::unique_ptr<object_list> loop(std::string_view);
 		virtual bool condition(std::string_view tag);
 		virtual iterator refs(iterator, bool wrapped, bool magic_colors, unsigned indent, internal_environment&);

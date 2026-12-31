@@ -2,7 +2,6 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/io/coverage.hh>
-#include <optional>
 #include <string>
 #include <string_view>
 #include "text.hh"
@@ -31,18 +30,11 @@ namespace cov::io::handlers {
 		auto const stats_value = text::parse_stats(*stats);
 		if (!stats_value) return {};
 
-		// A zero oid means there is no such data
 		auto valid = true;
-		auto const oid_from = [&valid](std::optional<std::string_view> const& value) {
-			if (!value) return git::oid{};
-			auto const parsed = text::parse_oid(*value);
-			if (!parsed) valid = false;
-			return parsed.value_or(git::oid{});
-		};
-		auto const contents_id = oid_from(contents);
-		auto const lines_id = oid_from(lines);
-		auto const functions_id = oid_from(functions);
-		auto const branches_id = oid_from(branches);
+		auto const contents_id = text::parse_optional_oid(contents, valid);
+		auto const lines_id = text::parse_optional_oid(lines, valid);
+		auto const functions_id = text::parse_optional_oid(functions, valid);
+		auto const branches_id = text::parse_optional_oid(branches, valid);
 		if (!valid) return {};
 
 		ec.clear();

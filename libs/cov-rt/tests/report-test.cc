@@ -257,12 +257,15 @@ namespace cov::app::testing {
 			auto const commit = app::report::git_commit::load(repo, commit_id, ec);
 			ASSERT_FALSE(ec);
 
-			ASSERT_EQ("Johnny Appleseed"sv, commit.author.name);
-			ASSERT_EQ("johnny@appleseed.com"sv, commit.author.mail);
-			ASSERT_EQ("Johnny Appleseed"sv, commit.committer.name);
-			ASSERT_EQ("johnny@appleseed.com"sv, commit.committer.mail);
-			ASSERT_EQ(expected.committed, commit.committed.time_since_epoch());
-			ASSERT_EQ(expected.message, commit.message);
+			auto const info = cov::commit_info::from(commit.commit, "main"sv);
+			ASSERT_TRUE(info);
+			ASSERT_EQ("Johnny Appleseed"sv, info->author().name);
+			ASSERT_EQ("johnny@appleseed.com"sv, info->author().email);
+			ASSERT_EQ("Johnny Appleseed"sv, info->committer().name);
+			ASSERT_EQ("johnny@appleseed.com"sv, info->committer().email);
+			ASSERT_EQ(expected.committed, info->committer().date.time_since_epoch());
+			// this is a copy, so the new line is still there
+			ASSERT_EQ(std::string{expected.message} + '\n', info->message());
 			ASSERT_TRUE(commit.tree);
 
 			app::report::file_info file{.algorithm = algorithm};
@@ -271,7 +274,7 @@ namespace cov::app::testing {
 
 			auto const blob = commit.verify(file);
 
-			ASSERT_EQ(expected.result, blob.flags) << "Message: "sv << commit.message;
+			ASSERT_EQ(expected.result, blob.flags) << "Message: "sv << info->message();
 			if ((expected.result & text::in_repo) == text::in_repo) {
 				ASSERT_EQ(git::oid::from(expected.oid), blob.existing);
 			} else {

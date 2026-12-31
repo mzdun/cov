@@ -199,10 +199,10 @@ namespace cov::testing {
 		auto const lines = cov::line_coverage::create(33, {});
 
 		{
-			// no new handler yet
+			// the old format is only read
 			test_stream out{};
-			ASSERT_TRUE(dbo.store(lines, out));
-			ASSERT_EQ(lines_v1, out.view());
+			ASSERT_FALSE(dbo.store(lines, out));
+			ASSERT_EQ(""sv, out.view());
 		}
 
 		dbo.add_handler<size_handler>("lines"sv);

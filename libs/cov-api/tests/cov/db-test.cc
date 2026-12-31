@@ -12,6 +12,7 @@
 #include <map>
 #include "db-helper.hh"
 #include "path-utils.hh"
+#include "write-report.hh"
 
 namespace cov::testing {
 	using namespace std::literals;
@@ -30,7 +31,8 @@ namespace cov::testing {
 
 		report rprt = {
 		    .add_time_utc = sys_seconds{0x11223344556677s},
-		    .head = {.branch = "develop"s,
+		    .head = {.commit = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"),
+		             .branch = "develop"s,
 		             .author_name = "Johnny Appleseed"s,
 		             .author_email = "johnny@appleseed.com"s,
 		             .committer_name = "Johnny Appleseed"s,
@@ -51,7 +53,7 @@ namespace cov::testing {
 		                         {104, 15}},
 		               .finish = 20}}};
 		auto const props = "{ \"os\": \"qnx\",  \"build_type\": \"Debug\" }"sv;
-		auto const expected_props = "\"os\":\"qnx\",\"build_type\":\"Debug\""sv;
+		auto const expected_props = R"("build_type":"Debug", "os":"qnx")"sv;
 
 		// write
 		{
@@ -76,31 +78,30 @@ namespace cov::testing {
 			git::oid files_id{};
 			ASSERT_TRUE(backend->write(files_id, cvg_files));
 
-			cov::report::builder builds{};
-
-			auto cvg_build = cov::build::create(files_id, rprt.add_time_utc, props, total);
-			ASSERT_TRUE(cvg_build);
-			git::oid build_id{};
-			ASSERT_TRUE(backend->write(build_id, cvg_build));
-			builds.add_nfo({.build_id = build_id, .files_id = files_id, .props = props, .stats = total});
-
-			auto cvg_report =
-			    cov::report::create(rprt.parent, rprt.head.info(), rprt.add_time_utc, total, builds.release());
-			ASSERT_TRUE(cvg_report);
-			ASSERT_TRUE(backend->write(report_id, cvg_report));
+			ASSERT_TRUE(write_report(*backend, report_id,
+			                         {.parent = rprt.parent,
+			                          .commit = rprt.head.info(),
+			                          .files_id = files_id,
+			                          .added = rprt.add_time_utc,
+			                          .props = props,
+			                          .stats = total}));
 		}
-		ASSERT_EQ("18b239ee1476fe8e7f183d322a2a4a497dcb2404"sv, report_id.str());
+		ASSERT_EQ("d0b661843c2d181089588a71e31cb9cc20fe7f2e"sv, report_id.str());
 
 		// read
 		{
 			auto cvg_report = backend->lookup<cov::report>(report_id);
 			ASSERT_TRUE(cvg_report);
 			std::error_code ec{};
-			ASSERT_FALSE(cvg_report->git_id());
-			auto const commit = cvg_report->git(cov::repository{}, ec);
-			ASSERT_FALSE(ec);
+			ASSERT_TRUE(cvg_report->git_id());
+			ASSERT_FALSE(cvg_report->update_time_utc());
+			// there is no repository to look in
+			ASSERT_FALSE(cvg_report->git(cov::repository{}, ec));
+			ASSERT_EQ(ec, git::errc::notfound);
+			auto const commit = backend->lookup<cov::commit_info>(*cvg_report->git_id());
 			ASSERT_TRUE(commit);
-			ASSERT_FALSE(commit->oid());
+			ASSERT_TRUE(commit->oid());
+			ASSERT_EQ(*cvg_report->git_id(), *commit->oid());
 			ASSERT_EQ(rprt.head.commit, commit->commit_id());
 			ASSERT_EQ(rprt.head.branch, commit->branch());
 			ASSERT_EQ(rprt.head.author_name, commit->author().name);
@@ -128,9 +129,12 @@ namespace cov::testing {
 			ASSERT_TRUE(builds[0]->files_id());
 			ASSERT_TRUE(cvg_build->files_id());
 			ASSERT_EQ(*builds[0]->files_id(), *cvg_build->files_id());
-			ASSERT_FALSE(cvg_build->git_id());
-			ASSERT_FALSE(cvg_build->git(cov::repository{}, ec));
-			ASSERT_FALSE(ec);
+			ASSERT_TRUE(cvg_build->git_id());
+			ASSERT_EQ(*cvg_report->git_id(), *cvg_build->git_id());
+			ASSERT_TRUE(builds[0]->hits());
+			ASSERT_EQ(any_hits(), *builds[0]->hits());
+			ASSERT_TRUE(cvg_build->hits());
+			ASSERT_EQ(any_hits(), *cvg_build->hits());
 
 			auto cvg_files = backend->lookup<cov::files>(*builds[0]->files_id());
 			ASSERT_TRUE(cvg_files);
@@ -225,10 +229,9 @@ namespace cov::testing {
 		ASSERT_TRUE(backend);
 
 		{
-			git::oid z{};
-			auto cvg_report = cov::report::create(z, cov::commit_info::create(z, {}, {}, {}, {}, {}), {}, {}, {});
-			ASSERT_TRUE(cvg_report);
-			ASSERT_TRUE(backend->write(report_id, cvg_report));
+			auto const commit_id = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525");
+			ASSERT_TRUE(
+			    write_report(*backend, report_id, {.commit = cov::commit_info::create(commit_id, {}, {}, {}, {}, {})}));
 		}
 
 		auto cvg_report = backend->lookup<none>(report_id);

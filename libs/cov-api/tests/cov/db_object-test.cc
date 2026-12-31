@@ -52,8 +52,6 @@ namespace cov::testing {
 		            load,
 		            (uint32_t magic, uint32_t version, git::oid_view, read_stream& in, std::error_code& ec),
 		            (const, override));
-		MOCK_METHOD(bool, recognized, (ref_ptr<counted> const& obj), (const));
-		MOCK_METHOD(bool, store, (ref_ptr<counted> const& obj, write_stream& in), (const, override));
 	};
 
 	class mock_counted : public counted_impl<> {};

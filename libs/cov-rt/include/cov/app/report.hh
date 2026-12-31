@@ -4,6 +4,7 @@
 #pragma once
 
 #include <compare>
+#include <cov/git2/commit.hh>
 #include <cov/git2/repository.hh>
 #include <cov/git2/tree.hh>
 #include <cov/io/types.hh>
@@ -90,11 +91,6 @@ namespace cov::app::report {
 		bool load_from_text(std::string_view u8_encoded);
 	};
 
-	struct git_signature {
-		std::string name;
-		std::string mail;
-	};
-
 	enum class text {
 		missing = 0x0000'0000,
 		in_repo = 0x0000'0001,
@@ -120,10 +116,7 @@ namespace cov::app::report {
 	};
 
 	struct git_commit {
-		git_signature author{};
-		git_signature committer{};
-		sys_seconds committed{};
-		std::string message{};
+		git::commit commit{};
 		git::tree tree{};
 
 		static git_commit load(git::repository_handle repo, std::string_view commit_id, std::error_code& ec);

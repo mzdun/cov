@@ -37,20 +37,16 @@ namespace cov::app::builtin::report {
 		std::string_view report_path() const noexcept { return report_; }
 		std::string_view report_filter() const noexcept { return filter_ ? *filter_ : std::string_view{}; }
 
-		bool store_build(git::oid& out,
-		                 cov::repository& repo,
-		                 git::oid_view file_list_id,
-		                 std::chrono::sys_seconds add_time_utc,
-		                 io::v1::coverage_stats const& stats,
-		                 std::string_view props);
+		bool store_build(cov::repository& repo,
+		                 git::oid_view git_id,
+		                 std::chrono::sys_seconds collect_time_utc,
+		                 cov::report::builder::info& build);
 
+		// The report has only this one build
 		new_head update_current_branch(cov::repository& repo,
-		                               git::oid_view file_list_id,
-		                               git_info const& git,
-		                               git_commit const& commit,
+		                               git::oid_view git_id,
 		                               std::chrono::sys_seconds add_time_utc,
-		                               io::v1::coverage_stats const& stats,
-		                               std::vector<std::unique_ptr<cov::report::build>>&& builds);
+		                               cov::report::builder::info const& build);
 
 		void print_report(std::string_view local_branch,
 		                  size_t files,
@@ -119,6 +115,10 @@ namespace cov::app::builtin::report {
 		git::oid lines_id{};
 		git::oid functions_id{};
 		git::oid branches_id{};
+		// Ids of the same coverage, if nothing was visited more than once; there
+		// are no such objects in the database
+		git::oid lines_hits{};
+		git::oid functions_hits{};
 
 		static stored_file from(git_commit const& commit, file_info const& info) {
 			stored_file result{
@@ -134,6 +134,7 @@ namespace cov::app::builtin::report {
 		void store(cov::repository& repo, file_info const& info, parser const& p);
 
 		static bool store_tree(git::oid& id,
+		                       git::oid& hits,
 		                       cov::repository& repo,
 		                       std::vector<file_info> const& file_infos,
 		                       std::vector<stored_file> const& files);

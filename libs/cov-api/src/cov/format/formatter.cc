@@ -494,6 +494,7 @@ namespace cov::placeholder {
 		width_cleaner clean{env};
 		auto const* id = facade ? facade->id(fld.key) : nullptr;
 		if (!id) return out;
+		out = format_str(out, facade->id_prefix(fld.key));
 		return fld.abbr ? format_hash(out, id, env.client->hash_length) : format_hash(out, id);
 	}
 

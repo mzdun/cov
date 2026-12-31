@@ -135,11 +135,12 @@ namespace cov::placeholder {
 						return data_ ? data_->git_id() : nullptr;
 					case 'F':
 						return files_id();
+					case 'h':
+						return hits();
 					case 'G':
 						ensure_commit();
 						return commit_ ? &commit_->commit_id() : nullptr;
 				}
-				// there are no 'h', hits, in v1
 				return nullptr;
 			}
 
@@ -149,6 +150,11 @@ namespace cov::placeholder {
 				if (files_id) return files_id;
 				ensure_data();
 				return data_ ? data_->files_id() : nullptr;
+			}
+
+			git::oid const* hits() noexcept {
+				if (short_view_) return short_view_->hits();
+				return data_ ? data_->hits() : nullptr;
 			}
 
 			void ensure_commit() noexcept {
@@ -271,6 +277,29 @@ namespace cov::placeholder {
 			ref_ptr<cov::commit_info> commit_{load_commit()};
 			git_commit_view view_{setup_view()};
 		};
+
+		class commit_facade : public object_facade {
+		public:
+			explicit commit_facade(ref_ptr<cov::commit_info> const& data)
+			    : data_{data}, view_{git_commit_view::from(*data_)} {}
+
+			git_commit_view const* git() noexcept override { return &view_; }
+
+		protected:
+			std::span<id_name const> stored_ids() const noexcept override {
+				static constexpr id_name ids[] = {{'R', "git"sv}, {'G', "commit"sv}};
+				return ids;
+			}
+
+			git::oid const* id_from(char letter) noexcept override {
+				if (letter == 'R') return data_->oid();
+				return letter == 'G' ? &data_->commit_id() : nullptr;
+			}
+
+		private:
+			ref_ptr<cov::commit_info> data_{};
+			git_commit_view view_{};
+		};
 	}  // namespace
 
 	object_list::~object_list() = default;
@@ -294,6 +323,11 @@ namespace cov::placeholder {
 		}
 		auto const* result = id_from(letter);
 		return result && !result->is_zero() ? result : nullptr;
+	}
+
+	std::string_view object_facade::id_prefix(char digit_or_letter) const noexcept {
+		auto const is_hits = digit_or_letter == 'h' || label(digit_or_letter) == "hits"sv;
+		return is_hits ? hits_prefix : std::string_view{};
 	}
 
 	std::unique_ptr<object_list> object_facade::loop(std::string_view) { return {}; }
@@ -352,6 +386,10 @@ namespace cov::placeholder {
 
 		if (auto files = as_a<cov::files>(generic); files) {
 			return present_files(files, &repo);
+		}
+
+		if (auto commit = as_a<cov::commit_info>(generic); commit) {
+			return mk_unique<commit_facade>(commit);
 		}
 
 		return {};

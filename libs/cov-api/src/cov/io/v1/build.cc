@@ -30,44 +30,12 @@ namespace cov::io::v1::handlers {
 		auto propset = strings.at(build.propset);
 
 		ec.clear();
-		return cov::build::create(id, build.file_list.sha1(), build.added.to_seconds(), propset, build.stats);
+		return cov::build::create(id, {
+		                                  .files_id = git::oid{build.file_list.sha1()},
+		                                  .collect_time_utc = build.added.to_seconds(),
+		                                  .props_json = propset,
+		                                  .stats = build.stats,
+		                              });
 	}
 
-	bool build::store(ref_ptr<counted> const& value, write_stream& out) const {
-		auto const obj = as_a<cov::build>(static_cast<object const*>(value.get()));
-		if (!obj) return false;
-		auto stg = [obj] {
-			strings_builder strings{};
-			strings.insert(obj->props_json());
-			return strings.build();
-		}();
-
-		auto const locate = [&, size = stg.size()](std::string_view value) {
-			auto const offset = stg.locate_or(value, size + 1);
-			auto const offset32 = static_cast<uint32_t>(offset);
-			if (offset != offset32) throw false;
-			return static_cast<io::str>(offset32);
-		};
-
-		auto const time_stamp = [](sys_seconds time) {
-			timestamp ts{};
-			ts = time;
-			return ts;
-		};
-
-		auto const* files_id = obj->files_id();
-
-		v1::build report{
-		    .strings = stg.after<v1::build>(),
-		    .file_list = files_id ? files_id->id : git::oid{}.id,
-		    .added = time_stamp(obj->collect_time_utc()),
-		    .propset = locate(obj->props_json()),
-		    .stats = obj->stats(),
-		};
-
-		if (!out.store(report)) return false;
-		if (!out.store({stg.data(), stg.size()})) return false;
-
-		return true;
-	}
 }  // namespace cov::io::v1::handlers
