@@ -1,15 +1,15 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <cov/io/files.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <cov/io/v1/files.hh>
 #include <cov/repository.hh>
 #include <limits>
 #include <utility>
 #include <vector>
 
-namespace cov::io::handlers {
+namespace cov::io::v1::handlers {
 	namespace {
 		constexpr uint32_t uint_32(size_t value) {
 			return static_cast<uint32_t>(value & std::numeric_limits<uint32_t>::max());
@@ -178,4 +178,4 @@ namespace cov::io::handlers {
 
 		return true;
 	}
-}  // namespace cov::io::handlers
+}  // namespace cov::io::v1::handlers

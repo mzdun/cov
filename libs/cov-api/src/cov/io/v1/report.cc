@@ -1,17 +1,17 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <cov/io/report.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <cov/io/v1/report.hh>
 #include <cov/memory.hh>
 #include <cov/repository.hh>
 #include <limits>
 #include <utility>
 #include <vector>
-#include "../report_impl.hh"
+#include "../../report_impl.hh"
 
-namespace cov::io::handlers {
+namespace cov::io::v1::handlers {
 	namespace {
 		// The list of files is stored in the report and not in its builds. If there
 		// is no single build to ask, only the report itself knows where the list is.
@@ -187,4 +187,4 @@ namespace cov::io::handlers {
 
 		return true;
 	}
-}  // namespace cov::io::handlers
+}  // namespace cov::io::v1::handlers

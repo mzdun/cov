@@ -4,6 +4,7 @@
 #pragma once
 #include <concepts>
 #include <cov/git2/oid.hh>
+#include <cov/io/error.hh>
 #include <cov/io/types.hh>
 #include <cov/object.hh>
 #include <cov/streams.hh>
@@ -11,22 +12,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cov::io {
-	enum class errc : int {
-		bad_syntax = 1,
-		unknown_magic,
-		unsupported_version,
-	};
-
-	std::error_category const& category();
-
-	inline std::error_code make_error_code(errc git_error) {
-		return std::error_code(static_cast<int>(git_error), cov::io::category());
-	}
-	inline std::error_condition make_error_condition(errc git_error) {
-		return std::error_condition(static_cast<int>(git_error), cov::io::category());
-	}
-
+namespace cov::io::v1 {
 	struct db_handler {
 		virtual ~db_handler();
 
@@ -55,7 +41,7 @@ namespace cov::io {
 	};
 
 	template <OBJECT_or_uint>
-	struct version_from_t : std::integral_constant<uint32_t, v1::VERSION> {};
+	struct version_from_t : std::integral_constant<uint32_t, VERSION> {};
 
 	template <OBJECT_or_uint TAG>
 	constexpr auto version_from = version_from_t<TAG>::value;
@@ -72,8 +58,8 @@ namespace cov::io {
 		void add_handler() {
 			return add_handler(magic, std::make_unique<Handler>(), version_from<magic>);
 		}
-		void add_handler(uint32_t magic, std::unique_ptr<db_handler>&& handler, uint32_t version = v1::VERSION);
-		void add_handler(OBJECT magic, std::unique_ptr<db_handler>&& handler, uint32_t version = v1::VERSION) {
+		void add_handler(uint32_t magic, std::unique_ptr<db_handler>&& handler, uint32_t version = VERSION);
+		void add_handler(OBJECT magic, std::unique_ptr<db_handler>&& handler, uint32_t version = VERSION) {
 			return add_handler(static_cast<uint32_t>(magic), std::move(handler), version);
 		}
 		void remove_handler(uint32_t magic);
@@ -85,9 +71,4 @@ namespace cov::io {
 	private:
 		std::unordered_map<uint32_t, std::pair<uint32_t, std::unique_ptr<db_handler>>> handlers_{};
 	};
-}  // namespace cov::io
-
-namespace std {
-	template <>
-	struct is_error_condition_enum<cov::io::errc> : public std::true_type {};
-}  // namespace std
+}  // namespace cov::io::v1

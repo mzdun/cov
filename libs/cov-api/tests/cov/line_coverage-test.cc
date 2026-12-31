@@ -4,9 +4,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <cov/git2/bytes.hh>
-#include <cov/io/db_object.hh>
-#include <cov/io/line_coverage.hh>
 #include <cov/io/read_stream.hh>
+#include <cov/io/v1/db_object.hh>
+#include <cov/io/v1/line_coverage.hh>
 #include <vector>
 #include "setup.hh"
 
@@ -40,8 +40,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -62,8 +62,8 @@ namespace cov::testing {
 		    "\x20\x00\x00\x80"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -87,8 +87,8 @@ namespace cov::testing {
 		    "\x20\x00\x00\x80"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -102,8 +102,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		memory stream{};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
 
 		auto const obj = make_ref<line_coverage_impl>();
 		auto const result = dbo.store(obj, stream);
@@ -118,8 +118,8 @@ namespace cov::testing {
 		    "\x20\x00\x00\x80"sv;
 		memory stream{};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
 
 		auto const obj = make_ref<line_coverage_impl>();
 		obj->count = 33;
@@ -145,8 +145,8 @@ namespace cov::testing {
 	protected:
 		static memory v1_file(std::vector<io::v1::coverage> const& items) {
 			memory result{};
-			result.store(
-			    io::file_header{.magic = static_cast<uint32_t>(io::OBJECT::COVERAGE), .version = io::v1::VERSION});
+			result.store(io::v1::file_header{.magic = static_cast<uint32_t>(io::v1::OBJECT::COVERAGE),
+			                                 .version = io::v1::VERSION});
 			result.store(static_cast<uint32_t>(items.size()));
 			result.store(items);
 			return result;
@@ -157,8 +157,8 @@ namespace cov::testing {
 		auto const& [_, v1, line_count, expected] = GetParam();
 		auto const file = v1_file(v1);
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
 
 		std::error_code ec{};
 		io::bytes_read_stream stream{git::bytes{file.data.data(), file.data.size()}};

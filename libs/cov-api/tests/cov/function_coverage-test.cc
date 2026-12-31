@@ -4,9 +4,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <cov/git2/bytes.hh>
-#include <cov/io/db_object.hh>
-#include <cov/io/function_coverage.hh>
 #include <cov/io/read_stream.hh>
+#include <cov/io/v1/db_object.hh>
+#include <cov/io/v1/function_coverage.hh>
 #include <vector>
 #include "print-view.hh"
 #include "setup.hh"
@@ -56,8 +56,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -103,8 +103,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -139,8 +139,8 @@ namespace cov::testing {
 		    "\x07\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -162,8 +162,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -185,8 +185,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -208,8 +208,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -233,8 +233,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -260,8 +260,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -283,8 +283,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -310,8 +310,8 @@ namespace cov::testing {
 		    "\x00\x00\x00\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -351,8 +351,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -392,8 +392,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -433,8 +433,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -474,8 +474,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -515,8 +515,8 @@ namespace cov::testing {
 		    ""sv;
 		test_stream stream{};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		auto const obj = make_ref<function_coverage_impl>();
 		cov::function_coverage::builder builder{};
@@ -564,8 +564,8 @@ namespace cov::testing {
 		    "\x14\x00\x00\x00"
 		    ""sv;
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		auto const obj = make_ref<function_coverage_impl>();
 		cov::function_coverage::builder builder{};
@@ -625,8 +625,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);

@@ -1,11 +1,11 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <cov/io/db_object.hh>
+#include <cov/io/v1/db_object.hh>
 #include <memory>
 #include <utility>
 
-namespace cov::io {
+namespace cov::io::v1 {
 	db_handler::~db_handler() = default;
 
 	void db_object::add_handler(uint32_t magic, std::unique_ptr<db_handler>&& handler, uint32_t version) {
@@ -31,7 +31,7 @@ namespace cov::io {
 		if (!in.load(hdr)) return error(errc::bad_syntax);
 
 		auto [version, handler] = [&] {  // GCOV_EXCL_LINE[GCC]
-			uint32_t version = v1::VERSION;
+			uint32_t version = VERSION;
 			db_handler* handler = nullptr;
 			auto it = handlers_.find(hdr.magic);
 			if (it != handlers_.end()) {
@@ -61,4 +61,4 @@ namespace cov::io {
 
 		return false;
 	}
-}  // namespace cov::io
+}  // namespace cov::io::v1

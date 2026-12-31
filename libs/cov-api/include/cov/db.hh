@@ -4,7 +4,7 @@
 #pragma once
 #include <cov/counted.hh>
 #include <cov/git2/oid.hh>
-#include <cov/io/db_object.hh>
+#include <cov/object.hh>
 #include <filesystem>
 
 namespace cov {

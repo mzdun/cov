@@ -4,14 +4,15 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <cov/db.hh>
-#include <cov/io/build.hh>
 #include <cov/io/file.hh>
-#include <cov/io/files.hh>
-#include <cov/io/function_coverage.hh>
-#include <cov/io/line_coverage.hh>
 #include <cov/io/read_stream.hh>
-#include <cov/io/report.hh>
 #include <cov/io/safe_stream.hh>
+#include <cov/io/v1/build.hh>
+#include <cov/io/v1/db_object.hh>
+#include <cov/io/v1/files.hh>
+#include <cov/io/v1/function_coverage.hh>
+#include <cov/io/v1/line_coverage.hh>
+#include <cov/io/v1/report.hh>
 #include <cov/zstream.hh>
 #include <cstdio>
 #include <vector>
@@ -42,15 +43,15 @@ namespace cov {
 
 	private:
 		std::filesystem::path root_{};
-		io::db_object io_{};
+		io::v1::db_object io_{};
 	};
 
 	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
-		io_.add_handler<io::OBJECT::REPORT, io::handlers::report>();
-		io_.add_handler<io::OBJECT::BUILD, io::handlers::build>();
-		io_.add_handler<io::OBJECT::FILES, io::handlers::files>();
-		io_.add_handler<io::OBJECT::COVERAGE, io::handlers::line_coverage>();
-		io_.add_handler<io::OBJECT::FUNCTIONS, io::handlers::function_coverage>();
+		io_.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
+		io_.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
+		io_.add_handler<io::v1::OBJECT::FILES, io::v1::handlers::files>();
+		io_.add_handler<io::v1::OBJECT::COVERAGE, io::v1::handlers::line_coverage>();
+		io_.add_handler<io::v1::OBJECT::FUNCTIONS, io::v1::handlers::function_coverage>();
 	}
 
 	ref_ptr<object> loose_backend::lookup_object(git::oid_view id) const {

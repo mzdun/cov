@@ -7,9 +7,9 @@
 #include <array>
 #include <cov/git2/bytes.hh>
 #include <cov/git2/error.hh>
-#include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
-#include <cov/io/report.hh>
+#include <cov/io/v1/db_object.hh>
+#include <cov/io/v1/report.hh>
 #include <cov/repository.hh>
 #include <ranges>
 #include <span>
@@ -134,8 +134,8 @@ namespace cov::testing {
 	TEST(report, load) {
 		io::bytes_read_stream stream{git::bytes{tested_text.data(), tested_text.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -194,11 +194,11 @@ namespace cov::testing {
 	}
 
 	TEST(report, load_partial) {
-		auto const data = tested_text.substr(0, sizeof(io::v1::report) + sizeof(io::file_header));
+		auto const data = tested_text.substr(0, sizeof(io::v1::report) + sizeof(io::v1::file_header));
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -211,8 +211,8 @@ namespace cov::testing {
 		auto const data = tested_text.substr(0, sizeof(io::v1::report));
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -269,8 +269,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -327,8 +327,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -426,8 +426,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -444,8 +444,8 @@ namespace cov::testing {
 		    &header.git.committer.name, &header.git.committer.email, &header.git.message,
 		};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		for (auto& ref : str_refs) {
 			io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
@@ -510,8 +510,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -568,8 +568,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -636,8 +636,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -704,8 +704,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{data.data(), data.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -714,8 +714,8 @@ namespace cov::testing {
 	}
 
 	TEST(report, store) {
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		auto const obj = make_ref<report_impl>();
 		obj->state = {.oid = {},
@@ -781,8 +781,8 @@ namespace cov::testing {
 	TEST(report, v1_file_list) {
 		auto const files_id = git::oid::from("7698a173c0f8b9c38bd853ba767c71df40b9f669"sv);
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::REPORT, io::handlers::report>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::REPORT, io::v1::handlers::report>();
 
 		auto const reload = [&](std::vector<std::unique_ptr<cov::report::build>>&& builds) {
 			auto const obj = cov::report::create(git::oid{}, commit_info::create(git::oid{}, {}, {}, {}, {}, {}), {},

@@ -10,6 +10,7 @@
 #include <cov/git2/oid.hh>
 #include <cov/git2/repository.hh>
 #include <cov/init.hh>
+#include <cov/io/types.hh>
 #include <cov/reference.hh>
 #include <map>
 #include <string>

@@ -32,27 +32,6 @@ namespace cov {
 }  // namespace cov
 
 namespace cov::io {
-	enum class OBJECT : std::uint32_t {
-		REPORT = "rprt"_tag,
-		BUILD = "bld"_tag,
-		FILES = "list"_tag,
-		COVERAGE = "lnes"_tag,
-		FUNCTIONS = "fnct"_tag,
-		BRANCHES = "bran"_tag,
-	};
-
-	enum : std::uint32_t {
-		VERSION_MAJOR = 0xFFFF'0000,
-		VERSION_MINOR = 0x0000'FFFF,
-		VERSION_v1_0 = 0x0001'0000,
-		VERSION_v1_1 = 0x0001'0001
-	};
-
-	struct file_header {
-		std::uint32_t magic;
-		std::uint32_t version;
-	};
-
 	struct timestamp {
 		std::uint32_t hi;
 		std::uint32_t lo;
@@ -151,6 +130,27 @@ namespace cov::io {
 	}
 
 	namespace v1 {
+		enum class OBJECT : std::uint32_t {
+			REPORT = "rprt"_tag,
+			BUILD = "bld"_tag,
+			FILES = "list"_tag,
+			COVERAGE = "lnes"_tag,
+			FUNCTIONS = "fnct"_tag,
+			BRANCHES = "bran"_tag,
+		};
+
+		enum : std::uint32_t {
+			VERSION_MAJOR = 0xFFFF'0000,
+			VERSION_MINOR = 0x0000'FFFF,
+			VERSION_v1_0 = 0x0001'0000,
+			VERSION_v1_1 = 0x0001'0001
+		};
+
+		struct file_header {
+			std::uint32_t magic;
+			std::uint32_t version;
+		};
+
 		enum : std::uint32_t {
 			VERSION = VERSION_v1_0,
 		};

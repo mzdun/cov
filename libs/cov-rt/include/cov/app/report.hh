@@ -6,8 +6,8 @@
 #include <compare>
 #include <cov/git2/repository.hh>
 #include <cov/git2/tree.hh>
-#include <cov/io/report.hh>
 #include <cov/io/types.hh>
+#include <cov/report.hh>
 #include <filesystem>
 #include <map>
 #include <string>

@@ -3,11 +3,11 @@
 
 #pragma once
 
-#include <cov/io/db_object.hh>
+#include <cov/io/v1/db_object.hh>
 #include <cov/report.hh>
 
-namespace cov::io::handlers {
-	struct function_coverage : db_handler_for<cov::function_coverage> {
+namespace cov::io::v1::handlers {
+	struct files : db_handler_for<cov::files> {
 		ref_ptr<counted> load(uint32_t magic,
 		                      uint32_t version,
 		                      git::oid_view id,
@@ -15,4 +15,4 @@ namespace cov::io::handlers {
 		                      std::error_code& ec) const override;
 		bool store(ref_ptr<counted> const& obj, write_stream& out) const override;
 	};
-}  // namespace cov::io::handlers
+}  // namespace cov::io::v1::handlers

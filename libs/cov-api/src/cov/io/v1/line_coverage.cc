@@ -2,12 +2,12 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <algorithm>
-#include <cov/io/line_coverage.hh>
 #include <cov/io/types.hh>
+#include <cov/io/v1/line_coverage.hh>
 #include <utility>
 #include <vector>
 
-namespace cov::io::handlers {
+namespace cov::io::v1::handlers {
 	namespace {
 		void push_nulls(std::vector<v1::coverage>& out, uint32_t nulls) {
 			static constexpr auto max_u31 = (1u << 31) - 1;
@@ -92,4 +92,4 @@ namespace cov::io::handlers {
 		if (!out.store(std::span<v1::coverage const>{items})) return false;
 		return true;
 	}
-}  // namespace cov::io::handlers
+}  // namespace cov::io::v1::handlers
