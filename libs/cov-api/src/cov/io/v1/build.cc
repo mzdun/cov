@@ -1,11 +1,11 @@
 // Copyright (c) 2023 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <cov/io/build.hh>
 #include <cov/io/strings.hh>
 #include <cov/io/types.hh>
+#include <cov/io/v1/build.hh>
 
-namespace cov::io::handlers {
+namespace cov::io::v1::handlers {
 	ref_ptr<counted> build::load(uint32_t, uint32_t, git::oid_view id, read_stream& in, std::error_code& ec) const {
 		ec = make_error_code(errc::bad_syntax);
 		v1::build build{};
@@ -70,4 +70,4 @@ namespace cov::io::handlers {
 
 		return true;
 	}
-}  // namespace cov::io::handlers
+}  // namespace cov::io::v1::handlers

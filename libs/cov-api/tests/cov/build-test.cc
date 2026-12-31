@@ -4,9 +4,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <cov/git2/bytes.hh>
-#include <cov/io/build.hh>
-#include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
+#include <cov/io/v1/build.hh>
+#include <cov/io/v1/db_object.hh>
 #include <vector>
 #include "setup.hh"
 
@@ -79,8 +79,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -114,8 +114,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -152,8 +152,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -190,8 +190,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -231,8 +231,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -272,8 +272,8 @@ namespace cov::testing {
 		    ""sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
@@ -313,8 +313,8 @@ namespace cov::testing {
 		    ""sv;
 		memory stream{};
 
-		io::db_object dbo{};
-		dbo.add_handler<io::OBJECT::BUILD, io::handlers::build>();
+		io::v1::db_object dbo{};
+		dbo.add_handler<io::v1::OBJECT::BUILD, io::v1::handlers::build>();
 
 		auto const obj = make_ref<build_impl>();
 		obj->info.collect_time_utc = sys_seconds{0x11223344556677s};

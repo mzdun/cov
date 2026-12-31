@@ -4,8 +4,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <cov/git2/bytes.hh>
-#include <cov/io/db_object.hh>
 #include <cov/io/read_stream.hh>
+#include <cov/io/v1/db_object.hh>
 #include <memory>
 #include <utility>
 #include "setup.hh"
@@ -45,7 +45,7 @@ namespace cov::testing {
 	};
 	INSTANTIATE_TEST_SUITE_P(values, errc, ValuesIn(values));
 
-	class mock_handler : public io::db_handler {
+	class mock_handler : public io::v1::db_handler {
 	public:
 		MOCK_METHOD(ref_ptr<counted>,
 		            load,
@@ -61,7 +61,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x00\x01\x02"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
 		ASSERT_FALSE(result);
@@ -72,7 +72,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x00\x00\x02\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
 		ASSERT_FALSE(result);
@@ -83,7 +83,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x00\x00\x01\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
 		ASSERT_FALSE(result);
@@ -94,7 +94,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x01\x00\x01\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);
 		ASSERT_FALSE(result);
@@ -105,7 +105,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x00\x00\x01\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 
 		auto handler = std::make_unique<mock_handler>();
 		EXPECT_CALL(*handler, load("abcd"_tag, io::v1::VERSION, _, _, _));
@@ -122,7 +122,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x00\x00\x01\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 		dbo.add_handler("abcd"_tag, {});
 
 		std::error_code ec{};
@@ -135,7 +135,7 @@ namespace cov::testing {
 		static constexpr auto s = "abcd\x00\x00\x01\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 
 		auto obj = make_ref<mock_counted>();
 		auto raw = obj.get();
@@ -158,15 +158,15 @@ namespace cov::testing {
 		static constexpr auto s = "bld \x01\x00\x01\x00"sv;
 		io::bytes_read_stream stream{git::bytes{s.data(), s.size()}};
 
-		io::db_object dbo{};
+		io::v1::db_object dbo{};
 
 		auto obj = make_ref<mock_counted>();
 		auto raw = obj.get();
 
 		auto handler = std::make_unique<mock_handler>();
-		EXPECT_CALL(*handler, load("bld "_tag, io::VERSION_v1_1, _, _, _)).WillRepeatedly(Return(obj));
+		EXPECT_CALL(*handler, load("bld "_tag, io::v1::VERSION_v1_1, _, _, _)).WillRepeatedly(Return(obj));
 
-		dbo.add_handler(io::OBJECT::BUILD, std::move(handler));
+		dbo.add_handler(io::v1::OBJECT::BUILD, std::move(handler));
 
 		std::error_code ec{};
 		auto const result = dbo.load(git::oid{}, stream, ec);

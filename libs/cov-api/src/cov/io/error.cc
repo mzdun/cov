@@ -1,7 +1,7 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <cov/io/db_object.hh>
+#include <cov/io/error.hh>
 #include <string>
 
 namespace cov::io {
