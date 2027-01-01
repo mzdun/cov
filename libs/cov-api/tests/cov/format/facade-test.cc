@@ -511,6 +511,8 @@ namespace cov::placeholder::testing {
 		ASSERT_EQ(contents_id, *facade->id('C'));
 		ASSERT_EQ(line_coverage_id, *facade->id('L'));
 		ASSERT_FALSE(facade->id('f'));
+		// there is no such id in a file
+		ASSERT_FALSE(facade->id('x'));
 
 		// the coverage cannot be read
 		facade = object_facade::present_file(files_obj->entries().front().get(), nullptr);

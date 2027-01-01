@@ -37,11 +37,9 @@ namespace cov::app::show {
 
 		// The first positional argument gets all of them, the other one is there
 		// only for the help
-		parser_.custom([this](std::string const& val) { names_.push_back(val); })
-		    .meta(tr_(covlng::REPORT_META))
-		    .help(tr_(showlng::REPORT_DESCRIPTION))
-		    .opt();
-		parser_.custom([](std::string const&) {})
+		auto const positional = [this](std::string const& val) { names_.push_back(val); };
+		parser_.custom(positional).meta(tr_(covlng::REPORT_META)).help(tr_(showlng::REPORT_DESCRIPTION)).opt();
+		parser_.custom(positional)
 		    .meta(fmt::format("{} {}", SEPARATOR, tr_(str::args::lng::PATH_META)))
 		    .help(tr_(showlng::PATH_DESCRIPTION))
 		    .opt();

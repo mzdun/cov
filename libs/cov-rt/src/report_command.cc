@@ -519,7 +519,7 @@ namespace cov::app::builtin::report {
 			if (!repo.write(coverage_id,
 			                cov::file_coverage::create(compiled.stats, compiled.stg.existing, compiled.lines_id,
 			                                           compiled.functions_id, compiled.branches_id)))
-				return false;
+				return false;  // GCOV_EXCL_LINE
 			builder.add(file.name, compiled.stats, coverage_id);
 
 			// there is no data on branches yet
@@ -527,7 +527,7 @@ namespace cov::app::builtin::report {
 			if (!repo.calc_id(coverage_hits,
 			                  cov::file_coverage::create(compiled.stats, compiled.stg.existing, compiled.lines_hits,
 			                                             compiled.functions_hits, compiled.branches_id)))
-				return false;
+				return false;  // GCOV_EXCL_LINE
 			hits_builder.add(file.name, compiled.stats, coverage_hits);
 		}
 
