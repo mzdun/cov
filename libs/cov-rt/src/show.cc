@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cov/app/show.hh>
+#include <cov/build_filter.hh>
 #include <cov/tabular.hh>
 #include <string>
 #include <utility>
@@ -45,6 +46,7 @@ namespace cov::app::show {
 		    .help(tr_(showlng::PATH_DESCRIPTION))
 		    .opt();
 		parser_.arg(module, "m", "module").meta(tr_(showlng::MODULE_META)).help(tr_(showlng::MODULE_DESCRIPTION));
+		parser_.arg(props_, "p", "prop").meta(tr_(showlng::PROP_META)).help(tr_(showlng::PROP_DESCRIPTION)).opt();
 		show.add_args(parser_, tr_, false);
 	}
 
@@ -80,7 +82,39 @@ namespace cov::app::show {
 		auto ec = revs::parse(result.repo, revision, result.range);
 		if (ec) error(ec, tr_);
 
+		if (!props_.empty()) select_builds(result);
+
 		return result;
+	}
+
+	void parser::select_builds(response& result) const {
+		build_filter const filter{props_, build_filter::repeated::any};
+		std::error_code ec{};
+
+		auto const report = result.repo.lookup<cov::report>(result.range.to, ec);
+		if (ec) error(ec, tr_);
+		result.newer = filter.select(report, result.repo, ec);
+		if (ec) error(ec, tr_);
+
+		if (!result.newer) {
+			auto const env = placeholder::environment::from(result.repo, use_feature::no, use_feature::yes);
+			auto const format = formatter::from("%n  %mZ"sv);
+			auto message = to_string(tr_(showlng::ERROR_NO_MATCHING_BUILDS));
+			for (auto const& build : report->entries()) {
+				auto const facade = placeholder::object_facade::present_build(build.get(), &result.repo);
+				message.append(format.format(facade.get(), env));
+			}
+			simple_error(tr_, parser_.program(), message);
+		}
+
+		if (!result.range.single && result.range.from == result.range.to) return;
+		auto const* parent_id = report->parent_id();
+		if (result.range.single && !parent_id) return;
+
+		auto const older = result.repo.lookup<cov::report>(result.range.single ? *parent_id : result.range.from, ec);
+		if (ec) error(ec, tr_);
+		result.older = filter.select(older, result.repo, ec);
+		if (ec) error(ec, tr_);
 	}
 
 	parser::colorizer_t parser::colorizer() const noexcept {

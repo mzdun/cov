@@ -1,0 +1,3 @@
+-pos='windows'
+-pbuild_type='Debug'
+-psanitizer=off

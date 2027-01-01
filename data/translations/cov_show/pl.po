@@ -19,6 +19,11 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 "
 "|| n%100>14) ? 1 : 2);\n"
 
+#. Error message for --prop not matching anything; followed by a list of the builds, each in its own line
+msgctxt "ERROR_NO_MATCHING_BUILDS"
+msgid "no build in this report has these properties; the report has:"
+msgstr "żadna kompilacja w tym raporcie nie ma tych właściwości; w raporcie są:"
+
 #. Error message for two paths, for example in 'HEAD:src -- lib'
 msgctxt "ERROR_TWO_PATHS"
 msgid "a path can be given either after a colon or after '--', but not in both places"
@@ -38,6 +43,16 @@ msgstr "<moduł>"
 msgctxt "PATH_DESCRIPTION"
 msgid "limits the report to a directory or, for a file, to the lines which are not covered or whose coverage changed; '--' can be left out, if the report is given"
 msgstr "ogranicza raport do katalogu, a w przypadku pliku do wierszy niepokrytych lub takich, których pokrycie się zmieniło; „--” można pominąć, jeśli podano raport"
+
+#. Description for the --prop argument; do not translate '--prop' and the file name
+msgctxt "PROP_DESCRIPTION"
+msgid "selects only the builds with this property; with more properties, a build needs to have all of them, but the same property given again adds another value to choose from; properties are written the same as in 'cov report --prop', so the file with them can be used here, too, as in 'cov show @report_answers.txt'"
+msgstr "wybiera tylko kompilacje z tą właściwością; gdy właściwości jest więcej, kompilacja musi mieć wszystkie, ale ta sama właściwość podana ponownie dodaje kolejną wartość do wyboru; właściwości zapisuje się tak samo, jak w „cov report --prop”, więc plik z nimi można podać także tutaj, jak w „cov show @report_answers.txt”"
+
+#. Name of the property in the --prop argument
+msgctxt "PROP_META"
+msgid "<property>=<value>"
+msgstr "<właściwość>=<wartość>"
 
 #. Description for the <report> positional argument; do not translate examples and directory name, but do localize the 'tag-name'
 msgctxt "REPORT_DESCRIPTION"

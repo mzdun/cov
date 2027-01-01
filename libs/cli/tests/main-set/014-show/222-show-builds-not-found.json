@@ -1,0 +1,23 @@
+{
+    "args": "show -pos=linux -pbuild_type=Debug",
+    "expected": [
+        2,
+        "",
+        [
+            "cov show: error: no build in this report has these properties; the report has:",
+            "  os: linux",
+            "  os: windows\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=windows"
+    ]
+}
