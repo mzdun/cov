@@ -1,8 +1,8 @@
 {
-    "args": "cat-file -s f0205152",
+    "args": "cat-file -s 3400f153",
     "expected": [
         0,
-        "172\n",
+        "168\n",
         ""
     ],
     "prepare": [

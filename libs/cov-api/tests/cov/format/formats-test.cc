@@ -349,7 +349,7 @@ namespace cov::testing {
 	    {
 	        .name = "letters -- build"sv,
 	        .tmplt = "%{B[%L1 %L2 %L3 %L4 [%L5] %hF %h3 %hG [%h2%h4%hg%hh%hP%hC%hL%hf%hB]%]}"sv,
-	        .expected = "build git visits hits [] 7698a173c 7698a173c 36109a1c3 []"sv,
+	        .expected = "build git files hits [] 7698a173c 7698a173c 36109a1c3 []"sv,
 	        .no_facade = ""sv,
 	    },
 	    {

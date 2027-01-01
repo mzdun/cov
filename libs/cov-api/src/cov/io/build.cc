@@ -14,10 +14,10 @@ namespace cov::io::handlers {
 		constexpr auto STATS = "stats"sv;
 		constexpr auto PROPS = "props"sv;
 		constexpr auto COLLECTED = "collected"sv;
-		constexpr auto VISITS = "visits"sv;
+		constexpr auto FILES = "files"sv;
 		constexpr auto HITS = "hits"sv;
 
-		constexpr std::string_view keys[] = {GIT, STATS, PROPS, COLLECTED, VISITS, HITS};
+		constexpr std::string_view keys[] = {GIT, STATS, PROPS, COLLECTED, FILES, HITS};
 	}  // namespace
 
 	ref_ptr<counted> build::load(git::oid_view id, git::bytes payload, std::error_code& ec) const {
@@ -25,14 +25,14 @@ namespace cov::io::handlers {
 
 		auto const values = text::read_keys(payload, keys);
 		if (!values) return {};
-		auto const& [git, stats, props, collected, visits, hits] = *values;
-		if (!git || !stats || !collected || !visits || !hits) return {};
+		auto const& [git, stats, props, collected, files, hits] = *values;
+		if (!git || !stats || !collected || !files || !hits) return {};
 		if (props && !text::is_valid_props(*props)) return {};
 
 		auto const git_id = text::parse_oid(*git);
 		auto const stats_value = text::parse_stats(*stats);
 		auto const collect_time = text::parse_time(*collected);
-		auto const files_id = text::parse_oid(*visits);
+		auto const files_id = text::parse_oid(*files);
 		auto const hits_value = text::parse_hits(*hits);
 		if (!git_id || !stats_value || !collect_time || !files_id || !hits_value) return {};
 
@@ -59,7 +59,7 @@ namespace cov::io::handlers {
 		text::put_line(payload, STATS, text::to_string(obj->stats()));
 		if (!props.empty()) text::put_line(payload, PROPS, props);
 		text::put_line(payload, COLLECTED, *collected);
-		text::put_line(payload, VISITS, obj->files_id()->str());
+		text::put_line(payload, FILES, obj->files_id()->str());
 		text::put_line(payload, HITS, text::hits_to_string(*obj->hits()));
 		return true;
 	}

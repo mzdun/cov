@@ -88,7 +88,7 @@ namespace cov::testing {
 			                          .props = props,
 			                          .stats = total}));
 		}
-		ASSERT_EQ("d0b661843c2d181089588a71e31cb9cc20fe7f2e"sv, report_id.str());
+		ASSERT_EQ("dc3a916fec2da2b1e2f59c55dbf0412be3f4a2a0"sv, report_id.str());
 
 		// read
 		{

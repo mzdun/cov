@@ -22,7 +22,7 @@ namespace cov::io::handlers {
 		constexpr auto UPDATED = "updated"sv;
 		constexpr auto BUILD = "build"sv;
 		constexpr auto PROPS = "props"sv;
-		constexpr auto VISITS = "visits"sv;
+		constexpr auto FILES = "files"sv;
 		constexpr auto HITS = "hits"sv;
 
 		// "- build {oid}" and the rest of its keys below, all of them aligned
@@ -30,18 +30,18 @@ namespace cov::io::handlers {
 		constexpr auto INDENT = "  "sv;
 
 		constexpr std::string_view report_keys[] = {PARENT, GIT, STATS, ADDED, UPDATED};
-		constexpr std::string_view build_keys[] = {BUILD, STATS, PROPS, VISITS, HITS};
+		constexpr std::string_view build_keys[] = {BUILD, STATS, PROPS, FILES, HITS};
 
 		using build_reader = text::key_reader<std::size(build_keys)>;
 
 		std::optional<cov::report::builder::info> build_from(build_reader const& reader) {
-			auto const& [build, stats, props, visits, hits] = reader.values();
-			if (!build || !stats || !visits || !hits) return std::nullopt;
+			auto const& [build, stats, props, files, hits] = reader.values();
+			if (!build || !stats || !files || !hits) return std::nullopt;
 			if (props && !text::is_valid_props(*props)) return std::nullopt;
 
 			auto const build_id = text::parse_oid(*build);
 			auto const stats_value = text::parse_stats(*stats);
-			auto const files_id = text::parse_oid(*visits);
+			auto const files_id = text::parse_oid(*files);
 			auto const hits_value = text::parse_hits(*hits);
 			if (!build_id || !stats_value || !files_id || !hits_value) return std::nullopt;
 
@@ -148,7 +148,7 @@ namespace cov::io::handlers {
 			put(ITEM, BUILD, build->build_id().str());
 			put(INDENT, STATS, text::to_string(build->stats()));
 			if (!build->props_json().empty()) put(INDENT, PROPS, build->props_json());
-			put(INDENT, VISITS, build->files_id()->str());
+			put(INDENT, FILES, build->files_id()->str());
 			put(INDENT, HITS, text::hits_to_string(*build->hits()));
 		}
 

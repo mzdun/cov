@@ -51,7 +51,7 @@ With `%H`, the hash is printed in full; with `%h`, it is abbreviated. For exampl
 |`%Hg`, `%hg`|object with the information on git commit|report, build|
 |`%HF`, `%hF`|file list|build; report, if it has exactly one build|
 |`%Hh`, `%hh`|what was visited, without the number of visits|build|
-|`%HC`, `%hC`|contents|file|
+|`%HC`, `%hC`|blob with the contents|file|
 |`%HL`, `%hL`|line coverage|file|
 |`%Hf`, `%hf`|function coverage|file|
 |`%HB`, `%hB`|branch coverage|file|
@@ -61,8 +61,8 @@ The digits go from 1 to 9:
 |Placeholder|Report|Build|Git|File list|File|
 |-|-|-|-|-|-|
 |`%H1`, `%h1`|report (`R`)|build (`R`)|git (`R`)|file list (`R`)|file coverage (`R`)|
-|`%H2`, `%h2`|parent (`P`)|git (`g`)|commit (`G`)||contents (`C`)|
-|`%H3`, `%h3`|git (`g`)|visits (`F`)|||lines (`L`)|
+|`%H2`, `%h2`|parent (`P`)|git (`g`)|commit (`G`)||blob (`C`)|
+|`%H3`, `%h3`|git (`g`)|files (`F`)|||lines (`L`)|
 |`%H4`, `%h4`||hits (`h`)|||functions (`f`)|
 |`%H5`, `%h5`|||||branches (`B`)|
 |`%H6` to `%H9`, `%h6` to `%h9`||||||
@@ -78,7 +78,7 @@ A label is a name of the hash with the same digit. It depends only on the type o
 |Placeholder|Meaning|
 |-|-|
 |`%Ln`, `%L1`|type of the object: `report`, `build`, `git`, `files` or `coverage`|
-|`%L2` to `%L9`|name of the hash from `%H2` to `%H9` (e.g. `parent` or `contents`)|
+|`%L2` to `%L9`|name of the hash from `%H2` to `%H9` (e.g. `parent` or `blob`)|
 
 ### Git commit information
 
@@ -164,8 +164,8 @@ The build date is the time the coverage was collected.
 |-----------|----|------|-----|---|-----|----|
 |NAME|TEXT|report|build|git|files|coverage|
 |HASH 1|HASH|report (self)|build (self)|git (self)|file list (self)|file coverage (self)|
-|HASH 2|HASH|parent|git|commit||contents|
-|HASH 3|HASH|git|visits|||lines|
+|HASH 2|HASH|parent|git|commit||blob|
+|HASH 3|HASH|git|files|||lines|
 |HASH 4|HASH||hits|||functions|
 |HASH 5|HASH|||||branches|
 |COMMIT|HASH|commit|commit|commit|||

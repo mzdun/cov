@@ -1,5 +1,5 @@
 {
-    "args": "cat-file -t f0205152:src/main.cc",
+    "args": "cat-file -t 3400f153:src/main.cc",
     "expected": [
         2,
         "",

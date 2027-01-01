@@ -2,7 +2,7 @@
     "args": "cat-file files HEAD",
     "expected": [
         0,
-        "f0205152bed9ee0d3da1ece25e3b49582305e2d3 17, 9 6, 2 1, 0 0\tsrc/main.cc\n",
+        "3400f15365fc5bfcf7be60a04d84e8ceb6b92913 17, 9 6, 2 1, 0 0\tsrc/main.cc\n",
         ""
     ],
     "prepare": [

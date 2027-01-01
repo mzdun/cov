@@ -104,7 +104,7 @@ namespace cov::placeholder::testing {
 			ASSERT_TRUE(facade->condition("pTB"sv));
 
 			ASSERT_EQ("coverage"sv, facade->name());
-			ASSERT_EQ("contents"sv, facade->label('2'));
+			ASSERT_EQ("blob"sv, facade->label('2'));
 			ASSERT_EQ("lines"sv, facade->label('3'));
 			ASSERT_EQ("functions"sv, facade->label('4'));
 			ASSERT_EQ("branches"sv, facade->label('5'));
@@ -172,7 +172,7 @@ namespace cov::placeholder::testing {
 
 			ASSERT_EQ("build"sv, facade->name());
 			ASSERT_EQ("git"sv, facade->label('2'));
-			ASSERT_EQ("visits"sv, facade->label('3'));
+			ASSERT_EQ("files"sv, facade->label('3'));
 			ASSERT_EQ("hits"sv, facade->label('4'));
 			ASSERT_EQ(""sv, facade->label('5'));
 		}

@@ -1,5 +1,5 @@
 {
-    "args": "cat-file blob f0205152",
+    "args": "cat-file blob 3400f153",
     "expected": [
         0,
         [

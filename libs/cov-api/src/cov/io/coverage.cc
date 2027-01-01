@@ -10,13 +10,13 @@ namespace cov::io::handlers {
 	using namespace std::literals;
 
 	namespace {
-		constexpr auto CONTENTS = "contents"sv;
+		constexpr auto BLOB = "blob"sv;
 		constexpr auto STATS = "stats"sv;
 		constexpr auto LINES = "lines"sv;
 		constexpr auto FUNCTIONS = "functions"sv;
 		constexpr auto BRANCHES = "branches"sv;
 
-		constexpr std::string_view keys[] = {CONTENTS, STATS, LINES, FUNCTIONS, BRANCHES};
+		constexpr std::string_view keys[] = {BLOB, STATS, LINES, FUNCTIONS, BRANCHES};
 	}  // namespace
 
 	ref_ptr<counted> coverage::load(git::oid_view id, git::bytes payload, std::error_code& ec) const {
@@ -24,14 +24,14 @@ namespace cov::io::handlers {
 
 		auto const values = text::read_keys(payload, keys);
 		if (!values) return {};
-		auto const& [contents, stats, lines, functions, branches] = *values;
-		if (!contents || !stats || !lines) return {};
+		auto const& [blob, stats, lines, functions, branches] = *values;
+		if (!blob || !stats || !lines) return {};
 
 		auto const stats_value = text::parse_stats(*stats);
 		if (!stats_value) return {};
 
 		auto valid = true;
-		auto const contents_id = text::parse_optional_oid(contents, valid);
+		auto const contents_id = text::parse_optional_oid(blob, valid);
 		auto const lines_id = text::parse_optional_oid(lines, valid);
 		auto const functions_id = text::parse_optional_oid(functions, valid);
 		auto const branches_id = text::parse_optional_oid(branches, valid);
@@ -45,7 +45,7 @@ namespace cov::io::handlers {
 		auto const obj = as_a<cov::file_coverage>(static_cast<object const*>(value.get()));
 		if (!obj || !obj->contents_id() || !obj->lines_id()) return false;
 
-		text::put_line(payload, CONTENTS, obj->contents_id()->str());
+		text::put_line(payload, BLOB, obj->contents_id()->str());
 		text::put_line(payload, STATS, text::to_string(obj->stats()));
 		text::put_line(payload, LINES, obj->lines_id()->str());
 		if (auto const* id = obj->functions_id()) text::put_line(payload, FUNCTIONS, id->str());

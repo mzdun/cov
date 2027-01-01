@@ -33,8 +33,7 @@ namespace cov::placeholder {
 		protected:
 			std::span<id_name const> stored_ids() const noexcept override {
 				static constexpr id_name ids[] = {
-				    {'R', "coverage"sv},  {'C', "contents"sv}, {'L', "lines"sv},
-				    {'f', "functions"sv}, {'B', "branches"sv},
+				    {'R', "coverage"sv}, {'C', "blob"sv}, {'L', "lines"sv}, {'f', "functions"sv}, {'B', "branches"sv},
 				};
 				return ids;
 			}
@@ -120,7 +119,7 @@ namespace cov::placeholder {
 				static constexpr id_name ids[] = {
 				    {'R', "build"sv},
 				    {'g', "git"sv},
-				    {'F', "visits"sv},
+				    {'F', "files"sv},
 				    {'h', "hits"sv},
 				};
 				return ids;
