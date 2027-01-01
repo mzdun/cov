@@ -1,0 +1,48 @@
+{
+    "args": "show then..:src/main.cc --color always",
+    "expected": [
+        0,
+        [
+            "\u001b[33mfile src/main.cc\u001b[m",
+            "\u001b[33mcoverage 76ffc7554d827cf5e08e9f6a81ee70c74434ca65\u001b[m",
+            "blob 80b78721bd9fd00e0929b017a744ecf75a6f2161",
+            "lines d67852dc2ad9d8794fae1ead30eb5ca47636b5f9",
+            "stats 19 10 7, 0 0, 0 0",
+            "\u001b[33mchange\u001b[m 66.67% -> 70.00%, gained 2, lost 1, new uncovered 1",
+            "",
+            "  1 |            |  \u001b[0;49;90m#include \u001b[2;49;91m<iostream>\u001b[m",
+            "  2 | \u001b[2;49;39m 0x -> \u001b[m 3x | \u001b[0;49;32m+\u001b[1;32mvoid\u001b[0;49;32m foo() {\u001b[m",
+            "  3 | \u001b[2;49;39m 0x -> \u001b[m 3x | \u001b[0;49;32m+    std::cout << \u001b[0;49;92m\"\u001b[2;49;92mHello, \u001b[0;49;92m\"\u001b[0;49;32m << name() << \u001b[0;49;92m\"\u001b[2;49;92m!\u001b[0;49;92m\"\u001b[0;49;32m;\u001b[m",
+            "  4 |            |  }",
+            "  5 |            |  ",
+            "  6 |        15x | \u001b[0;49;32m+\u001b[1;32mvoid\u001b[0;49;32m bar() {\u001b[m",
+            "  7 |            |      foo();",
+            "  8 |        10x | \u001b[0;49;32m+    foo();\u001b[m",
+            "  9 | \u001b[2;49;39m 8x -> \u001b[m 0x | \u001b[0;49;31m-    foo();\u001b[m",
+            " 10 |         6x | \u001b[0;49;32m+    foo();\u001b[m",
+            " 11 |         4x | \u001b[0;49;32m+    foo();\u001b[m",
+            " 12 |         2x | \u001b[0;49;32m+    foo();\u001b[m",
+            " 13 |         0x | \u001b[0;49;31m-    foo();\u001b[m",
+            " 14 |            |      foo();",
+            " 15 |            |      foo();",
+            " 16 |            |      foo();",
+            " 17 | \u001b[2;49;39mnew -> \u001b[m 0x | \u001b[0;49;31m-    \u001b[1;31mif\u001b[0;49;31m (\u001b[1;31mfalse\u001b[0;49;31m) foo();\u001b[m",
+            " 18 |            |      foo();",
+            " 19 |            |  }",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-multiple-chunks.json -f create-report",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-changes.json -f create-report"
+    ]
+}

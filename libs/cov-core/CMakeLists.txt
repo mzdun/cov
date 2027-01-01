@@ -1,6 +1,7 @@
 set(SOURCES
   src/c++filt.cc
   src/cvg_info.cc
+  src/line_changes.cc
   src/line_printer.cc
   src/report_stats.cc
   src/column_selectors.cc
@@ -8,6 +9,7 @@ set(SOURCES
 
   include/cov/core/c++filt.hh
   include/cov/core/cvg_info.hh
+  include/cov/core/line_changes.hh
   include/cov/core/line_printer.hh
   include/cov/core/report_stats.hh
 )

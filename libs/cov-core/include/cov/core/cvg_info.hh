@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cov/core/line_changes.hh>
 #include <cov/io/types.hh>
 #include <cov/report.hh>
 #include <hilite/lighter.hh>
@@ -18,6 +19,7 @@ namespace cov::core {
 	struct view_columns {
 		size_t line_no_width;
 		size_t count_width;
+		size_t change_width{};  // zero, if there is nothing to compare with
 	};
 
 	struct aliased_name {
@@ -30,6 +32,7 @@ namespace cov::core {
 		std::map<unsigned, unsigned> coverage{};
 		std::vector<cov::function_coverage::function> functions{};
 		std::vector<std::pair<unsigned, unsigned>> chunks{};
+		line_changes changes{};
 		std::string_view file_text{};
 		lighter::highlights syntax{};
 

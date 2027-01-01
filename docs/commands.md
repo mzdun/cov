@@ -130,6 +130,19 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
   cov show -- src/main.cpp
   ```
 
+  When a file is shown for a **\<revision-range>**, the blocks have also the lines, whose coverage changed between the two reports, next to the lines which are not covered. The line with `change` sums them up and each of them has its older count in front of the current one. Lines added since the older report have `new` there:
+
+  ```plain
+  change 66.67% -> 70.00%, gained 2, lost 1, new uncovered 1
+
+    9 |  8x ->  0x | -    foo();
+   10 |         6x | +    foo();
+  ...
+   17 | new ->  0x | -    if (false) foo();
+  ```
+
+  The lines are matched by the contents of the file, so code which only moved up or down is not a change, and files are followed through renames.
+
   With `--format raw`, the report or the coverage of a file is described by its object, exactly as it is stored in the database, as with **cov cat-file**; the tables and the source code below are not changed. In case of a **\<revision-range>**, this is always the object from the right side of the range. Where there is no single object written as a text, that is for a file merged from many different builds and for everything in the [old format](objects-v1.md), the description is put together from what is known about the report or the file.
 
   ```sh

@@ -1,0 +1,35 @@
+{
+    "args": "show then.. -- lib/greetings.cc",
+    "expected": [
+        0,
+        [
+            "file lib/greetings.cc",
+            "coverage 7b35f05ac2aa360019bb0b58bfdc742cd0bed694",
+            "blob 20dac6ee007975d4408bc38690404688dc247f13",
+            "lines 72b0372254953a20289230164985cb0912ca7c41",
+            "stats 7 4 4, 0 0, 0 0",
+            "",
+            " 1 |     |  export module greetings;",
+            " 2 |     |  import std;",
+            " 3 | 15x | +",
+            " 4 | 15x | +export std::string name() {",
+            " 5 | 15x | +  using namespace std::literals;",
+            " 6 | 15x | +  return \"coverage!\"s;",
+            " 7 |     |  }",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-multiple-chunks.json -f create-report",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-modules.json -f create-report"
+    ]
+}

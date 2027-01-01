@@ -19,6 +19,9 @@ namespace cov::core {
 		return items.back().furthest_end();
 	}
 
+	constexpr auto new_line = "new"sv;
+	constexpr auto change_arrow = " -> "sv;
+
 	size_t column_width(auto num) {
 		if (!num) return 1;
 		size_t result = 0;
@@ -71,7 +74,7 @@ namespace cov::core {
 		for (auto [line, count] : coverage) {
 			fn.before(line, mark_functions);
 			fn.at(line, mark_functions);
-			if (!count) {
+			if (!count || changes.is_notable(line, count)) {
 				mark_line(line);
 			}
 		}
@@ -109,9 +112,19 @@ namespace cov::core {
 
 	view_columns cvg_info::column_widths() const noexcept {
 		auto max = max_count();
+		size_t change_width{};
+		for (auto const& [start, stop] : chunks) {
+			for (auto it = changes.lines.lower_bound(start); it != changes.lines.end() && it->first <= stop; ++it) {
+				auto const& before = it->second.before;
+				auto const width = before ? column_width(*before) + 1 : new_line.size();
+				change_width = std::max(change_width, width + change_arrow.size());
+			}
+		}
+
 		return {
 		    .line_no_width = column_width(chunks.back().second),
 		    .count_width = max ? column_width(*max) : 0,
+		    .change_width = change_width,
 		};
 	}
 
@@ -148,6 +161,7 @@ namespace cov::core {
 			// GCOV_EXCL_START -- TODO: Add pty to test_driver
 			max_width -= std::min(max_width, widths.count_width);
 			max_width -= std::min(max_width, widths.line_no_width);
+			max_width -= std::min(max_width, widths.change_width);
 			max_width -= std::min(max_width, margins);
 			max_width = std::max(max_width, MAGIC);
 			// GCOV_EXCL_STOP
@@ -173,7 +187,8 @@ namespace cov::core {
 
 		return fmt::format(
 		    // GCOV_EXCL_START[gcc]
-		    "{} {:>{}} |{} {}", prefix, count_column, widths.line_no_width + 3 + widths.count_width + 1, suffix,
+		    "{} {:>{}} |{} {}", prefix, count_column,
+		    widths.line_no_width + 3 + widths.change_width + widths.count_width + 1, suffix,
 		    // GCOV_EXCL_STOP
 		    line_printer::to_string(total_count, name, shorten, use_color));
 	}
@@ -185,9 +200,18 @@ namespace cov::core {
 		auto const line_text = file_text.substr(line.start, length);
 
 		auto const count_column = count ? fmt::format("{}x", *count) : " "s;
+		std::string change_column(widths.change_width, ' ');
+		if (auto const it = changes.lines.find(static_cast<unsigned>(line_no)); it != changes.lines.end()) {
+			auto const& before = it->second.before;
+			auto const label = before ? fmt::format("{}x", *before) : std::string{new_line};
+			change_column =
+			    fmt::format("{}{:>{}}{}{}", use_color ? "\033[2;49;39m"sv : ""sv, label,
+			                widths.change_width - change_arrow.size(), change_arrow, use_color ? "\033[m"sv : ""sv);
+		}
 		return fmt::format(
 		    // GCOV_EXCL_START[gcc]
-		    " {:>{}} | {:>{}} | {}", line_no, widths.line_no_width, count_column, widths.count_width + 1,
+		    " {:>{}} | {}{:>{}} | {}", line_no, widths.line_no_width, change_column, count_column,
+		    widths.count_width + 1,
 		    line_printer::to_string(count, line_text, line.contents,
 		                            // GCOV_EXCL_STOP
 		                            syntax.dict, use_color));

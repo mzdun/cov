@@ -128,6 +128,36 @@ namespace cov::app::builtin::show {
 		return {};     // GCOV_EXCL_LINE
 	}
 
+	std::string percentage(projection::coverage_stats const& stats) {
+		if (!stats.lines.relevant) return "100.00%"s;
+		auto const ratio = stats.lines.calc(2);
+		return fmt::format("{}.{:02}%", ratio.whole, ratio.fraction);
+	}
+
+	// What was the coverage of the lines at the older end of the range
+	std::optional<core::line_changes> compare_lines(app::show::parser::response const& info,
+	                                                projection::entry const& entry,
+	                                                core::cvg_info const& cvg,
+	                                                std::string_view text) {
+		if (info.range.single || info.range.from == info.range.to) return std::nullopt;
+
+		auto const files = get_files(info.range.from, info.repo);
+		if (!files) return std::nullopt;
+
+		auto const* older = files->by_path(entry.previous_name.empty() ? entry.name.expanded : entry.previous_name);
+		if (!older) return std::nullopt;
+
+		std::error_code ec{};
+		auto const lines = older->load_lines(info.repo, ec);
+		if (!lines || ec) return std::nullopt;
+		auto const data = older->get_contents(info.repo, ec);
+		if (ec) return std::nullopt;
+
+		return core::line_changes::between(core::cvg_info::from_coverage(lines->coverage()).coverage,
+		                                   {reinterpret_cast<char const*>(data.data()), data.size()}, cvg.coverage,
+		                                   text);
+	}
+
 	int handle(std::string_view tool, args::arglist args) {
 		using namespace str;
 		using placeholder::color;
@@ -262,12 +292,23 @@ namespace cov::app::builtin::show {
 			if (functions && !ec) cvg.add_functions(*functions);
 		}
 
-		cvg.find_chunks();
-
 		auto const data = file_entry->get_contents(info.repo, ec);
 		if (ec) p.error(ec, p.tr());
-		cvg.load_syntax(std::string_view{reinterpret_cast<char const*>(data.data()), data.size()},
-		                entries.front().name.display);
+		auto const text = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
+
+		if (auto changes = compare_lines(info, entries.front(), cvg, text); changes) {
+			auto const& stats = entries.front().stats;
+			fmt::print("{}change{} {} -> {}", env.color_for(color::yellow), env.color_for(color::reset),
+			           percentage(stats.previous), percentage(stats.current));
+			if (changes->gained) fmt::print(", gained {}", changes->gained);
+			if (changes->lost) fmt::print(", lost {}", changes->lost);
+			if (changes->new_uncovered) fmt::print(", new uncovered {}", changes->new_uncovered);
+			fmt::print("\n");
+			cvg.changes = std::move(*changes);
+		}
+
+		cvg.find_chunks();
+		cvg.load_syntax(text, entries.front().name.display);
 
 		auto clr = p.show.color_type;
 		if (clr == use_feature::automatic) {
