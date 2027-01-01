@@ -1,5 +1,5 @@
 {
-    "args": "show HEAD:src/main.cc --color always",
+    "args": "show HEAD --color always -- src/main.cc",
     "expected": [
         0,
         [

@@ -36,8 +36,8 @@ msgstr "<moduł>"
 
 #. Description of the <path> argument; do not translate '--'
 msgctxt "PATH_DESCRIPTION"
-msgid "limits the report to a file or a directory; '--' can be left out, if the report is given"
-msgstr "ogranicza raport do pliku lub katalogu; „--” można pominąć, jeśli podano raport"
+msgid "limits the report to a directory or, for a file, to the lines which are not covered or whose coverage changed; '--' can be left out, if the report is given"
+msgstr "ogranicza raport do katalogu, a w przypadku pliku do wierszy niepokrytych lub takich, których pokrycie się zmieniło; „--” można pominąć, jeśli podano raport"
 
 #. Description for the <report> positional argument; do not translate examples and directory name, but do localize the 'tag-name'
 msgctxt "REPORT_DESCRIPTION"

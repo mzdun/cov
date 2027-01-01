@@ -8,7 +8,7 @@
             "",
             "argumenty pozycyjne:",
             " <raport>             pokazuje albo zmiany między danym raportem a raportem bezpośrednio poprzedzającym (jeżeli podano tylko jedno odwołanie), albo między dwoma raportami (gdy istnieją dwa odwołania oddzielone za pomocą „..”); pokazuje wyniki dla pliku, jeśli po nazwie zakresu występuje dwukropek i nazwa pliku, na przykład „cov show HEAD:src/main.cpp”; pokazuje wyniki dla katalogu, jeśli po nazwie zakresu występuje dwukropek i nazwa katalogu; na przykład, aby zobaczyć zmiany w katalogu „src/” od czasu raportu oznaczonego jako „nazwa-taga”, wywołaj „cov show nazwa-taga..:src”; domyślnie wybiera HEAD, jeśli nie został podany",
-            " -- <ścieżka>         ogranicza raport do pliku lub katalogu; „--” można pominąć, jeśli podano raport",
+            " -- <ścieżka>         ogranicza raport do katalogu, a w przypadku pliku do wierszy niepokrytych lub takich, których pokrycie się zmieniło; „--” można pominąć, jeśli podano raport",
             "",
             "argumenty opcjonalne:",
             " -h, --help           pokazuje ten komunikat pomocy i wychodzi",

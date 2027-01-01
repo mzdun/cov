@@ -1,6 +1,6 @@
 {
     "args": "report -f strip-excludes '$DATA/extensions/report-strip.json'",
-    "post": ["show HEAD:main.cc"],
+    "post": ["show HEAD -- main.cc"],
     "patches": {
         "\u001b\\[31m\\[main [0-9a-fA-F]+\\]\u001b\\[m (.*)": "\u001b[31m[main $REPORT]\u001b[m \\1",
         " \u001b\\[2;37mcontains [0-9a-fA-F]+:\u001b\\[m (.+)": " \u001b[2;37mcontains $BUILD:\u001b[m \\1"

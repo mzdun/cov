@@ -134,14 +134,28 @@ namespace cov::app::builtin::show {
 		return fmt::format("{}.{:02}%", ratio.whole, ratio.fraction);
 	}
 
+	// A single report is a range starting at its parent, the same as in report_diff
+	std::optional<git::oid> older_end(app::show::parser::response const& info) {
+		if (!info.range.single) {
+			if (info.range.from == info.range.to) return std::nullopt;
+			return info.range.from;
+		}
+
+		std::error_code ec{};
+		auto const newer = info.repo.lookup<cov::report>(info.range.to, ec);
+		if (!newer || ec || !newer->parent_id()) return std::nullopt;
+		return *newer->parent_id();
+	}
+
 	// What was the coverage of the lines at the older end of the range
 	std::optional<core::line_changes> compare_lines(app::show::parser::response const& info,
 	                                                projection::entry const& entry,
 	                                                core::cvg_info const& cvg,
 	                                                std::string_view text) {
-		if (info.range.single || info.range.from == info.range.to) return std::nullopt;
+		auto const older_id = older_end(info);
+		if (!older_id) return std::nullopt;
 
-		auto const files = get_files(info.range.from, info.repo);
+		auto const files = get_files(*older_id, info.repo);
 		if (!files) return std::nullopt;
 
 		auto const* older = files->by_path(entry.previous_name.empty() ? entry.name.expanded : entry.previous_name);
@@ -298,16 +312,24 @@ namespace cov::app::builtin::show {
 
 		if (auto changes = compare_lines(info, entries.front(), cvg, text); changes) {
 			auto const& stats = entries.front().stats;
-			fmt::print("{}change{} {} -> {}", env.color_for(color::yellow), env.color_for(color::reset),
-			           percentage(stats.previous), percentage(stats.current));
-			if (changes->gained) fmt::print(", gained {}", changes->gained);
-			if (changes->lost) fmt::print(", lost {}", changes->lost);
-			if (changes->new_uncovered) fmt::print(", new uncovered {}", changes->new_uncovered);
-			fmt::print("\n");
+			auto const before = percentage(stats.previous);
+			auto const after = percentage(stats.current);
+			if (before != after || changes->gained || changes->lost || changes->new_uncovered) {
+				fmt::print("{}change{} {} -> {}", env.color_for(color::yellow), env.color_for(color::reset), before,
+				           after);
+				if (changes->gained) fmt::print(", gained {}", changes->gained);
+				if (changes->lost) fmt::print(", lost {}", changes->lost);
+				if (changes->new_uncovered) fmt::print(", new uncovered {}", changes->new_uncovered);
+				fmt::print("\n");
+			}
 			cvg.changes = std::move(*changes);
 		}
 
-		cvg.find_chunks();
+		// Without any chunks, load_syntax selects the entire file
+		if (!info.names_object) {
+			cvg.find_chunks();
+			if (cvg.chunks.empty()) return 0;
+		}
 		cvg.load_syntax(text, entries.front().name.display);
 
 		auto clr = p.show.color_type;
