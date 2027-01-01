@@ -1,0 +1,27 @@
+{
+    "args": "cat-file build HEAD",
+    "patches": {
+        "git [0-9a-f]{40}": "git $GIT",
+        "collected [0-9]+": "collected $TIME"
+    },
+    "expected": [
+        0,
+        [
+            "git $GIT",
+            "stats 17, 9 6, 2 1, 0 0",
+            "collected $TIME",
+            "visits 3d4adfdf16ea5838926f56c18f110d410d2f0ad3",
+            "hits #!.*/ca8d38b174a896e9950ca8f00d6994e8234a4024\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+    ]
+}

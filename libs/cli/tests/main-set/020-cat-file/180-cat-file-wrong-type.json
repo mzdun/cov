@@ -1,11 +1,11 @@
 {
-    "args": "cat-file build HEAD",
+    "args": "cat-file lines HEAD",
     "expected": [
         2,
         "",
         [
             "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
-            "cov cat-file: error: HEAD is of type report and not build\n"
+            "cov cat-file: error: HEAD is of type report and not lines\n"
         ]
     ],
     "prepare": [

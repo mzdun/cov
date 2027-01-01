@@ -1,0 +1,15 @@
+{
+    "args": "cat-file files HEAD",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
+            "cov cat-file: error: HEAD is of type list and not files\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse"
+    ]
+}

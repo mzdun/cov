@@ -100,7 +100,8 @@ namespace cov::app::cat_file {
 
 	int parser::run(cov::repository const& repo) const {
 		std::error_code ec{};
-		auto const object = find_raw_object(repo, names_.back(), ec);
+		auto const type = cmd_ == command::contents ? std::string_view{names_.front()} : std::string_view{};
+		auto const object = find_raw_object(repo, names_.back(), type, ec);
 
 		// This is an answer and not an error
 		if (cmd_ == command::exists && ec == git::errc::notfound) return 1;
@@ -116,9 +117,8 @@ namespace cov::app::cat_file {
 				fmt::print("{}\n", object->contents.size());
 				return 0;
 			case command::contents:
-				if (object->type != names_.front()) {
-					error(fmt::format(fmt::runtime(tr_(catlng::ERROR_WRONG_TYPE)), names_.back(), object->type,
-					                  names_.front()));
+				if (object->type != type) {
+					error(fmt::format(fmt::runtime(tr_(catlng::ERROR_WRONG_TYPE)), names_.back(), object->type, type));
 				}
 				break;
 		}

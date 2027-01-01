@@ -1,0 +1,12 @@
+{
+    "args": "cat-file -t HEAD",
+    "expected": [
+        0,
+        "rprt\n",
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse"
+    ]
+}

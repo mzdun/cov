@@ -154,7 +154,8 @@ namespace cov {
 		auto const view = io::db_object::split({bytes.data(), bytes.size()}, ec);
 		if (!view) return std::nullopt;
 
-		return raw_object{.type = std::string{view->type}, .contents = {view->payload.begin(), view->payload.end()}};
+		return raw_object{
+		    .id = *full_id, .type = std::string{view->type}, .contents = {view->payload.begin(), view->payload.end()}};
 	}
 
 	bool loose_backend::write(git::oid& id, ref_ptr<object> const& obj) {

@@ -28,6 +28,8 @@ namespace cov {
 						return "Reference does not points to a branch";
 					case different_contents:
 						return "Builds have different contents of the same file";
+					case ambiguous_build:
+						return "Builds of the report have different objects";
 				}
 				return "cov::errc{" + std::to_string(value) + "}";
 			}

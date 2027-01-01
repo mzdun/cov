@@ -1,0 +1,20 @@
+{
+    "args": "cat-file git d07753a5",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
+            "cov cat-file: error: d07753a5 is of type blob and not git\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+    ]
+}

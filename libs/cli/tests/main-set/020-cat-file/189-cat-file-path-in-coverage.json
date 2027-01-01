@@ -1,0 +1,17 @@
+{
+    "args": "cat-file -t f0205152:src/main.cc",
+    "expected": [
+        2,
+        "",
+        "cov cat-file: error: requested object could not be found\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+    ]
+}

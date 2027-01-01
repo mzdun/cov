@@ -14,6 +14,7 @@ namespace cov {
 		not_a_worktree = -5,
 		not_a_branch = -6,
 		different_contents = -7,
+		ambiguous_build = -8,
 	};
 
 	std::error_category const& category();

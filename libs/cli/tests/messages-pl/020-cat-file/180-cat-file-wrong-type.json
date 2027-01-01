@@ -1,12 +1,12 @@
 {
     "lang": "pl",
-    "args": "cat-file build HEAD",
+    "args": "cat-file lines HEAD",
     "expected": [
         2,
         "",
         [
             "użycie: cov cat-file [-h] (<typ> | -t | -s | -e) <obiekt>",
-            "cov cat-file: błąd: HEAD jest typu report, a nie build\n"
+            "cov cat-file: błąd: HEAD jest typu report, a nie lines\n"
         ]
     ],
     "prepare": [
