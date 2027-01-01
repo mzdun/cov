@@ -64,8 +64,8 @@ namespace cov::app {
 					return file.functions_id();
 				case kind::blob:
 					return file.contents_id();
-				default:
-					return nullptr;
+				default:             // GCOV_EXCL_LINE -- see is_part()
+					return nullptr;  // GCOV_EXCL_LINE
 			}
 		}
 

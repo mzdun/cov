@@ -152,6 +152,7 @@ namespace cov::testing {
 				ASSERT_TRUE(entry->coverage_id());
 				auto const coverage = backend->lookup<cov::file_coverage>(*entry->coverage_id());
 				ASSERT_TRUE(coverage);
+				ASSERT_EQ(cov::obj_file_coverage, coverage->type());
 				ASSERT_TRUE(coverage->oid());
 				ASSERT_EQ(*entry->coverage_id(), *coverage->oid());
 				ASSERT_EQ(entry->stats(), coverage->stats());

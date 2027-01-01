@@ -100,13 +100,6 @@ namespace cov {
 		return *this;
 	}
 
-	report::builder& report::builder::add(git::oid_view build_id,
-	                                      git::oid_view files_id,
-	                                      std::string_view props,
-	                                      io::v1::coverage_stats stats) {
-		return add_nfo({.build_id = build_id.oid(), .files_id = files_id.oid(), .props = props, .stats = stats});
-	}
-
 	report::builder& report::builder::add_nfo(info const& nfo) { return add(mk_unique<report_build_impl>(nfo)); }
 
 	bool report::builder::remove(std::string_view props_json) {

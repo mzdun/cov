@@ -47,7 +47,8 @@ namespace cov {
 		struct digest_stream final : write_stream {
 			hash::sha1 digest{};
 
-			bool opened() const noexcept override { return true; }
+			// required by the interface, but there is nothing to open
+			bool opened() const noexcept override { return true; }  // GCOV_EXCL_LINE
 			size_t write(git::bytes data) override {
 				digest.update(data);
 				return data.size();

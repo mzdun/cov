@@ -161,10 +161,6 @@ namespace cov {
 			builder& add(std::unique_ptr<build>&&);
 			// A zero oid in files_id or hits means it is not known
 			builder& add_nfo(info const& nfo);
-			builder& add(git::oid_view build_id,
-			             git::oid_view files_id,
-			             std::string_view props,
-			             io::v1::coverage_stats stats);
 			bool remove(std::string_view props);
 			std::vector<std::unique_ptr<build>> release();
 			std::map<std::string, std::unique_ptr<build>> const& debug() const noexcept { return entries_; }
