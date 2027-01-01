@@ -1,0 +1,42 @@
+{
+    "args": "show then..then -- src/main.cc",
+    "expected": [
+        0,
+        [
+            "file src/main.cc",
+            "coverage 110c3024709365e78edd6b0afea74223e07a5a1c",
+            "blob d07753a5e8b4288620503b87170e8245281b2342",
+            "lines d95ffc7a14112205bfe47ea2e950678a3153c795",
+            "stats 17 9 6, 0 0, 0 0",
+            "",
+            "  1 |  0x | -void foo() {",
+            "  2 |  0x | -    std::cout << \"Hello, \" << name() << \"!\";",
+            "  3 |     |  }",
+            "  4 |     |  ",
+            "  5 | 15x | +void bar() {",
+            "",
+            "",
+            "  9 |  6x | +    foo();",
+            " 10 |  4x | +    foo();",
+            " 11 |  2x | +    foo();",
+            " 12 |  0x | -    foo();",
+            " 13 |     |      foo();",
+            " 14 |     |      foo();",
+            " 15 |     |      foo();",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-multiple-chunks.json -f create-report",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-changes.json -f create-report"
+    ]
+}

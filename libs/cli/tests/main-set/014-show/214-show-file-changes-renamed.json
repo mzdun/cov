@@ -1,0 +1,49 @@
+{
+    "args": "show then.. -- src/app.cc",
+    "expected": [
+        0,
+        [
+            "file src/app.cc",
+            "coverage 76ffc7554d827cf5e08e9f6a81ee70c74434ca65",
+            "blob 80b78721bd9fd00e0929b017a744ecf75a6f2161",
+            "lines d67852dc2ad9d8794fae1ead30eb5ca47636b5f9",
+            "stats 19 10 7, 0 0, 0 0",
+            "change 66.67% -> 70.00%, gained 2, lost 1, new uncovered 1",
+            "",
+            "  1 |            |  #include <iostream>",
+            "  2 |  0x ->  3x | +void foo() {",
+            "  3 |  0x ->  3x | +    std::cout << \"Hello, \" << name() << \"!\";",
+            "  4 |            |  }",
+            "  5 |            |  ",
+            "  6 |        15x | +void bar() {",
+            "  7 |            |      foo();",
+            "  8 |        10x | +    foo();",
+            "  9 |  8x ->  0x | -    foo();",
+            " 10 |         6x | +    foo();",
+            " 11 |         4x | +    foo();",
+            " 12 |         2x | +    foo();",
+            " 13 |         0x | -    foo();",
+            " 14 |            |      foo();",
+            " 15 |            |      foo();",
+            " 16 |            |      foo();",
+            " 17 | new ->  0x | -    if (false) foo();",
+            " 18 |            |      foo();",
+            " 19 |            |  }",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-multiple-chunks.json -f create-report",
+        "cov tag then",
+        "git rm -q --cached src/main.cc",
+        "cov report $DATA/build-coverage-show-renamed.json -f create-report"
+    ]
+}
