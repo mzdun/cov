@@ -1,0 +1,64 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2027 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cov package.
+# marcin.zdun@midnightbits.com, 2027.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cov latest\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 13:00+0100\n"
+"PO-Revision-Date: 2027-01-01 13:00+0100\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 2.4.2\n"
+"Last-Translator: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: en\n"
+
+#. Error message for a missing argument
+msgctxt "ERROR_NEEDS_TYPE_OR_OPTION"
+msgid "either a type or one of -t, -s and -e is needed, followed by an object"
+msgstr "either a type or one of -t, -s and -e is needed, followed by an object"
+
+#. Error message for an object of another type; placeholder 0 is the object, placeholder 1 its type and placeholder 2 the type expected
+msgctxt "ERROR_WRONG_TYPE"
+msgid "{0} is of type {1} and not {2}"
+msgstr "{0} is of type {1} and not {2}"
+
+#. Description for the -e argument
+msgctxt "EXISTS_DESCRIPTION"
+msgid "prints nothing; exits with zero, if the object exists and can be read, and with a non-zero status otherwise"
+msgstr "prints nothing; exits with zero, if the object exists and can be read, and with a non-zero status otherwise"
+
+#. Description for the <object> positional argument
+msgctxt "OBJECT_DESCRIPTION"
+msgid "a report, a branch or a tag, or an id of any other object; the id can be abbreviated"
+msgstr "a report, a branch or a tag, or an id of any other object; the id can be abbreviated"
+
+#. Name of the <object> argument
+msgctxt "OBJECT_META"
+msgid "<object>"
+msgstr "<object>"
+
+#. Description for the -s argument
+msgctxt "SHOW_SIZE_DESCRIPTION"
+msgid "prints the size of the contents, in bytes"
+msgstr "prints the size of the contents, in bytes"
+
+#. Description for the -t argument
+msgctxt "SHOW_TYPE_DESCRIPTION"
+msgid "prints the type of the object"
+msgstr "prints the type of the object"
+
+#. Description for the <type> positional argument; do not translate the names of the types
+msgctxt "TYPE_DESCRIPTION"
+msgid "prints the contents of the object exactly as they are stored; the object must be of this type, which is one of: report, build, git, files, coverage, lines, functions or blob"
+msgstr "prints the contents of the object exactly as they are stored; the object must be of this type, which is one of: report, build, git, files, coverage, lines, functions or blob"
+
+#. Name of the <type> argument
+msgctxt "TYPE_META"
+msgid "<type>"
+msgstr "<type>"

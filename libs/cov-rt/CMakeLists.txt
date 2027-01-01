@@ -1,8 +1,10 @@
 set(SOURCES
   src/branches.cc
+  src/cat_file.cc
   src/checkout.cc
   src/config.cc
   src/module.cc
+  src/raw_object.cc
   src/report_command.cc
   src/report.cc
   src/root_command.cc
@@ -13,8 +15,10 @@ set(SOURCES
   src/tools.cc
 
   include/cov/app/branches.hh
+  include/cov/app/cat_file.hh
   include/cov/app/checkout.hh
   include/cov/app/config.hh
+  include/cov/app/cov_cat_file_tr.hh
   include/cov/app/cov_config_tr.hh
   include/cov/app/cov_init_tr.hh
   include/cov/app/cov_module_tr.hh
@@ -22,6 +26,7 @@ set(SOURCES
   include/cov/app/cov_tr.hh
   include/cov/app/errors_tr.hh
   include/cov/app/module.hh
+  include/cov/app/raw_object.hh
   include/cov/app/report_command.hh
   include/cov/app/report.hh
   include/cov/app/root_command.hh

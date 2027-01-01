@@ -1,0 +1,14 @@
+{
+    "args": "cat-file",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
+            "cov cat-file: error: either a type or one of -t, -s and -e is needed, followed by an object\n"
+        ]
+    ],
+    "prepare": [
+        "cd '$TMP'"
+    ]
+}

@@ -6,8 +6,19 @@
 #include <cov/git2/oid.hh>
 #include <cov/object.hh>
 #include <filesystem>
+#include <optional>
+#include <string>
+#include <system_error>
+#include <vector>
 
 namespace cov {
+	// An object as it is stored, without its header. See io::db_object::split
+	// for the objects in the old format
+	struct raw_object {
+		std::string type{};
+		std::vector<std::byte> contents{};
+	};
+
 	struct backend : public counted {
 		template <typename Object>
 		ref_ptr<Object> lookup(git::oid_view id) {
@@ -20,6 +31,12 @@ namespace cov {
 		virtual bool write(git::oid&, ref_ptr<object> const&) = 0;
 		// The id this object would get from write(), but nothing is written
 		virtual bool calc_id(git::oid&, ref_ptr<object> const&) const = 0;
+
+		// Nothing is decoded, so this works for the objects of unknown types.
+		// If there is no such object, it is git::errc::notfound
+		virtual std::optional<raw_object> load_raw(git::oid_view id,
+		                                           size_t character_count,
+		                                           std::error_code& ec) const = 0;
 
 		static ref_ptr<backend> loose_backend(std::filesystem::path const&);
 

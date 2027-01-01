@@ -120,3 +120,11 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
   ```sh
   cov show HEAD:src/main.cpp
   ```
+
+  `cov cat-file [-h]`
+  - `<type> <object>`
+  - `(-t | -s | -e) <object>`
+
+  Writes out the contents of an object exactly as they are stored in the database, as described in [objects.md](objects.md), or prints its type (**-t**) or size in bytes (**-s**). With **-e**, nothing is printed: the command exits with zero, if the object is there and can be read. The object is either a revision of a report, or an id of any object, including the blobs with the contents of the files; the id can be abbreviated.
+
+  Objects in the [old format](objects-v1.md) have types named after their magic values, for instance `rprt`, and their contents start with that value.

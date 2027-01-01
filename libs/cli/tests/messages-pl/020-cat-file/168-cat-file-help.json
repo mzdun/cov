@@ -1,0 +1,26 @@
+{
+    "lang": "pl",
+    "args": "cat-file -h",
+    "expected": [
+        0,
+        [
+            "użycie: ",
+            " cov cat-file [-h] <typ> <obiekt>",
+            " cov cat-file [-h] (-t | -s | -e) <obiekt>",
+            "",
+            "argumenty pozycyjne:",
+            " <typ>      wypisuje zawartość obiektu dokładnie tak, jak jest przechowywana; obiekt musi być tego typu, czyli jednego z: report, build, git, files, coverage, lines, functions lub blob",
+            " <obiekt>   raport, gałąź, znacznik albo identyfikator dowolnego innego obiektu; identyfikator może być skrócony",
+            "",
+            "argumenty opcjonalne:",
+            " -h, --help pokazuje ten komunikat pomocy i wychodzi",
+            " -t         wypisuje typ obiektu",
+            " -s         wypisuje rozmiar zawartości w bajtach",
+            " -e         niczego nie wypisuje; kończy się zerem, jeśli obiekt istnieje i można go odczytać, a w przeciwnym razie – wartością niezerową\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "cd '$TMP'"
+    ]
+}

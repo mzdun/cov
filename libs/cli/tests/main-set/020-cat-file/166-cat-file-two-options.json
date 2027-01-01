@@ -1,0 +1,14 @@
+{
+    "args": "cat-file -t -s HEAD",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
+            "cov cat-file: error: argument -t: not allowed with argument -s\n"
+        ]
+    ],
+    "prepare": [
+        "cd '$TMP'"
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "args": "cat-file -t HEAD",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
+            "cov cat-file: error: Cannot find a Cov repository in $TMP\n"
+        ]
+    ],
+    "prepare": [
+        "cd '$TMP'"
+    ]
+}

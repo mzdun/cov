@@ -4,6 +4,7 @@
 #include <fmt/format.h>
 #include <git2/oid.h>
 #include <cov/db.hh>
+#include <cov/git2/error.hh>
 #include <cov/hash/sha1.hh>
 #include <cov/io/build.hh>
 #include <cov/io/commit_info.hh>
@@ -22,6 +23,9 @@
 #include <cov/io/v1/report.hh>
 #include <cov/zstream.hh>
 #include <cstdio>
+#include <optional>
+#include <string>
+#include <utility>
 #include <vector>
 #include "path-utils.hh"
 
@@ -58,8 +62,14 @@ namespace cov {
 		ref_ptr<object> lookup_object(git::oid_view id, size_t character_count) const override;
 		bool write(git::oid& id, ref_ptr<object> const& obj) override;
 		bool calc_id(git::oid& id, ref_ptr<object> const& obj) const override;
+		std::optional<raw_object> load_raw(git::oid_view id,
+		                                   size_t character_count,
+		                                   std::error_code& ec) const override;
 
 	private:
+		// The entire id, only if it is not ambiguous
+		std::optional<git::oid> expand(git::oid_view id, size_t character_count) const;
+
 		std::filesystem::path root_{};
 		io::db_object io_{};
 	};
@@ -92,41 +102,59 @@ namespace cov {
 		return ref_ptr{take(static_cast<cov::object*>(result.unlink()))};
 	}
 
-	ref_ptr<object> loose_backend::lookup_object(git::oid_view id_, size_t character_count) const {
-		if (character_count >= GIT_OID_SHA1_HEXSIZE) return lookup_object(id_);
+	std::optional<git::oid> loose_backend::expand(git::oid_view id, size_t character_count) const {
+		if (character_count >= GIT_OID_SHA1_HEXSIZE) return id.oid();
 
-		if (character_count < GIT_OID_MINPREFIXLEN) return {};
+		if (character_count < GIT_OID_MINPREFIXLEN) return std::nullopt;
 		static_assert(GIT_OID_MINPREFIXLEN > 2);
 
 		char buffer[GIT_OID_SHA1_HEXSIZE];
-		if (git_oid_fmt(buffer, id_.ref)) return {};
+		if (git_oid_fmt(buffer, id.ref)) return std::nullopt;
 		auto view = std::string_view{buffer, character_count};
 		auto dir = view.substr(0, 2);
 		auto match = view.substr(2);
 
 		std::error_code ec{};
 		auto it = std::filesystem::directory_iterator{root_ / dir, ec};
-		if (ec) return {};
+		if (ec) return std::nullopt;
 
-		std::vector<std::filesystem::path> paths{};
-		git::oid id{*id_.ref};
+		std::optional<git::oid> result{};
 		for (auto const& entry : it) {
 			auto filename = get_path(entry.path().filename());
 			if (!filename.starts_with(match)) continue;
-			if (!paths.empty()) return {};
-			paths.push_back(entry.path());
-			auto const str = fmt::format("{}{}", dir, filename);
-			id = git::oid::from(str);
+			if (result) return std::nullopt;
+			result = git::oid::from(fmt::format("{}{}", dir, filename));
 		}
-		if (paths.empty()) return {};
+		return result;
+	}
+
+	ref_ptr<object> loose_backend::lookup_object(git::oid_view id, size_t character_count) const {
+		auto const full_id = expand(id, character_count);
+		if (!full_id) return {};
+		return lookup_object(*full_id);
+	}
+
+	std::optional<raw_object> loose_backend::load_raw(git::oid_view id,
+	                                                  size_t character_count,
+	                                                  std::error_code& ec) const {
+		auto const full_id = expand(id, character_count);
+		auto const path = full_id ? root_ / full_id->path() : std::filesystem::path{};
+		std::error_code ignore{};
+		if (!full_id || !std::filesystem::exists(path, ignore)) {
+			ec = git::make_error_code(git::errc::notfound);
+			return std::nullopt;
+		}
 
 		std::vector<std::byte> bytes;
-		if (!load_zstream(paths.front(), bytes)) return {};
+		if (!load_zstream(path, bytes)) {
+			ec = io::make_error_code(io::errc::bad_syntax);
+			return std::nullopt;
+		}
 
-		auto result = io_.load(id, {bytes.data(), bytes.size()}, ec);
-		if (!result || ec || !result->is_object()) return {};
+		auto const view = io::db_object::split({bytes.data(), bytes.size()}, ec);
+		if (!view) return std::nullopt;
 
-		return ref_ptr{take(static_cast<cov::object*>(result.unlink()))};
+		return raw_object{.type = std::string{view->type}, .contents = {view->payload.begin(), view->payload.end()}};
 	}
 
 	bool loose_backend::write(git::oid& id, ref_ptr<object> const& obj) {
