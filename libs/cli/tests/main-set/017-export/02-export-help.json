@@ -3,16 +3,17 @@
     "expected": [
         0,
         [
-            "usage: cov-export cov export [-h] [<report>] (--json <file> | --html <dir>)",
+            "usage: cov-export cov export [-h] [<report>] [-p <property>=<value> ...] (--json <file> | --html <dir>)",
             "",
             "positional arguments:",
-            " <report>      shows either changes between given report and the report directly preceeding (if only one reference is given), or between two reports (when there are two refs separated by a '..'); defaults to HEAD if missing",
+            " <report>                      shows either changes between given report and the report directly preceeding (if only one reference is given), or between two reports (when there are two refs separated by a '..'); defaults to HEAD if missing",
             "",
             "optional arguments:",
-            " -h, --help    shows this help message and exits",
-            " --json <file> ",
-            " --html <dir>  ",
-            " -v            \n"
+            " -h, --help                    shows this help message and exits",
+            " -p, --prop <property>=<value> selects only the builds with this property; with more properties, a build needs to have all of them, but the same property given again adds another value to choose from; properties are written the same as in 'cov report --prop', so the file with them can be used here, too, as in 'cov export @report_answers.txt'",
+            " --json <file>                 ",
+            " --html <dir>                  ",
+            " -v                            \n"
         ],
         ""
     ]

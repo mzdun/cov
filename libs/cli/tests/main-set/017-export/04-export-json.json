@@ -4,7 +4,7 @@
         2,
         "",
         [
-            "usage: cov-export cov export [-h] [<report>] (--json <file> | --html <dir>)",
+            "usage: cov-export cov export [-h] [<report>] [-p <property>=<value> ...] (--json <file> | --html <dir>)",
             "cov-export: error: --json is not implemented yet\n"
         ]
     ],

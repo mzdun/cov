@@ -1,0 +1,22 @@
+{
+    "args": "export --html html-report @$DATA/report_answers.txt HEAD",
+    "expected": [
+        0,
+        [
+            "[1/3] index.html",
+            "[2/3] dirs/src.html",
+            "[3/3] files/src/main.cc.html\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report @$DATA/report_answers.txt"
+    ]
+}

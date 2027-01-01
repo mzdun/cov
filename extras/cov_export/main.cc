@@ -20,49 +20,6 @@
 using namespace std::literals;
 
 namespace cov::app::report_export {
-	std::vector<file_stats> report_diff(parser::response const& info, std::error_code& ec) {
-		if (info.range.single) {
-			std::error_code ec1{}, ec2{};
-			auto const build = info.repo.lookup<cov::build>(info.range.to, ec1);
-			auto files = info.repo.lookup<cov::files>(info.range.to, ec2);
-			if (!ec1 && build) {
-				ec2.clear();
-				files = build->files(info.repo, ec2);
-			}
-			if (!ec2 && files) {
-				std::vector<file_stats> result{};  // GCOV_EXCL_LINE -- NRVO exception cleanup
-				result.reserve(files->entries().size());
-				for (auto const& entry : files->entries()) {
-					auto const path_view = entry->path();
-					auto path = std::string{path_view.data(), path_view.size()};
-					auto const* functions_id = entry->recount_functions_id();
-					auto const functions = functions_id ? *functions_id : git::oid{};
-					result.push_back({
-					    .filename = std::move(path),
-					    .current = entry->stats(),
-					    .previous = entry->stats(),
-					    .diff_kind = file_diff::normal,
-					    .current_functions = functions,
-					    .previous_functions = functions,
-					});
-				}
-				return result;
-			}
-		}
-
-		auto const newer = info.repo.lookup<cov::report>(info.range.to, ec);
-		if (ec) return {};
-
-		if (info.range.single) {
-			return info.repo.diff_with_parent(newer, ec);
-		}
-
-		auto const older = info.repo.lookup<cov::report>(info.range.from, ec);
-		if (ec) return {};
-
-		return info.repo.diff_betwen_reports(newer, older, ec);
-	}
-
 	struct counted_actions {
 		size_t count;
 		size_t index{1};
@@ -144,7 +101,7 @@ namespace cov::app::report_export {
 			p.error("--json is not implemented yet");
 		}
 
-		auto diff = report_diff(info, ec);
+		auto diff = info.diff(info.repo, ec);
 		if (ec) p.error(ec, p.tr());
 
 		struct mod {
@@ -174,8 +131,7 @@ namespace cov::app::report_export {
 		             .diff = std::move(diff),
 		             .out_dir = info.path,
 		             .repo = info.repo,
-		             .ref = info.range.to,
-		             .base = info.range.from,
+		             .range = info,
 		             .replacements = core::load_replacements(system, info.repo, info.verbose > 0)},
 		            p, info.verbose);
 

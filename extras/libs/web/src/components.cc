@@ -256,32 +256,6 @@ namespace cov::app::web {
 			return result;
 		}
 
-		ref_ptr<cov::files> get_files(git::oid_view id, cov::repository const& repo) {
-			std::error_code ec{};
-			auto generic = repo.lookup<cov::object>(id, ec);
-			if (!generic || ec) return {};
-
-			if (auto report = as_a<cov::report>(generic); report) {
-				auto files = report->files(repo, ec);
-				if (ec) files.reset();
-				return files;
-			}
-
-			if (auto build = as_a<cov::build>(generic); build) {
-				auto files = build->files(repo, ec);
-				if (ec) files.reset();
-				return files;
-			}
-
-			if (auto files = as_a<cov::files>(generic); files) {
-				return files;
-			}
-
-			// The only objects coming here are those above...
-			[[unlikely]];  // GCOV_EXCL_LINE
-			return {};     // GCOV_EXCL_LINE
-		}
-
 		inline std::string from_u8s(std::u8string_view str) {
 			return {reinterpret_cast<char const*>(str.data()), str.size()};
 		}
@@ -326,18 +300,21 @@ namespace cov::app::web {
 	                                                   git::oid_view oid,
 	                                                   git::oid_view from,
 	                                                   std::error_code& ec) {
+		auto const report = repo.lookup<cov::report>(oid, ec);
+		if (ec == cov::errc::wrong_object_type) {
+			ec = {};
+			return {mstch::array{}, mstch::array{}};
+		}
+		if (ec) return {};
+		return add_build_info(repo, report, from, ec);
+	}
+
+	std::pair<mstch::node, mstch::node> add_build_info(cov::repository& repo,
+	                                                   ref_ptr<cov::report> const& report,
+	                                                   git::oid_view from,
+	                                                   std::error_code& ec) {
 		std::pair<mstch::node, mstch::node> result{};
 		auto& [commit_ctx, report_ctx] = result;
-
-		auto report = repo.lookup<cov::report>(oid, ec);
-		if (ec) {
-			if (ec == cov::errc::wrong_object_type) {
-				ec = {};
-				commit_ctx = mstch::array{};
-				report_ctx = mstch::array{};
-			}
-			return result;
-		}
 
 		auto const facade = placeholder::object_facade::present_report(report, &repo);
 
@@ -786,14 +763,13 @@ namespace cov::app::web {
 
 	void add_file_source(mstch::map& ctx,
 	                     cov::repository& repo,
-	                     git::oid_view ref,
+	                     ref_ptr<cov::files> const& files,
 	                     std::string_view path,
 	                     cxx_filt::Replacements const& replacements,
 	                     std::error_code& ec,
 	                     int debug_level) {
 		ctx["file-is-present"] = false;
 
-		auto const files = get_files(ref, repo);
 		if (!files) return;
 
 		auto const* file_entry = files->by_path(path);
@@ -900,7 +876,7 @@ namespace cov::app::web {
 	bool add_page_context(mstch::map& ctx,
 	                      projection::report_filter const& view,
 	                      std::vector<projection::entry> const& entries,
-	                      git::oid_view ref,
+	                      ref_ptr<cov::files> const& files,
 	                      placeholder::rating const& marks,
 	                      cov::repository& repo,
 	                      mstch::node const& commit_ctx,
@@ -959,7 +935,7 @@ namespace cov::app::web {
 		ctx["octicons"] = octicons;
 
 		if (is_standalone) {
-			add_file_source(ctx, repo, ref, entries.front().name.expanded, replacements, ec, debug_level);
+			add_file_source(ctx, repo, files, entries.front().name.expanded, replacements, ec, debug_level);
 			if (ec) {
 				// GCOV_EXCL_START
 				ctx.clear();

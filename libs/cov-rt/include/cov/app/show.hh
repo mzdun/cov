@@ -12,6 +12,7 @@
 #include <cov/app/rt_path.hh>
 #include <cov/app/show_range.hh>
 #include <cov/core/report_stats.hh>
+#include <cov/report_range.hh>
 #include <string>
 #include <vector>
 
@@ -19,18 +20,12 @@ namespace cov::app::show {
 	struct parser : base_parser<covlng, loglng, errlng, modlng, showlng> {
 		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
-		struct response {
-			revs range{};
+		struct response : report_range {
 			std::string path{};
 			// The path comes from "<report>:<path>", which names a file, and is
 			// not only there to limit the report
 			bool names_object{false};
 			cov::repository repo{};
-			// Only if the builds are limited with --prop: both ends of the range
-			// with only the selected builds. There is nothing to compare with,
-			// if the older one is null
-			ref_ptr<cov::report> newer{};
-			ref_ptr<cov::report> older{};
 		};
 
 		response parse();

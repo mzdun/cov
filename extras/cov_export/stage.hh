@@ -6,6 +6,7 @@
 #include <c++filt/expression.hh>
 #include <cov/app/dirs.hh>
 #include <cov/format.hh>
+#include <cov/report_range.hh>
 #include <filesystem>
 #include <memory>
 #include <native/platform.hh>
@@ -29,8 +30,7 @@ namespace cov::app::web {
 		std::vector<file_stats> diff;
 		std::filesystem::path out_dir;
 		cov::repository& repo;
-		git::oid_view ref;
-		git::oid_view base;
+		report_range const& range;
 		cxx_filt::Replacements replacements;
 		export_link_service links{};
 		dir_cache tmplt{
@@ -47,6 +47,7 @@ namespace cov::app::web {
 		std::shared_ptr<octicon_callback> octicons = octicon_callback::create(
 		    platform::core_extensions::sys_root() / directory_info::site_res / "octicons.json"sv);
 		mstch::node commit_ctx{}, report_ctx{};
+		ref_ptr<cov::files> files{};
 
 		void initialize(std::error_code& ec);
 		std::vector<web::page> list_pages_in_report() const;

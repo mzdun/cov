@@ -60,120 +60,10 @@ namespace cov::app::builtin::show {
 		// GCOV_EXCL_STOP
 	}  // namespace
 
-	std::vector<file_stats> report_diff(app::show::parser::response const& info, std::error_code& ec) {
-		if (info.newer) return info.repo.diff_betwen_reports(info.newer, info.older ? info.older : info.newer, ec);
-
-		if (info.range.single) {
-			std::error_code ec1{}, ec2{};
-			auto const build = info.repo.lookup<cov::build>(info.range.to, ec1);
-			auto files = info.repo.lookup<cov::files>(info.range.to, ec2);
-			if (!ec1 && build) {
-				ec2.clear();
-				files = build->files(info.repo, ec2);
-			}
-			if (!ec2 && files) {
-				std::vector<file_stats> result{};  // GCOV_EXCL_LINE -- NRVO exception cleanup
-				result.reserve(files->entries().size());
-				for (auto const& entry : files->entries()) {
-					auto const path_view = entry->path();
-					auto path = std::string{path_view.data(), path_view.size()};
-					auto const* functions_id = entry->recount_functions_id();
-					auto const functions = functions_id ? *functions_id : git::oid{};
-					result.push_back({
-					    .filename = std::move(path),
-					    .current = entry->stats(),
-					    .previous = entry->stats(),
-					    .diff_kind = file_diff::normal,
-					    .current_functions = functions,
-					    .previous_functions = functions,
-					});
-				}
-				return result;
-			}
-		}
-
-		auto const newer = info.repo.lookup<cov::report>(info.range.to, ec);
-		if (ec) return {};
-
-		if (info.range.single) {
-			return info.repo.diff_with_parent(newer, ec);
-		}
-
-		auto const older = info.repo.lookup<cov::report>(info.range.from, ec);
-		if (ec) return {};
-
-		return info.repo.diff_betwen_reports(newer, older, ec);
-	}
-
-	ref_ptr<cov::files> get_files(git::oid_view id, cov::repository const& repo) {
-		std::error_code ec{};
-		auto generic = repo.lookup<cov::object>(id, ec);
-		if (!generic || ec) return {};
-
-		if (auto report = as_a<cov::report>(generic); report) {
-			auto files = report->files(repo, ec);
-			if (ec) files.reset();
-			return files;
-		}
-
-		if (auto build = as_a<cov::build>(generic); build) {
-			auto files = build->files(repo, ec);
-			if (ec) files.reset();
-			return files;
-		}
-
-		if (auto files = as_a<cov::files>(generic); files) {
-			return files;
-		}
-
-		// The only objects coming here are those above...
-		[[unlikely]];  // GCOV_EXCL_LINE
-		return {};     // GCOV_EXCL_LINE
-	}
-
 	std::string percentage(projection::coverage_stats const& stats) {
 		if (!stats.lines.relevant) return "100.00%"s;
 		auto const ratio = stats.lines.calc(2);
 		return fmt::format("{}.{:02}%", ratio.whole, ratio.fraction);
-	}
-
-	ref_ptr<cov::files> newer_files(app::show::parser::response const& info) {
-		if (!info.newer) return get_files(info.range.to, info.repo);
-
-		std::error_code ec{};
-		auto files = info.newer->files(info.repo, ec);
-		if (ec) files.reset();
-		return files;
-	}
-
-	std::unique_ptr<placeholder::object_facade> present_newer(app::show::parser::response const& info) {
-		return info.newer ? placeholder::object_facade::present_report(info.newer, &info.repo)
-		                  : placeholder::object_facade::present_oid(info.range.to, info.repo);
-	}
-
-	// A single report is a range starting at its parent, the same as in report_diff
-	std::optional<git::oid> older_end(app::show::parser::response const& info) {
-		if (!info.range.single) {
-			if (info.range.from == info.range.to) return std::nullopt;
-			return info.range.from;
-		}
-
-		std::error_code ec{};
-		auto const newer = info.repo.lookup<cov::report>(info.range.to, ec);
-		if (!newer || ec || !newer->parent_id()) return std::nullopt;
-		return *newer->parent_id();
-	}
-
-	ref_ptr<cov::files> older_files(app::show::parser::response const& info) {
-		if (info.newer) {
-			std::error_code ec{};
-			auto files = info.older ? info.older->files(info.repo, ec) : ref_ptr<cov::files>{};
-			if (ec) files.reset();
-			return files;
-		}
-
-		auto const older_id = older_end(info);
-		return older_id ? get_files(*older_id, info.repo) : ref_ptr<cov::files>{};
 	}
 
 	// What was the coverage of the lines at the older end of the range
@@ -181,7 +71,7 @@ namespace cov::app::builtin::show {
 	                                                projection::entry const& entry,
 	                                                core::cvg_info const& cvg,
 	                                                std::string_view text) {
-		auto const files = older_files(info);
+		auto const files = info.older_files(info.repo);
 		if (!files) return std::nullopt;
 
 		auto const* older = files->by_path(entry.previous_name.empty() ? entry.name.expanded : entry.previous_name);
@@ -219,7 +109,7 @@ namespace cov::app::builtin::show {
 		}
 
 		auto view = projection::report_filter{mods.get(), p.module.value_or(std::string{}), info.path};
-		auto entries = view.project(report_diff(info, ec), &info.repo);
+		auto entries = view.project(info.diff(info.repo, ec), &info.repo);
 		if (ec) p.error(ec, p.tr());
 
 		app::show::environment env{.colorizer = p.colorizer(),
@@ -234,7 +124,7 @@ namespace cov::app::builtin::show {
 			using namespace std::chrono;
 			auto const now = floor<seconds>(system_clock::now());
 
-			auto const facade = present_newer(info);
+			auto const facade = info.present_newer(info.repo);
 			if (!facade) return;
 #define BUILDS "%{?prop[%C(yellow)build%Creset %mZ%n%]}"
 			auto const format = facade->name() == "report"sv ? ("%{B[" BUILDS "%]}"sv) : BUILDS ""sv;
@@ -266,7 +156,7 @@ namespace cov::app::builtin::show {
 				info.range.from = {};
 			}
 
-			auto const facade = present_newer(info);
+			auto const facade = info.present_newer(info.repo);
 			if (print_header_as_stored(facade.get(), &info.range.to)) {
 				fmt::print("\n");
 			} else if (info.newer && facade) {
@@ -280,7 +170,7 @@ namespace cov::app::builtin::show {
 			fmt::print("{}file {}{}\n", env.color_for(color::yellow), entries.front().name.expanded,
 			           env.color_for(color::reset));
 
-			auto files = newer_files(info);
+			auto files = info.newer_files(info.repo);
 			if (files) {
 				auto const entry = files->by_path(entries.front().name.expanded);
 				if (entry) {
@@ -309,7 +199,7 @@ namespace cov::app::builtin::show {
 			return 0;
 		}
 
-		auto const files = newer_files(info);
+		auto const files = info.newer_files(info.repo);
 		if (!files) return 1;
 
 		auto const* file_entry = files->by_path(entries.front().name.expanded);
