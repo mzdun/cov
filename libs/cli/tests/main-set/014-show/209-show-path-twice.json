@@ -1,0 +1,14 @@
+{
+    "args": "show HEAD:src -- lib",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov show [-h] [<report>] [-- <path>] [-m <module>] [--format <format>] [--abbrev-hash] [--no-abbrev-hash] [--prop-names] [--no-prop-names] [--color <when>] [--decorate <how>]",
+            "cov show: error: a path can be given either after a colon or after '--', but not in both places\n"
+        ]
+    ],
+    "prepare": [
+        "cd '$TMP'"
+    ]
+}

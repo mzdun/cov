@@ -1,0 +1,32 @@
+{
+    "args": "show --format raw HEAD -- src/main.cc",
+    "expected": [
+        0,
+        [
+            "file src/main.cc",
+            "blob 51d88066ac76696ca97f7cc36dcdd3a76833a3e0",
+            "stats 5 4 3, 0 0, 0 0",
+            "build linux",
+            "build windows",
+            "",
+            " 1 |     |  #include <iostream>",
+            " 2 |  0x | -",
+            " 3 | 30x | +int main() {",
+            " 4 | 46x | +  std::cout << \"Hello, coverage!\";",
+            " 5 | 15x | +}",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=windows"
+    ]
+}

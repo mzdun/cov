@@ -1,0 +1,36 @@
+{
+    "args": "show --format raw then..:src/main.cc -m MAIN",
+    "expected": [
+        0,
+        [
+            "module MAIN",
+            "file src/main.cc",
+            "coverage 1359a8ecdc28e7ba7faf84e7fb7184eb405b3df7",
+            "blob 379e0296b46cd354efcec6227439fe1c9490f380",
+            "stats 6, 3 3, 0 0, 0 0",
+            "lines 239ffdb85614a98b6c923835a1fe9b9129e4969d",
+            "",
+            " 1 |     |  import sys;",
+            " 2 |     |  import greetings;",
+            " 3 | 15x | +",
+            " 4 | 15x | +int main() {",
+            " 5 | 15x | +  std::cout << \"Hello, \" << name() << \"!\";",
+            " 6 |     |  }",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-modules.json -f create-report",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-modules-2.json -f create-report",
+        "cov module --add MAIN src/"
+    ]
+}

@@ -99,7 +99,8 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   Lists all reports reachable from **\<revision>**. Alternatively, lists all reports reachable from right side to **\<revision-range>**, but not reachable from left side.
 
-  `cov show [-h] [<options>] [<revision-range>|<revision>[:<path>]] [-m <module>]`
+  `cov show [-h] [<options>] [<revision-range>|<revision>][:<path>] [-m <module>]`\
+  `cov show [-h] [<options>] [<revision-range>|<revision>] [-m <module>] [--] <path>`
 
   Shows changes reported in **\<revision>**. Alternatively, shows difference in coverage since left side of **\<revision-range>** until report on right side of the range. When the revision (or revision range) has a path attached to it, the report is either limited to a given directory, or coverage of a file is presented (depending on what the path points to).
 
@@ -119,6 +120,20 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   ```sh
   cov show HEAD:src/main.cpp
+  ```
+
+  The path can be also given after `--`, which can be left out, if there is a revision before the path. These show the same things:
+
+  ```sh
+  cov show HEAD -- src/main.cpp
+  cov show HEAD src/main.cpp
+  cov show -- src/main.cpp
+  ```
+
+  With `--format raw`, the report or the coverage of a file is described by its object, exactly as it is stored in the database, as with **cov cat-file**; the tables and the source code below are not changed. In case of a **\<revision-range>**, this is always the object from the right side of the range. Where there is no single object written as a text, that is for a file merged from many different builds and for everything in the [old format](objects-v1.md), the description is put together from what is known about the report or the file.
+
+  ```sh
+  cov show --format raw v0.16.0..v0.17.0 -- src/main.cpp
   ```
 
   `cov cat-file [-h]`
