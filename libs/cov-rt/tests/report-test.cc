@@ -202,6 +202,21 @@ namespace cov::app::testing {
 		ASSERT_EQ(expected_status, actual_status);
 	}
 
+	TEST(report, lines_total) {
+		app::report::file_info const none{};
+		app::report::file_info const lines{.line_coverage = {{3, 1}, {12, 0}}};
+		auto const total = [](app::report::file_info const& info, size_t line_count) {
+			return std::get<io::v1::coverage_stats>(info.expand_coverage(line_count)).lines_total;
+		};
+		EXPECT_EQ(0u, total(none, 0));
+		EXPECT_EQ(20u, total(none, 20));
+		EXPECT_EQ(20u, total(lines, 20));
+		EXPECT_EQ(12u, total(lines, 12));
+		// past the known end of the file
+		EXPECT_EQ(12u, total(lines, 11));
+		EXPECT_EQ(12u, total(lines, 0));
+	}
+
 	TEST(report, function) {
 		app::report::file_info::function f1{};
 		app::report::file_info::function f2{.name{"name A"s},

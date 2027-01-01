@@ -121,10 +121,8 @@ namespace cov::app::report {
 				prev_line = line;
 			}
 
-			// If the coverage goes past the known end of the file, v1 stats are
-			// one line short. Fixing this would change ids of the reports.
-			auto const v1_last_line = prev_line ? prev_line - 1 : 0;
-			return std::max(v1_last_line, static_cast<unsigned>(line_count));
+			// The coverage can go past the known end of the file
+			return std::max(prev_line, static_cast<unsigned>(line_count));
 		}
 	}  // namespace
 

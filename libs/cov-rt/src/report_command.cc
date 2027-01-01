@@ -346,8 +346,7 @@ namespace cov::app::builtin::report {
 	bool stored_file::store_coverage(cov::repository& repo, file_info const& info) {
 		std::vector<io::v1::coverage> cvg{};
 		std::tie(cvg, stats) = info.expand_coverage(stg.lines);
-		auto const last_line = info.line_coverage.empty() ? 0u : info.line_coverage.rbegin()->first;
-		auto const obj_cvg = cov::line_coverage::create(std::max(stats.lines_total, last_line), std::move(cvg));
+		auto const obj_cvg = cov::line_coverage::create(stats.lines_total, std::move(cvg));
 
 		cov::function_coverage::builder builder{};
 		builder.reserve(info.function_coverage.size());
