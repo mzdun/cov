@@ -62,7 +62,7 @@ After un-gzipping, each file start with a file header, consisting of magic and v
 |19|1|message|str|
 |20|5|commit_id|oid|
 |25|2|committed|timestamp|
-|||stats|**_coverage_stats_**
+|||stats|**_coverage_stats_**|
 |27|1|lines_total|uint|
 |28|2|lines|stats|
 |30|2|functions|stats|
@@ -76,7 +76,7 @@ After un-gzipping, each file start with a file header, consisting of magic and v
 |-----:|---:|-----|----|
 |0|5|build|oid|
 |5|1|propset|str|
-|||set|**_coverage_stats_**
+|||set|**_coverage_stats_**|
 |6|1|lines_total|uint|
 |7|2|lines|stats|
 |9|2|functions|stats|
