@@ -254,7 +254,7 @@ namespace cov::io {
 				if (!relevant) return {0, 0, digits};
 
 				auto const divider = pow10(1, digits);
-				auto out = visited * 100 * divider;
+				auto out = std::uintmax_t{visited} * 100 * divider;
 
 				// round towards the nearest whole
 				out += relevant / 2;

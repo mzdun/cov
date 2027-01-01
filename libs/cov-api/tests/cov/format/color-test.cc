@@ -117,6 +117,15 @@ namespace cov::testing {
 		};
 
 		static constexpr mark_info marks[] = {{
+		                                          // the products do not fit in 32 bits
+		                                          .clr = color::rating_lines,
+		                                          .expected = color::green,
+		                                          .stats{.lines_total{},
+		                                                 .lines{.relevant{4'000'000'000}, .visited{3'999'999'999}},
+		                                                 .functions = io::v1::stats::init(),
+		                                                 .branches = io::v1::stats::init()},
+		                                      },
+		                                      {
 		                                          .clr = color::rating_lines,
 		                                          .expected = color::green,
 		                                          .stats{.lines_total{},

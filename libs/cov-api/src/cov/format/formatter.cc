@@ -661,8 +661,9 @@ namespace cov {
 	translatable formatter::apply_mark(io::v1::stats const& stats, placeholder::base_rating const& marks) {
 		if (!stats.relevant || !marks.incomplete.den || !marks.passing.den) return translatable::mark_failing;
 		auto const gcd_1 = std::gcd(stats.relevant, stats.visited);
-		auto const cov = stats.visited / gcd_1;
-		auto const rel = stats.relevant / gcd_1;
+		// the products below need more than the 32 bits of the stats
+		auto const cov = std::uintmax_t{stats.visited / gcd_1};
+		auto const rel = std::uintmax_t{stats.relevant / gcd_1};
 
 		auto const incomplete = marks.incomplete.gcd();
 		auto const lhs = cov * incomplete.den;
