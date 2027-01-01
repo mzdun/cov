@@ -1,4 +1,6 @@
 set(SOURCES
+    src/ci.cc
+    src/ci.hh
     src/cmake_profiles.cc
     src/cmake_profiles.hh
     src/gnu.cc
