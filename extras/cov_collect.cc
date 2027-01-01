@@ -6,6 +6,7 @@
 #include <git2/errors.h>
 #include <args/parser.hpp>
 #include <chrono>
+#include <ci.hh>
 #include <cmake_profiles.hh>
 #include <concepts>
 #include <cov/app/path.hh>
@@ -43,7 +44,7 @@ git::repository open_here() {
 	return repo;
 }
 
-bool repo_head(git::repository const& repo, json::string& branch, git::oid& ref) {
+bool repo_head(git::repository const& repo, collect::git_head& result) {
 	std::error_code ec{};
 	auto head = repo.head(ec);
 	if (ec == git::errc::unbornbranch || ec == git::errc::notfound) {
@@ -52,13 +53,13 @@ bool repo_head(git::repository const& repo, json::string& branch, git::oid& ref)
 	}
 
 	auto branch_name = head.shorthand();
-	if (branch_name) branch = to_u8(branch_name);
+	if (branch_name) result.branch = branch_name;
 
 	auto resolved = head.resolve(ec);
 	if (!ec) {
 		auto oid = git_reference_target(resolved.raw());
 		if (oid) {
-			ref.assign(*oid);
+			result.commit.assign(*oid);
 			return true;
 		}
 	}
@@ -160,9 +161,8 @@ int tool(args::args_view const& arguments) {
 
 	auto repo = open_here();
 	if (!repo) return 1;
-	json::string branch{};
-	git::oid ref{};
-	if (!repo_head(repo, branch, ref)) return 1;
+	collect::git_head head{};
+	if (!repo_head(repo, head)) return 1;
 
 	if (!params.config) {
 		if (params.preset) {
@@ -228,7 +228,8 @@ int tool(args::args_view const& arguments) {
 			fmt::print(stderr, "[i/o] cannot open {}\n", get_u8path(outname));
 			return 1;
 		}
-		auto node = cvg.get_json(branch, ref);
+		head = collect::find_ci_head(repo, head, collect::system_environment);
+		auto node = cvg.get_json(to_u8s(head.branch), head.commit);
 		json::write_json(results, node);
 		fmt::print(stderr, "[i/o] {}\n", get_u8path(outname));
 	}

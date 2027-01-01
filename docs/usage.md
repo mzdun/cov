@@ -95,6 +95,13 @@ cov collect --preset debug --observe ctest --preset debug
 cov collect --preset debug
 ```
 
+The report names the current branch and commit. In a GitHub workflow, where the checkout is often detached, they are taken from the workflow instead:
+
+- the branch is the one the workflow was started for; for a pull request, this is its source branch
+- for a pull request, the commit is its last commit and not the temporary merge into the base branch. If that commit is not in the local repository, it is fetched from `origin`.
+
+This is used only if the current commit is the one the workflow was started for, so any other repository on the same runner is not affected.
+
 ## Report collected data
 
 ```plain

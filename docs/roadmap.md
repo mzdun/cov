@@ -129,9 +129,6 @@
 
 ## Next steps
 
-1. **ASAP:** `cov collect`: find the real branch and commit on CI, like the `coveralls` extension of `proj-flow-cov` does in Python (`header.py`), instead of writing `HEAD` when it is detached
-   - branch: `$GITHUB_HEAD_REF`, then `$GITHUB_REF_NAME`, and only then the one from Git
-   - commit: the head of the pull request, fetched if needed, and not its merge into the base branch
 1. mzdun/cov#58 `cov export (--json | --html)`
 1. mzdun/cov#62 look into tortoise and a hare
 1. mzdun/cov#59 selecting builds in `cov show`

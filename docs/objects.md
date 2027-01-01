@@ -123,7 +123,7 @@ encoding {encoding} # opt
 {message}
 ```
 
-The `branch` is the git branch the coverage was collected on, as given to `cov report` (`cov collect` gives `HEAD`, if it is detached); it is left out only if empty. The same commit reported on two branches gives two "git" objects.
+The `branch` is the git branch the coverage was collected on, as given to `cov report` (`cov collect` gives `HEAD`, if it is detached and this is not a GitHub workflow); it is left out only if empty. The same commit reported on two branches gives two "git" objects.
 
 The `branch` is UTF-8, written with the same rules as `{name}` of a file: as a JSON string, if it contains a control character or starts with `"`.
 
