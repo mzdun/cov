@@ -1,0 +1,45 @@
+{
+    "args": "show --format raw then..",
+    "expected": [
+        0,
+        [
+            "report $REPORT_HASH",
+            "parent $PARENT",
+            "git $GIT_HASH",
+            "stats 13, 7 6, 0 0, 0 0",
+            "added $ADDED",
+            "- build $BUILD_HASH",
+            "  stats 13, 7 6, 0 0, 0 0",
+            "  files 333246d9864aa173aa1436e247198b333ebf1eaa",
+            "  hits #!.*/fe61d4c6e6f6dd4372607ac3e01de66f71fc3766",
+            "",
+            "+---------+---------------+---------+----------+---------+------------+",
+            "| Name    |    % Lines    | Visited | Relevant | Missing | Line count |",
+            "+---------+---------------+---------+----------+---------+------------+",
+            "| D lib   |  75.00 -25.00 |    3 -1 |        4 |    1 +1 |          7 |",
+            "| D src   | 100.00 +33.33 |    3 +1 |        3 |      -1 |          6 |",
+            "+---------+---------------+---------+----------+---------+------------+",
+            "| > TOTAL |  85.71        |    6    |        7 |    1    |         13 |",
+            "+---------+---------------+---------+----------+---------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-modules.json -f create-report",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-modules-2.json -f create-report"
+    ],
+    "patches": {
+        "parent [0-9a-f]{40}": "parent $PARENT",
+        "git [0-9a-f]{40}": "git $GIT_HASH",
+        "added [0-9]+": "added $ADDED",
+        "- build [0-9a-f]{40}": "- build $BUILD_HASH"
+    }
+}

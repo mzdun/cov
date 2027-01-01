@@ -18,6 +18,11 @@ msgstr ""
 "X-Generator: Poedit 2.4.2\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. Error message for two paths, for example in 'HEAD:src -- lib'
+msgctxt "ERROR_TWO_PATHS"
+msgid "a path can be given either after a colon or after '--', but not in both places"
+msgstr "a path can be given either after a colon or after '--', but not in both places"
+
 #. Description of module argument
 msgctxt "MODULE_DESCRIPTION"
 msgid "shows only results within given module prefix"
@@ -27,6 +32,11 @@ msgstr "shows only results within given module prefix"
 msgctxt "MODULE_META"
 msgid "<module>"
 msgstr "<module>"
+
+#. Description of the <path> argument; do not translate '--'
+msgctxt "PATH_DESCRIPTION"
+msgid "limits the report to a file or a directory; '--' can be left out, if the report is given"
+msgstr "limits the report to a file or a directory; '--' can be left out, if the report is given"
 
 #. Description for the <report> positional argument; do not translate examples and directory name, but do localize the 'tag-name'
 msgctxt "REPORT_DESCRIPTION"

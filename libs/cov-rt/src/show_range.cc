@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <concepts>
+#include <cov/app/raw_object.hh>
 #include <cov/app/show_range.hh>
 #include <cov/format.hh>
 #include <cov/repository.hh>
@@ -281,4 +282,19 @@ namespace cov::app {
 		print_facade(format, env, &facade, rstrip);
 	}
 
+	bool show_range::print_stored(cov::repository const& repo,
+	                              cov::placeholder::object_facade& facade,
+	                              git::oid_view id) const {
+		std::error_code ec{};
+		auto const object = repo.load_raw(id, GIT_OID_SHA1_HEXSIZE, ec);
+		if (!object || ec) return false;
+
+		auto const& contents = object->contents;
+		if (std::find(contents.begin(), contents.end(), std::byte{}) != contents.end()) return false;
+
+		auto const env = placeholder::environment::from(repo, color_type, selected_decorate());
+		auto const header = formatter::from("%C(yellow)%L1 %H1%Creset%md"sv);
+		print_facade(header, env, &facade, false);
+		return write_raw_object(*object, stdout);
+	}
 }  // namespace cov::app

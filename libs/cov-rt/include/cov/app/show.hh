@@ -5,6 +5,7 @@
 
 #include <cov/app/args.hh>
 #include <cov/app/cov_log_tr.hh>
+#include <cov/app/cov_module_tr.hh>
 #include <cov/app/cov_show_tr.hh>
 #include <cov/app/cov_tr.hh>
 #include <cov/app/errors_tr.hh>
@@ -15,7 +16,7 @@
 #include <vector>
 
 namespace cov::app::show {
-	struct parser : base_parser<covlng, loglng, errlng, showlng> {
+	struct parser : base_parser<covlng, loglng, errlng, modlng, showlng> {
 		parser(::args::args_view const& arguments, str::translator_open_info const& langs);
 
 		struct response {
@@ -33,6 +34,11 @@ namespace cov::app::show {
 		std::optional<std::string> rev{};
 		std::optional<std::string> module{};
 		show_range show{};
+
+	private:
+		// Everything after "--"; the arguments before it can have a path, too
+		std::vector<std::string> paths_{};
+		std::vector<std::string> names_{};
 	};
 
 	enum class with : unsigned {

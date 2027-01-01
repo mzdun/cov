@@ -19,4 +19,8 @@
     MODULE_META="<module>";
     [help("Description of module argument"), id(-1)]
     MODULE_DESCRIPTION="shows only results within given module prefix";
+    [help("Description of the <path> argument; do not translate '--'"), id(-1)]
+    PATH_DESCRIPTION="limits the report to a file or a directory; '--' can be left out, if the report is given";
+    [help("Error message for two paths, for example in 'HEAD:src -- lib'"), id(-1)]
+    ERROR_TWO_PATHS="a path can be given either after a colon or after '--', but not in both places";
 }

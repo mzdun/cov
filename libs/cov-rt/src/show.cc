@@ -10,14 +10,40 @@
 namespace cov::app::show {
 	using namespace projection;
 
+	namespace {
+		constexpr auto SEPARATOR = "--"sv;
+
+		unsigned separator_from(::args::arglist const& args) noexcept {
+			unsigned index = 0;
+			while (index < args.size() && args[index] != SEPARATOR)
+				++index;
+			return index;
+		}
+
+		::args::args_view before_separator(::args::args_view const& arguments) noexcept {
+			auto const& args = arguments.args;
+			return {arguments.progname, {separator_from(args), const_cast<char**>(args.data())}};
+		}
+	}  // namespace
+
 	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
-	    : base_parser<covlng, loglng, errlng, showlng>{langs, arguments} {
+	    : base_parser<covlng, loglng, errlng, modlng, showlng>{langs, before_separator(arguments)} {
 		using namespace str;
 
-		parser_
-		    .arg(rev)  // GCOV_EXCL_LINE[GCC]
+		auto const& args = arguments.args;
+		for (auto index = separator_from(args) + 1; index < args.size(); ++index)
+			paths_.emplace_back(args[index]);
+
+		// The first positional argument gets all of them, the other one is there
+		// only for the help
+		parser_.custom([this](std::string const& val) { names_.push_back(val); })
 		    .meta(tr_(covlng::REPORT_META))
-		    .help(tr_(showlng::REPORT_DESCRIPTION));
+		    .help(tr_(showlng::REPORT_DESCRIPTION))
+		    .opt();
+		parser_.custom([](std::string const&) {})
+		    .meta(fmt::format("{} {}", SEPARATOR, tr_(str::args::lng::PATH_META)))
+		    .help(tr_(showlng::PATH_DESCRIPTION))
+		    .opt();
 		parser_.arg(module, "m", "module").meta(tr_(showlng::MODULE_META)).help(tr_(showlng::MODULE_DESCRIPTION));
 		show.add_args(parser_, tr_, false);
 	}
@@ -27,11 +53,23 @@ namespace cov::app::show {
 
 		parser_.parse();
 
+		if (!names_.empty()) {
+			rev = names_.front();
+			paths_.insert(paths_.begin(), names_.begin() + 1, names_.end());
+		}
+		if (paths_.size() > 1) {
+			error(fmt::format(fmt::runtime(tr_(modcnt::ERROR_OPTS_NEEDS_AT_MOST, 1)), SEPARATOR, 1));
+		}
+		if (!paths_.empty() && rev && rev->contains(':')) {
+			error(to_string(tr_(showlng::ERROR_TWO_PATHS)));
+		}
+
 		response result{};
 
 		result.repo = open_here();
 
 		if (!rev) rev = "HEAD"s;
+		if (!paths_.empty()) result.path = paths_.front();
 		auto pos = rev->find(':');
 		auto revision = pos == std::string::npos ? std::string_view{*rev} : std::string_view{*rev}.substr(0, pos);
 		if (pos != std::string::npos) {

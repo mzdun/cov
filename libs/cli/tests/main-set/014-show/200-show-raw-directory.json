@@ -1,0 +1,30 @@
+{
+    "args": "show --format raw then.. -m MAIN -- src",
+    "expected": [
+        0,
+        [
+            "module MAIN",
+            "directory src/",
+            "",
+            "+-----------+---------------+---------+----------+------------+",
+            "| Name      |    % Lines    | Visited | Relevant | Line count |",
+            "+-----------+---------------+---------+----------+------------+",
+            "|   main.cc | 100.00 +33.33 |    3 +1 |        3 |          6 |",
+            "+-----------+---------------+---------+----------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-modules.json -f create-report",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-modules-2.json -f create-report",
+        "cov module --add MAIN src/"
+    ]
+}

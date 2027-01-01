@@ -54,5 +54,9 @@ namespace cov::app {
 		           std::optional<unsigned> max_count,
 		           bool rstrip = false) const;
 		void print(cov::repository const& repo, cov::placeholder::object_facade& facade, bool rstrip = false) const;
+		// Prints the object as it is stored, below a line with its type and id.
+		// Returns false and prints nothing, if it is not a text, like all of the
+		// objects in the old format
+		bool print_stored(cov::repository const& repo, cov::placeholder::object_facade& facade, git::oid_view id) const;
 	};
 }  // namespace cov::app

@@ -1,0 +1,26 @@
+{
+    "args": "show HEAD:src --",
+    "expected": [
+        0,
+        [
+            "directory src/",
+            "",
+            "+-----------+---------+---------+----------+---------+------------+",
+            "| Name      | % Lines | Visited | Relevant | Missing | Line count |",
+            "+-----------+---------+---------+----------+---------+------------+",
+            "|   main.cc |   66.67 |       2 |        3 |       1 |          5 |",
+            "+-----------+---------+---------+----------+---------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report"
+    ]
+}

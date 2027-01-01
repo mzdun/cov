@@ -1,0 +1,30 @@
+{
+    "args": "show --format raw HEAD",
+    "expected": [
+        0,
+        [
+            "report $REPORT_HASH",
+            "parent 502944a36e5be048da5afbf484ac5b6dd238f5f8",
+            "build $BUILD_HASH 0 0 0, 0 0, 0 0",
+            "      files aacd7481e7becc3e54d37b9b18b2282cca715a73",
+            "added 1689527670",
+            "stats 0 0 0, 0 0, 0 0",
+            "branch main",
+            "commit $COMMIT_HASH",
+            "author Marcin Zdun <mzdun@midnightbits.com>",
+            "committer Marcin Zdun <mzdun@midnightbits.com> 1689527669",
+            "",
+            "      Commit D",
+            "",
+            "+------+---------+---------+----------+------------+",
+            "| Name | % Lines | Visited | Relevant | Line count |",
+            "+------+---------+---------+----------+------------+",
+            "+------+---------+---------+----------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse"
+    ]
+}

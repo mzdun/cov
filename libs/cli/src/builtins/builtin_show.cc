@@ -177,6 +177,18 @@ namespace cov::app::builtin::show {
 			                                                    .prop_names = false}));
 		};
 
+		auto const print_module = [&] {
+			if (view.module.filter.empty()) return;
+			fmt::print("{}module {}{}\n", env.color_for(color::yellow), view.module.filter,
+			           env.color_for(color::reset));
+		};
+
+		// The header is always about the newer end of the range
+		auto const print_header_as_stored = [&](placeholder::object_facade* facade, git::oid const* id) {
+			return p.show.selected_format == known_format::raw && facade && id &&
+			       p.show.print_stored(info.repo, *facade, *id);
+		};
+
 		auto new_line = true;
 		if (is_root) {
 			if (!info.range.single && info.range.from == info.range.to) {
@@ -184,9 +196,15 @@ namespace cov::app::builtin::show {
 				info.range.from = {};
 			}
 
-			p.show.print(info.repo, info.range, 1);
+			auto const facade = placeholder::object_facade::present_oid(info.range.to, info.repo);
+			if (print_header_as_stored(facade.get(), &info.range.to)) {
+				fmt::print("\n");
+			} else {
+				p.show.print(info.repo, info.range, 1);
+			}
 			new_line = false;
 		} else if (is_standalone) {
+			print_module();
 			fmt::print("{}file {}{}\n", env.color_for(color::yellow), entries.front().name.expanded,
 			           env.color_for(color::reset));
 
@@ -195,17 +213,16 @@ namespace cov::app::builtin::show {
 				auto const entry = files->by_path(entries.front().name.expanded);
 				if (entry) {
 					auto const facade = placeholder::object_facade::present_file(entry, &info.repo);
-					p.show.selected_format = known_format::raw;
-					p.show.print(info.repo, *facade, true);
+					if (!print_header_as_stored(facade.get(), entry->coverage_id())) {
+						p.show.selected_format = known_format::raw;
+						p.show.print(info.repo, *facade, true);
+					}
 				}
 			}
 
 			print_build_props();
 		} else {
-			if (!view.module.filter.empty()) {
-				fmt::print("{}module {}{}\n", env.color_for(color::yellow), view.module.filter,
-				           env.color_for(color::reset));
-			}
+			print_module();
 			if (!view.fname.prefix.empty()) {
 				fmt::print("{}directory {}{}\n", env.color_for(color::yellow), view.fname.prefix,
 				           env.color_for(color::reset));
