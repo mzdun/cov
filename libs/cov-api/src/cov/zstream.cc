@@ -66,7 +66,10 @@ namespace cov {
 		while (ret != Z_STREAM_END) {
 			z_.avail_out = buffer_size;
 			z_.next_out = output;
+			auto const before = z_.total_out;
 			ret = process(Z_FINISH);
+			// there is nothing more to get from a stream, which was cut short
+			if (ret != Z_OK && ret != Z_STREAM_END && z_.total_out == before) break;
 		}
 	}
 
