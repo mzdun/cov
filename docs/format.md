@@ -4,9 +4,9 @@
 
 |Placeholder|Meaning|
 |-|-|
-|`%n`| newline |
-|`%%`| a raw % |
-|`%x00`| print a byte from a hex code |
+|`%n`|newline|
+|`%%`|a raw %|
+|`%x00`|print a byte from a hex code|
 
 ## Placeholders that affect formatting of later placeholders
 
@@ -138,7 +138,6 @@ Reports in the old format have only the commit date, so it is also shown as the 
 |`%md`|ref names, each group colored separately|
 |`%mD`|ref names without the " (", ")" wrapping, each group colored separately|
 
-
 ### Build details
 
 In context of a build, not only `%HR` changes meaning to "hash of current build", but also these refer to that build, instead of the whole report:
@@ -173,8 +172,8 @@ The build date is the time the coverage was collected.
 |ADDED|TIME|added|added||||
 |SUMMARY|COVERAGE|summary|summary|||summary|
 |REFs|LIST|refs|props||||
-|BRANCH|TEXT|branch||branch||
-|GIT INFO||git info||git info||
+|BRANCH|TEXT|branch||branch|||
+|GIT INFO||git info||git info|||
 
 ## Changing context
 
