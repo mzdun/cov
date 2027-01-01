@@ -118,9 +118,9 @@
   - [x] msvc
 - [ ] Multi-platform reports
   - [ ] External build id / tag?
-  - [ ] `cov report` taking more, than one report
-    - with single filter?
-    - with filter per input?
+  - [x] `cov report` taking more, than one report _(but not at the same time)_
+    - ~~with single filter?~~ _(moot)_
+    - ~~with filter per input?~~ _(moot)_
     - [x] build set manipulation (adding, removing from HEAD)
 - [ ] Direct `gcov` JSON.GZ filter
 - [ ] Direct `llvm-cov` filter
