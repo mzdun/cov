@@ -87,6 +87,7 @@ set(COV_SOURCES
   src/cov/ref/references.cc
   src/cov/report_impl.hh
   src/cov/build_filter.cc
+  src/cov/report_range.cc
   src/cov/report_update.cc
   src/cov/report.cc
   src/cov/repository.cc
@@ -133,6 +134,7 @@ set(COV_SOURCES
   include/cov/projection.hh
   include/cov/reference.hh
   include/cov/build_filter.hh
+  include/cov/report_range.hh
   include/cov/report_update.hh
   include/cov/report.hh
   include/cov/repository.hh

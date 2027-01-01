@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <cov/git2/global.hh>
 #include <cov/module.hh>
+#include <cov/report_range.hh>
 #include <memory>
 #include <ranges>
 #include <string>
@@ -253,7 +254,7 @@ namespace cov::app::web::testing {
 
 				cxx_filt::Replacements replacements{};
 
-				add_file_source(ctx, repo, oid, path, replacements, ec, 0);
+				add_file_source(ctx, repo, cov::files_from(oid, repo), path, replacements, ec, 0);
 				if (ec) {
 					fmt::print("add_file_source: error {}: {}\n", ec.value(), ec.message());
 					return false;
@@ -333,13 +334,13 @@ namespace cov::app::web::testing {
 
 				cxx_filt::Replacements replacements{};
 
-				auto const is_standalone =
-				    add_page_context(ctx, view, entries, oid, marks, repo, mstch::array{}, mstch::array{},
-				                     mstch::map{{"number", 3.14},
-				                                {"long-long", 5ll},
-				                                {"none", nullptr},
-				                                {"lngs", lng_callback::create(&provider)}},
-				                     replacements, true, links, ec, 0);
+				auto const is_standalone = add_page_context(ctx, view, entries, cov::files_from(oid, repo), marks, repo,
+				                                            mstch::array{}, mstch::array{},
+				                                            mstch::map{{"number", 3.14},
+				                                                       {"long-long", 5ll},
+				                                                       {"none", nullptr},
+				                                                       {"lngs", lng_callback::create(&provider)}},
+				                                            replacements, true, links, ec, 0);
 				ctx["is-standalone"] = is_standalone;
 
 				if (ec) {

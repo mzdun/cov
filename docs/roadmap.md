@@ -73,6 +73,7 @@
     - [x] schema (_0.26.1_)
     - [ ] `--json`
     - [x] `--html` (_0.26.0_)
+    - [x] `--prop`: select only some builds, like in `cov show`
   - [x] `cov report` (mzdun/cov#59)
     - [x] build set manipulation (adding, removing from HEAD)
     - [x] `cov show` changes: take a list of properties to select only some builds

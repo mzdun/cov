@@ -24,8 +24,16 @@ namespace cov::app::web {
 		                      std::filesystem::copy_options::recursive, ec);
 		if (ec) return;
 
-		std::tie(commit_ctx, report_ctx) = add_build_info(repo, ref, base, ec);
+		auto const& [from, to, _] = range.range;
+		if (range.newer) {
+			auto const base = range.older ? from : git::oid{};
+			std::tie(commit_ctx, report_ctx) = add_build_info(repo, range.newer, base, ec);
+		} else {
+			std::tie(commit_ctx, report_ctx) = add_build_info(repo, to, from, ec);
+		}
 		if (ec) return;
+
+		files = range.newer_files(repo);
 	}
 
 	std::vector<web::page> stage::list_pages_in_report() const {
@@ -78,7 +86,7 @@ namespace cov::app::web {
 
 		mstch::map ctx{};
 		auto const is_standalone =
-		    add_page_context(ctx, view, entries, stg.ref, stg.marks, stg.repo, stg.commit_ctx, stg.report_ctx,
+		    add_page_context(ctx, view, entries, stg.files, stg.marks, stg.repo, stg.commit_ctx, stg.report_ctx,
 		                     stg.octicons, stg.replacements, true, stg.links, ec, debug_level);
 		if (ec) return {};
 
