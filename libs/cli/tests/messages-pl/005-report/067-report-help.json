@@ -15,7 +15,7 @@
             " -p, --prop <właściwość>=<wartość> dodaje właściwość do tego raportu z kompilacji; jeśli <wartość> jest jedną z „true”, „false”, „on” or „off”, będzie traktowana jako wartość logiczna, jeśli wygląda jak liczba całkowita, będzie traktowana jako liczba, w przeciwnym razie będzie traktowana jako ciąg znaków; dobrymi nazwami właściwości mogą być „os”, „arch”, „build_type” lub „compiler”",
             " --amend                           zastępuje końcówkę bieżącej gałęzi, tworząc nowy zapis",
             " --add                             dodaje tę kompilację do bieżącego raportu, zamiast tworzyć nowy raport; jeśli jest już w nim kompilacja z takimi samymi właściwościami, zostanie zastąpiona",
-            " --remove                          usuwa kompilacje z bieżącego raportu; usuwane są tylko te, które mają wszystkie właściwości podane przez --prop",
+            " --remove                          usuwa kompilacje z bieżącego raportu: albo jedną, o identyfikatorze podanym zamiast pliku raportu, albo wszystkie, które mają każdą z właściwości podanych przez --prop",
             " -o, --out <arg>                   \n"
         ],
         ""

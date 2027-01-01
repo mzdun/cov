@@ -5,7 +5,7 @@
         "",
         [
             "usage: cov report [-h] [<report-file>] [-f <filter>] [-p <property>=<value> ...] [--amend] [--add] [--remove] [-o <arg>]",
-            "cov report: error: argument --prop is required\n"
+            "cov report: error: argument <build> | --prop is required\n"
         ]
     ],
     "prepare": [

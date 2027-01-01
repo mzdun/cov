@@ -1,0 +1,17 @@
+{
+    "lang": "pl",
+    "args": "report --remove 0123456789",
+    "expected": [
+        1,
+        "",
+        "cov report: błąd: 0123456789 nie wskazuje dokładnie jednej kompilacji z bieżącego raportu\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux"
+    ]
+}

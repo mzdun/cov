@@ -57,8 +57,9 @@ namespace cov::app::builtin::report {
 		                               std::chrono::sys_seconds update_time_utc,
 		                               cov::report::builder::info const& build);
 
-		// Replaces the current report with a copy without the builds having all
-		// of the properties from the command line
+		// Replaces the current report with a copy without either the build with
+		// the id from the command line, or the builds having all of the
+		// properties from there
 		int remove_from_current_report(cov::repository& repo);
 
 		bool adds_build() const noexcept { return add_; }

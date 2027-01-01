@@ -32,6 +32,11 @@ msgctxt "AMEND_DESCRIPTION"
 msgid "replaces the tip of the current branch by creating a new commit"
 msgstr "replaces the tip of the current branch by creating a new commit"
 
+#. Name of the argument with an id of a build, used with --remove
+msgctxt "BUILD_META"
+msgid "<build>"
+msgstr "<build>"
+
 #. Error message for calling --amend before any reports
 msgctxt "ERROR_AMEND_IN_FRESH_REPO"
 msgid "you have nothing to amend"
@@ -111,6 +116,11 @@ msgctxt "ERROR_NO_CURRENT_REPORT"
 msgid "there is no report to add this build to"
 msgstr "there is no report to add this build to"
 
+#. Error message for calling --remove with an id, which is not an id of a build in the current report, or is too short to choose only one
+msgctxt "ERROR_NO_SUCH_BUILD"
+msgid "{} does not name exactly one build of the current report"
+msgstr "{} does not name exactly one build of the current report"
+
 #. Error message for issues with cov JSON
 msgctxt "ERROR_REPORT_ISSUES"
 msgid "there were issues with {}"
@@ -187,12 +197,8 @@ msgstr "<property>=<value>"
 
 #. Description for the --remove argument
 msgctxt "REMOVE_DESCRIPTION"
-msgid ""
-"removes builds from the current report; only the builds with all of the "
-"properties given by --prop are removed"
-msgstr ""
-"removes builds from the current report; only the builds with all of the "
-"properties given by --prop are removed"
+msgid "removes builds from the current report: either the one with the id given in place of the report file, or every build with all of the properties given by --prop"
+msgstr "removes builds from the current report: either the one with the id given in place of the report file, or every build with all of the properties given by --prop"
 
 #. Description for the report file argument
 msgctxt "REPORT_FILE_DESCRIPTION"

@@ -1,0 +1,17 @@
+{
+    "args": "report --remove 0123456789",
+    "expected": [
+        1,
+        "",
+        "cov report: error: 0123456789 does not name exactly one build of the current report\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=linux -pcompiler=gcc"
+    ]
+}

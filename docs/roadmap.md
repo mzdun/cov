@@ -75,7 +75,7 @@
     - [x] `--html` (_0.26.0_)
     - [x] `--prop`: select only some builds, like in `cov show`
   - [x] `cov report` (mzdun/cov#59)
-    - [x] build set manipulation (adding, removing from HEAD)
+    - [x] build set manipulation (adding, removing from HEAD, by properties or by reference)
     - [x] `cov show` changes: take a list of properties to select only some builds
   - [x] `cov cat-file`: write out the type, the size or the contents of an object, like `git cat-file`
   - [x] `cov show --format raw`: show the object as it is stored, with the same code as `cov cat-file`

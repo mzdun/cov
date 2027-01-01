@@ -14,7 +14,7 @@
             " -p, --prop <property>=<value> adds a property to this build report; if the <value> is one of 'true', 'false', 'on' or 'off', it will treated as a boolean, if it looks like a whole number, it will be treated as a number, otherwise it will be treated as string; good names for properties could be 'os', 'arch', 'build_type' or 'compiler'",
             " --amend                       replaces the tip of the current branch by creating a new commit",
             " --add                         adds this build to the current report, instead of creating a new report; if there already is a build with the same properties, it is replaced",
-            " --remove                      removes builds from the current report; only the builds with all of the properties given by --prop are removed",
+            " --remove                      removes builds from the current report: either the one with the id given in place of the report file, or every build with all of the properties given by --prop",
             " -o, --out <arg>               \n"
         ],
         ""

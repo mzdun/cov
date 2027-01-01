@@ -66,7 +66,7 @@
     [help("Description for the --add argument"), id(-1)]
     ADD_DESCRIPTION = "adds this build to the current report, instead of creating a new report; if there already is a build with the same properties, it is replaced";
     [help("Description for the --remove argument"), id(-1)]
-    REMOVE_DESCRIPTION = "removes builds from the current report; only the builds with all of the properties given by --prop are removed";
+    REMOVE_DESCRIPTION = "removes builds from the current report: either the one with the id given in place of the report file, or every build with all of the properties given by --prop";
     [help("Error message for calling --add before any reports"), id(-1)]
     ERROR_NO_CURRENT_REPORT = "there is no report to add this build to";
     [help("Error message for calling --add with a build of another Git commit or branch"), id(-1)]
@@ -77,4 +77,8 @@
     ERROR_CANNOT_REMOVE_ALL = "cannot remove all of the builds from the report";
     [help("Message for calling --remove with properties, which do not match any build"), id(-1)]
     MESSAGE_NO_MATCHING_BUILDS = "no builds matching the set of properties were found";
+    [help("Name of the argument with an id of a build, used with --remove"), id(-1)]
+    BUILD_META = "<build>";
+    [help("Error message for calling --remove with an id, which is not an id of a build in the current report, or is too short to choose only one"), id(-1)]
+    ERROR_NO_SUCH_BUILD = "{} does not name exactly one build of the current report";
 }
