@@ -1,0 +1,22 @@
+{
+    "args": "cat-file blob HEAD:src/main.cc",
+    "expected": [
+        0,
+        [
+            "#include <iostream>",
+            "",
+            "int main() {",
+            "  std::cout << \"Hello, coverage!\";",
+            "}\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux"
+    ]
+}

@@ -59,6 +59,11 @@ msgctxt "DOMAIN_ERROR_MSG"
 msgid "{0}: {1} error: {2}"
 msgstr "{0}: błąd {1}: {2}"
 
+#. Error message for an object, which is not the same in every build of the report
+msgctxt "SHOW_AMBIGUOUS_BUILD"
+msgid "builds of this report have different objects; use the id of one of the builds instead"
+msgstr "kompilacje z tego raportu mają różne obiekty; użyj zamiast niego identyfikatora jednej z kompilacji"
+
 #. Error message for unborn branch
 msgctxt "SHOW_EMPTY_HEAD"
 msgid "HEAD refers to branch with no reports"

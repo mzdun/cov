@@ -36,8 +36,8 @@ msgstr "niczego nie wypisuje; kończy się zerem, jeśli obiekt istnieje i możn
 
 #. Description for the <object> positional argument
 msgctxt "OBJECT_DESCRIPTION"
-msgid "a report, a branch or a tag, or an id of any other object; the id can be abbreviated"
-msgstr "raport, gałąź, znacznik albo identyfikator dowolnego innego obiektu; identyfikator może być skrócony"
+msgid "a report, a branch or a tag, or an id of any other object; the id can be abbreviated; if followed by a colon and a file name, for example 'HEAD:src/main.cpp', this is the coverage of that file"
+msgstr "raport, gałąź, znacznik albo identyfikator dowolnego innego obiektu; identyfikator może być skrócony; jeśli następuje po nim dwukropek i nazwa pliku, na przykład „HEAD:src/main.cpp”, jest to pokrycie tego pliku"
 
 #. Name of the <object> argument
 msgctxt "OBJECT_META"
@@ -56,8 +56,8 @@ msgstr "wypisuje typ obiektu"
 
 #. Description for the <type> positional argument; do not translate the names of the types
 msgctxt "TYPE_DESCRIPTION"
-msgid "prints the contents of the object exactly as they are stored; the object must be of this type, which is one of: report, build, git, files, coverage, lines, functions or blob"
-msgstr "wypisuje zawartość obiektu dokładnie tak, jak jest przechowywana; obiekt musi być tego typu, czyli jednego z: report, build, git, files, coverage, lines, functions lub blob"
+msgid "prints the contents of the object exactly as they are stored; the object must be of this type, or lead to an object of this type, which is one of: report, build, git, files, coverage, lines, functions or blob"
+msgstr "wypisuje zawartość obiektu dokładnie tak, jak jest przechowywana; obiekt musi być tego typu albo prowadzić do obiektu tego typu, czyli jednego z: report, build, git, files, coverage, lines, functions lub blob"
 
 #. Name of the <type> argument
 msgctxt "TYPE_META"

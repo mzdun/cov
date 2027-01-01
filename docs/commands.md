@@ -127,4 +127,13 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   Writes out the contents of an object exactly as they are stored in the database, as described in [objects.md](objects.md), or prints its type (**-t**) or size in bytes (**-s**). With **-e**, nothing is printed: the command exits with zero, if the object is there and can be read. The object is either a revision of a report, or an id of any object, including the blobs with the contents of the files; the id can be abbreviated.
 
-  Objects in the [old format](objects-v1.md) have types named after their magic values, for instance `rprt`, and their contents start with that value.
+  As in Git, `<object>:<path>` is the object of a file, which is the **coverage** here, and the **\<type>** can be also something the object leads to. For instance, to see the coverage of **src/main.cpp** and then its source, as it was when the report was made:
+
+  ```sh
+  cov cat-file coverage HEAD:src/main.cpp
+  cov cat-file blob HEAD:src/main.cpp
+  ```
+
+  A report with many builds has many lists of files. This is an error only if the builds lead to different objects; use the id of one of the builds then.
+
+  Objects in the [old format](objects-v1.md) have types named after their magic values, for instance `rprt`, and their contents start with that value. Coverage of a file is not a separate object there, but its lines, functions and the blob are.

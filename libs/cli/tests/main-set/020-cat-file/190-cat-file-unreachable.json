@@ -1,0 +1,20 @@
+{
+    "args": "cat-file git HEAD:src/main.cc",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov cat-file [-h] (<type> | -t | -s | -e) <object>",
+            "cov cat-file: error: HEAD:src/main.cc is of type coverage and not git\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+    ]
+}

@@ -46,6 +46,7 @@ namespace cov::app {
 
 		static constexpr error_code_lookup<cov::errc> cov_general_direct[] = {
 		    {errlng::SHOW_NOT_BRANCH, cov::errc::not_a_branch},
+		    {errlng::SHOW_AMBIGUOUS_BUILD, cov::errc::ambiguous_build},
 		};
 
 		static constexpr error_lookup config_direct[] = {

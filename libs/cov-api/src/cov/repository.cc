@@ -106,7 +106,7 @@ namespace cov {
 		if (ec) return std::nullopt;
 
 		auto const bytes = blob.raw();
-		return raw_object{.type = "blob"s, .contents = {bytes.begin(), bytes.end()}};
+		return raw_object{.id = blob.oid().oid(), .type = "blob"s, .contents = {bytes.begin(), bytes.end()}};
 	}
 
 	bool repository::git_repo::write(git::oid& out, git::bytes const& bytes) {

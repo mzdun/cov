@@ -7,7 +7,7 @@
     [help("Description for the -e argument"), id(-1)]
     EXISTS_DESCRIPTION = "prints nothing; exits with zero, if the object exists and can be read, and with a non-zero status otherwise";
     [help("Description for the <object> positional argument"), id(-1)]
-    OBJECT_DESCRIPTION = "a report, a branch or a tag, or an id of any other object; the id can be abbreviated";
+    OBJECT_DESCRIPTION = "a report, a branch or a tag, or an id of any other object; the id can be abbreviated; if followed by a colon and a file name, for example 'HEAD:src/main.cpp', this is the coverage of that file";
     [help("Name of the <object> argument"), id(-1)]
     OBJECT_META = "<object>";
     [help("Description for the -s argument"), id(-1)]
@@ -15,7 +15,7 @@
     [help("Description for the -t argument"), id(-1)]
     SHOW_TYPE_DESCRIPTION = "prints the type of the object";
     [help("Description for the <type> positional argument; do not translate the names of the types"), id(-1)]
-    TYPE_DESCRIPTION = "prints the contents of the object exactly as they are stored; the object must be of this type, which is one of: report, build, git, files, coverage, lines, functions or blob";
+    TYPE_DESCRIPTION = "prints the contents of the object exactly as they are stored; the object must be of this type, or lead to an object of this type, which is one of: report, build, git, files, coverage, lines, functions or blob";
     [help("Name of the <type> argument"), id(-1)]
     TYPE_META = "<type>";
     [help("Error message for a missing argument"), id(-1)]

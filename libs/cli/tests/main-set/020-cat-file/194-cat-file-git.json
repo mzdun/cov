@@ -1,0 +1,29 @@
+{
+    "args": "cat-file git HEAD",
+    "patches": {
+        "(author|committer) (.*) [0-9]+ [-+][0-9]{4}": "\\1 \\2 $TIME"
+    },
+    "expected": [
+        0,
+        [
+            "commit $COMMIT_HASH",
+            "branch main",
+            "author Johnny Appleseed <johnny@appleseed.com> $TIME",
+            "committer Johnny Appleseed <johnny@appleseed.com> $TIME",
+            "",
+            "function coverage (1)\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+    ]
+}

@@ -15,6 +15,7 @@ namespace cov {
 	// An object as it is stored, without its header. See io::db_object::split
 	// for the objects in the old format
 	struct raw_object {
+		git::oid id{};
 		std::string type{};
 		std::vector<std::byte> contents{};
 	};

@@ -1,0 +1,35 @@
+{
+    "args": "cat-file blob f0205152",
+    "expected": [
+        0,
+        [
+            "void foo() {",
+            "\tstd::cout << \"Hello, \" << name() << \"!\";",
+            "}",
+            "",
+            "void bar() {",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "\tfoo();",
+            "}\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-show-functions-2.json -f create-report"
+    ]
+}
