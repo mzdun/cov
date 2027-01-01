@@ -100,6 +100,8 @@ Below, "person" is either author or committer.
 |`%b`|body|
 |`%B`|raw body (unwrapped subject and body)|
 
+Names, emails and the message are always shown in UTF-8. They are converted from the encoding named by the commit, if there is one. Bytes, which cannot be converted, are shown as U+FFFD (the replacement character); if the encoding is not known, the text is treated as if it was already in UTF-8.
+
 Reports in the old format have only the commit date, so it is also shown as the author date.
 
 ### Coverage summaries

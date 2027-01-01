@@ -242,7 +242,7 @@ namespace cov::placeholder {
 				std::error_code ec{};
 				auto result = data_->git(repo_or_none(repo_), ec);
 				if (ec) result.reset();
-				return result;
+				return cov::commit_info::in_utf8(result);
 			}
 
 			git_commit_view setup_view() const noexcept {
@@ -281,7 +281,7 @@ namespace cov::placeholder {
 		class commit_facade : public object_facade {
 		public:
 			explicit commit_facade(ref_ptr<cov::commit_info> const& data)
-			    : data_{data}, view_{git_commit_view::from(*data_)} {}
+			    : data_{cov::commit_info::in_utf8(data)}, view_{git_commit_view::from(*data_)} {}
 
 			git_commit_view const* git() noexcept override { return &view_; }
 

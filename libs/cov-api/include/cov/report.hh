@@ -62,6 +62,11 @@ namespace cov {
 		virtual std::string_view author_line() const noexcept = 0;
 		virtual std::string_view committer_line() const noexcept = 0;
 
+		// For showing only: a copy with the persons and the message in UTF-8 and
+		// with no encoding, or the same object, if there is nothing to convert.
+		// The copy keeps the oid, but must not be written
+		static ref_ptr<commit_info> in_utf8(ref_ptr<commit_info> const& commit);
+
 		// Copied from the commit byte by byte
 		static ref_ptr<commit_info> from(git::commit const& commit, std::string_view branch);
 		static ref_ptr<commit_info> from_lines(git::oid_view oid,

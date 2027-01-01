@@ -280,6 +280,41 @@ namespace cov::testing {
 		EXPECT_TRUE(info->message().ends_with("author Somebody <else@example.com> 1 +0000\n\n"sv));
 	}
 
+	TEST(git_payload, in_utf8) {
+		EXPECT_FALSE(commit_info::in_utf8({}));
+
+		static constexpr auto latin2 = "Pawe\xb3 J. <pawel@example.com> 1659528019 +0200"sv;
+		static constexpr auto utf8 = "Pawe\xC5\x82 J. <pawel@example.com> 1659528019 +0200"sv;
+		auto const info = commit_info::from_lines(ID_B ""_oid, ID_A ""_oid, "main"sv, latin2, latin2, "ISO-8859-2"sv,
+		                                          "Zmie\xf1 \xea\n"sv);
+		auto const shown = commit_info::in_utf8(info);
+		ASSERT_TRUE(shown);
+		ASSERT_TRUE(shown->oid());
+		EXPECT_EQ(ID_B ""_oid, *shown->oid());
+		EXPECT_EQ(ID_A ""_oid, shown->commit_id());
+		EXPECT_EQ("main"sv, shown->branch());
+		EXPECT_EQ(""sv, shown->encoding());
+		EXPECT_EQ(utf8, shown->author_line());
+		EXPECT_EQ(utf8, shown->committer_line());
+		EXPECT_EQ("Pawe\xC5\x82 J."sv, shown->author().name);
+		EXPECT_EQ("pawel@example.com"sv, shown->committer().email);
+		EXPECT_EQ(sys_seconds{1659528019s}, shown->author().date);
+		EXPECT_EQ(120min, shown->author().utc_offset);
+		EXPECT_EQ("Zmie\xC5\x84 \xC4\x99\n"sv, shown->message());
+		// the original is left alone
+		EXPECT_EQ(latin2, info->author_line());
+
+		// nothing to convert
+		EXPECT_EQ(shown.get(), commit_info::in_utf8(shown).get());
+
+		// not written yet, no encoding and the bytes are not in UTF-8
+		auto const broken =
+		    commit_info::in_utf8(commit_info::from_lines(git::oid{}, ID_A ""_oid, {}, latin2, utf8, {}, "text\n"sv));
+		EXPECT_FALSE(broken->oid());
+		EXPECT_EQ("Pawe\xEF\xBF\xBD J."sv, broken->author().name);
+		EXPECT_EQ("Pawe\xC5\x82 J."sv, broken->committer().name);
+	}
+
 	// ---------------------------------------------------------------------
 	// build
 	// ---------------------------------------------------------------------
