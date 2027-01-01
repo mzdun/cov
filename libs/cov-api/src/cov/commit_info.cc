@@ -4,6 +4,7 @@
 #include <fmt/format.h>
 #include <git2/commit.h>
 #include <charconv>
+#include <cov/encoding.hh>
 #include <cov/git2/commit.hh>
 #include <cov/report.hh>
 #include <string>
@@ -137,6 +138,23 @@ namespace cov {
 			return {};
 		}
 	}  // namespace
+
+	ref_ptr<commit_info> commit_info::in_utf8(ref_ptr<commit_info> const& commit) {
+		if (!commit) return {};
+
+		// The lines are converted before they are parsed, like in git: in some of
+		// the encodings, '<' can be a part of another character
+		auto const encoding = commit->encoding();
+		auto const author = to_utf8(commit->author_line(), encoding);
+		auto const committer = to_utf8(commit->committer_line(), encoding);
+		auto const message = to_utf8(commit->message(), encoding);
+		if (author == commit->author_line() && committer == commit->committer_line() && message == commit->message())
+			return commit;
+
+		auto const* oid = commit->oid();
+		return from_lines(oid ? *oid : git::oid{}, commit->commit_id(), commit->branch(), author, committer, {},
+		                  message);
+	}
 
 	ref_ptr<commit_info> commit_info::create(git::oid_view commit,
 	                                         std::string_view branch,

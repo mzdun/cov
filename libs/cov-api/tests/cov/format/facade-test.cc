@@ -416,6 +416,18 @@ namespace cov::placeholder::testing {
 		ASSERT_EQ(1, count);
 	}
 
+	TEST(facade, encoding) {
+		static constexpr auto person = "Pawe\xb3 <pawel@example.com> 1659528019 +0200"sv;
+		auto const commit =
+		    cov::commit_info::from_lines(git::oid{}, "36109a1c35e0d5cf3e5e68d896c8b1b4be565525"_oid, "main"sv, person,
+		                                 person, "ISO-8859-2"sv, "Zmie\xf1\n\nTre\xb6\xe6\n"sv);
+		auto const report = cov::report::create(git::oid{}, commit, {}, {}, {});
+		auto const facade = object_facade::present_report(report, nullptr);
+		ASSERT_TRUE(facade);
+		EXPECT_EQ("Pawe\xC5\x82|Pawe\xC5\x82|Zmie\xC5\x84|Tre\xC5\x9B\xC4\x87"sv,
+		          formatter::from("%an|%cn|%s|%b"sv).format(facade.get(), {}));
+	}
+
 	TEST(facade, present_oid) {
 		git::init app{};
 		std::error_code ec{};

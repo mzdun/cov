@@ -38,6 +38,8 @@ set(COV_SOURCES
   src/cov/counted.cc
   src/cov/db.cc
   src/cov/discover.cc
+  src/cov/encoding_impl.hh
+  src/cov/encoding.cc
   src/cov/error.cc
   src/cov/files.cc
   src/cov/format/defaults.cc
@@ -93,6 +95,7 @@ set(COV_SOURCES
   include/cov/counted.hh
   include/cov/db.hh
   include/cov/discover.hh
+  include/cov/encoding.hh
   include/cov/error.hh
   include/cov/format_args.hh
   include/cov/format.hh
@@ -134,10 +137,21 @@ set(COV_SOURCES
   include/cov/tag.hh
   include/cov/zstream.hh
 )
+
+if (WIN32)
+  list(APPEND COV_SOURCES src/cov/win32/encoding.cc)
+else()
+  list(APPEND COV_SOURCES src/cov/posix/encoding.cc)
+endif()
+
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${GIT2_SOURCES} ${COV_SOURCES})
 
 add_cov_library(cov-api ${GIT2_SOURCES} ${COV_SOURCES})
 target_link_libraries(cov-api PUBLIC libgit2::libgit2 fmt::fmt mbits::args json ZLIB::ZLIB PRIVATE hilite)
+if (NOT WIN32)
+  find_package(Iconv REQUIRED)
+  target_link_libraries(cov-api PRIVATE Iconv::Iconv)
+endif()
 set_target_properties(cov-api PROPERTIES FOLDER libs)
 
 if (COV_TESTING)
