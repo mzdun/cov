@@ -14,6 +14,7 @@
 #include <charconv>
 #include <cov/format.hh>
 #include <cov/repository.hh>
+#include <cstdint>
 #include <cstdio>
 #include <ctime>
 #include <iostream>
@@ -138,12 +139,7 @@ namespace cov {
 						auto const one = ratio_from(view.substr(0, pos));
 						auto const other = ratio_from(view.substr(pos + 1));
 						if (one && other) {
-							auto const nums_gcd = std::gcd(one->num, other->num);
-							auto const dens_gcd = std::gcd(one->den, other->den);
-							auto const one_gcd = ratio{one->num / nums_gcd, one->den / dens_gcd};
-							auto const other_gcd = ratio{other->num / nums_gcd, other->den / dens_gcd};
-
-							if ((one_gcd.num * other_gcd.den) > (other_gcd.num * one_gcd.den)) {
+							if (std::uintmax_t{one->num} * other->den > std::uintmax_t{other->num} * one->den) {
 								// one > other
 								return {.incomplete = *other, .passing = *one};
 							}
