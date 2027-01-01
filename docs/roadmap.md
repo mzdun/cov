@@ -73,7 +73,7 @@
     - [x] schema (_0.26.1_)
     - [ ] `--json`
     - [x] `--html` (_0.26.0_)
-  - [ ] `cov report` (mzdun/cov#59)
+  - [x] `cov report` (mzdun/cov#59)
     - [x] build set manipulation (adding, removing from HEAD)
     - [x] `cov show` changes: take a list of properties to select only some builds
   - [x] `cov cat-file`: write out the type, the size or the contents of an object, like `git cat-file`
@@ -120,7 +120,7 @@
   - [ ] `cov report` taking more, than one report
     - with single filter?
     - with filter per input?
-    - [ ] build set manipulation (adding, removing from HEAD)?
+    - [x] build set manipulation (adding, removing from HEAD)
 - [ ] Direct `gcov` JSON.GZ filter
 - [ ] Direct `llvm-cov` filter
 - [ ] Add report object cache
