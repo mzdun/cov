@@ -19,6 +19,16 @@ msgstr ""
 "|| n%100>14) ? 1 : 2);\n"
 "X-Generator: Poedit 2.4.2\n"
 
+#. Description for the --add argument
+msgctxt "ADD_DESCRIPTION"
+msgid ""
+"adds this build to the current report, instead of creating a new report; if "
+"there already is a build with the same properties, it is replaced"
+msgstr ""
+"dodaje tę kompilację do bieżącego raportu, zamiast tworzyć nowy raport; jeśli"
+" jest już w nim kompilacja z takimi samymi właściwościami, zostanie "
+"zastąpiona"
+
 #. Description for the --amend argument
 msgctxt "AMEND_DESCRIPTION"
 msgid "replaces the tip of the current branch by creating a new commit"
@@ -54,10 +64,28 @@ msgctxt "ERROR_CANNOT_READ_FROM_DB"
 msgid "cannot read current report back"
 msgstr "nie można odczytać raportu bieżącego"
 
+#. Error message for calling --remove with properties matching every build in the report
+msgctxt "ERROR_CANNOT_REMOVE_ALL"
+msgid "cannot remove all of the builds from the report"
+msgstr "nie można usunąć wszystkich kompilacji z raportu"
+
 #. Error message for failing to write repository objects
 msgctxt "ERROR_CANNOT_WRITE_TO_DB"
 msgid "cannot write to repository database"
 msgstr "nie można pisać do bazy danych repozytorium"
+
+#. Error message for calling --add with a build of another Git commit or branch
+msgctxt "ERROR_DIFFERENT_COMMIT"
+msgid ""
+"this build and the current report are based on different Git commits or "
+"branches"
+msgstr ""
+"ta kompilacja i bieżący raport są oparte na różnych zapisach lub gałęziach Git"
+
+#. Error message for calling --add with a file, which was changed between the builds
+msgctxt "ERROR_DIFFERENT_CONTENTS"
+msgid "contents of {} differ between the builds"
+msgstr "zawartość {} różni się między kompilacjami"
 
 #. Error message for issues with cov JSON, which was produced by a filter
 msgctxt "ERROR_FILTERED_REPORT_ISSUES"
@@ -78,6 +106,11 @@ msgstr "filtr {} zakończył się kodem {}"
 msgctxt "ERROR_FILTER_NOENT"
 msgid "filter {} could not be found"
 msgstr "nie można znaleźć filtra {}"
+
+#. Error message for calling --add before any reports
+msgctxt "ERROR_NO_CURRENT_REPORT"
+msgid "there is no report to add this build to"
+msgstr "nie ma raportu, do którego można dodać tę kompilację"
 
 #. Error message for issues with cov JSON
 msgctxt "ERROR_REPORT_ISSUES"
@@ -130,6 +163,11 @@ msgstr[0] "jeden plik"
 msgstr[1] "{} pliki"
 msgstr[2] "{} plików"
 
+#. Message for calling --remove with properties, which do not match any build
+msgctxt "MESSAGE_NO_MATCHING_BUILDS"
+msgid "no builds matching the set of properties were found"
+msgstr "nie znaleziono kompilacji pasujących do zestawu właściwości"
+
 #. Description for the --prop argument
 msgctxt "PROP_DESCRIPTION"
 msgid ""
@@ -149,6 +187,15 @@ msgstr ""
 msgctxt "PROP_META"
 msgid "<property>=<value>"
 msgstr "<właściwość>=<wartość>"
+
+#. Description for the --remove argument
+msgctxt "REMOVE_DESCRIPTION"
+msgid ""
+"removes builds from the current report; only the builds with all of the "
+"properties given by --prop are removed"
+msgstr ""
+"usuwa kompilacje z bieżącego raportu; usuwane są tylko te, które mają "
+"wszystkie właściwości podane przez --prop"
 
 #. Description for the report file argument
 msgctxt "REPORT_FILE_DESCRIPTION"

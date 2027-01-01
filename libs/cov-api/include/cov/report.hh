@@ -258,6 +258,14 @@ namespace cov {
 		virtual std::span<std::unique_ptr<entry> const> entries() const noexcept = 0;
 		virtual entry const* by_path(std::string_view path) const noexcept = 0;
 
+		// Coverage of many builds as one list, without an id. A file must have the
+		// same contents everywhere, except for the line endings; if it does not,
+		// this is a different_contents error and mismatched gets the path
+		static ref_ptr<files> merge(std::span<ref_ptr<files> const> lists,
+		                            repository const& repo,
+		                            std::error_code& ec,
+		                            std::string* mismatched = nullptr);
+
 		static ref_ptr<files> create(git::oid_view oid, std::vector<std::unique_ptr<entry>>&&);
 		static ref_ptr<files> create(std::vector<std::unique_ptr<entry>>&& entries) {
 			return create(git::oid{}, std::move(entries));
@@ -305,6 +313,10 @@ namespace cov {
 
 		// The same lines, but nothing is visited more than once
 		ref_ptr<line_coverage> hits() const;
+		io::v1::stats stats() const noexcept;
+
+		// A line is relevant, if it is relevant in any of the sources
+		static ref_ptr<line_coverage> merge(std::span<ref_ptr<line_coverage> const> sources);
 
 		static ref_ptr<line_coverage> create(std::uint32_t line_count, std::vector<io::v1::coverage>&&);
 	};
@@ -379,6 +391,10 @@ namespace cov {
 
 		// The same functions, but nothing is visited more than once
 		ref_ptr<function_coverage> hits() const;
+		// Counts the positions and not the names
+		io::v1::stats stats() const;
+
+		static ref_ptr<function_coverage> merge(std::span<ref_ptr<function_coverage> const> sources);
 
 		static ref_ptr<function_coverage> create(std::vector<std::unique_ptr<entry>>&&);
 

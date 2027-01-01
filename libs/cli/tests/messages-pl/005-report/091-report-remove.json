@@ -1,0 +1,18 @@
+{
+    "lang": "pl",
+    "args": "report --remove -pos=linux",
+    "expected": [
+        0,
+        "\u001b[2;33mos: \u001b[m\u001b[33mlinux\u001b[m\n",
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=windows"
+    ]
+}

@@ -11,7 +11,7 @@ namespace cov::testing {
 	X(error)             \
 	X(current_branch)    \
 	X(wrong_object_type) \
-	X(uninitialized_worktree) X(not_a_worktree) X(not_a_branch)
+	X(uninitialized_worktree) X(not_a_worktree) X(not_a_branch) X(different_contents)
 
 	// clang-format off
 	// ON_ERRC() takes no trailing semicolon, which clang-format cannot settle on

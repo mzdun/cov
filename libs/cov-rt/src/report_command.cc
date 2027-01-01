@@ -31,19 +31,62 @@ namespace cov::app::builtin::report {
 			return git_id == *report_git_id && build.hits == *report_build->hits() &&
 			       cov::report::builder::normalize(build.props) == report_build->props_json();
 		}
+
+		cov::report::build const* find_build(cov::report const& report, std::string_view props) {
+			for (auto const& build : report.entries()) {
+				if (build->props_json() == props) return build.get();
+			}
+			return nullptr;
+		}
+
+		// The name of the branch is used as a part of a format
+		std::string escaped(std::string_view branch) {
+			std::string result{};
+			result.reserve(branch.size());
+			for (auto const c : branch) {
+				if (c == '%') result.push_back('%');
+				result.push_back(c);
+			}
+			return result;
+		}
 	}  // namespace
 
 	parser::parser(::args::args_view const& arguments, str::translator_open_info const& langs)
 	    : base_parser<errlng, replng>{langs, arguments} {
 		static constexpr std::string_view filters[] = {"cobertura"sv, "coveralls"sv, "strip-excludes"sv};
 
-		parser_.arg(report_).meta(tr_(replng::REPORT_FILE_META)).help(tr_(replng::REPORT_FILE_DESCRIPTION));
+		parser_.arg(report_).meta(tr_(replng::REPORT_FILE_META)).help(tr_(replng::REPORT_FILE_DESCRIPTION)).opt();
 		parser_.arg(filter_, "f", "filter")
 		    .meta(tr_(replng::FILTER_META))
 		    .help(tr_.format(replng::FILTER_DESCRIPTION, quoted_list(filters)));
 		parser_.arg(props_, "p", "prop").meta(tr_(replng::PROP_META)).help(tr_(replng::PROP_DESCRIPTION)).opt();
 		parser_.set<std::true_type>(amend_, "amend").help(tr_(replng::AMEND_DESCRIPTION)).opt();
+		parser_.set<std::true_type>(add_, "add").help(tr_(replng::ADD_DESCRIPTION)).opt();
+		parser_.set<std::true_type>(remove_, "remove").help(tr_(replng::REMOVE_DESCRIPTION)).opt();
 		parser_.arg(output_, "o", "out").opt();
+	}
+
+	void parser::check_arguments(::args::arglist rest) const {
+		using enum str::args::lng;
+
+		auto const exclusive = [this](std::string_view arg, std::string_view other) {
+			error(tr_.format(ARGUMENT_MSG, arg, tr_.format(EXCLUSIVE, other)));
+		};
+
+		if (add_ && output_) exclusive("--add"sv, "--out"sv);
+
+		if (!remove_) {
+			if (report_.empty()) error(tr_.format(REQUIRED, tr_(replng::REPORT_FILE_META)));
+			return;
+		}
+
+		if (add_) exclusive("--remove"sv, "--add"sv);
+		if (amend_) exclusive("--remove"sv, "--amend"sv);
+		if (filter_) exclusive("--remove"sv, "--filter"sv);
+		if (output_) exclusive("--remove"sv, "--out"sv);
+		if (!report_.empty()) exclusive("--remove"sv, tr_(replng::REPORT_FILE_META));
+		if (!rest.empty()) error(tr_.format(UNRECOGNIZED, rest[0]));
+		if (props_.empty()) error(tr_.format(REQUIRED, "--prop"sv));
 	}
 
 	parser::parse_results parser::parse() {
@@ -58,7 +101,9 @@ namespace cov::app::builtin::report {
 			rest = rest.shift();
 		}
 
+		check_arguments(rest);
 		parse_results result{open_here(*this, tr_)};
+		if (remove_) return result;
 
 		if (output_) {
 			if (!filter_) error("--out requires --filter");
@@ -195,20 +240,122 @@ namespace cov::app::builtin::report {
 			}  // GCOV_EXCL_STOP
 
 			if (repo.update_current_head(result.tip, HEAD)) {
-				size_t size = HEAD.branch.size();
-				for (auto const c : HEAD.branch)
-					if (c == '%') ++size;
-				result.branch.clear();
-				result.branch.reserve(size);
-				for (auto const c : HEAD.branch) {
-					if (c == '%') result.branch.push_back('%');
-					result.branch.push_back(c);
-				}
+				result.branch = escaped(HEAD.branch);
 				break;
 			}
 		}
 
 		return result;
+	}
+
+	git::oid parser::write_update(report_update& update, std::chrono::sys_seconds update_time_utc) const {
+		std::error_code ec{};
+		std::string mismatched{};
+		auto const result = update.write(update_time_utc, ec, &mismatched);
+		if (ec == cov::errc::different_contents) data_error(replng::ERROR_DIFFERENT_CONTENTS, mismatched);
+		if (ec) data_error(replng::ERROR_CANNOT_WRITE_TO_DB);  // GCOV_EXCL_LINE
+		return result;
+	}
+
+	new_head parser::add_to_current_report(cov::repository& repo,
+	                                       git::oid_view git_id,
+	                                       std::chrono::sys_seconds update_time_utc,
+	                                       cov::report::builder::info const& build) {
+		auto const props = cov::report::builder::normalize(build.props);
+
+		while (true) {
+			std::error_code ec{};
+			auto const HEAD = repo.current_head();
+			auto const current = HEAD.tip ? repo.lookup<cov::report>(*HEAD.tip, ec) : ref_ptr<cov::report>{};
+			if (!current) data_error(replng::ERROR_NO_CURRENT_REPORT);
+
+			// The branch is a part of this object, so builds from two branches
+			// are never mixed, even if it is the same commit
+			report_update update{current, repo};
+			if (update.git_id(ec) != git_id || ec) data_error(replng::ERROR_DIFFERENT_COMMIT);
+
+			// Same as with the entire report: --amend is free to replace anything
+			// in the current one, so the new build is compared with the parent
+			auto previous = current;
+			if (amend_) {
+				auto const* parent_id = current->parent_id();
+				previous = parent_id ? repo.lookup<cov::report>(*parent_id, ec) : ref_ptr<cov::report>{};
+				if (previous && (!previous->git_id() || *previous->git_id() != git_id)) previous.reset();
+			}
+
+			auto const* same_props = previous ? find_build(*previous, props) : nullptr;
+			if (same_props && same_props->hits() && *same_props->hits() == build.hits) {
+				return {.branch = escaped(HEAD.branch), .tip = *HEAD.tip, .same_report = true};
+			}
+
+			for (auto const& entry : current->entries()) {
+				if (entry->props_json() == props) continue;
+				ec.clear();
+				update.keep(*entry, ec);
+				if (ec) data_error(replng::ERROR_CANNOT_READ_FROM_DB);  // GCOV_EXCL_LINE
+			}
+			update.add(build);
+
+			auto const tip = write_update(update, update_time_utc);
+			if (repo.update_current_head(tip, HEAD)) {
+				return {.branch = escaped(HEAD.branch), .tip = tip, .files = update.file_count()};
+			}
+		}
+	}
+
+	int parser::remove_from_current_report(cov::repository& repo) {
+		// One by one: the same property given twice needs to have both values,
+		// so it does not match anything
+		std::vector<std::map<std::string, cov::report::property>> conditions{};
+		conditions.reserve(props_.size());
+		for (auto const& prop : props_)
+			conditions.push_back(cov::report::build::properties(cov::report::builder::properties({&prop, 1})));
+
+		auto const matches = [&conditions](cov::report::build const& build) {
+			auto const props = cov::report::build::properties(build.props_json());
+			return std::ranges::all_of(conditions, [&props](auto const& condition) {
+				return std::ranges::all_of(condition, [&props](auto const& expected) {
+					auto const it = props.find(expected.first);
+					return it != props.end() && it->second == expected.second;
+				});
+			});
+		};
+
+		while (true) {
+			std::error_code ec{};
+			auto const HEAD = repo.current_head();
+			auto const current = HEAD.tip ? repo.lookup<cov::report>(*HEAD.tip, ec) : ref_ptr<cov::report>{};
+
+			std::vector<cov::report::build const*> kept{}, removed{};
+			if (current) {
+				for (auto const& entry : current->entries())
+					(matches(*entry) ? removed : kept).push_back(entry.get());
+			}
+
+			if (removed.empty()) {
+				fmt::print("{}\n", tr_(replng::MESSAGE_NO_MATCHING_BUILDS));
+				return 0;
+			}
+			if (kept.empty()) data_error(replng::ERROR_CANNOT_REMOVE_ALL);
+
+			report_update update{current, repo};
+			for (auto const* entry : kept) {
+				update.keep(*entry, ec);
+				if (ec) data_error(replng::ERROR_CANNOT_READ_FROM_DB);  // GCOV_EXCL_LINE
+			}
+
+			auto const now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+			auto const tip = write_update(update, now);
+			if (!repo.update_current_head(tip, HEAD)) continue;
+
+			auto const env = placeholder::environment::from(repo, use_feature::yes, use_feature::yes);
+			auto const format = formatter::from("%mZ%n"sv);
+			for (auto const* entry : removed) {
+				auto const facade = placeholder::object_facade::present_build(entry, &repo);
+				std::fputs(format.format(facade.get(), env).c_str(), stdout);
+			}
+			return 0;
+		}
 	}
 
 	void parser::print_report(std::string_view local_branch,

@@ -63,4 +63,18 @@
     MESSAGE_FIELD_CONTAINS_BUILD = "contains";
     [help("Warning message for adding a coverage with no changes to previous report"), id(-1)]
     WARNING_NO_CHANGES_IN_REPORT = "no changes in reported coverage";
+    [help("Description for the --add argument"), id(-1)]
+    ADD_DESCRIPTION = "adds this build to the current report, instead of creating a new report; if there already is a build with the same properties, it is replaced";
+    [help("Description for the --remove argument"), id(-1)]
+    REMOVE_DESCRIPTION = "removes builds from the current report; only the builds with all of the properties given by --prop are removed";
+    [help("Error message for calling --add before any reports"), id(-1)]
+    ERROR_NO_CURRENT_REPORT = "there is no report to add this build to";
+    [help("Error message for calling --add with a build of another Git commit or branch"), id(-1)]
+    ERROR_DIFFERENT_COMMIT = "this build and the current report are based on different Git commits or branches";
+    [help("Error message for calling --add with a file, which was changed between the builds"), id(-1)]
+    ERROR_DIFFERENT_CONTENTS = "contents of {} differ between the builds";
+    [help("Error message for calling --remove with properties matching every build in the report"), id(-1)]
+    ERROR_CANNOT_REMOVE_ALL = "cannot remove all of the builds from the report";
+    [help("Message for calling --remove with properties, which do not match any build"), id(-1)]
+    MESSAGE_NO_MATCHING_BUILDS = "no builds matching the set of properties were found";
 }

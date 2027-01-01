@@ -6,6 +6,7 @@
 #include <cov/app/cov_report_tr.hh>
 #include <cov/app/errors_tr.hh>
 #include <cov/app/report.hh>
+#include <cov/report_update.hh>
 #include <cov/repository.hh>
 #include <cstdio>
 #include <memory>
@@ -20,6 +21,8 @@ namespace cov::app::builtin::report {
 		std::string branch;
 		git::oid tip;
 		bool same_report{false};
+		// in all of the builds
+		size_t files{};
 	};
 
 	struct parser : base_parser<errlng, replng> {
@@ -47,6 +50,19 @@ namespace cov::app::builtin::report {
 		                               git::oid_view git_id,
 		                               std::chrono::sys_seconds add_time_utc,
 		                               cov::report::builder::info const& build);
+
+		// Replaces the current report with a copy, which has this build, too
+		new_head add_to_current_report(cov::repository& repo,
+		                               git::oid_view git_id,
+		                               std::chrono::sys_seconds update_time_utc,
+		                               cov::report::builder::info const& build);
+
+		// Replaces the current report with a copy without the builds having all
+		// of the properties from the command line
+		int remove_from_current_report(cov::repository& repo);
+
+		bool adds_build() const noexcept { return add_; }
+		bool removes_builds() const noexcept { return remove_; }
 
 		void print_report(std::string_view local_branch,
 		                  size_t files,
@@ -101,11 +117,15 @@ namespace cov::app::builtin::report {
 		}
 
 		std::string quoted_list(std::span<std::string_view const> names);
+		void check_arguments(::args::arglist rest) const;
+		git::oid write_update(report_update& update, std::chrono::sys_seconds update_time_utc) const;
 
 		std::string report_{};
 		std::optional<std::string> filter_{};
 		std::vector<std::string> props_{};
 		bool amend_{};
+		bool add_{};
+		bool remove_{};
 		std::optional<std::string> output_{};
 	};
 

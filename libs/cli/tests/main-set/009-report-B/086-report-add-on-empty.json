@@ -1,0 +1,15 @@
+{
+    "args": "report --add $DATA/build-coverage.json -f create-report -pos=linux",
+    "expected": [
+        1,
+        "",
+        "[ADD] src/main.cc\ncov report: error: there is no report to add this build to\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init"
+    ]
+}

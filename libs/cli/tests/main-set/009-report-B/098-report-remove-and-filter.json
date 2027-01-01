@@ -1,0 +1,18 @@
+{
+    "args": "report --remove -f cobertura -pos=linux",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov report [-h] [<report-file>] [-f <filter>] [-p <property>=<value> ...] [--amend] [--add] [--remove] [-o <arg>]",
+            "cov report: error: argument --remove: not allowed with argument --filter\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init"
+    ]
+}

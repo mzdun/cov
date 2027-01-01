@@ -13,8 +13,11 @@
 #include <cov/io/v1/function_coverage.hh>
 #include <cov/io/v1/line_coverage.hh>
 #include <cov/io/v1/report.hh>
+#include <cov/report_update.hh>
 #include <cov/repository.hh>
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 #include "setup.hh"
 
@@ -452,5 +455,140 @@ namespace cov::testing {
 			ASSERT_TRUE(build);
 			EXPECT_EQ(build_id, build->oid());
 		}
+	}
+
+	TEST(v1_objects, update_report) {
+		git::init memory{};
+		auto const root = setup::test_dir() / "v1-update"sv;
+		auto const cov_dir = root / ".git/.covdata"sv;
+		std::error_code ec{};
+		std::filesystem::remove_all(root, ec);
+		git::repository::init(root, false, ec);
+		ASSERT_FALSE(ec);
+		auto repo = cov::repository::init(setup::test_dir() / "sysroot"sv, cov_dir, root / ".git"sv, ec);
+		ASSERT_FALSE(ec);
+
+		// the bytes with other ids inside
+		auto const with_ids = [](std::string_view text, std::vector<std::pair<git::oid, git::oid>> const& ids) {
+			std::string result{text};
+			auto const raw = [](git::oid const& id) {
+				return std::string_view{reinterpret_cast<char const*>(id.id.id), GIT_OID_SHA1_SIZE};
+			};
+			for (auto const& [from, to] : ids) {
+				auto const pos = result.find(raw(from));
+				EXPECT_NE(std::string::npos, pos);
+				if (pos != std::string::npos) result.replace(pos, GIT_OID_SHA1_SIZE, raw(to));
+			}
+			return result;
+		};
+		auto const write = [&](std::string_view text) {
+			io::safe_z_stream out{cov_dir / "objects/coverage"sv, "object"sv};
+			EXPECT_TRUE(out.opened());
+			EXPECT_EQ(text.size(), out.write(git::bytes{text.data(), text.size()}));
+			return out.finish();
+		};
+
+		auto const contents_id = "101112131415161718191a1b1c1d1e1f20212223"_oid;
+		auto const old_lines = write(lines_v1);
+		auto const old_files =
+		    write(with_ids(files_v1, {{"202122232425262728292a2b2c2d2e2f30313233"_oid, old_lines},
+		                              {"303132333435363738393a3b3c3d3e3f40414243"_oid, write(functions_v1)},
+		                              {"606162636465666768696a6b6c6d6e6f70717273"_oid, old_lines}}));
+		auto const old_build = write(with_ids(build_v1, {{files_id, old_files}}));
+		auto const old_report = write(with_ids(report_v1, {{files_id, old_files}, {build_id, old_build}}));
+		auto const current = repo.lookup<cov::report>(old_report, ec);
+		ASSERT_FALSE(ec);
+
+		auto const new_build = [&](git::oid_view contents) {
+			io::v1::coverage_stats const stats{100, {2, 1}, {0, 0}, {0, 0}};
+			git::oid lines{}, coverage{};
+			report::builder::info info{.hits = files_id, .props = R"("os":"windows")"sv, .stats = stats};
+			EXPECT_TRUE(repo.write(lines, line_coverage::create(5, {{3, 1}, {0, 0}, {5, 0}})));
+			EXPECT_TRUE(repo.write(coverage, file_coverage::create(stats, contents, lines, git::oid{}, git::oid{})));
+			EXPECT_TRUE(
+			    repo.write(info.files_id, files::builder{}.add("src/lib.cc"sv, stats, coverage).extract(git::oid{})));
+			EXPECT_TRUE(repo.write(info.build_id, cov::build::create({.git_id = files_id,
+			                                                          .files_id = info.files_id,
+			                                                          .hits = info.hits,
+			                                                          .props_json = info.props,
+			                                                          .stats = stats})));
+			return info;
+		};
+
+		auto const now = current->add_time_utc() + 1h;
+		report_update adding{current, repo};
+		adding.keep(*current->entries().front(), ec);
+		ASSERT_FALSE(ec) << ec.message();
+		adding.add(new_build(contents_id));
+		auto const updated_id = adding.write(now, ec);
+		ASSERT_FALSE(ec) << ec.message();
+		EXPECT_EQ(2u, adding.file_count());
+
+		auto const updated = repo.lookup<cov::report>(updated_id, ec);
+		ASSERT_FALSE(ec);
+		ASSERT_TRUE(updated->parent_id());
+		EXPECT_EQ(*current->parent_id(), *updated->parent_id());
+		EXPECT_EQ(current->add_time_utc(), updated->add_time_utc());
+		EXPECT_EQ(now, updated->update_time_utc());
+		// src/main.cc is only in the old build, so its stats are not calculated
+		EXPECT_EQ((io::v1::coverage_stats{130, {23, 13}, {2, 1}, {0, 0}}), updated->stats());
+
+		// there is no such commit in git, so everything is from the old report
+		auto const commit = updated->git(repo, ec);
+		ASSERT_FALSE(ec);
+		EXPECT_EQ("808182838485868788898a8b8c8d8e8f90919293"_oid, commit->commit_id());
+		EXPECT_EQ("feat/v1"sv, commit->branch());
+		EXPECT_EQ("Author Name"sv, commit->author().name);
+
+		ASSERT_EQ(2u, updated->entries().size());
+		auto const& linux_build = *updated->entries()[0];
+		EXPECT_EQ(R"("os":"linux")"sv, linux_build.props_json());
+		EXPECT_NE(old_build, linux_build.build_id());
+		EXPECT_TRUE(linux_build.hits());
+		// the new stats are what is really there
+		EXPECT_EQ((io::v1::coverage_stats{130, {70, 50}, {2, 1}, {8, 7}}), linux_build.stats());
+		auto const rewritten = repo.lookup<cov::build>(linux_build.build_id(), ec);
+		ASSERT_FALSE(ec);
+		EXPECT_EQ(repo.lookup<cov::build>(old_build, ec)->collect_time_utc(), rewritten->collect_time_utc());
+
+		auto const merged = updated->files(repo, ec);
+		ASSERT_FALSE(ec);
+		auto const* lib = merged->by_path("src/lib.cc"sv);
+		ASSERT_TRUE(lib);
+		EXPECT_EQ((io::v1::coverage_stats{100, {3, 3}, {2, 1}, {0, 0}}), lib->stats());
+		EXPECT_FALSE(lib->coverage_id());
+		EXPECT_EQ(contents_id, *lib->coverage(repo, ec)->contents_id());
+		EXPECT_EQ(2u, lib->load_functions(repo, ec)->entries().size());
+
+		// not merged with anything
+		auto const* main_cc = merged->by_path("src/main.cc"sv);
+		ASSERT_TRUE(main_cc);
+		ASSERT_TRUE(main_cc->coverage_id());
+		EXPECT_FALSE(main_cc->recount_functions_id());
+		EXPECT_EQ("505152535455565758595a5b5c5d5e5f60616263"_oid, *main_cc->coverage(repo, ec)->contents_id());
+		EXPECT_EQ((io::v1::stats{3, 2}), main_cc->load_lines(repo, ec)->stats());
+		EXPECT_FALSE(main_cc->load_functions(repo, ec));
+		ASSERT_FALSE(ec);
+		// there is no such blob
+		EXPECT_TRUE(main_cc->get_contents(repo, ec).empty());
+		EXPECT_TRUE(ec);
+		ec.clear();
+
+		// only one build is left
+		report_update removing{updated, repo};
+		removing.keep(*updated->entries()[1], ec);
+		auto const removed = repo.lookup<cov::report>(removing.write(now, ec), ec);
+		ASSERT_FALSE(ec);
+		ASSERT_TRUE(removed->single_build());
+		EXPECT_EQ(removed->single_build()->stats(), removed->stats());
+		EXPECT_EQ(*updated->git_id(), *removed->git_id());
+
+		std::string mismatched{};
+		report_update different{updated, repo};
+		different.keep(linux_build, ec);
+		different.add(new_build(files_id));
+		different.write(now, ec, &mismatched);
+		EXPECT_EQ(errc::different_contents, ec);
+		EXPECT_EQ("src/lib.cc"sv, mismatched);
 	}
 }  // namespace cov::testing

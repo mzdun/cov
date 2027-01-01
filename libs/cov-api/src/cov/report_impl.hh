@@ -51,6 +51,7 @@ namespace cov {
 			return repo.lookup<commit_info>(*git_id(), ec);
 		}
 		ref_ptr<cov::files> files(repository const& repo, std::error_code& ec) const override {
+			if (builds_.size() > 1) return merged_files(repo, ec);
 			auto const* build = single_build();
 			auto const* files_id = build ? build->files_id() : nullptr;
 			return repo.lookup<cov::files>(files_id ? *files_id : git::oid{}, ec);
@@ -62,6 +63,17 @@ namespace cov {
 
 	private:
 		static git::oid const* non_zero(git::oid const& id) noexcept { return id.is_zero() ? nullptr : &id; }
+
+		ref_ptr<cov::files> merged_files(repository const& repo, std::error_code& ec) const {
+			std::vector<ref_ptr<cov::files>> lists{};
+			lists.reserve(builds_.size());
+			for (auto const& build : builds_) {
+				auto const* files_id = build->files_id();
+				lists.push_back(repo.lookup<cov::files>(files_id ? *files_id : git::oid{}, ec));
+				if (ec) return {};
+			}
+			return cov::files::merge(lists, repo, ec);
+		}
 
 		git::oid oid_{};
 		cov::report::info info_{};

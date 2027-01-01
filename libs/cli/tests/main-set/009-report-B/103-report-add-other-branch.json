@@ -1,0 +1,19 @@
+{
+    "args": "report --add $DATA/build-coverage-other-branch.json -f create-report -pos=windows",
+    "expected": [
+        1,
+        "",
+        [
+            "[ADD] src/main.cc",
+            "cov report: error: this build and the current report are based on different Git commits or branches\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux"
+    ]
+}
