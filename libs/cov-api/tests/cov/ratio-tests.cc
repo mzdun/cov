@@ -136,4 +136,10 @@ namespace cov::testing {
 
 	INSTANTIATE_TEST_SUITE_P(test, u_ratio_fmt, ::testing::ValuesIn(u_fmt_tests));
 	INSTANTIATE_TEST_SUITE_P(test, i_ratio_fmt, ::testing::ValuesIn(i_fmt_tests));
+
+	TEST(stats_calc, large_numbers) {
+		EXPECT_EQ(ratio(100u), (stats{50'000'000, 50'000'000}.calc()));
+		EXPECT_EQ(ratio(75u, 0u, 2), (stats{4'000'000'000, 3'000'000'000}.calc(2)));
+		EXPECT_EQ(ratio(33u, 33u, 2), (stats{3'000'000'000, 1'000'000'000}.calc(2)));
+	}
 }  // namespace cov::testing
