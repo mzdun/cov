@@ -1,0 +1,17 @@
+{
+    "args": "report --remove $BUILD_ID",
+    "expected": [
+        1,
+        "",
+        "cov report: error: cannot remove all of the builds from the report\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "store BUILD_ID cov log -n1 --format=%{B[%H1%]}"
+    ]
+}

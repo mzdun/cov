@@ -1,0 +1,19 @@
+{
+    "args": "log -n1 --format=%{B[%mZ%n%]}",
+    "expected": [
+        0,
+        ["gcc, linux", "\n"],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "store BUILD_ID cov log -n1 --format=%{B[%h1%]}",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=linux -pcompiler=gcc",
+        "cov report --remove $BUILD_ID"
+    ]
+}

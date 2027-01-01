@@ -62,6 +62,7 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 - **Basic Snapshotting**: report, reset \
   `cov report [-h]`
   - `<report-file> [-f <filter>] [-p <property>=<value> ...] [--amend] [--add]`
+  - `--remove <build>`
   - `--remove -p <property>=<value> ...`
 
   This command adds a new report to the report list. It it like **git add** and **git commit** rolled into one and just like **commit**, it normally adds the report on top of exiting history, unless there is an **--amend** parameter. In this case, it tries to replace current tip of the history with updated report.
@@ -70,7 +71,17 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   A report can have more than one build, each with its own set of properties. With **--add**, the new build is added to the current report, instead of starting a new one; both must be based on the same Git commit and branch, and the files they share must have the same contents, except for the line endings. A file can be a part of only some of the builds. A build with the same properties is replaced, unless it covers exactly the same code: then there is nothing to change. Together with **--amend**, the new build is compared with the parent report instead of the current one. If the parent is based on the same Git commit and already has a build with the same properties, covering exactly the same code, the current report is left as it is, even if its own build is different; to replace that build anyway, take it out with **--remove** first and then use **--add** alone. Otherwise, the new build replaces the one from the current report.
 
-  With **--remove**, all the builds matching every one of the properties are removed from the current report. The command prints properties of the removed builds. Finding nothing to remove is not an error, but removing every build is.
+  With **--remove**, builds are removed from the current report. The command prints properties of the removed builds. Removing every build is an error.
+
+  - `--remove -p <property>=<value> ...` removes all the builds having every one of the properties. Finding nothing to remove is not an error.
+  - `--remove <build>` removes only the build with this id, as shown by **cov log** and **cov show**. The id can be shortened to at least 4 digits, if no other build in the report starts with them. It is an error, if there is no such build in the current report.
+
+  The id is needed, when the properties of one build are a subset of the properties of another. For a report with these two builds:
+
+  - `os=linux`
+  - `os=linux`, `compiler=gcc`
+
+  `cov report --remove -p os=linux` removes too much: both builds have this property, so both of them match, and there is no set of properties which matches only the first one. The second one can be removed with `-p compiler=gcc`, but the first one only with its id.
 
   Both **--add** and **--remove** replace the current report with an updated one, which has the same parent.
 

@@ -40,6 +40,17 @@ namespace cov::app::builtin::report {
 			return nullptr;
 		}
 
+		// An id can be shortened, but only as long as there is no other build in
+		// this report it could be
+		cov::report::build const* find_build_by_id(cov::report const& report, std::string_view prefix) {
+			if (prefix.size() < GIT_OID_MINPREFIXLEN) return nullptr;
+			auto const matches = [prefix](auto const& build) { return build->build_id().str().starts_with(prefix); };
+			auto const builds = report.entries();
+			auto const it = std::find_if(builds.begin(), builds.end(), matches);
+			if (it == builds.end() || std::any_of(std::next(it), builds.end(), matches)) return nullptr;
+			return it->get();
+		}
+
 		// The name of the branch is used as a part of a format
 		std::string escaped(std::string_view branch) {
 			std::string result{};
@@ -85,9 +96,10 @@ namespace cov::app::builtin::report {
 		if (amend_) exclusive("--remove"sv, "--amend"sv);
 		if (filter_) exclusive("--remove"sv, "--filter"sv);
 		if (output_) exclusive("--remove"sv, "--out"sv);
-		if (!report_.empty()) exclusive("--remove"sv, tr_(replng::REPORT_FILE_META));
 		if (!rest.empty()) error(tr_.format(UNRECOGNIZED, rest[0]));
-		if (props_.empty()) error(tr_.format(REQUIRED, "--prop"sv));
+		auto const build = tr_(replng::BUILD_META);
+		if (props_.empty() && report_.empty()) error(tr_.format(REQUIRED, fmt::format("{} | --prop", build)));
+		if (!props_.empty() && !report_.empty()) exclusive("--prop"sv, build);
 	}
 
 	parser::parse_results parser::parse() {
@@ -312,10 +324,16 @@ namespace cov::app::builtin::report {
 			auto const HEAD = repo.current_head();
 			auto const current = HEAD.tip ? repo.lookup<cov::report>(*HEAD.tip, ec) : ref_ptr<cov::report>{};
 
+			auto const by_id = !report_.empty();
+			auto const* named = by_id && current ? find_build_by_id(*current, report_) : nullptr;
+			if (by_id && !named) data_error(replng::ERROR_NO_SUCH_BUILD, report_);
+
 			std::vector<cov::report::build const*> kept{}, removed{};
 			if (current) {
-				for (auto const& entry : current->entries())
-					(filter.matches(*entry) ? removed : kept).push_back(entry.get());
+				for (auto const& entry : current->entries()) {
+					auto const selected = by_id ? entry.get() == named : filter.matches(*entry);
+					(selected ? removed : kept).push_back(entry.get());
+				}
 			}
 
 			if (removed.empty()) {
