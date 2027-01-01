@@ -1,5 +1,5 @@
 {
-    "args": "show then.. -- lib/greetings.cc",
+    "args": "show then..:lib/greetings.cc",
     "expected": [
         0,
         [

@@ -22,6 +22,9 @@ namespace cov::app::show {
 		struct response {
 			revs range{};
 			std::string path{};
+			// The path comes from "<report>:<path>", which names a file, and is
+			// not only there to limit the report
+			bool names_object{false};
 			cov::repository repo{};
 		};
 

@@ -122,7 +122,7 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
   cov show HEAD:src/main.cpp
   ```
 
-  The path can be also given after `--`, which can be left out, if there is a revision before the path. These show the same things:
+  This is the entire file with its counters. To see only the lines which are not covered, or whose coverage changed, limit the report to that file with `--`. It can be left out, if there is a revision before the path. These show the same things:
 
   ```sh
   cov show HEAD -- src/main.cpp
@@ -130,7 +130,9 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
   cov show -- src/main.cpp
   ```
 
-  When a file is shown for a **\<revision-range>**, the blocks have also the lines, whose coverage changed between the two reports, next to the lines which are not covered. The line with `change` sums them up and each of them has its older count in front of the current one. Lines added since the older report have `new` there:
+  In case of a directory, `:` and `--` mean the same.
+
+  As in the tables, the file is compared with the left side of the **\<revision-range>** or, in case of a single **\<revision>**, with the parent of that report. The line with `change`, missing if nothing changed, sums up the lines whose coverage is different and each of them has its older count in front of the current one. Lines added since the older report have `new` there:
 
   ```plain
   change 66.67% -> 70.00%, gained 2, lost 1, new uncovered 1

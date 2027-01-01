@@ -74,6 +74,7 @@ namespace cov::app::show {
 		auto revision = pos == std::string::npos ? std::string_view{*rev} : std::string_view{*rev}.substr(0, pos);
 		if (pos != std::string::npos) {
 			result.path = rev->substr(pos + 1);
+			result.names_object = true;
 		}
 
 		auto ec = revs::parse(result.repo, revision, result.range);

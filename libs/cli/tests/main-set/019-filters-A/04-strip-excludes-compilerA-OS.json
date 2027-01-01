@@ -1,6 +1,6 @@
 {
     "args": "report -f strip-excludes '$DATA/extensions/report-strip.json' -- --os OS --compiler compilerA",
-    "post": ["show HEAD:main.cc"],
+    "post": ["show HEAD -- main.cc"],
     "expected": [
         0,
         [
