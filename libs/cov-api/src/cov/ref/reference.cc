@@ -45,6 +45,8 @@ namespace cov {
 					{
 						auto const chunk = name.substr(prev_component, position - prev_component - 1);
 						prev_component = position;
+						// the name starts with a slash
+						if (chunk.empty()) return false;
 						if (chunk.front() == '.' || chunk.ends_with(".lock"sv)) return false;
 					}
 					break;

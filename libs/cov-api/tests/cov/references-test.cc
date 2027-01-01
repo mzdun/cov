@@ -260,6 +260,8 @@ namespace cov::testing {
 	    bad("refs/before..after/main"sv),
 	    bad("refs/tags/v0.1.0-@{-"sv),
 	    bad("refs/tags/v0.1.0-alpha.lock"sv),
+	    bad("/"sv),
+	    bad("/refs/tags/v0.1.0-alpha"sv),
 	    bad("refs/tags.lock/v0.1.0-alpha"sv),
 	    bad("refs/in*out"sv),
 	    bad("refs/in:out"sv),

@@ -1,0 +1,12 @@
+{
+    "args": "show ../main",
+    "expected": [
+        2,
+        "",
+        "cov show: error: requested object could not be found\n"
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse"
+    ]
+}
