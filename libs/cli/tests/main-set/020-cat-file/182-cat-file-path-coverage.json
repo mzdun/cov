@@ -3,7 +3,7 @@
     "expected": [
         0,
         [
-            "contents d07753a5e8b4288620503b87170e8245281b2342",
+            "blob d07753a5e8b4288620503b87170e8245281b2342",
             "stats 17, 9 6, 2 1, 0 0",
             "lines d95ffc7a14112205bfe47ea2e950678a3153c795",
             "functions 7c2b4859e9f6b291cc26fbbf9017eaa2ffbc4116\n"

@@ -440,7 +440,7 @@ namespace cov::testing {
 			                          .added = rprt.add_time_utc,
 			                          .stats = total}));
 		}
-		ASSERT_EQ("edf72db5bb6cd5149b8f605129201bfd054ab4b7"sv, report_id.str());
+		ASSERT_EQ("8f9915f7469b99aab7deb86de7636de87bb13617"sv, report_id.str());
 
 		// read
 		std::error_code ec{};
@@ -556,7 +556,7 @@ namespace cov::testing {
 			                          .added = rprt.add_time_utc,
 			                          .stats = total}));
 		}
-		ASSERT_EQ("edf72db5bb6cd5149b8f605129201bfd054ab4b7"sv, report_id.str());
+		ASSERT_EQ("8f9915f7469b99aab7deb86de7636de87bb13617"sv, report_id.str());
 
 		// read
 		auto cvg_report = repo.lookup<cov::report>(report_id, ec);

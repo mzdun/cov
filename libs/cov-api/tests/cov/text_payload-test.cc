@@ -56,7 +56,7 @@ namespace cov::testing {
 	}  // namespace
 
 	TEST(coverage_payload, all_keys) {
-		static constexpr auto expected = "contents " ID_A
+		static constexpr auto expected = "blob " ID_A
 		                                 "\n"
 		                                 "stats 236, 120 96, 14 12, 0 0\n"
 		                                 "lines " ID_B
@@ -83,7 +83,7 @@ namespace cov::testing {
 
 	TEST(coverage_payload, only_required) {
 		static constexpr auto expected =
-		    "contents " ID_A
+		    "blob " ID_A
 		    "\n"
 		    "stats 4294967295, 4294967295 4294967295, 4294967295 4294967295, 4294967295 4294967295\n"
 		    "lines " ID_B "\n"sv;
@@ -112,7 +112,7 @@ namespace cov::testing {
 	TEST(coverage_payload, skip_unknown_keys) {
 		auto const obj = load_coverage(
 		    "first 1\n"
-		    "contents " ID_A
+		    "blob " ID_A
 		    "\n"
 		    "stats 1, 1 1, 0 0, 0 0\n"
 		    "flag\n"
@@ -125,39 +125,39 @@ namespace cov::testing {
 	}
 
 	TEST(coverage_payload, bad_syntax) {
-#define CONTENTS "contents " ID_A "\n"
+#define BLOB "blob " ID_A "\n"
 #define STATS "stats 1, 1 1, 0 0, 0 0\n"
 #define LINES "lines " ID_B "\n"
 #define FUNCTIONS "functions " ID_C "\n"
 #define BRANCHES "branches " ID_D "\n"
-		ASSERT_TRUE(load_coverage(CONTENTS STATS LINES FUNCTIONS BRANCHES ""sv));
+		ASSERT_TRUE(load_coverage(BLOB STATS LINES FUNCTIONS BRANCHES ""sv));
 
 		static constexpr std::string_view tests[] = {
 		    // missing
 		    ""sv,
 		    STATS LINES ""sv,
-		    CONTENTS LINES ""sv,
-		    CONTENTS STATS ""sv,
+		    BLOB LINES ""sv,
+		    BLOB STATS ""sv,
 		    // order and repetitions
-		    STATS CONTENTS LINES ""sv,
-		    CONTENTS STATS LINES BRANCHES FUNCTIONS ""sv,
-		    CONTENTS CONTENTS STATS LINES ""sv,
-		    CONTENTS STATS LINES LINES ""sv,
+		    STATS BLOB LINES ""sv,
+		    BLOB STATS LINES BRANCHES FUNCTIONS ""sv,
+		    BLOB BLOB STATS LINES ""sv,
+		    BLOB STATS LINES LINES ""sv,
 		    // lines
-		    CONTENTS STATS "lines " ID_B ""sv,
-		    CONTENTS STATS "\n" LINES ""sv,
-		    CONTENTS STATS " more\n" LINES ""sv,
-		    CONTENTS STATS "lines\n"sv,
+		    BLOB STATS "lines " ID_B ""sv,
+		    BLOB STATS "\n" LINES ""sv,
+		    BLOB STATS " more\n" LINES ""sv,
+		    BLOB STATS "lines\n"sv,
 		    // ids
-		    CONTENTS STATS "lines \n"sv,
-		    CONTENTS STATS "lines " ZERO "\n"sv,
-		    CONTENTS STATS "lines  " ID_B "\n"sv,
-		    CONTENTS STATS "lines " ID_B " \n"sv,
-		    CONTENTS STATS "lines " ID_B "\r\n"sv,
-		    CONTENTS STATS "lines 8765432100FFEEDDCCBBAA998877665544332211\n"sv,
-		    CONTENTS STATS "lines 8765432100ffeeddccbbaa99887766554433221\n"sv,
-		    CONTENTS STATS "lines 8765432100ffeeddccbbaa99887766554433221g\n"sv,
-		    CONTENTS STATS LINES "functions " ZERO "\n"sv,
+		    BLOB STATS "lines \n"sv,
+		    BLOB STATS "lines " ZERO "\n"sv,
+		    BLOB STATS "lines  " ID_B "\n"sv,
+		    BLOB STATS "lines " ID_B " \n"sv,
+		    BLOB STATS "lines " ID_B "\r\n"sv,
+		    BLOB STATS "lines 8765432100FFEEDDCCBBAA998877665544332211\n"sv,
+		    BLOB STATS "lines 8765432100ffeeddccbbaa99887766554433221\n"sv,
+		    BLOB STATS "lines 8765432100ffeeddccbbaa99887766554433221g\n"sv,
+		    BLOB STATS LINES "functions " ZERO "\n"sv,
 		};
 		for (auto const test : tests)
 			EXPECT_FALSE(load_coverage(test)) << test;
@@ -182,7 +182,7 @@ namespace cov::testing {
 		    "0x1, 1 1, 0 0, 0 0"sv,
 		};
 		for (auto const test : stats_tests)
-			EXPECT_FALSE(load_coverage(CONTENTS "stats "s.append(test).append("\n" LINES))) << test;
+			EXPECT_FALSE(load_coverage(BLOB "stats "s.append(test).append("\n" LINES))) << test;
 	}
 
 	TEST(files_payload, store_and_load) {

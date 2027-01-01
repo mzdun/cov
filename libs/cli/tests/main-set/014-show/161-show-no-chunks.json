@@ -9,8 +9,8 @@
         0,
         [
             "file src/main.cc",
-            "coverage fbdd01367b7e6c325cf6cd8e9ef5cdd3a8d2fa41",
-            "contents d07753a5e8b4288620503b87170e8245281b2342",
+            "coverage b19506cf47fd692c74913ec528ee9cc440546d2e",
+            "blob d07753a5e8b4288620503b87170e8245281b2342",
             "lines 622c5b20b990912f745eab8433bcc37d8c1471b5",
             "stats 17 9 9, 0 0, 0 0",
             "",

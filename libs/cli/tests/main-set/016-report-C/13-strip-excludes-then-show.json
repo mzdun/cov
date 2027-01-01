@@ -4,8 +4,8 @@
         0,
         [
             "file a/b/c/d/file.cc",
-            "coverage 95551705f5c4ee031baede4a17bd982cef860165",
-            "contents 43defca3f284e3eb82ba797185f5a9bb2e1c7e84",
+            "coverage 16126a3fe62095f0f19a5d8f2f06d1c3e57c1e0d",
+            "blob 43defca3f284e3eb82ba797185f5a9bb2e1c7e84",
             "lines 06dba28cbb392e6e7f1477e7fa2b70963c04838e",
             "functions 584bb7f6f549c0c824e6d73ad1688b3da40f7269",
             "stats 71 2 1, 3 1, 0 0",

@@ -323,11 +323,11 @@ namespace cov::testing {
 #define STATS "stats 236, 120 96, 14 12, 0 0\n"
 #define PROPS "props \"flag\":true, \"os\":\"linux\"\n"
 #define COLLECTED "collected 951827696\n"
-#define VISITS "visits " ID_B "\n"
+#define FILES "files " ID_B "\n"
 #define HITS "hits #!.*/" ID_C "\n"
 
 	TEST(build_payload, store_and_load) {
-		static constexpr auto expected = GIT STATS PROPS COLLECTED VISITS HITS ""sv;
+		static constexpr auto expected = GIT STATS PROPS COLLECTED FILES HITS ""sv;
 		cov::build::info info{
 		    .git_id = ID_A ""_oid,
 		    .files_id = ID_B ""_oid,
@@ -353,40 +353,40 @@ namespace cov::testing {
 		info.props_json = {};
 		actual.clear();
 		ASSERT_TRUE(io::handlers::build{}.store(cov::build::create(info), actual));
-		ASSERT_EQ(GIT STATS COLLECTED VISITS HITS ""sv, actual);
+		ASSERT_EQ(GIT STATS COLLECTED FILES HITS ""sv, actual);
 		ASSERT_TRUE(load_build(actual));
 		ASSERT_EQ(""sv, load_build(actual)->props_json());
 	}
 
 	TEST(build_payload, bad_syntax) {
-		ASSERT_TRUE(load_build(GIT "new key\n" STATS PROPS COLLECTED VISITS HITS "last\n"sv));
+		ASSERT_TRUE(load_build(GIT "new key\n" STATS PROPS COLLECTED FILES HITS "last\n"sv));
 
 		static constexpr std::string_view tests[] = {
 		    ""sv,
 		    // missing
-		    STATS PROPS COLLECTED VISITS HITS ""sv,
-		    GIT PROPS COLLECTED VISITS HITS ""sv,
-		    GIT STATS PROPS VISITS HITS ""sv,
+		    STATS PROPS COLLECTED FILES HITS ""sv,
+		    GIT PROPS COLLECTED FILES HITS ""sv,
+		    GIT STATS PROPS FILES HITS ""sv,
 		    GIT STATS PROPS COLLECTED HITS ""sv,
-		    GIT STATS PROPS COLLECTED VISITS ""sv,
+		    GIT STATS PROPS COLLECTED FILES ""sv,
 		    // order and repetitions
-		    STATS GIT PROPS COLLECTED VISITS HITS ""sv,
-		    GIT STATS PROPS COLLECTED HITS VISITS ""sv,
-		    GIT STATS PROPS PROPS COLLECTED VISITS HITS ""sv,
+		    STATS GIT PROPS COLLECTED FILES HITS ""sv,
+		    GIT STATS PROPS COLLECTED HITS FILES ""sv,
+		    GIT STATS PROPS PROPS COLLECTED FILES HITS ""sv,
 		    // values
-		    "git " ZERO "\n" STATS COLLECTED VISITS HITS ""sv,
-		    GIT "stats 1\n" COLLECTED VISITS HITS ""sv,
-		    GIT STATS COLLECTED "visits " ZERO "\n" HITS ""sv,
-		    GIT STATS "collected 01\n" VISITS HITS ""sv,
-		    GIT STATS "collected -1\n" VISITS HITS ""sv,
-		    GIT STATS "collected 9223372036854775808\n" VISITS HITS ""sv,
-		    GIT STATS "collected 1 \n" VISITS HITS ""sv,
+		    "git " ZERO "\n" STATS COLLECTED FILES HITS ""sv,
+		    GIT "stats 1\n" COLLECTED FILES HITS ""sv,
+		    GIT STATS COLLECTED "files " ZERO "\n" HITS ""sv,
+		    GIT STATS "collected 01\n" FILES HITS ""sv,
+		    GIT STATS "collected -1\n" FILES HITS ""sv,
+		    GIT STATS "collected 9223372036854775808\n" FILES HITS ""sv,
+		    GIT STATS "collected 1 \n" FILES HITS ""sv,
 		    // hits is not an id
-		    GIT STATS COLLECTED VISITS "hits " ID_C "\n"sv,
-		    GIT STATS COLLECTED VISITS "hits #!.*/" ZERO "\n"sv,
-		    GIT STATS COLLECTED VISITS "hits #!.*" ID_C "\n"sv,
-		    GIT STATS COLLECTED VISITS "hits #!.*/\n"sv,
-		    GIT STATS COLLECTED "visits #!.*/" ID_B "\n" HITS ""sv,
+		    GIT STATS COLLECTED FILES "hits " ID_C "\n"sv,
+		    GIT STATS COLLECTED FILES "hits #!.*/" ZERO "\n"sv,
+		    GIT STATS COLLECTED FILES "hits #!.*" ID_C "\n"sv,
+		    GIT STATS COLLECTED FILES "hits #!.*/\n"sv,
+		    GIT STATS COLLECTED "files #!.*/" ID_B "\n" HITS ""sv,
 		};
 		for (auto const test : tests)
 			EXPECT_FALSE(load_build(test)) << test;
@@ -408,7 +408,7 @@ namespace cov::testing {
 		    R"(text)"sv,
 		};
 		for (auto const test : props_tests)
-			EXPECT_FALSE(load_build(GIT STATS "props "s.append(test).append("\n" COLLECTED VISITS HITS))) << test;
+			EXPECT_FALSE(load_build(GIT STATS "props "s.append(test).append("\n" COLLECTED FILES HITS))) << test;
 	}
 
 	TEST(build_payload, store_invalid) {
@@ -436,11 +436,11 @@ namespace cov::testing {
 #define PARENT "parent " ID_D "\n"
 #define ADDED "added 951827696\n"
 #define UPDATED "updated 951914096\n"
-#define BUILD_1 "- build " ID_D "\n  " STATS "  " VISITS "  " HITS
+#define BUILD_1 "- build " ID_D "\n  " STATS "  " FILES "  " HITS
 #define BUILD_2                                            \
 	"- build " ID_E                                        \
 	"\n  stats 1, 2 3, 4 5, 6 7\n  props \"os\":\"qnx\"\n" \
-	"  visits " ID_C "\n  hits #!.*/" ID_B "\n"
+	"  files " ID_C "\n  hits #!.*/" ID_B "\n"
 
 	TEST(report_payload, store_and_load) {
 		static constexpr auto expected = PARENT GIT STATS ADDED UPDATED BUILD_1 BUILD_2 ""sv;
@@ -543,18 +543,18 @@ namespace cov::testing {
 		    GIT STATS ADDED BUILD_2 BUILD_2 ""sv,
 		    // layout of builds
 		    GIT STATS ADDED "  " STATS ""sv,
-		    GIT STATS ADDED "- " STATS "  " VISITS "  " HITS ""sv,
-		    GIT STATS ADDED "- build\n  " STATS "  " VISITS "  " HITS ""sv,
-		    GIT STATS ADDED "- build " ZERO "\n  " STATS "  " VISITS "  " HITS ""sv,
-		    GIT STATS ADDED "-  build " ID_D "\n  " STATS "  " VISITS "  " HITS ""sv,
-		    GIT STATS ADDED "- build " ID_D "\n   " STATS "  " VISITS "  " HITS ""sv,
-		    GIT STATS ADDED "- build " ID_D "\n  " VISITS "  " HITS ""sv,
+		    GIT STATS ADDED "- " STATS "  " FILES "  " HITS ""sv,
+		    GIT STATS ADDED "- build\n  " STATS "  " FILES "  " HITS ""sv,
+		    GIT STATS ADDED "- build " ZERO "\n  " STATS "  " FILES "  " HITS ""sv,
+		    GIT STATS ADDED "-  build " ID_D "\n  " STATS "  " FILES "  " HITS ""sv,
+		    GIT STATS ADDED "- build " ID_D "\n   " STATS "  " FILES "  " HITS ""sv,
+		    GIT STATS ADDED "- build " ID_D "\n  " FILES "  " HITS ""sv,
 		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " HITS ""sv,
-		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " VISITS ""sv,
-		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " HITS "  " VISITS ""sv,
-		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  props \n  " VISITS "  " HITS ""sv,
-		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " VISITS "  hits " ID_C "\n"sv,
-		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " VISITS "  hits #!.*/" ID_C ""sv,
+		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " FILES ""sv,
+		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " HITS "  " FILES ""sv,
+		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  props \n  " FILES "  " HITS ""sv,
+		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " FILES "  hits " ID_C "\n"sv,
+		    GIT STATS ADDED "- build " ID_D "\n  " STATS "  " FILES "  hits #!.*/" ID_C ""sv,
 		    GIT STATS ADDED "\n"sv,
 		};
 		for (auto const test : tests)

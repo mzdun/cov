@@ -15,6 +15,7 @@
   See [Counting](#counting) for what is counted and how the stats are added
 
 - `{props}` are serialized, ascii-sorted by key, concatenated with a comma and space, eg. `"build_type":"Debug", "os":"windows", "sanitizer":false`. Keys and values are JSON, so there is never a raw new line inside. A value is a string, an integer or a boolean
+- A key with an `{oid}` of an object in the database, or of a blob, has the same name as the type of that object, eg. `files {oid}`. The only exception is `parent`, which is a "report"
 - `{timestamp}` is a decimal number of seconds since UNIX epoch, `{offset}` is a timezone, as written by git, eg. `+0200`
 - `{name}` of a file is a path relative to the root of the git repo, with `/` as the separator. It ends with the line; a name which contains a control character (U+0000 to U+001F), or starts with `"`, is written as a JSON string. The name is stored as it came from the system or from git, without any Unicode normalization
 - Text is UTF-8, except for what the "git" object copies from the commit. Every line of a text ends with a single `\n`, including the last one, unless noted otherwise
@@ -51,11 +52,11 @@ Old objects can be read, but only the new ones are written:
 - adding a build to an old report writes that report again in the new format, together with all of its builds. The `parent` is copied as it is
 - an old build added to a report is first rewritten in the new format.
 
-As a result, `parent` is the only `{oid}` in a new object, which can point to an old one. The blobs under `contents` are the same in both formats.
+As a result, `parent` is the only `{oid}` in a new object, which can point to an old one. The blobs are the same in both formats.
 
 ## Object type "report"
 
-Both `visits` and `hits` are copied from the build: `visits` to get to the files without reading the build, `hits` for quick equality comparison. The names of functions need no separate id here: they are a part of what `hits` is calculated from, so a changed name already changes `hits`.
+Both `files` and `hits` are copied from the build: `files` to get to the list of files without reading the build, `hits` for quick equality comparison. The names of functions need no separate id here: they are a part of what `hits` is calculated from, so a changed name already changes `hits`.
 
 ```plain
 parent {oid} # opt
@@ -66,7 +67,7 @@ updated {timestamp} # opt
 - build {oid}
   stats {stats}
   props {props} # opt
-  visits {oid}
+  files {oid}
   hits {hits-oid}
 - build ...
 ```
@@ -75,37 +76,37 @@ updated {timestamp} # opt
 - builds are sorted by `props`, which are unique inside a report
 - `stats` of the report are the stats of all the builds merged together. With one build, they are the same as the stats of that build.
 
-Two reports are the same, if they have equal `git` and the same set of `props` and `hits` pairs. The `visits`, `parent`, `added` and `updated` are not compared.
+Two reports are the same, if they have equal `git` and the same set of `props` and `hits` pairs. The `files`, `parent`, `added` and `updated` are not compared.
 
 ### Merging the builds
 
-A report has no list of files of its own. Whenever one is needed for more than one build, it is merged from `visits` of each build:
+A report has no list of files of its own. Whenever one is needed for more than one build, it is merged from `files` of each build:
 
 - files are matched by name
 - a line is relevant, if it is relevant in any of the builds; its count is a sum of the counts
 - a function is matched by its position and names; its count is a sum of the counts
 - sums and stats are calculated as described in [Counting](#counting).
 
-This is defined only for builds with the same `git` and for files with the same contents in every build. The line endings are not a difference: `\r\n` in one blob can be `\n` in another. In such case, the `contents` are taken from any of the builds. A file missing from some of the builds is merged from the remaining ones.
+This is defined only for builds with the same `git` and for files with the same contents in every build. The line endings are not a difference: `\r\n` in one blob can be `\n` in another. In such case, the `blob` is taken from any of the builds. A file missing from some of the builds is merged from the remaining ones.
 
 ## Object type "build"
 
-The `visits` points to "files" with the exact number of visits of every line, function and branch, as reported by `cov collect` or another tool.
+The `files` points to "files" with the exact number of visits of every line, function and branch, as reported by `cov collect` or another tool.
 
 The `hits` tells only what was visited and what was not. It is the id "files" would have, if nothing was visited more than once:
 
 1. in "lines" and "functions" (and "branches", once defined) of each file, every count above 1 is changed to 1
-2. ids of these objects, then of "coverage" and finally of "files" are calculated again; `contents`, names of functions and all the stats stay the same
+2. ids of these objects, then of "coverage" and finally of "files" are calculated again; `blob`, names of functions and all the stats stay the same
 3. the id of "files" gets the prefix of `{hits-oid}`; the ids inside of the recalculated objects have no prefix.
 
-All of this happens in memory and none of the recalculated objects is written to the database. If nothing was visited more than once, `hits` without the prefix is equal to `visits`.
+All of this happens in memory and none of the recalculated objects is written to the database. If nothing was visited more than once, `hits` without the prefix is equal to `files`.
 
 ```plain
 git {oid}
 stats {stats}
 props {props} # opt
 collected {timestamp}
-visits {oid}
+files {oid}
 hits {hits-oid}
 ```
 
@@ -149,18 +150,18 @@ Stats are copied here from "coverage", so listing the files, directories and mod
 
 ## Object type "coverage"
 
-The `contents` is an id of a git blob, that is a digest of `"blob {size}\0"` and the contents. The blob is either in the git repo or in the database of cov. The id does not tell which one it is: a reader looks in the git repo first and in cov next.
+The `blob` is an id of a git blob, that is a digest of `"blob {size}\0"` and the contents. The blob is either in the git repo or in the database of cov. The id does not tell which one it is: a reader looks in the git repo first and in cov next.
 
 When a report is added, the blob is selected by comparing the digest from the report with the contents of the file. The digest matches, if it is equal for the contents as they are, with each `\n` changed to `\r\n`, or with each `\r\n` changed to `\n`:
 
-1. if the file in the tree of the reported commit matches, `contents` is the id from that tree and nothing is written
+1. if the file in the tree of the reported commit matches, `blob` is the id from that tree and nothing is written
 2. otherwise, the file is taken from the work directory and written as a blob to the database of cov, as `objects/{first 2 digits}/{remaining digits}`, next to `objects/coverage`. If this file does not match either, it is still written, but with a warning
 3. if there is no such file, the report is rejected.
 
 The file from the work directory is opened in text mode. On Windows, this changes `\r\n` to `\n`; on other systems the contents are written as they are. Git filters, eg. `text` or `eol` from `.gitattributes`, are not used when writing; they are used when the contents are read back to be shown.
 
 ```plain
-contents {oid}
+blob {oid}
 stats {stats}
 lines {oid}
 functions {oid} # opt
