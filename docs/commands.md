@@ -60,11 +60,19 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
     will create Cov repository inside `coverage/project`, pointing back to `git/project/.git`.
 
 - **Basic Snapshotting**: report, reset \
-  `cov report [-h] <report-file> [-f <filter>] [--amend]`
+  `cov report [-h]`
+  - `<report-file> [-f <filter>] [-p <property>=<value> ...] [--amend] [--add]`
+  - `--remove -p <property>=<value> ...`
 
   This command adds a new report to the report list. It it like **git add** and **git commit** rolled into one and just like **commit**, it normally adds the report on top of exiting history, unless there is an **--amend** parameter. In this case, it tries to replace current tip of the history with updated report.
 
   The _report file_ format is a JSON described by the [report-schema.json](../data/schemas/report-schema.json), but it can be filtered from other formats by **-f \<filter\>** argument. Currently, the **cov report** has filters for Cobertura and Coveralls.
+
+  A report can have more than one build, each with its own set of properties. With **--add**, the new build is added to the current report, instead of starting a new one; both must be based on the same Git commit and branch, and the files they share must have the same contents, except for the line endings. A file can be a part of only some of the builds. A build with the same properties is replaced, unless it covers exactly the same code: then there is nothing to change. Together with **--amend**, the new build always replaces the one from the current report and it is the parent, which is checked for having the same build already.
+
+  With **--remove**, all the builds matching every one of the properties are removed from the current report. The command prints properties of the removed builds. Finding nothing to remove is not an error, but removing every build is.
+
+  Both **--add** and **--remove** replace the current report with an updated one, which has the same parent.
 
   `cov reset [-h] <report>`
 

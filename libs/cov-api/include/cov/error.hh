@@ -13,6 +13,7 @@ namespace cov {
 		uninitialized_worktree = -4,
 		not_a_worktree = -5,
 		not_a_branch = -6,
+		different_contents = -7,
 	};
 
 	std::error_category const& category();

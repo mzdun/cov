@@ -86,7 +86,7 @@ A report has no list of files of its own. Whenever one is needed for more than o
 - a function is matched by its position and names; its count is a sum of the counts
 - sums and stats are calculated as described in [Counting](#counting).
 
-This is defined only for files with the same `contents` in every build.
+This is defined only for builds with the same `git` and for files with the same contents in every build. The line endings are not a difference: `\r\n` in one blob can be `\n` in another. In such case, the `contents` are taken from any of the builds. A file missing from some of the builds is merged from the remaining ones.
 
 ## Object type "build"
 

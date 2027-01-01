@@ -26,6 +26,8 @@ namespace cov {
 						       "worktree, but is not";
 					case not_a_branch:
 						return "Reference does not points to a branch";
+					case different_contents:
+						return "Builds have different contents of the same file";
 				}
 				return "cov::errc{" + std::to_string(value) + "}";
 			}

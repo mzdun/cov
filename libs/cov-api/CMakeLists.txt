@@ -76,6 +76,7 @@ set(COV_SOURCES
   src/cov/io/v1/line_coverage.cc
   src/cov/io/v1/report.cc
   src/cov/line_coverage.cc
+  src/cov/merge.cc
   src/cov/module_config.cc
   src/cov/module.cc
   src/cov/path-utils.hh
@@ -85,6 +86,7 @@ set(COV_SOURCES
   src/cov/ref/reference.cc
   src/cov/ref/references.cc
   src/cov/report_impl.hh
+  src/cov/report_update.cc
   src/cov/report.cc
   src/cov/repository.cc
   src/cov/revparse.cc
@@ -129,6 +131,7 @@ set(COV_SOURCES
   include/cov/object.hh
   include/cov/projection.hh
   include/cov/reference.hh
+  include/cov/report_update.hh
   include/cov/report.hh
   include/cov/repository.hh
   include/cov/revparse.hh

@@ -1,0 +1,21 @@
+{
+    "args": "report --add --amend $DATA/build-coverage.json -f create-report -pos=linux",
+    "expected": [
+        0,
+        [
+            "\u001b[31m[main $REPORT]\u001b[m second",
+            " one file, \u001b[31m 67%\u001b[m (2/3, -1)",
+            " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 67%\u001b[m\u001b[2;33m (\u001b[m\u001b[33mlinux\u001b[m\u001b[2;33m)\u001b[m\n"
+        ],
+        "[ADD] src/main.cc\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux"
+    ]
+}

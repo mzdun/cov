@@ -1,0 +1,18 @@
+{
+    "args": "report --add file.json -f cobertura -o -",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov report [-h] [<report-file>] [-f <filter>] [-p <property>=<value> ...] [--amend] [--add] [--remove] [-o <arg>]",
+            "cov report: error: argument --add: not allowed with argument --out\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init"
+    ]
+}

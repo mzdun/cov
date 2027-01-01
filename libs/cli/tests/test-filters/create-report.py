@@ -95,7 +95,7 @@ for commit in commit_list:
 
 report = {
     "git": {
-        "branch": "main",
+        "branch": data.get("branch", "main"),
         "head": output("git", "log", "-1", "--pretty=format:%H"),
     },
     "files": files,

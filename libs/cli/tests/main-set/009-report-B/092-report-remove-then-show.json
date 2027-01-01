@@ -1,0 +1,32 @@
+{
+    "args": "show HEAD:src/main.cc",
+    "expected": [
+        0,
+        [
+            "file src/main.cc",
+            "coverage b884cea31bd09c7e503c74317be250498e54cf68",
+            "contents 51d88066ac76696ca97f7cc36dcdd3a76833a3e0",
+            "lines 0e16f27cd021cfbf20ad850b6bec7f9307414e87",
+            "stats 5 3 2, 0 0, 0 0",
+            "build windows",
+            "",
+            " 1 |     |  #include <iostream>",
+            " 2 |  0x | -",
+            " 3 | 30x | +int main() {",
+            " 4 | 31x | +  std::cout << \"Hello, coverage!\";",
+            " 5 |     |  }",
+            "\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=windows",
+        "cov report --remove -pos=linux"
+    ]
+}

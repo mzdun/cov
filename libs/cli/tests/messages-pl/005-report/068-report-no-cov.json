@@ -5,7 +5,7 @@
         2,
         "",
         [
-            "użycie: cov report [-h] <plik-raportu> [-f <filtr>] [-p <właściwość>=<wartość> ...] [--amend] [-o <arg>]",
+            "użycie: cov report [-h] [<plik-raportu>] [-f <filtr>] [-p <właściwość>=<wartość> ...] [--amend] [--add] [--remove] [-o <arg>]",
             "cov report: błąd: Nie można znaleźć repozytorium Cov w $TMP\n"
         ]
     ],

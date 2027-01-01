@@ -21,6 +21,7 @@ namespace cov::app::builtin::report {
 		using namespace str;
 		parser p{{tool, args}, {platform::locale_dir(), ::lngs::system_locales()}};
 		auto [repo, report, props] = p.parse();
+		if (p.removes_builds()) return p.remove_from_current_report(repo);
 
 		std::error_code ec{};
 		auto const commit = git_commit::load(repo.git(), report.git.head, ec);
@@ -50,7 +51,9 @@ namespace cov::app::builtin::report {
 			p.data_error(replng::ERROR_CANNOT_WRITE_TO_DB);
 		}  // GCOV_EXCL_STOP
 
-		auto const [branch, current_id, same_report] = p.update_current_branch(repo, git_id, now, build);
+		auto const [branch, current_id, same_report, file_count] =
+		    p.adds_build() ? p.add_to_current_report(repo, git_id, now, build)
+		                   : p.update_current_branch(repo, git_id, now, build);
 
 		if (same_report) {
 			fmt::print("{}\n", p.tr()(replng::WARNING_NO_CHANGES_IN_REPORT));
@@ -64,7 +67,7 @@ namespace cov::app::builtin::report {
 			p.data_error(replng::ERROR_CANNOT_READ_FROM_DB);
 		}  // GCOV_EXCL_STOP
 
-		p.print_report(branch, files.size(), resulting, repo);
+		p.print_report(branch, p.adds_build() ? file_count : files.size(), resulting, repo);
 
 		return 0;
 	}
