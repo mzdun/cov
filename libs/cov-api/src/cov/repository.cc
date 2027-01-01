@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -97,6 +98,17 @@ namespace cov {
 		return {};
 	}
 
+	std::optional<raw_object> repository::git_repo::load_raw(git::oid_view id,
+	                                                         size_t character_count,
+	                                                         std::error_code& ec) const {
+		auto blob = git_.lookup<git::blob>(id, character_count, ec);
+		if (ec == git::errc::notfound) blob = local_.lookup<git::blob>(id, character_count, ec);
+		if (ec) return std::nullopt;
+
+		auto const bytes = blob.raw();
+		return raw_object{.type = "blob"s, .contents = {bytes.begin(), bytes.end()}};
+	}
+
 	bool repository::git_repo::write(git::oid& out, git::bytes const& bytes) {
 		return !odb_.write(out, bytes, GIT_OBJECT_BLOB);
 	}
@@ -170,6 +182,14 @@ namespace cov {
 
 	ref_ptr<object> repository::find_partial(git::oid_view in, size_t character_count) const {
 		return db_->lookup<object>(in, character_count);
+	}
+
+	std::optional<raw_object> repository::load_raw(git::oid_view id,
+	                                               size_t character_count,
+	                                               std::error_code& ec) const {
+		auto result = db_->load_raw(id, character_count, ec);
+		if (ec != git::errc::notfound) return result;
+		return git_.load_raw(id, character_count, ec);
 	}
 
 	ref_ptr<object> repository::lookup_object(git::oid_view id, std::error_code& ec) const {

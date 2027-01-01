@@ -13,6 +13,7 @@
 #include <cov/io/types.hh>
 #include <cov/reference.hh>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -180,6 +181,9 @@ namespace cov {
 		ref_ptr<object> dwim(std::string_view) const;
 		ref_ptr<object> find_partial(std::string_view partial) const;
 		ref_ptr<object> find_partial(git::oid_view in, size_t character_count) const;
+		// Any object of this repository or a blob from either of the
+		// repositories, as it is stored
+		std::optional<raw_object> load_raw(git::oid_view id, size_t character_count, std::error_code& ec) const;
 		template <typename Object>
 		ref_ptr<Object> lookup(git::oid_view id, std::error_code& ec) const {
 			auto object = lookup_object(id, ec);
@@ -228,6 +232,7 @@ namespace cov {
 			          git::config const& cfg,
 			          std::error_code&);
 			ref_ptr<blob> lookup(git::oid_view id, std::error_code&) const;
+			std::optional<raw_object> load_raw(git::oid_view id, size_t character_count, std::error_code&) const;
 			bool write(git::oid&, git::bytes const&);
 
 			git::repository_handle repo() const noexcept { return git_; }

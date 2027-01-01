@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -40,6 +41,16 @@ namespace cov::io {
 	// read, but they are never written.
 	class db_object {
 	public:
+		struct raw_view {
+			std::string_view type{};
+			git::bytes payload{};
+		};
+
+		// Takes off the header, but does not look inside of the payload. The v1
+		// objects have no such header: the type is the magic value and the
+		// payload is the entire object
+		static std::optional<raw_view> split(git::bytes data, std::error_code& ec);
+
 		template <std::derived_from<db_handler> Handler>
 		void add_handler(std::string_view type) {
 			return add_handler(type, std::make_unique<Handler>());

@@ -4,9 +4,11 @@
 #include <gtest/gtest.h>
 #include <cov/db.hh>
 #include <cov/hash/sha1.hh>
+#include <cov/io/error.hh>
 #include <cov/io/types.hh>
 #include <cov/report.hh>
 #include <cov/repository.hh>
+#include <cov/zstream.hh>
 #include <cstdio>
 #include <filesystem>
 #include <map>
@@ -280,5 +282,92 @@ namespace cov::testing {
 
 		auto obj = backend->lookup<none>(oid);
 		ASSERT_FALSE(obj);
+	}
+
+	namespace {
+		git::oid write_object(std::filesystem::path const& root, std::string_view text, size_t cut = 0) {
+			auto const id = git::oid::from(hash::sha1::once({text.data(), text.size()}).str());
+			buffer_zstream z{zstream::deflate};
+			z.append({text.data(), text.size()});
+			auto const block = z.close();
+
+			auto const path = root / id.path();
+			create_directories(path.parent_path());
+			auto f = io::fopen(path, "wb");
+			f.store(block.data.data(), block.data.size() - cut);
+			return id;
+		}
+
+		std::string_view as_view(raw_object const& object) {
+			return {reinterpret_cast<char const*>(object.contents.data()), object.contents.size()};
+		}
+	}  // namespace
+
+	TEST(db, load_raw) {
+		auto const root = setup::test_dir() / "load_raw"sv;
+		{
+			std::error_code ec{};
+			path_info::op(make_setup(remove_all("load_raw"sv), create_directories("load_raw"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
+		}
+
+		auto const backend = backend::loose_backend(root);
+		static constexpr struct {
+			std::string_view object{}, type{}, contents{};
+		} tests[] = {
+		    {"lines 4\0a\0\r\n"sv, "lines"sv, "a\0\r\n"sv},
+		    {"future 0\0"sv, "future"sv, ""sv},
+		    {"rprt\0\0\1\0data"sv, "rprt"sv, "rprt\0\0\1\0data"sv},
+		    {"bld\x20\0\0\1\0data"sv, "bld"sv, "bld\x20\0\0\1\0data"sv},
+		};
+		for (auto const& [object, type, contents] : tests) {
+			auto const id = write_object(root, object);
+			for (auto const length : {size_t{GIT_OID_SHA1_HEXSIZE}, size_t{8}}) {
+				std::error_code ec{};
+				auto const actual = backend->load_raw(id, length, ec);
+				ASSERT_FALSE(ec) << type << ": " << ec.message();
+				ASSERT_TRUE(actual) << type;
+				EXPECT_EQ(type, actual->type);
+				EXPECT_EQ(contents, as_view(*actual));
+			}
+		}
+
+		std::error_code ec{};
+		auto const missing = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"s);
+		EXPECT_FALSE(backend->load_raw(missing, GIT_OID_SHA1_HEXSIZE, ec));
+		EXPECT_EQ(git::errc::notfound, ec);
+		ec.clear();
+		EXPECT_FALSE(backend->load_raw(missing, 8, ec));
+		EXPECT_EQ(git::errc::notfound, ec);
+		ec.clear();
+		EXPECT_FALSE(backend->load_raw(missing, 2, ec));
+		EXPECT_EQ(git::errc::notfound, ec);
+	}
+
+	TEST(db, load_raw_damaged) {
+		auto const root = setup::test_dir() / "load_raw_damaged"sv;
+		{
+			std::error_code ec{};
+			path_info::op(make_setup(remove_all("load_raw_damaged"sv), create_directories("load_raw_damaged"sv)), ec);
+			ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
+		}
+
+		auto const backend = backend::loose_backend(root);
+		auto const not_deflated = git::oid::from("36109a1c35e0d5cf3e5e68d896c8b1b4be565525"s);
+		create_directories((root / not_deflated.path()).parent_path());
+		io::fopen(root / not_deflated.path(), "wb").store("not a z-stream", 14);
+
+		for (auto const& id : {
+		         write_object(root, "lines 10\0too short"sv),
+		         write_object(root, "no header"sv),
+		         // this used to never end
+		         write_object(root, "lines 26\0abcdefghijklmnopqrstuvwxyz"sv, 12),
+		         not_deflated,
+		     }) {
+			std::error_code ec{};
+			EXPECT_FALSE(backend->load_raw(id, GIT_OID_SHA1_HEXSIZE, ec));
+			EXPECT_EQ(io::errc::bad_syntax, ec);
+			EXPECT_FALSE(backend->lookup<cov::object>(id));
+		}
 	}
 }  // namespace cov::testing

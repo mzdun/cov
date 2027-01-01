@@ -1,0 +1,25 @@
+[
+    project("cov"),
+    namespace("cov::app::str::cov_cat_file"),
+    version("latest"),
+    serial(1)
+] strings {
+    [help("Description for the -e argument"), id(-1)]
+    EXISTS_DESCRIPTION = "prints nothing; exits with zero, if the object exists and can be read, and with a non-zero status otherwise";
+    [help("Description for the <object> positional argument"), id(-1)]
+    OBJECT_DESCRIPTION = "a report, a branch or a tag, or an id of any other object; the id can be abbreviated";
+    [help("Name of the <object> argument"), id(-1)]
+    OBJECT_META = "<object>";
+    [help("Description for the -s argument"), id(-1)]
+    SHOW_SIZE_DESCRIPTION = "prints the size of the contents, in bytes";
+    [help("Description for the -t argument"), id(-1)]
+    SHOW_TYPE_DESCRIPTION = "prints the type of the object";
+    [help("Description for the <type> positional argument; do not translate the names of the types"), id(-1)]
+    TYPE_DESCRIPTION = "prints the contents of the object exactly as they are stored; the object must be of this type, which is one of: report, build, git, files, coverage, lines, functions or blob";
+    [help("Name of the <type> argument"), id(-1)]
+    TYPE_META = "<type>";
+    [help("Error message for a missing argument"), id(-1)]
+    ERROR_NEEDS_TYPE_OR_OPTION = "either a type or one of -t, -s and -e is needed, followed by an object";
+    [help("Error message for an object of another type; placeholder 0 is the object, placeholder 1 its type and placeholder 2 the type expected"), id(-1)]
+    ERROR_WRONG_TYPE = "{0} is of type {1} and not {2}";
+}

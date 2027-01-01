@@ -14,12 +14,7 @@ namespace cov::io {
 	namespace {
 		using namespace std::literals;
 
-		struct typed_payload {
-			std::string_view type{};
-			git::bytes payload{};
-		};
-
-		std::optional<typed_payload> parse_header(git::bytes data) {
+		std::optional<db_object::raw_view> parse_header(git::bytes data) {
 			auto const text = std::string_view{reinterpret_cast<char const*>(data.data()), data.size()};
 			auto const header = text.substr(0, text.find('\0'));
 			if (header.size() == text.size()) return std::nullopt;
@@ -34,7 +29,7 @@ namespace cov::io {
 			auto const payload = data.subview(header.size() + 1);
 			if (text::parse_number<size_t>(header.substr(space + 1)) != payload.size()) return std::nullopt;
 
-			return typed_payload{.type = type, .payload = payload};
+			return db_object::raw_view{.type = type, .payload = payload};
 		}
 	}  // namespace
 
@@ -54,17 +49,25 @@ namespace cov::io {
 		if (it != handlers_.end()) handlers_.erase(it);
 	}
 
+	std::optional<db_object::raw_view> db_object::split(git::bytes data, std::error_code& ec) {
+		if (v1::db_object::is_v1(data)) {
+			auto const magic = std::string_view{reinterpret_cast<char const*>(data.data()), sizeof(uint32_t)};
+			return raw_view{.type = magic.substr(0, magic.find_last_not_of(" \0"sv) + 1), .payload = data};
+		}
+
+		auto result = parse_header(data);
+		if (!result) ec = make_error_code(errc::bad_syntax);
+		return result;
+	}
+
 	ref_ptr<counted> db_object::load(git::oid_view id, git::bytes data, std::error_code& ec) const {
 		if (v1::db_object::is_v1(data)) {
 			bytes_read_stream in{data};
 			return v1_.load(id, in, ec);
 		}
 
-		auto const parsed = parse_header(data);
-		if (!parsed) {
-			ec = make_error_code(errc::bad_syntax);
-			return {};
-		}
+		auto const parsed = split(data, ec);
+		if (!parsed) return {};
 
 		auto const it = handlers_.find(parsed->type);
 		if (it == handlers_.end()) {

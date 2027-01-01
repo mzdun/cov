@@ -9,6 +9,7 @@
         0,
         [
             "branch",
+            "cat-file",
             "checkout",
             "config",
             "first",

@@ -1,6 +1,7 @@
 
 set(BUILTINS
     branch
+    cat-file
     checkout
     config
     init
@@ -154,6 +155,7 @@ if (COV_TESTING)
         017-export
         018-collect
         019-filters-A
+        020-cat-file
     )
         add_test(
             NAME cov-exec--${TEST_SET}

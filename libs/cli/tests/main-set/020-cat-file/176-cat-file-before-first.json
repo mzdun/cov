@@ -1,0 +1,16 @@
+{
+    "args": "cat-file -t HEAD~10",
+    "expected": [
+        2,
+        "",
+        "cov cat-file: error: requested object could not be found\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report"
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "args": "cat-file -e HEAD",
+    "expected": [
+        0,
+        "",
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report"
+    ]
+}

@@ -19,6 +19,7 @@ set(STRINGS
   cov
   errors
   log_format
+  cov_cat_file
   cov_checkout
   cov_config
   cov_init

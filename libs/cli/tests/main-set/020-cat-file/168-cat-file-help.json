@@ -1,0 +1,25 @@
+{
+    "args": "cat-file -h",
+    "expected": [
+        0,
+        [
+            "usage: ",
+            " cov cat-file [-h] <type> <object>",
+            " cov cat-file [-h] (-t | -s | -e) <object>",
+            "",
+            "positional arguments:",
+            " <type>     prints the contents of the object exactly as they are stored; the object must be of this type, which is one of: report, build, git, files, coverage, lines, functions or blob",
+            " <object>   a report, a branch or a tag, or an id of any other object; the id can be abbreviated",
+            "",
+            "optional arguments:",
+            " -h, --help shows this help message and exits",
+            " -t         prints the type of the object",
+            " -s         prints the size of the contents, in bytes",
+            " -e         prints nothing; exits with zero, if the object exists and can be read, and with a non-zero status otherwise\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "cd '$TMP'"
+    ]
+}

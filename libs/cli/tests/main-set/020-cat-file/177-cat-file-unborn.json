@@ -1,0 +1,15 @@
+{
+    "args": "cat-file -t HEAD",
+    "expected": [
+        2,
+        "",
+        "cov cat-file: error: HEAD refers to branch with no reports\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init"
+    ]
+}
