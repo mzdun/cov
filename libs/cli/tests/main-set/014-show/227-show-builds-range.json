@@ -1,0 +1,37 @@
+{
+    "args": "show -pos=linux then..",
+    "expected": [
+        0,
+        [
+            "report $REPORT_HASH",
+            "commit $COMMIT_HASH",
+            "build  $BUILD_HASH [100%]",
+            "GitBranch: main",
+            "Coverage:  [100%] 9/9 (pass)",
+            "Author:    Johnny Appleseed <johnny@appleseed.com>",
+            "Added:     $DATE",
+            "",
+            "      multiple chunks and tab stops",
+            "",
+            "+---------------+---------------+---------+----------+------------+",
+            "| Name          |    % Lines    | Visited | Relevant | Line count |",
+            "+---------------+---------------+---------+----------+------------+",
+            "|   src/main.cc | 100.00 +33.33 |    9 +7 |     9 +6 |     17 +12 |",
+            "+---------------+---------------+---------+----------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=windows",
+        "cov tag then",
+        "cov report $DATA/build-coverage-show-no-chunks.json -f create-report -pos=linux"
+    ]
+}

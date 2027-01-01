@@ -1,0 +1,20 @@
+{
+    "args": "show -pos=linux $BUILD_ID",
+    "expected": [
+        2,
+        "",
+        "cov show: cov::category error: Object cannot be cast to required type\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "store BUILD_ID cov log -n1 --format=%{B[%H1%]}",
+        "cov show --format=raw $BUILD_ID"
+    ]
+}

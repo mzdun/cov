@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <gtest/gtest.h>
+#include <cov/build_filter.hh>
 #include <cov/git2/bytes.hh>
 #include <cov/git2/global.hh>
 #include <cov/git2/repository.hh>
@@ -455,6 +456,25 @@ namespace cov::testing {
 			ASSERT_TRUE(build);
 			EXPECT_EQ(build_id, build->oid());
 		}
+
+		auto const report = repo.lookup<cov::report>(write(report_with_two_builds_v1), ec);
+		ASSERT_FALSE(ec);
+		std::string const linux_props[] = {"os=linux"s};
+		auto const selected = build_filter{linux_props, build_filter::repeated::any}.select(report, repo, ec);
+		ASSERT_FALSE(ec);
+		ASSERT_TRUE(selected);
+		EXPECT_EQ(report->oid(), selected->oid());
+		EXPECT_EQ(total, selected->stats());
+		ASSERT_TRUE(selected->single_build());
+		EXPECT_EQ(files_id, *selected->single_build()->files_id());
+		EXPECT_EQ(files_id, selected->files(repo, ec)->oid());
+		EXPECT_EQ("feat/v1"sv, selected->git(repo, ec)->branch());
+		ASSERT_FALSE(ec);
+
+		// this one was not written
+		std::string const windows_props[] = {"os=windows"s};
+		EXPECT_FALSE(build_filter(windows_props, build_filter::repeated::any).select(report, repo, ec));
+		EXPECT_TRUE(ec);
 	}
 
 	TEST(v1_objects, update_report) {

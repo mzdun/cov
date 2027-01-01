@@ -6,6 +6,7 @@
 #include <cov/app/report_command.hh>
 #include <cov/app/rt_path.hh>
 #include <cov/app/tools.hh>
+#include <cov/build_filter.hh>
 #include <cov/format.hh>
 #include <cov/io/file.hh>
 #include <cstdio>
@@ -304,22 +305,7 @@ namespace cov::app::builtin::report {
 	}
 
 	int parser::remove_from_current_report(cov::repository& repo) {
-		// One by one: the same property given twice needs to have both values,
-		// so it does not match anything
-		std::vector<std::map<std::string, cov::report::property>> conditions{};
-		conditions.reserve(props_.size());
-		for (auto const& prop : props_)
-			conditions.push_back(cov::report::build::properties(cov::report::builder::properties({&prop, 1})));
-
-		auto const matches = [&conditions](cov::report::build const& build) {
-			auto const props = cov::report::build::properties(build.props_json());
-			return std::ranges::all_of(conditions, [&props](auto const& condition) {
-				return std::ranges::all_of(condition, [&props](auto const& expected) {
-					auto const it = props.find(expected.first);
-					return it != props.end() && it->second == expected.second;
-				});
-			});
-		};
+		build_filter const filter{props_, build_filter::repeated::all};
 
 		while (true) {
 			std::error_code ec{};
@@ -329,7 +315,7 @@ namespace cov::app::builtin::report {
 			std::vector<cov::report::build const*> kept{}, removed{};
 			if (current) {
 				for (auto const& entry : current->entries())
-					(matches(*entry) ? removed : kept).push_back(entry.get());
+					(filter.matches(*entry) ? removed : kept).push_back(entry.get());
 			}
 
 			if (removed.empty()) {

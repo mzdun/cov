@@ -99,8 +99,8 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   Lists all reports reachable from **\<revision>**. Alternatively, lists all reports reachable from right side to **\<revision-range>**, but not reachable from left side.
 
-  `cov show [-h] [<options>] [<revision-range>|<revision>][:<path>] [-m <module>]`\
-  `cov show [-h] [<options>] [<revision-range>|<revision>] [-m <module>] [--] <path>`
+  `cov show [-h] [<options>] [<revision-range>|<revision>][:<path>] [-m <module>] [-p <property>=<value>...]`\
+  `cov show [-h] [<options>] [<revision-range>|<revision>] [-m <module>] [-p <property>=<value>...] [--] <path>`
 
   Shows changes reported in **\<revision>**. Alternatively, shows difference in coverage since left side of **\<revision-range>** until report on right side of the range. When the revision (or revision range) has a path attached to it, the report is either limited to a given directory, or coverage of a file is presented (depending on what the path points to).
 
@@ -145,7 +145,22 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
 
   The lines are matched by the contents of the file, so code which only moved up or down is not a change, and files are followed through renames.
 
-  With `--format raw`, the report or the coverage of a file is described by its object, exactly as it is stored in the database, as with **cov cat-file**; the tables and the source code below are not changed. In case of a **\<revision-range>**, this is always the object from the right side of the range. Where there is no single object written as a text, that is for a file merged from many different builds and for everything in the [old format](objects-v1.md), the description is put together from what is known about the report or the file.
+  If a report has more builds, **--prop** selects only some of them, at both ends of the range. A build needs to have all of the properties; the same property given more than once lists the values to choose from. For instance, to see what either of the Debug builds for Linux and macOS has reached:
+
+  ```sh
+  cov show --prop build_type=Debug --prop os=linux --prop os=macos HEAD
+  ```
+
+  Properties are written the same as for **cov report**, so a file with arguments for that command can be used to see the build it has just added:
+
+  ```sh
+  cov report @report_answers.txt coverage.json
+  cov show @report_answers.txt
+  ```
+
+  It is an error, if there are no such builds in the report. If only the older report does not have them, there is nothing to compare with and no changes are shown.
+
+  With `--format raw`, the report or the coverage of a file is described by its object, exactly as it is stored in the database, as with **cov cat-file**; the tables and the source code below are not changed. The object of a report always has all of the builds, also with **--prop**. In case of a **\<revision-range>**, this is always the object from the right side of the range. Where there is no single object written as a text, that is for a file merged from many different builds and for everything in the [old format](objects-v1.md), the description is put together from what is known about the report or the file.
 
   ```sh
   cov show --format raw v0.16.0..v0.17.0 -- src/main.cpp

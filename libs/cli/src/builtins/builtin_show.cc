@@ -20,6 +20,7 @@
 #include <hilite/none.hh>
 #include <limits>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -60,6 +61,8 @@ namespace cov::app::builtin::show {
 	}  // namespace
 
 	std::vector<file_stats> report_diff(app::show::parser::response const& info, std::error_code& ec) {
+		if (info.newer) return info.repo.diff_betwen_reports(info.newer, info.older ? info.older : info.newer, ec);
+
 		if (info.range.single) {
 			std::error_code ec1{}, ec2{};
 			auto const build = info.repo.lookup<cov::build>(info.range.to, ec1);
@@ -134,6 +137,20 @@ namespace cov::app::builtin::show {
 		return fmt::format("{}.{:02}%", ratio.whole, ratio.fraction);
 	}
 
+	ref_ptr<cov::files> newer_files(app::show::parser::response const& info) {
+		if (!info.newer) return get_files(info.range.to, info.repo);
+
+		std::error_code ec{};
+		auto files = info.newer->files(info.repo, ec);
+		if (ec) files.reset();
+		return files;
+	}
+
+	std::unique_ptr<placeholder::object_facade> present_newer(app::show::parser::response const& info) {
+		return info.newer ? placeholder::object_facade::present_report(info.newer, &info.repo)
+		                  : placeholder::object_facade::present_oid(info.range.to, info.repo);
+	}
+
 	// A single report is a range starting at its parent, the same as in report_diff
 	std::optional<git::oid> older_end(app::show::parser::response const& info) {
 		if (!info.range.single) {
@@ -147,15 +164,24 @@ namespace cov::app::builtin::show {
 		return *newer->parent_id();
 	}
 
+	ref_ptr<cov::files> older_files(app::show::parser::response const& info) {
+		if (info.newer) {
+			std::error_code ec{};
+			auto files = info.older ? info.older->files(info.repo, ec) : ref_ptr<cov::files>{};
+			if (ec) files.reset();
+			return files;
+		}
+
+		auto const older_id = older_end(info);
+		return older_id ? get_files(*older_id, info.repo) : ref_ptr<cov::files>{};
+	}
+
 	// What was the coverage of the lines at the older end of the range
 	std::optional<core::line_changes> compare_lines(app::show::parser::response const& info,
 	                                                projection::entry const& entry,
 	                                                core::cvg_info const& cvg,
 	                                                std::string_view text) {
-		auto const older_id = older_end(info);
-		if (!older_id) return std::nullopt;
-
-		auto const files = get_files(*older_id, info.repo);
+		auto const files = older_files(info);
 		if (!files) return std::nullopt;
 
 		auto const* older = files->by_path(entry.previous_name.empty() ? entry.name.expanded : entry.previous_name);
@@ -204,11 +230,11 @@ namespace cov::app::builtin::show {
 
 		auto const is_root = !is_standalone && view.module.filter.empty() && view.fname.prefix.empty();
 
-		auto const print_build_props = [&repo = info.repo, &range = info.range, &p = p]() {
+		auto const print_build_props = [&info, &p = p]() {
 			using namespace std::chrono;
 			auto const now = floor<seconds>(system_clock::now());
 
-			auto const facade = placeholder::object_facade::present_oid(range.to, repo);
+			auto const facade = present_newer(info);
 			if (!facade) return;
 #define BUILDS "%{?prop[%C(yellow)build%Creset %mZ%n%]}"
 			auto const format = facade->name() == "report"sv ? ("%{B[" BUILDS "%]}"sv) : BUILDS ""sv;
@@ -240,9 +266,11 @@ namespace cov::app::builtin::show {
 				info.range.from = {};
 			}
 
-			auto const facade = placeholder::object_facade::present_oid(info.range.to, info.repo);
+			auto const facade = present_newer(info);
 			if (print_header_as_stored(facade.get(), &info.range.to)) {
 				fmt::print("\n");
+			} else if (info.newer && facade) {
+				p.show.print(info.repo, *facade);
 			} else {
 				p.show.print(info.repo, info.range, 1);
 			}
@@ -252,7 +280,7 @@ namespace cov::app::builtin::show {
 			fmt::print("{}file {}{}\n", env.color_for(color::yellow), entries.front().name.expanded,
 			           env.color_for(color::reset));
 
-			auto files = get_files(info.range.to, info.repo);
+			auto files = newer_files(info);
 			if (files) {
 				auto const entry = files->by_path(entries.front().name.expanded);
 				if (entry) {
@@ -281,7 +309,7 @@ namespace cov::app::builtin::show {
 			return 0;
 		}
 
-		auto const files = get_files(info.range.to, info.repo);
+		auto const files = newer_files(info);
 		if (!files) return 1;
 
 		auto const* file_entry = files->by_path(entries.front().name.expanded);

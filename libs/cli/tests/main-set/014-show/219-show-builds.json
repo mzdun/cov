@@ -1,0 +1,35 @@
+{
+    "args": "show -pos=linux",
+    "expected": [
+        0,
+        [
+            "report $REPORT_HASH",
+            "commit $COMMIT_HASH",
+            "build  $BUILD_HASH [ 67%]",
+            "GitBranch: main",
+            "Coverage:  [ 67%] 2/3 (fail)",
+            "Author:    Johnny Appleseeed <johnny@appleseed.com>",
+            "Added:     $DATE",
+            "",
+            "      second",
+            "",
+            "+---------------+---------+---------+----------+---------+------------+",
+            "| Name          | % Lines | Visited | Relevant | Missing | Line count |",
+            "+---------------+---------+---------+----------+---------+------------+",
+            "|   src/main.cc |   66.67 |       2 |        3 |       1 |          5 |",
+            "+---------------+---------+---------+----------+---------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage.json -f create-report -pos=linux",
+        "cov report --add $DATA/build-coverage-same-stats-diff-visits.json -f create-report -pos=windows"
+    ]
+}

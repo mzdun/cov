@@ -26,6 +26,11 @@ namespace cov::app::show {
 			// not only there to limit the report
 			bool names_object{false};
 			cov::repository repo{};
+			// Only if the builds are limited with --prop: both ends of the range
+			// with only the selected builds. There is nothing to compare with,
+			// if the older one is null
+			ref_ptr<cov::report> newer{};
+			ref_ptr<cov::report> older{};
 		};
 
 		response parse();
@@ -42,6 +47,9 @@ namespace cov::app::show {
 		// Everything after "--"; the arguments before it can have a path, too
 		std::vector<std::string> paths_{};
 		std::vector<std::string> names_{};
+		std::vector<std::string> props_{};
+
+		void select_builds(response& result) const;
 	};
 
 	enum class with : unsigned {

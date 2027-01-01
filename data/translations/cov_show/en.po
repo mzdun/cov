@@ -18,6 +18,11 @@ msgstr ""
 "X-Generator: Poedit 2.4.2\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. Error message for --prop not matching anything; followed by a list of the builds, each in its own line
+msgctxt "ERROR_NO_MATCHING_BUILDS"
+msgid "no build in this report has these properties; the report has:"
+msgstr "no build in this report has these properties; the report has:"
+
 #. Error message for two paths, for example in 'HEAD:src -- lib'
 msgctxt "ERROR_TWO_PATHS"
 msgid "a path can be given either after a colon or after '--', but not in both places"
@@ -37,6 +42,16 @@ msgstr "<module>"
 msgctxt "PATH_DESCRIPTION"
 msgid "limits the report to a directory or, for a file, to the lines which are not covered or whose coverage changed; '--' can be left out, if the report is given"
 msgstr "limits the report to a directory or, for a file, to the lines which are not covered or whose coverage changed; '--' can be left out, if the report is given"
+
+#. Description for the --prop argument; do not translate '--prop' and the file name
+msgctxt "PROP_DESCRIPTION"
+msgid "selects only the builds with this property; with more properties, a build needs to have all of them, but the same property given again adds another value to choose from; properties are written the same as in 'cov report --prop', so the file with them can be used here, too, as in 'cov show @report_answers.txt'"
+msgstr "selects only the builds with this property; with more properties, a build needs to have all of them, but the same property given again adds another value to choose from; properties are written the same as in 'cov report --prop', so the file with them can be used here, too, as in 'cov show @report_answers.txt'"
+
+#. Name of the property in the --prop argument
+msgctxt "PROP_META"
+msgid "<property>=<value>"
+msgstr "<property>=<value>"
 
 #. Description for the <report> positional argument; do not translate examples and directory name, but do localize the 'tag-name'
 msgctxt "REPORT_DESCRIPTION"
