@@ -137,7 +137,6 @@
 
 1. mzdun/cov#58 `cov export (--json | --html)`
 1. mzdun/cov#62 look into tortoise and a hare
-1. mzdun/cov#59 selecting builds in `cov show`
 1. mzdun/cov#61 `branch_coverage`/`"bran"`
 1. mzdun/cov#60 support for a pager
 1. mzdun/cov#63 freeze strings
