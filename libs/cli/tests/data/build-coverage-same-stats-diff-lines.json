@@ -1,0 +1,18 @@
+{
+    "files": {
+        "src/main.cc": {
+            "text": [
+                "#include <iostream>",
+                "",
+                "int main() {",
+                "  std::cout << \"Hello, coverage!\";",
+                "}"
+            ],
+            "lines": {
+                "3": 15,
+                "4": 0,
+                "5": 15
+            }
+        }
+    }
+}

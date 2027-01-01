@@ -1,0 +1,22 @@
+{
+    "args": "report $DATA/build-coverage-functions-diff-functions.json -f create-report",
+    "expected": [
+        0,
+        [
+            "\u001b[31m[main $REPORT]\u001b[m second",
+            " one file, \u001b[31m 67%\u001b[m (2/3, -1), Fn\u001b[31m 50%\u001b[m (1/2)",
+            " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
+            " parent $PARENT",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[31m 67%\u001b[m\n"
+        ],
+        "[ADD] src/main.cc\n"
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "cov init",
+        "cov report $DATA/build-coverage-functions.json -f create-report"
+    ]
+}

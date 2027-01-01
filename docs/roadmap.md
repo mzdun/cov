@@ -77,6 +77,7 @@
   - [x] `cov report` (mzdun/cov#59)
     - [x] build set manipulation (adding, removing from HEAD, by properties or by reference)
     - [x] `cov show` changes: take a list of properties to select only some builds
+  - [ ] `cov report --allow-empty`, with and without `--amend`: add a report even if it repeats its parent, like `git commit --allow-empty`
   - [x] `cov cat-file`: write out the type, the size or the contents of an object, like `git cat-file`
   - [x] `cov show --format raw`: show the object as it is stored, with the same code as `cov cat-file`
   - [x] `cov show`: separate naming an object from filtering a report, like `git show` does

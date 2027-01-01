@@ -1,0 +1,34 @@
+{
+    "files": {
+        "src/main.cc": {
+            "text": [
+                "#include <iostream>",
+                "",
+                "int main() {",
+                "  std::cout << \"Hello, coverage!\";",
+                "}"
+            ],
+            "lines": {
+                "3": 0,
+                "4": 15,
+                "5": 15
+            },
+            "functions": [
+                {
+                    "name": "foo1",
+                    "demangled": "foo()",
+                    "count": 15,
+                    "start_line": 1,
+                    "end_line": 2
+                },
+                {
+                    "name": "_barv",
+                    "demangled": "bar()",
+                    "count": 0,
+                    "start_line": 3,
+                    "end_line": 5
+                }
+            ]
+        }
+    }
+}
