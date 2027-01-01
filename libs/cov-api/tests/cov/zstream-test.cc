@@ -104,5 +104,17 @@ namespace cov::testing {
 	    Z(README, "blob 16\x00# Testing repos\n"sv),
 	};
 	INSTANTIATE_TEST_SUITE_P(streams, zstream, ValuesIn(streams));
+
+	TEST(zstream_damaged, inflate_cut_short) {
+		static constexpr auto text = "abcdefghijklmnopqrstuvwxyz"sv;
+		buffer_zstream deflated{cov::zstream::deflate};
+		deflated.append({text.data(), text.size()});
+		auto const block = deflated.close();
+
+		buffer_zstream inflated{cov::zstream::inflate};
+		inflated.append({block.data.data(), block.data.size() - 12});
+		// this used to never end
+		EXPECT_LT(inflated.close().data.size(), text.size());
+	}
 }  // namespace cov::testing
 // 35,99 zł
