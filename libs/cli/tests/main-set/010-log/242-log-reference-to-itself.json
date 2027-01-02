@@ -1,0 +1,13 @@
+{
+    "args": "log --oneline start",
+    "expected": [
+        2,
+        "",
+        "cov log: error: references lead back to themselves and never reach a report\n"
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "touch .git/.covdata/refs/heads/start 'ref: refs/heads/start\n'"
+    ]
+}

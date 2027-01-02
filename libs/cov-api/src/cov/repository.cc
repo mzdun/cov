@@ -138,6 +138,8 @@ namespace cov {
 		if (head_ref->direct_target()) return {.tip = *head_ref->direct_target(), .ref = head_ref};
 
 		auto const peeled = head_ref->peel_target();
+		if (peeled->reference_type() == reference_type::loop) return {.ref = peeled};
+
 		auto const name = peeled->shorthand();
 
 		if (peeled->references_branch() && peeled->direct_target()) {
@@ -151,7 +153,7 @@ namespace cov {
 	}
 
 	bool repository::update_current_head(git::oid_view ref, current_head_type const& known) const {
-		if (known != current_head()) return false;
+		if (known.is_loop() || known != current_head()) return false;
 		std::string name{};
 		if (known.branch.empty()) {
 			name.assign(names::HEAD);

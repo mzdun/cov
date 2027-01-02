@@ -83,6 +83,11 @@ msgctxt "SHOW_NOT_FOUND"
 msgid "requested object could not be found"
 msgstr "requested object could not be found"
 
+#. Error message for a symbolic reference, which leads back to itself
+msgctxt "SHOW_REFERENCE_LOOP"
+msgid "references lead back to themselves and never reach a report"
+msgstr "references lead back to themselves and never reach a report"
+
 #. Error message for creating a tag with a name, which is already taken
 msgctxt "TAG_EXISTS"
 msgid "tag '{}' already exists"

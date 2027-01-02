@@ -335,6 +335,46 @@ namespace cov::testing {
 		ASSERT_TRUE(repo.update_current_head(f8e21b273, {"main"s, {}}));
 	}
 
+	TEST_F(repository, loop_in_head) {
+		git::init init{};
+
+		run_setup(make_setup(remove_all("repository"sv), init_git_workspace("repository"sv),
+		                     init_repo("repository/.covdata"sv, "repository/.git"sv),
+		                     touch("repository/.covdata/HEAD"sv, "ref: refs/heads/one\n"sv),
+		                     touch("repository/.covdata/refs/heads/one"sv, "ref: refs/heads/two\n"sv),
+		                     touch("repository/.covdata/refs/heads/two"sv, "ref: refs/heads/one\n"sv)));
+
+		std::error_code ec{};
+		auto const covdir = cov::repository::discover(setup::test_dir() / "repository"sv, ec);
+		ASSERT_FALSE(ec);
+		auto const repo = cov::repository::open(setup::test_dir() / "sysroot"sv, covdir, ec);
+		ASSERT_FALSE(ec);
+
+		static constexpr git_oid f8e21b273 = {.type = GIT_OID_SHA1,
+		                                      .id = {0xf8, 0xe2, 0x1b, 0x27, 0x35, 0x74, 0x4f, 0xa1, 0x48, 0xe8,
+		                                             0xc6, 0xe0, 0xbb, 0x59, 0xd7, 0x62, 0x98, 0x57, 0xd2, 0xa7}};
+
+		auto const head = repo.current_head();
+		ASSERT_TRUE(head.is_loop());
+		ASSERT_TRUE(head.branch.empty());
+		ASSERT_FALSE(head.tip);
+		ASSERT_FALSE(head == current_head_type{});
+
+		// neither as what it is, nor as an empty repository
+		ASSERT_FALSE(repo.update_current_head(f8e21b273, head));
+		ASSERT_FALSE(repo.update_current_head(f8e21b273, {}));
+
+		auto const HEAD = repo.refs()->lookup("HEAD"sv);
+		ASSERT_TRUE(HEAD);
+		ASSERT_EQ("refs/heads/one"sv, HEAD->symbolic_target());
+		for (auto const& [name, target] :
+		     {std::pair{"refs/heads/one"sv, "refs/heads/two"sv}, std::pair{"refs/heads/two"sv, "refs/heads/one"sv}}) {
+			auto const ref = repo.refs()->lookup(name);
+			ASSERT_TRUE(ref);
+			ASSERT_EQ(target, ref->symbolic_target());
+		}
+	}
+
 	TEST_F(repository, dwim) {
 		git::init init{};
 

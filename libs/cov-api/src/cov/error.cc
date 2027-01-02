@@ -32,6 +32,8 @@ namespace cov {
 						return "Builds of the report have different objects";
 					case already_linked:
 						return "Git repository already has a Cov repository";
+					case reference_loop:
+						return "Reference leads back to itself";
 				}
 				return "cov::errc{" + std::to_string(value) + "}";
 			}

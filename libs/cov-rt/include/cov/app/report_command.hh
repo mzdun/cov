@@ -119,6 +119,7 @@ namespace cov::app::builtin::report {
 
 		std::string quoted_list(std::span<std::string_view const> names);
 		void check_arguments(::args::arglist rest) const;
+		current_head_type current_head(cov::repository const& repo) const;
 		git::oid write_update(report_update& update, std::chrono::sys_seconds update_time_utc) const;
 
 		std::string report_{};

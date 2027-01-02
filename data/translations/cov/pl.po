@@ -36,6 +36,11 @@ msgctxt "ERROR_ALIAS"
 msgid "empty alias for '{}'"
 msgstr "pusty alias dla „{}”"
 
+#. Error message for alias, which leads back to itself; {0} is the alias called and {1} is the path, e.g. a -> b -> a
+msgctxt "ERROR_ALIAS_LOOP"
+msgid "alias '{0}' never ends: {1}"
+msgstr "alias „{0}” nigdy się nie kończy: {1}"
+
 #. Error mesage for a tool, which was not recognized
 msgctxt "ERROR_TOOL_NOT_RECOGNIZED"
 msgid "\"{}\" is not a cov command"

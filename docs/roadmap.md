@@ -90,7 +90,7 @@
     - [x] without `--force`, refuse to replace an existing `.git/.covdata`, be it a repository or a link
     - [x] warn when `<directory>` is ignored, because it is inside the Git work directory
 - [ ] Support for `less` (mzdun/cov#60)
-- [ ] Look into tortoise and a hare (mzdun/cov#62)
+- [x] Report loops in references and in aliases, instead of following them forever (mzdun/cov#62)
 - [ ] Major release
   - Update schema id and references in filters
   - [ ] change `SHARE_DIR` to `share/cov-${PROJECT_VERSION_MAJOR}`
@@ -111,7 +111,6 @@
 
 **Potential bugs:**
 
-- refs: employ tortoise and hare in peel_target
 - refs: windows fs string equivalence (possibly through canonicity when reading from FS)
 
 ---
@@ -141,7 +140,6 @@
 ## Next steps
 
 1. mzdun/cov#58 `cov export (--json | --html)`
-1. mzdun/cov#62 look into tortoise and a hare
 1. mzdun/cov#61 `branch_coverage`/`"bran"`
 1. mzdun/cov#60 support for a pager
 1. mzdun/cov#63 freeze strings

@@ -225,8 +225,11 @@ namespace cov {
 
 		auto ref = repo.refs()->dwim(base_rev);
 		if (ref) {
-			while (ref->reference_type() == reference_type::symbolic) {
-				ref = ref->peel_target();
+			ref = ref->peel_target();
+
+			if (ref->reference_type() == reference_type::loop) {
+				out = {};
+				return cov::make_error_code(cov::errc::reference_loop);
 			}
 
 			if (ref->reference_type() != reference_type::direct) {

@@ -119,8 +119,12 @@ namespace cov {
 		std::optional<git::oid> tip{};
 		ref_ptr<cov::reference> ref{};
 
+		// There is neither a branch nor a tip, but unlike with a detached HEAD,
+		// there is nowhere to write the new tip to
+		bool is_loop() const noexcept { return ref && ref->reference_type() == reference_type::loop; }
+
 		bool operator==(current_head_type const& other) const noexcept {
-			return branch == other.branch && tip.has_value() == other.tip.has_value() &&
+			return is_loop() == other.is_loop() && branch == other.branch && tip.has_value() == other.tip.has_value() &&
 			       (!tip.has_value() || *tip == *other.tip);
 		}
 	};

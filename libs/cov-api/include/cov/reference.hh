@@ -10,7 +10,7 @@
 #include <utility>
 
 namespace cov {
-	enum class reference_type : int { undetermined, direct, symbolic };
+	enum class reference_type : int { undetermined, direct, symbolic, loop };
 	enum class ref_tgt : int;
 
 	struct reference_name {
@@ -32,6 +32,8 @@ namespace cov {
 		virtual std::string_view shorthand() const noexcept = 0;
 		virtual std::string_view symbolic_target() const noexcept = 0;
 		virtual git::oid const* direct_target() const noexcept = 0;
+		// Never symbolic: it is either direct, undetermined, if the last name
+		// does not exist, or loop, if the names lead back to one of them
 		virtual ref_ptr<reference> peel_target() noexcept = 0;
 
 		static ref_ptr<reference> direct(reference_name&& name, git::oid_view target);
@@ -39,6 +41,7 @@ namespace cov {
 		                                   std::string const& target,
 		                                   ref_ptr<references> const& peel_source);
 		static ref_ptr<reference> null(reference_name&& name);
+		static ref_ptr<reference> loop(reference_name&& name);
 	};
 
 	template <typename ListType, typename ItemType>

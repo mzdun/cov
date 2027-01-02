@@ -76,8 +76,7 @@ namespace cov {
 					for (auto ref : *iter) {
 						std::string name{};
 						name.assign(ref->shorthand());
-						while (ref->reference_type() == reference_type::symbolic)
-							ref = ref->peel_target();
+						ref = ref->peel_target();
 
 						if (ref->reference_type() != reference_type::direct) continue;
 

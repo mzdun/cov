@@ -31,6 +31,8 @@
 	ERROR_TOOL_NOT_RECOGNIZED = "\"{}\" is not a cov command";
 	[help("Error message for alias, which is not properly created"), id(-1)]
 	ERROR_ALIAS = "empty alias for '{}'";
+	[help("Error message for alias, which leads back to itself; {0} is the alias called and {1} is the path, e.g. a -> b -> a"), id(-1)]
+	ERROR_ALIAS_LOOP = "alias '{0}' never ends: {1}";
 
 	[help("Help group title for common tools"), id(-1)]
 	HELP_GROUP_COMMON = "common commands";

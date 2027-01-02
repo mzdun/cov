@@ -122,8 +122,10 @@ namespace cov::app {
 		}
 
 		std::vector<std::string> combined_args{};
+		std::vector<std::string> visited{};
 
 		while (true) {
+			visited.emplace_back(tool);
 			auto new_args = split_command(*cmd);
 
 			if (new_args.empty()) {
@@ -137,6 +139,12 @@ namespace cov::app {
 
 			cmd = resolve(cfg_, tool);
 			if (!cmd) break;
+
+			if (std::find(visited.begin(), visited.end(), tool) != visited.end()) {
+				fmt::print(stderr, fmt::runtime(tr(covlng::ERROR_ALIAS_LOOP)), visited.front(),
+				           fmt::format("{} -> {}"sv, fmt::join(visited, " -> "sv), tool));
+				return -EINVAL;
+			}
 		}
 
 		combined_args.insert(combined_args.end(), args.data(), args.data() + args.size());

@@ -1,0 +1,21 @@
+{
+    "args": "branch",
+    "expected": [
+        0,
+        [
+            "  cov-separate",
+            "  feat/cov-1",
+            "  feat/cov-2",
+            "  feat/cov-3",
+            "  main",
+            "  start\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "touch .git/.covdata/refs/heads/start 'ref: refs/heads/start\n'",
+        "touch .git/.covdata/HEAD 'ref: refs/heads/start\n'"
+    ]
+}

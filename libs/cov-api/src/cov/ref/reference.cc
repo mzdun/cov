@@ -2,6 +2,8 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <cctype>
+#include <functional>
+#include <set>
 #include <string>
 #include <utility>
 #include "internal.hh"
@@ -111,8 +113,12 @@ namespace cov {
 		std::string_view symbolic_target() const noexcept override { return target_; }
 		ref_ptr<reference> peel_target() noexcept override {
 			auto bead = ref_from_this();
+			std::set<std::string, std::less<>> visited{};
 			while (bead && bead->reference_type() == cov::reference_type::symbolic) {
+				visited.emplace(bead->name());
 				auto name = bead->symbolic_target();
+				if (visited.contains(name)) return reference::loop(references::prefix_info(name));
+
 				auto next = peel_source_->lookup(name);
 				if (!next) {
 					next = reference::null(references::prefix_info(name));
@@ -134,14 +140,22 @@ namespace cov {
 		return make_ref<symbolic_reference>(std::move(name), target, peel_source);
 	}
 
-	class null_reference : public reference_base, public enable_ref_from_this<reference, null_reference> {
+	template <cov::reference_type Type>
+	class unresolved_reference : public reference_base,
+	                             public enable_ref_from_this<reference, unresolved_reference<Type>> {
 	public:
 		using reference_base::reference_base;
 
-		cov::reference_type reference_type() const noexcept override { return cov::reference_type::undetermined; }
-		ref_ptr<reference> peel_target() noexcept override { return ref_from_this(); }
+		cov::reference_type reference_type() const noexcept override { return Type; }
+		ref_ptr<reference> peel_target() noexcept override { return this->ref_from_this(); }
 	};
 
-	ref_ptr<reference> reference::null(reference_name&& name) { return make_ref<null_reference>(std::move(name)); }
+	ref_ptr<reference> reference::null(reference_name&& name) {
+		return make_ref<unresolved_reference<cov::reference_type::undetermined>>(std::move(name));
+	}
+
+	ref_ptr<reference> reference::loop(reference_name&& name) {
+		return make_ref<unresolved_reference<cov::reference_type::loop>>(std::move(name));
+	}
 
 }  // namespace cov

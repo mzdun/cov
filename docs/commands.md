@@ -13,6 +13,8 @@ Names in Cov are largely simplified, compared to Git. They can be:
 
 If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but not `..`) is allowed. In case of missing edge, `HEAD` is used.
 
+A reference may lead to another one, any number of times. If they lead back to themselves, the commands which need a report end with an error and change nothing. When it is `HEAD`, which cannot be followed, use `cov checkout` to point it to another branch.
+
 ## Commands
 
 - **Setup and Config**: config, module, ~~help~~ \
