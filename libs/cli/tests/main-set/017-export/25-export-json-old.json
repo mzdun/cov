@@ -1,0 +1,25 @@
+{
+    "args": "export --json report.json",
+    "post": ["report report.json -f echo-to-stdout -o-"],
+    "expected": [
+        0,
+        [
+            "[1/2] report-001.json",
+            "[2/2] report.json",
+            "",
+            "{",
+            "  \"git\": {\"branch\": \"main\", \"head\": \"5bd6d73743b2d4c6e66655da2d961df96a0344f5\"},",
+            "  \"builds\": [{",
+            "    \"name\": \"report-001.json\",",
+            "    \"digest\": \"sha1:e02e8d2d7ccd57800e84e6bc7750e4395e7ee6f1\",",
+            "    \"props\": {}",
+            "  }]",
+            "}\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse"
+    ]
+}

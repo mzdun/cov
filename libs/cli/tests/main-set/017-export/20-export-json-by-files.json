@@ -1,0 +1,22 @@
+{
+    "args": "export --json report.json $FILES_ID",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov-export cov export [-h] [<report>] [-p <property>=<value> ...] (--json <file> | --html <dir>)",
+            "cov-export: error: --json needs either a report or a build, which knows its commit\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "store FILES_ID cov log -n1 --format=%HF"
+    ]
+}

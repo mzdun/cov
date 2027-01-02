@@ -42,6 +42,11 @@ namespace cov::app::report_export {
 		        },
 		        "json")
 		    .meta(tr_(str::args::lng::FILE_META))
+		    .help(
+		        "writes the builds of the report in the format used by 'cov "
+		        "report', each to its own file, and the list of them to this "
+		        "file; with 'dir/name.json' here, the builds are in "
+		        "'dir/name-001.json', 'dir/name-002.json' and so on")
 		    .opt();
 		parser_
 		    .custom(
@@ -51,6 +56,7 @@ namespace cov::app::report_export {
 		        },
 		        "html")
 		    .meta(tr_(str::args::lng::DIR_META))
+		    .help("writes the report as a static site to this directory")
 		    .opt();
 		parser_.custom([&]() { ++verbose; }, "v").opt();
 	}
@@ -75,6 +81,10 @@ namespace cov::app::report_export {
 
 		auto ec = revs::parse(result.repo, *rev, result.range);
 		if (ec) error(ec, tr_);
+
+		if (result.only_json && !result.range.single) {
+			parser_.error("--json exports a single report and not the changes between two of them");
+		}
 
 		if (!props.empty()) {
 			result.select({props, build_filter::repeated::any}, result.repo, ec);

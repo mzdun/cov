@@ -1,0 +1,45 @@
+{
+    "args": "export --json out/all/cov.report.json",
+    "post": [
+        "report out/all/cov.report.json -f echo-to-stdout -o-",
+        "report out/all/cov.report-002.json -pos=windows --add"
+    ],
+    "expected": [
+        0,
+        [
+            "[1/3] out/all/cov.report-001.json",
+            "[2/3] out/all/cov.report-002.json",
+            "[3/3] out/all/cov.report.json",
+            "",
+            "{",
+            "  \"git\": {\"branch\": \"main\", \"head\": \"042f641915aa49022bd89c693a6209672c9f4d2c\"},",
+            "  \"builds\": [",
+            "    {",
+            "      \"name\": \"cov.report-001.json\",",
+            "      \"digest\": \"sha1:058f534bf5738950030346607c2e3d74377095b0\",",
+            "      \"props\": {\"compiler\": \"gcc\", \"compiler.version\": 15, \"os\": \"linux\", \"sanitizer\": false}",
+            "    },",
+            "    {",
+            "      \"name\": \"cov.report-002.json\",",
+            "      \"digest\": \"sha1:058f534bf5738950030346607c2e3d74377095b0\",",
+            "      \"props\": {\"os\": \"windows\"}",
+            "    }",
+            "  ]",
+            "}",
+            "",
+            "no changes in reported coverage\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-export.json -f create-report -pos=linux -pcompiler=gcc -pcompiler.version=15 -psanitizer=off",
+        "cov report $DATA/build-coverage-export.json -f create-report --add -pos=windows"
+    ]
+}

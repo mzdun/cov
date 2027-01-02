@@ -1,0 +1,33 @@
+{
+    "args": "export --json report $BUILD_ID",
+    "post": ["report report -f echo-to-stdout -o-"],
+    "expected": [
+        0,
+        [
+            "[1/2] report-001.json",
+            "[2/2] report",
+            "",
+            "{",
+            "  \"git\": {\"branch\": \"main\", \"head\": \"042f641915aa49022bd89c693a6209672c9f4d2c\"},",
+            "  \"builds\": [{",
+            "    \"name\": \"report-001.json\",",
+            "    \"digest\": \"sha1:058f534bf5738950030346607c2e3d74377095b0\",",
+            "    \"props\": {\"os\": \"linux\"}",
+            "  }]",
+            "}\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-export.json -f create-report -pos=linux",
+        "store BUILD_ID cov log -n1 --format=%{B[%H1%]}",
+        "cov show --format=raw $BUILD_ID"
+    ]
+}

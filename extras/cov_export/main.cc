@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 #include <web/link_service.hh>
+#include "json_report.hh"
 #include "parser.hh"
 #include "stage.hh"
 
@@ -80,9 +81,39 @@ namespace cov::app::report_export {
 		}
 	}
 
+	void export_json(report_range const& range,
+	                 std::filesystem::path const& filename,
+	                 cov::repository const& repo,
+	                 parser& p) {
+		std::error_code ec{};
+
+		json_report report{filename, repo};
+		report.initialize(range, ec);
+		if (ec == cov::errc::wrong_object_type)
+			p.error("--json needs either a report or a build, which knows its commit");
+		if (ec) p.error(ec, p.tr());
+
+		if (auto const dirname = filename.parent_path(); !dirname.empty()) {
+			std::filesystem::create_directories(dirname, ec);
+			if (ec) p.error(ec, p.tr());
+		}
+
+		counted_actions logger{.count = report.size()};
+		for (size_t position = 0; position < report.size(); ++position) {
+			logger.on_action(get_generic_u8path(report.filename(position)));
+			report.write(position, ec);
+			if (ec) logger.error(p, ec);
+		}
+	}
+
 	int handle(args::args_view const& args) {
 		parser p{args, {platform::core_extensions::locale_dir(), ::lngs::system_locales()}};
 		auto info = p.parse();
+
+		if (info.only_json) {
+			export_json(info, make_u8path(info.path), info.repo, p);
+			return 0;
+		}
 
 		std::error_code ec{};
 		auto mods = cov::modules::from_report(info.range.to, info.repo, ec);
@@ -95,10 +126,6 @@ namespace cov::app::report_export {
 			} else {                  // GCOV_EXCL_LINE
 				p.error(ec, p.tr());  // GCOV_EXCL_LINE
 			}
-		}
-
-		if (info.only_json) {
-			p.error("--json is not implemented yet");
 		}
 
 		auto diff = info.diff(info.repo, ec);

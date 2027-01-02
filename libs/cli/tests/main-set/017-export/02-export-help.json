@@ -11,8 +11,8 @@
             "optional arguments:",
             " -h, --help                    shows this help message and exits",
             " -p, --prop <property>=<value> selects only the builds with this property; with more properties, a build needs to have all of them, but the same property given again adds another value to choose from; properties are written the same as in 'cov report --prop', so the file with them can be used here, too, as in 'cov export @report_answers.txt'",
-            " --json <file>                 ",
-            " --html <dir>                  ",
+            " --json <file>                 writes the builds of the report in the format used by 'cov report', each to its own file, and the list of them to this file; with 'dir/name.json' here, the builds are in 'dir/name-001.json', 'dir/name-002.json' and so on",
+            " --html <dir>                  writes the report as a static site to this directory",
             " -v                            \n"
         ],
         ""

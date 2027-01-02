@@ -90,6 +90,10 @@ if commit_list:
 for commit in commit_list:
     message = commit["message"]
     commit_files = commit["files"]
+    if "date" in commit:
+        # the same commit id in every run
+        os.environ["GIT_AUTHOR_DATE"] = commit["date"]
+        os.environ["GIT_COMMITTER_DATE"] = commit["date"]
     printed_run("git", "add", *commit_files)
     printed_run("git", "commit", "-m", message)
 
