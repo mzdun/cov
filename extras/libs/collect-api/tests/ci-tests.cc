@@ -33,9 +33,12 @@ namespace cov::app::collect::testing {
 	// a runner would have: a detached merge of both and nothing else
 	class ci_head : public ::testing::Test {
 	protected:
+		explicit ci_head(git_oid_t type = GIT_OID_SHA1) : type_{type} {}
+
 		void SetUp() override {
 			dir_.mkdir("origin"sv);
-			git("origin"sv, {"init", "-q"});
+			git("origin"sv,
+			    {"init", "-q", type_ == GIT_OID_SHA256 ? "--object-format=sha256" : "--object-format=sha1"});
 			commit("base");
 			git("origin"sv, {"branch", "-M", "main"});
 			git("origin"sv, {"checkout", "-q", "-b", "feature"});
@@ -91,19 +94,40 @@ namespace cov::app::collect::testing {
 		                 std::string_view branch,
 		                 std::string_view commit,
 		                 variables const& vars) {
-			auto const actual = find_ci_head(repo_, {.branch = "HEAD"s, .commit = git::oid::from(local)}, from(vars));
+			auto const actual =
+			    find_ci_head(repo_, {.branch = "HEAD"s, .commit = git::oid::from(local, type_)}, from(vars));
 			EXPECT_EQ(branch, actual.branch);
 			EXPECT_EQ(commit, actual.commit.str());
 		}
 
 		bool has_drive() const { return dir_.root().has_root_name(); }
 
+		git_oid_t type_;
 		git::init memory_{};
 		temp_dir dir_{"ci-head"sv};
 		git::repository repo_{};
 		std::string head_{};
 		std::string merge_{};
 	};
+
+	class ci_head_sha256 : public ci_head {
+	protected:
+		ci_head_sha256() : ci_head{GIT_OID_SHA256} {}
+	};
+
+	TEST_F(ci_head_sha256, pull_request) {
+		ASSERT_EQ(64u, head_.size());
+		variables vars{{"GITHUB_SHA", merge_},
+		               {"GITHUB_EVENT_NAME", "pull_request"},
+		               {"GITHUB_EVENT_PATH", event(head_)},
+		               {"GITHUB_HEAD_REF", "feature"}};
+		expect("feature"sv, head_, vars);
+		// it is not an id in this repository
+		vars["GITHUB_EVENT_PATH"] = event(head_.substr(0, 40));
+		expect("feature"sv, merge_, vars);
+		vars["GITHUB_SHA"] = merge_.substr(0, 40);
+		expect("HEAD"sv, merge_, vars);
+	}
 
 	TEST_F(ci_head, not_on_ci) { expect("HEAD"sv, merge_, {}); }
 

@@ -10,24 +10,34 @@
 #include <string>
 
 namespace git {
+	// Number of the digits in the entire id
+	constexpr size_t hex_size(git_oid_t type) noexcept {
+		return type == GIT_OID_SHA256 ? size_t{GIT_OID_SHA256_HEXSIZE} : size_t{GIT_OID_SHA1_HEXSIZE};
+	}
+
 	template <typename Holder>
 	struct basic_oid {
+		git_oid_t type() const noexcept { return static_cast<git_oid_t>(id_()->type); }
+
+		size_t hex_size() const noexcept { return git::hex_size(type()); }
+
 		std::string str() const {
-			char buffer[GIT_OID_SHA1_HEXSIZE];
+			char buffer[GIT_OID_MAX_HEXSIZE];
 			git_oid_fmt(buffer, id_());
-			return {buffer, buffer + GIT_OID_SHA1_HEXSIZE};
+			return {buffer, buffer + hex_size()};
 		}
 
 		std::string str(unsigned length) const {
-			char buffer[GIT_OID_SHA1_HEXSIZE];
-			git_oid_nfmt(buffer, length, id_());
-			return {buffer, buffer + length};
+			char buffer[GIT_OID_MAX_HEXSIZE];
+			auto const count = std::min(size_t{length}, hex_size());
+			git_oid_nfmt(buffer, count, id_());
+			return {buffer, buffer + count};
 		}
 
 		std::string path() const {
-			char buffer[GIT_OID_SHA1_HEXSIZE + 1];
+			char buffer[GIT_OID_MAX_HEXSIZE + 1];
 			git_oid_pathfmt(buffer, id_());
-			return {buffer, buffer + GIT_OID_SHA1_HEXSIZE + 1};
+			return {buffer, buffer + hex_size() + 1};
 		}
 
 		bool is_zero() const noexcept { return git_oid_is_zero(id_()) != 0; }
@@ -50,18 +60,21 @@ namespace git {
 
 		inline bool operator==(git_oid const& rhs) const noexcept;
 
-		static oid from(std::string_view view) noexcept { return oid{view}; }
-
-	private:
-		explicit oid(std::string_view view) noexcept {
-			git_oid_from_prefix(&id, view.data(), std::min(view.length(), size_t{GIT_OID_SHA1_HEXSIZE}), GIT_OID_SHA1);
+		// The length is never used to choose the type: a shortened id looks the
+		// same in all of them. Zero, if the text is not an id of this type.
+		static oid from(std::string_view view, git_oid_t type = GIT_OID_SHA1) noexcept {
+			oid result{};
+			if (git_oid_from_prefix(&result.id, view.data(), view.length(), type)) return oid{};
+			return result;
 		}
 	};
 
 	inline namespace literals {
 		inline git::oid operator""_oid(const char* str, size_t len) {
 			git_oid result = GIT_OID_SHA1_ZERO;
+			// this is always the entire id
 			if (len == GIT_OID_SHA1_HEXSIZE) git_oid_from_string(&result, str, GIT_OID_SHA1);
+			if (len == GIT_OID_SHA256_HEXSIZE) git_oid_from_string(&result, str, GIT_OID_SHA256);
 			return git::oid{result};
 		}
 	}  // namespace literals

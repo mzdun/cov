@@ -34,7 +34,7 @@ namespace cov::io::handlers {
 		// nothing to write means there is no key
 		if ((branch && branch->empty()) || (encoding && encoding->empty())) return {};
 
-		auto const commit_id = text::parse_oid(*commit);
+		auto const commit_id = text::parse_oid(*commit, id.type());
 		auto const branch_name = text::parse_name(branch.value_or(std::string_view{}));
 		if (!commit_id || !branch_name) return {};
 

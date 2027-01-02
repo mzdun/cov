@@ -286,7 +286,7 @@ namespace cov::app {
 	                              cov::placeholder::object_facade& facade,
 	                              git::oid_view id) const {
 		std::error_code ec{};
-		auto const object = repo.load_raw(id, GIT_OID_SHA1_HEXSIZE, ec);
+		auto const object = repo.load_raw(id, id.hex_size(), ec);
 		if (!object || ec) return false;
 
 		auto const& contents = object->contents;

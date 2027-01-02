@@ -1,7 +1,6 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <git2/oid.h>
 #include <cov/io/safe_stream.hh>
 #include <cov/random.hh>
 #include <string>
@@ -89,13 +88,7 @@ namespace cov::io {
 	git::oid safe_z_stream::finish() {
 		out_.close();
 
-		auto const sha_id = id_.finalize();
-		git::oid out{};
-
-		static_assert(sizeof(sha_id.data) == GIT_OID_SHA1_SIZE, "git::oid and sha1 digest sizes are mismatched");
-
-		git_oid_from_raw(&out.id, reinterpret_cast<unsigned char const*>(sha_id.data), GIT_OID_SHA1);
-
+		auto const out = id_.finalize();
 		auto const filename = path_ / out.path();
 
 		create_directories(filename.parent_path());

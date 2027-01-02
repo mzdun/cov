@@ -19,15 +19,16 @@ namespace git {
 
 	odb odb::create(std::error_code& ec) { return create_handle<odb>(ec, git_odb_new); }
 
-	odb odb::open(std::filesystem::path const& path, std::error_code& ec) {
-		return create_handle<odb>(ec, git_odb_open, get_path(path).c_str());
+	odb odb::open(std::filesystem::path const& path, std::error_code& ec, git_oid_t type) {
+		git_odb_options const options{.version = GIT_ODB_OPTIONS_VERSION, .oid_type = type};
+		return create_handle<odb>(ec, git_odb_open_ext, get_path(path).c_str(), &options);
 	}
 
-	void odb::hash(git::oid& out, bytes const& data, git_object_t type) noexcept {
+	void odb::hash(git::oid& out, bytes const& data, git_object_t type, git_oid_t oid_type) noexcept {
 		git_object_id_options const options{
 		    .version = GIT_OBJECT_ID_OPTIONS_VERSION,
 		    .object_type = type,
-		    .oid_type = GIT_OID_SHA1,
+		    .oid_type = oid_type,
 		    .filters = nullptr,
 		};
 		git_object_id_from_buffer(&out.id, data.data(), data.size(), &options);

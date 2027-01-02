@@ -1,8 +1,6 @@
 // Copyright (c) 2022 Marcin Zdun
 // This code is licensed under MIT license (see LICENSE for details)
 
-#include <git2/errors.h>
-#include <git2/sys/errors.h>
 #include <cov/git2/repository.hh>
 #include <string>
 
@@ -32,14 +30,7 @@ namespace git {
 		return git::create_handle<repository>(
 		    ec,
 		    [](git_repository** out, path const& forwarded) {
-			    if (auto const err = git_repository_open(out, get_path(forwarded).c_str())) return err;
-			    if (git_repository_oid_type(*out) == GIT_OID_SHA1) return 0;
-
-			    // the files in .covdata have room only for SHA-1
-			    git_repository_free(*out);
-			    *out = nullptr;
-			    git_error_set_str(GIT_ERROR_REPOSITORY, "unsupported object format 'sha256'");
-			    return static_cast<int>(GIT_ERROR);
+			    return git_repository_open(out, get_path(forwarded).c_str());
 		    },
 		    p);
 	}

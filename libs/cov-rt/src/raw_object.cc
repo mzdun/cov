@@ -129,13 +129,13 @@ namespace cov::app {
 
 		std::optional<raw_object> find_start(cov::repository const& repo, std::string_view name, std::error_code& ec) {
 			git::oid id{};
-			size_t length = GIT_OID_SHA1_HEXSIZE;
+			auto length = git::hex_size(repo.oid_type());
 
 			ec = revs::parse_single(repo, name, id);
 			if (ec == git::errc::notfound) {
 				// The revisions need an object, which can be decoded, and know
 				// nothing about the blobs
-				if (name.size() <= length && !git_oid_from_prefix(&id.id, name.data(), name.size(), GIT_OID_SHA1)) {
+				if (name.size() <= length && !git_oid_from_prefix(&id.id, name.data(), name.size(), repo.oid_type())) {
 					length = name.size();
 					ec.clear();
 				}
@@ -194,7 +194,7 @@ namespace cov::app {
 			if (!ec && ids.empty()) ec = git::make_error_code(git::errc::notfound);
 			if (!ec && ids.size() > 1) ec = make_error_code(errc::ambiguous_build);
 			if (ec) return std::nullopt;
-			return repo.load_raw(ids.front(), GIT_OID_SHA1_HEXSIZE, ec);
+			return repo.load_raw(ids.front(), ids.front().hex_size(), ec);
 		}
 	}  // namespace
 

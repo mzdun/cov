@@ -22,6 +22,7 @@ set(GIT2_SOURCES
   include/cov/git2/global.hh
   include/cov/git2/object.hh
   include/cov/git2/oid.hh
+  include/cov/git2/oid_hash.hh
   include/cov/git2/odb.hh
   include/cov/git2/ptr.hh
   include/cov/git2/repository.hh
@@ -52,6 +53,7 @@ set(COV_SOURCES
   src/cov/hash/match.cc
   src/cov/hash/md5.cc
   src/cov/hash/sha1.cc
+  src/cov/hash/sha256.cc
   src/cov/init.cc
   src/cov/io/binary.hh
   src/cov/io/build.cc
@@ -107,6 +109,7 @@ set(COV_SOURCES
   include/cov/hash/match.hh
   include/cov/hash/md5.hh
   include/cov/hash/sha1.hh
+  include/cov/hash/sha256.hh
   include/cov/init.hh
   include/cov/io/build.hh
   include/cov/io/commit_info.hh

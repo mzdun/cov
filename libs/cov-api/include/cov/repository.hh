@@ -174,6 +174,9 @@ namespace cov {
 
 		git::repository_handle git() const noexcept { return git_.repo(); }
 
+		// Used for all the ids, both in this and in the Git repository
+		git_oid_t oid_type() const noexcept { return git_.repo().oid_type(); }
+
 		git::config const& config() const noexcept { return cfg_; }
 		ref_ptr<references> const& refs() const noexcept { return refs_; }
 		current_head_type current_head() const;

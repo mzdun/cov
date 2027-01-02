@@ -3,8 +3,7 @@
 
 #pragma once
 
-#include <cov/git2/oid.hh>
-#include <cov/hash/sha1.hh>
+#include <cov/git2/oid_hash.hh>
 #include <cov/io/file.hh>
 #include <cov/streams.hh>
 #include <cov/zstream.hh>
@@ -41,8 +40,8 @@ namespace cov::io {
 
 	class safe_z_stream final : public z_write_stream, private safe_base {
 	public:
-		safe_z_stream(std::filesystem::path builddir, std::string_view prefix, bool ignore_mkdir = true)
-		    : safe_base{std::move(builddir), prefix, ignore_mkdir} {}
+		safe_z_stream(std::filesystem::path builddir, std::string_view prefix, git_oid_t type = GIT_OID_SHA1)
+		    : safe_base{std::move(builddir), prefix}, id_{type} {}
 		~safe_z_stream();
 
 		size_t write(git::bytes data) override;
@@ -51,7 +50,7 @@ namespace cov::io {
 		void rollback() override;
 
 	private:
-		hash::sha1 id_{};
+		git::oid_hash id_;
 		outfile_zstream out_{zstream::deflate, io::fopen(tmp_filename_, "wb")};
 	};
 }  // namespace cov::io

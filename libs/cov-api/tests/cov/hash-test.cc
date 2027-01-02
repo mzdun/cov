@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <cov/hash/md5.hh>
 #include <cov/hash/sha1.hh>
+#include <cov/hash/sha256.hh>
 #include <memory>
 #include <string>
 
@@ -122,5 +123,49 @@ namespace hash::testing {
 	    },
 	};
 	INSTANTIATE_TEST_SUITE_P(sha1, hash, ValuesIn(sha1s));
+
+	static constexpr hash_info sha256s[] = {
+	    {
+	        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"sv,
+	        {},
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592"sv,
+	        "The quick brown fox jumps over the lazy dog"sv,
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"sv,
+	        "a"sv,
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"sv,
+	        "abc"sv,
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "f7846f55cf23e14eebeab5b4e1550cad5b509e3348fbc4efa3a1413d393cb650"sv,
+	        "message digest"sv,
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "71c480df93d6ae2f1efad1447c66c9525e316218cf51fc8d9ed832f2daf18b73"sv,
+	        "abcdefghijklmnopqrstuvwxyz"sv,
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "db4bfcbd4da0cd85a60c3c37d3fbd8805c77f15fc6b1fdfe614ee0a7c8fdb4c0"sv,
+	        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"sv,
+	        hash_fn<sha256>,
+	    },
+	    {
+	        "f371bc4a311f2b009eef952dd83ca80e2b60026c8e935592d0f9c308453c813e"sv,
+	        "12345678901234567890123456789012345678901234567890123456789012345678901234567890"sv,
+	        hash_fn<sha256>,
+	    },
+	};
+	INSTANTIATE_TEST_SUITE_P(sha256, hash, ValuesIn(sha256s));
 
 }  // namespace hash::testing

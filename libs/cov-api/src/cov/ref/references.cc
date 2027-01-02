@@ -24,8 +24,8 @@ namespace cov {
 
 	class references_impl : public counted_impl<references>, public enable_ref_from_this<references, references_impl> {
 	public:
-		references_impl(std::filesystem::path const& common_dir, std::filesystem::path const& cov_dir)
-		    : common_dir_{common_dir}, cov_dir_{cov_dir} {}
+		references_impl(std::filesystem::path const& common_dir, std::filesystem::path const& cov_dir, git_oid_t type)
+		    : common_dir_{common_dir}, cov_dir_{cov_dir}, type_{type} {}
 
 		ref_ptr<reference> create(std::string_view name, git::oid_view target) override {
 			if (!reference::is_valid_name(name)) return {};
@@ -122,10 +122,10 @@ namespace cov {
 			};
 
 			view = strip(view);
-			if (view.length() == GIT_OID_SHA1_HEXSIZE && onlyhex(view)) {
+			if (view.length() == git::hex_size(type_) && onlyhex(view)) {
 				auto self = ref_from_this();  // TODO: ?
 
-				return reference::direct(prefix_info(name), git::oid::from(view));
+				return reference::direct(prefix_info(name), git::oid::from(view, type_));
 			}
 
 			return {};
@@ -222,11 +222,13 @@ namespace cov {
 		}
 		std::filesystem::path common_dir_;
 		std::filesystem::path cov_dir_;
+		git_oid_t type_;
 	};
 
 	ref_ptr<references> references::make_refs(std::filesystem::path const& root,
-	                                          std::filesystem::path const& alt_root) {
-		return make_ref<references_impl>(root, alt_root);
+	                                          std::filesystem::path const& alt_root,
+	                                          git_oid_t type) {
+		return make_ref<references_impl>(root, alt_root, type);
 	}
 
 	static std::string S(std::string_view value) { return {value.data(), value.size()}; }

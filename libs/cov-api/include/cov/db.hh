@@ -39,7 +39,7 @@ namespace cov {
 		                                           size_t character_count,
 		                                           std::error_code& ec) const = 0;
 
-		static ref_ptr<backend> loose_backend(std::filesystem::path const&);
+		static ref_ptr<backend> loose_backend(std::filesystem::path const&, git_oid_t type = GIT_OID_SHA1);
 
 	private:
 		friend struct repository;

@@ -14,7 +14,7 @@ After un-gzipping, each file start with a file header, consisting of magic and v
 |**magic**|**uint** with recognizable mnemonic.|
 |**version**|**uint** with major in upper 16 bits and minor in lower 16 bits. Currently, only version 1.0 (or `0x0001'00000`) is defined, but changes to minor **must** be backwards compatible.|
 |**str**|**uint** referencing into file's string **block**|
-|**oid**|20 byte (4 **uint**) SHA256 reference to another object.|
+|**oid**|20 byte (5 **uint**) SHA-1 reference to another object. There is no room for SHA-256, so repositories using it have no objects in this format.|
 |**timestamp**|**uint64** number of seconds since UNIX epoch; when looking at it as a pair of **uint**s, first will contain upper 32bits and second - lower 32 bits of timestamp.|
 |**UTF8Z**|Block of ASCIIZ-like strings. Like ASCIIZ, each string ends with a byte zero, unlike ASCIIZ, each string is encoded with UTF-8.|
 

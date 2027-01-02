@@ -1,0 +1,38 @@
+{
+    "args": "show HEAD~..HEAD",
+    "expected": [
+        0,
+        [
+            "report $REPORT_HASH",
+            "commit $COMMIT_HASH",
+            "build  $BUILD_HASH [ 86%]",
+            "GitBranch: main",
+            "Coverage:  [ 86%] 6/7 (incomplete)",
+            "Author:    Test <test@example.com>",
+            "Added:     $DATE",
+            "",
+            "      reported files",
+            "",
+            "+--------------------+----------------+---------+----------+---------+------------+",
+            "| Name               |    % Lines     | Visited | Relevant | Missing | Line count |",
+            "+--------------------+----------------+---------+----------+---------+------------+",
+            "|   src/greetings.cc | 100.00 +100.00 |    4 +4 |     4 +4 |         |      7 +7  |",
+            "|   src/main.cc      |  66.67         |    2 -4 |     3 -6 |    1 -2 |      6 -11 |",
+            "+--------------------+----------------+---------+----------+---------+------------+",
+            "| > TOTAL            |  85.71 +19.04  |    6    |     7 -2 |    1 -2 |     13 -4  |",
+            "+--------------------+----------------+---------+----------+---------+------------+\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/repo'",
+        "cd '$TMP/repo'",
+        "git init --object-format=sha256",
+        "git branch -M main",
+        "git config user.name 'Test'",
+        "git config user.email test@example.com",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "cov report $DATA/build-coverage-2-files.json -f create-report"
+    ]
+}

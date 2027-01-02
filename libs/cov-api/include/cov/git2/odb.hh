@@ -19,8 +19,8 @@ namespace git {
 		// GCOV_EXCL_STOP
 
 		static odb create(std::error_code& ec);
-		static odb open(std::filesystem::path const&, std::error_code& ec);
-		static void hash(git::oid&, bytes const&, git_object_t) noexcept;
+		static odb open(std::filesystem::path const&, std::error_code& ec, git_oid_t type = GIT_OID_SHA1);
+		static void hash(git::oid&, bytes const&, git_object_t, git_oid_t type = GIT_OID_SHA1) noexcept;
 		bool exists(git::oid_view) const noexcept;
 		std::error_code write(git::oid&, bytes const&, git_object_t) const noexcept;
 

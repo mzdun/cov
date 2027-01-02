@@ -62,6 +62,11 @@ namespace cov::io {
 
 	ref_ptr<counted> db_object::load(git::oid_view id, git::bytes data, std::error_code& ec) const {
 		if (v1::db_object::is_v1(data)) {
+			// there is no room for anything longer in the old format
+			if (id.type() != GIT_OID_SHA1) {
+				ec = make_error_code(errc::bad_syntax);
+				return {};
+			}
 			bytes_read_stream in{data};
 			return v1_.load(id, in, ec);
 		}

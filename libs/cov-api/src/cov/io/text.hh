@@ -31,12 +31,14 @@ namespace cov::io::text {
 		return result;
 	}
 
-	// Lowercase digits only; there is no "zero" id
-	std::optional<git::oid> parse_oid(std::string_view text);
+	// Lowercase digits only; there is no "zero" id. The ids inside of an object
+	// have the same type, as the id of the object itself. Any other length is an
+	// error and never a hint about the type.
+	std::optional<git::oid> parse_oid(std::string_view text, git_oid_t type);
 	// Zero, if there is no value; sets valid to false, if there is a wrong one
-	git::oid parse_optional_oid(std::optional<std::string_view> const& text, bool& valid);
+	git::oid parse_optional_oid(std::optional<std::string_view> const& text, git_oid_t type, bool& valid);
 
-	std::optional<git::oid> parse_hits(std::string_view text);
+	std::optional<git::oid> parse_hits(std::string_view text, git_oid_t type);
 	std::string hits_to_string(git::oid_view hits);
 
 	std::optional<sys_seconds> parse_time(std::string_view text);

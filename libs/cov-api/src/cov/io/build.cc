@@ -29,11 +29,11 @@ namespace cov::io::handlers {
 		if (!git || !stats || !collected || !files || !hits) return {};
 		if (props && !text::is_valid_props(*props)) return {};
 
-		auto const git_id = text::parse_oid(*git);
+		auto const git_id = text::parse_oid(*git, id.type());
 		auto const stats_value = text::parse_stats(*stats);
 		auto const collect_time = text::parse_time(*collected);
-		auto const files_id = text::parse_oid(*files);
-		auto const hits_value = text::parse_hits(*hits);
+		auto const files_id = text::parse_oid(*files, id.type());
+		auto const hits_value = text::parse_hits(*hits, id.type());
 		if (!git_id || !stats_value || !collect_time || !files_id || !hits_value) return {};
 
 		ec.clear();

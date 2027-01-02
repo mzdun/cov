@@ -1,0 +1,18 @@
+{
+    "args": "cat-file files HEAD",
+    "expected": [
+        0,
+        "c21e3531327cecba20bc3bdce07b7260584cd99fba58d6bc498501fa3af989ec 17, 9 6, 2 2, 0 0\tsrc/main.cc\n",
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/repo'",
+        "cd '$TMP/repo'",
+        "git init --object-format=sha256",
+        "git branch -M main",
+        "git config user.name 'Test'",
+        "git config user.email test@example.com",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report"
+    ]
+}

@@ -99,7 +99,9 @@ namespace cov::placeholder {
 			return out;
 		}
 
-		iterator format_hash(iterator out, git::oid const* id, unsigned length = GIT_OID_SHA1_HEXSIZE) {
+		iterator format_hash(iterator out, git::oid const* id) { return format_str(out, id->str()); }
+
+		iterator format_hash(iterator out, git::oid const* id, unsigned length) {
 			return format_str(out, id->str(length));
 		}
 
