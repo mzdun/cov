@@ -1,0 +1,16 @@
+{
+    "args": "init --git-dir . new",
+    "expected": [
+        0,
+        [
+            "Initialized empty Cov repository in $TMP/project/.git/.covdata",
+            " Using Git repository in $TMP/project/.git\n"
+        ],
+        "cov init: warning: $TMP/project/new is inside the Git repository; using $TMP/project/.git/.covdata instead\n"
+    ],
+    "prepare": [
+        "mkdirs '$TMP/project/subdir'",
+        "cd '$TMP/project'",
+        "git init"
+    ]
+}

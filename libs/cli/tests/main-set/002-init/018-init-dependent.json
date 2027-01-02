@@ -6,7 +6,7 @@
             "Initialized empty Cov repository in $TMP/.git/.covdata",
             " Using Git repository in $TMP/.git\n"
         ],
-        ""
+        "cov init: warning: $TMP/subdir is inside the Git repository; using $TMP/.git/.covdata instead\n"
     ],
     "prepare": [
         "mkdirs '$TMP/subdir'",

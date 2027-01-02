@@ -4,7 +4,8 @@
         0,
         [
             "Initialized empty Cov repository in $TMP/repo.covdata",
-            " Using Git repository in $TMP/repo.git\n"
+            " Using Git repository in $TMP/repo.git",
+            " Linked from $TMP/repo.git/.covdata\n"
         ],
         ""
     ],

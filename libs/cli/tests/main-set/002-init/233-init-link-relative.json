@@ -1,0 +1,17 @@
+{
+    "args": "init --git-dir . ../covdata",
+    "expected": [
+        0,
+        [
+            "Initialized empty Cov repository in $TMP/covdata",
+            " Using Git repository in $TMP/project/.git",
+            " Linked from $TMP/project/.git/.covdata\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/project/subdir'",
+        "cd '$TMP/project'",
+        "git init"
+    ]
+}

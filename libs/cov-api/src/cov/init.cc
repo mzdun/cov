@@ -72,6 +72,10 @@ namespace cov {
 			return {};
 		}
 
+		std::string covlink(path const& cov_dir, path const& link) {
+			return fmt::format("{}{}\n", names::covlink_prefix, get_path(rel_path(cov_dir, link.parent_path())));
+		}
+
 		struct linked_repository {
 			path cov_dir{};
 			std::string commondir{};
@@ -134,8 +138,20 @@ namespace cov {
 	path init_repository(path const& cov_dir, path const& git_dir, std::error_code& ec, init_options const& opts) {
 		init_transaction tr{cov_dir};
 		path result{};
+		std::error_code ignore{};
 
-		if (is_valid_path(cov_dir)) {
+		auto const is_worktree = (opts.flags & init_options::worktree) != 0;
+		auto const link = (opts.flags & init_options::link) != 0 ? git_dir / names::covdata_dir : path{};
+
+		if (!link.empty() && (opts.flags & init_options::reinit) == 0 && exists(symlink_status(link, ignore))) {
+			ec = make_error_code(errc::already_linked);
+			tr.commit();
+			return result;
+		}
+
+		// A file is a link to a repository somewhere else. For worktrees, this
+		// is checked below
+		if (is_valid_path(cov_dir) || (!is_worktree && is_regular_file(cov_dir, ignore))) {
 			if ((opts.flags & init_options::reinit) == 0) {
 				ec = make_error_code(std::errc::file_exists);
 				tr.commit();
@@ -145,7 +161,7 @@ namespace cov {
 			if (ec) return result;
 		}
 
-		if (opts.flags & init_options::worktree) {
+		if (is_worktree) {
 			auto linked = prepare_worktree(cov_dir, git_dir, ec, opts.branch_name);
 			if (ec) return result;
 
@@ -175,9 +191,7 @@ namespace cov {
 				if (ec) return result;
 			}
 
-			ec =
-			    touch(cov_dir, fmt::format("{}{}\n", names::covlink_prefix,
-			                               get_path(std::filesystem::relative(linked.cov_dir, cov_dir.parent_path()))));
+			ec = touch(cov_dir, covlink(linked.cov_dir, cov_dir));
 			if (ec) return result;
 
 			ec.clear();
@@ -199,6 +213,12 @@ namespace cov {
 
 		ec = touch(cov_dir / names::HEAD, "ref: refs/heads/main\n"sv);
 		if (ec) return result;
+
+		if (!link.empty()) {
+			remove_all(link, ec);
+			if (!ec) ec = touch(link, covlink(cov_dir, link));
+			if (ec) return result;
+		}
 
 		// TODO: init_hilites
 

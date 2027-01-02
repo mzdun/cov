@@ -1,0 +1,14 @@
+{
+    "args": "init",
+    "expected": [
+        1,
+        "Cov repository already exists in $TMP/project/.git/.covdata\n",
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/project/subdir'",
+        "cd '$TMP/project'",
+        "git init",
+        "cov init --git-dir . ../covdata"
+    ]
+}

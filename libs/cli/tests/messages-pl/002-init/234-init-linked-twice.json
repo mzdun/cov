@@ -1,0 +1,15 @@
+{
+    "lang": "pl",
+    "args": "init --git-dir . ../other",
+    "expected": [
+        1,
+        "$TMP/project/.git/.covdata już istnieje; użyj --force, aby go zastąpić\n",
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/project/subdir'",
+        "cd '$TMP/project'",
+        "git init",
+        "cov init --git-dir . ../covdata"
+    ]
+}

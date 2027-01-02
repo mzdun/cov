@@ -1,0 +1,18 @@
+{
+    "lang": "pl",
+    "args": "init --git-dir . ../covdata",
+    "expected": [
+        0,
+        [
+            "Zainicjowano puste repozytorium Cov w $TMP/covdata",
+            " Używając repozytorium Git w $TMP/project/.git",
+            " Podlinkowano z $TMP/project/.git/.covdata\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/project/subdir'",
+        "cd '$TMP/project'",
+        "git init"
+    ]
+}

@@ -57,7 +57,11 @@ If a command allows a range, either `..<rev>`, `<rev>..` or `<rev>..<rev>` (but 
     cov init --git-dir git/project/subdir coverage/project
     ```
 
-    will create Cov repository inside `coverage/project`, pointing back to `git/project/.git`.
+    will create Cov repository inside `coverage/project`, pointing back to `git/project/.git`. It also leaves a link to the new repository in `git/project/.git/.covdata`, so the other commands can find it, when they are called from `git/project`. The link is a text file with `covdata: <path>`, where the path is relative to `git/project/.git`.
+
+    If there already is a repository or a link in `git/project/.git/.covdata`, nothing is created, unless **--force** is used. It replaces a link, but not the repository the link leads to; a repository placed directly in `.covdata` is removed, together with its reports.
+
+    When both are given, but the **directory** is inside of Git's working directory, **cov init** warns that the directory is ignored.
 
 - **Basic Snapshotting**: report, reset \
   `cov report [-h]`
