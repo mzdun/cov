@@ -82,9 +82,9 @@ namespace cov {
 	                                std::filesystem::path const& cov_dir,
 	                                git::config const& cfg,
 	                                std::error_code& ec) {
-		if (!ec) odb_ = git::odb::open(common / names::objects_dir, ec);
-		if (!ec) local_ = git::repository::wrap(odb_, ec);
 		if (!ec) git_ = open_companion_git(cov_dir, cfg, ec);
+		if (!ec) odb_ = git::odb::open(common / names::objects_dir, ec, git_.oid_type());
+		if (!ec) local_ = git::repository::wrap(odb_, ec);
 		if (ec) {
 			odb_ = nullptr;
 			local_ = nullptr;
@@ -123,9 +123,9 @@ namespace cov {
 	                       std::error_code& ec)
 	    : cov_dir_{cov_dir}, common_dir_{move_to_common(cov_dir)}, cfg_{open_config(sysroot, common_dir_, ec)} {
 		if (!common_dir_.empty()) {
-			if (!ec) refs_ = references::make_refs(common_dir_, cov_dir_);
-			if (!ec) db_ = backend::loose_backend(common_dir_ / names::coverage_dir);
 			if (!ec) git_.open(common_dir_, cov_dir_, cfg_, ec);
+			if (!ec) refs_ = references::make_refs(common_dir_, cov_dir_, oid_type());
+			if (!ec) db_ = backend::loose_backend(common_dir_ / names::coverage_dir, oid_type());
 		}
 	}
 
@@ -175,9 +175,8 @@ namespace cov {
 
 	ref_ptr<object> repository::find_partial(std::string_view partial) const {
 		git_oid oid{};
-		auto const length = (std::min)(partial.size(), size_t{GIT_OID_SHA1_HEXSIZE});
-		if (git_oid_from_prefix(&oid, partial.data(), length, GIT_OID_SHA1)) return {};
-		return find_partial(oid, length);
+		if (git_oid_from_prefix(&oid, partial.data(), partial.size(), oid_type())) return {};
+		return find_partial(oid, partial.size());
 	}
 
 	ref_ptr<object> repository::find_partial(git::oid_view in, size_t character_count) const {

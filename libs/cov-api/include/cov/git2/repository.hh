@@ -36,6 +36,8 @@ namespace git {
 		std::optional<std::string_view> work_dir() const noexcept { return safe(git_repository_workdir(this->get())); }
 		std::string_view common_dir() const noexcept { return git_repository_commondir(this->get()); }
 
+		git_oid_t oid_type() const noexcept { return git_repository_oid_type(this->get()); }
+
 		template <typename SubmoduleCallback>
 		std::error_code submodule_foreach(SubmoduleCallback cb) const {
 			return as_error(git_submodule_foreach(this->get(), submodule_callback<SubmoduleCallback>,
@@ -45,17 +47,17 @@ namespace git {
 		template <typename ObjectType>
 		ObjectType lookup(std::string_view id, std::error_code& ec) const noexcept {
 			git_oid oid;
-			if (auto const err = git_oid_from_prefix(&oid, id.data(), id.length(), GIT_OID_SHA1)) {
+			if (auto const err = git_oid_from_prefix(&oid, id.data(), id.length(), oid_type())) {
 				ec = as_error(err);
 				return {};
 			}
 
-			return lookup<ObjectType>(oid, (id.length() + 1) / 2, ec);
+			return lookup<ObjectType>(oid, id.length(), ec);
 		}
 
 		template <typename ObjectType>
 		ObjectType lookup(git::oid_view id, std::error_code& ec) const noexcept {
-			return lookup<ObjectType>(id, GIT_OID_SHA1_SIZE, ec);
+			return lookup<ObjectType>(id, id.hex_size(), ec);
 		}
 		template <typename ObjectType>
 		ObjectType lookup(git::oid_view id, size_t prefix, std::error_code& ec) const noexcept {

@@ -87,7 +87,8 @@ namespace cov {
 
 	struct references : object {
 		static ref_ptr<references> make_refs(std::filesystem::path const& common_dir,
-		                                     std::filesystem::path const& cov_dir);
+		                                     std::filesystem::path const& cov_dir,
+		                                     git_oid_t type = GIT_OID_SHA1);
 		static ref_ptr<references> make_refs(std::filesystem::path const& common_dir) {
 			return make_refs(common_dir, common_dir);
 		}

@@ -25,7 +25,7 @@ namespace cov::io::handlers {
 			auto const tab = line->find('\t');
 			if (space == std::string_view::npos || tab == std::string_view::npos || tab < space) return {};
 
-			auto const coverage_id = text::parse_oid(line->substr(0, space));
+			auto const coverage_id = text::parse_oid(line->substr(0, space), id.type());
 			auto const stats = text::parse_stats(line->substr(space + 1, tab - space - 1));
 			auto name = text::parse_name(line->substr(tab + 1));
 			// the names are never empty, so this works for the first one, too

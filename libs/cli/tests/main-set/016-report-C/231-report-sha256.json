@@ -1,0 +1,37 @@
+{
+    "args": "report $DATA/build-coverage-2-files.json -f create-report",
+    "patches": {
+        "\u001b\\[0;49;90m\\[main [0-9a-fA-F]+\\] reported files\u001b\\[m": "\u001b[0;49;90m[main $COMMIT] reported files\u001b[m"
+    },
+    "expected": [
+        0,
+        [
+            "\u001b[31m[main $REPORT]\u001b[m reported files",
+            " 2 files, \u001b[33m 86%\u001b[m (6/7, -1)",
+            " \u001b[2;37mbased on\u001b[m \u001b[2;33m$HEAD@main\u001b[m",
+            " parent $PARENT",
+            " \u001b[2;37mcontains $BUILD:\u001b[m \u001b[33m 86%\u001b[m\n"
+        ],
+        [
+            "[ADD] src/main.cc",
+            "[ADD] src/greetings.cc",
+            "git config core.fsmonitor false",
+            "git add src/main.cc src/greetings.cc",
+            "git commit -m 'reported files'",
+            "\u001b[0;49;90m[main $COMMIT] reported files\u001b[m",
+            "\u001b[0;49;90m 2 files changed, 11 insertions(+), 15 deletions(-)\u001b[m",
+            "\u001b[0;49;90m create mode 100644 src/greetings.cc\u001b[m",
+            "cov report: warning: src/greetings.cc was modified after the report\n"
+        ]
+    ],
+    "prepare": [
+        "mkdirs '$TMP/repo'",
+        "cd '$TMP/repo'",
+        "git init --object-format=sha256",
+        "git branch -M main",
+        "git config user.name 'Test'",
+        "git config user.email test@example.com",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report"
+    ]
+}

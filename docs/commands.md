@@ -6,7 +6,7 @@ Coverage visualization system living in your git repository.
 
 Names in Cov are largely simplified, compared to Git. They can be:
 
-- `<sha1>`, long or short
+- `<oid>`, long or short; it has up to 40 digits if the Git repository uses SHA-1 and up to 64 if it uses SHA-256
 - `<refname>`
 - `<rev>^0`, `<rev>^1` or `<rev>^`, meaning either the report itself, or it's parent.
 - `<rev>~[<n>]`, where `<rev>~3` means `<rev>^^^`.

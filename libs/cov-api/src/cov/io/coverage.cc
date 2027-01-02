@@ -31,10 +31,10 @@ namespace cov::io::handlers {
 		if (!stats_value) return {};
 
 		auto valid = true;
-		auto const contents_id = text::parse_optional_oid(blob, valid);
-		auto const lines_id = text::parse_optional_oid(lines, valid);
-		auto const functions_id = text::parse_optional_oid(functions, valid);
-		auto const branches_id = text::parse_optional_oid(branches, valid);
+		auto const contents_id = text::parse_optional_oid(blob, id.type(), valid);
+		auto const lines_id = text::parse_optional_oid(lines, id.type(), valid);
+		auto const functions_id = text::parse_optional_oid(functions, id.type(), valid);
+		auto const branches_id = text::parse_optional_oid(branches, id.type(), valid);
 		if (!valid) return {};
 
 		ec.clear();

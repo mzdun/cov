@@ -22,15 +22,13 @@ using namespace std::literals;
 
 namespace cov::app::collect {
 	namespace {
-		git::oid oid_from(std::string_view text) {
-			git::oid result{};
-			if (text.size() != GIT_OID_SHA1_HEXSIZE) return result;
-			if (git_oid_from_prefix(&result.id, text.data(), text.size(), GIT_OID_SHA1)) return {};
-			return result;
+		git::oid oid_from(std::string_view text, git_oid_t type) {
+			if (text.size() != git::hex_size(type)) return {};
+			return git::oid::from(text, type);
 		}
 
 		// Zero, if the workflow was not started for a pull request
-		git::oid pull_request_head(environment const& env) {
+		git::oid pull_request_head(environment const& env, git_oid_t type) {
 			auto const path = env("GITHUB_EVENT_PATH");
 			if (path.empty()) return {};
 
@@ -42,7 +40,7 @@ namespace cov::app::collect {
 			auto const* pull_request = root ? json::cast<json::map>(*root, u8"pull_request"s) : nullptr;
 			auto const* head = pull_request ? json::cast<json::map>(*pull_request, u8"head"s) : nullptr;
 			auto const* sha = head ? json::cast<json::string>(*head, u8"sha"s) : nullptr;
-			return sha ? oid_from(from_u8(*sha)) : git::oid{};
+			return sha ? oid_from(from_u8(*sha), type) : git::oid{};
 		}
 
 		bool has_commit(git::repository const& repo, git::oid_view id) {
@@ -87,9 +85,9 @@ namespace cov::app::collect {
 
 		// There are also other repositories on a runner, eg. created by tests, and
 		// the variables do not describe them
-		auto const is_workflow_commit = oid_from(env("GITHUB_SHA")) == local.commit;
+		auto const is_workflow_commit = oid_from(env("GITHUB_SHA"), repo.oid_type()) == local.commit;
 
-		auto const head = pull_request_head(env);
+		auto const head = pull_request_head(env, repo.oid_type());
 		if (!head.is_zero() && head == local.commit) {
 			return {.branch = or_local(env("GITHUB_HEAD_REF")), .commit = local.commit};
 		}

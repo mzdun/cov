@@ -45,7 +45,7 @@ namespace git::testing {
 
 	class repository : public TestWithParam<repo_param> {};
 
-	TEST(repository, sha256_not_supported) {
+	TEST(repository, sha256) {
 		auto const dir = make_absolute("sha256.git"sv);
 		std::error_code ec{};
 		remove_all(dir, ec);
@@ -59,9 +59,9 @@ namespace git::testing {
 		git_repository_free(created);
 
 		auto const repo = git::repository::open(dir, ec);
-		ASSERT_FALSE(repo);
-		ASSERT_EQ(git::errc::error, ec);
-		ASSERT_STREQ("unsupported object format 'sha256'", git_error_last()->message);
+		ASSERT_FALSE(ec) << ec.message();
+		ASSERT_TRUE(repo);
+		ASSERT_EQ(GIT_OID_SHA256, repo.oid_type());
 	}
 
 	TEST(repository, submodules) {

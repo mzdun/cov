@@ -34,15 +34,15 @@ namespace cov::io::handlers {
 
 		using build_reader = text::key_reader<std::size(build_keys)>;
 
-		std::optional<cov::report::builder::info> build_from(build_reader const& reader) {
+		std::optional<cov::report::builder::info> build_from(build_reader const& reader, git_oid_t type) {
 			auto const& [build, stats, props, files, hits] = reader.values();
 			if (!build || !stats || !files || !hits) return std::nullopt;
 			if (props && !text::is_valid_props(*props)) return std::nullopt;
 
-			auto const build_id = text::parse_oid(*build);
+			auto const build_id = text::parse_oid(*build, type);
 			auto const stats_value = text::parse_stats(*stats);
-			auto const files_id = text::parse_oid(*files);
-			auto const hits_value = text::parse_hits(*hits);
+			auto const files_id = text::parse_oid(*files, type);
+			auto const hits_value = text::parse_hits(*hits, type);
 			if (!build_id || !stats_value || !files_id || !hits_value) return std::nullopt;
 
 			return cov::report::builder::info{
@@ -84,8 +84,8 @@ namespace cov::io::handlers {
 		if (!git || !stats || !added) return {};
 
 		auto valid = true;
-		auto const parent_id = text::parse_optional_oid(parent, valid);
-		auto const git_id = text::parse_oid(*git);
+		auto const parent_id = text::parse_optional_oid(parent, id.type(), valid);
+		auto const git_id = text::parse_oid(*git, id.type());
 		auto const stats_value = text::parse_stats(*stats);
 		auto const add_time = text::parse_time(*added);
 		auto const update_time = updated ? text::parse_time(*updated) : std::nullopt;
@@ -94,7 +94,7 @@ namespace cov::io::handlers {
 		cov::report::builder builder{};
 		std::optional<std::string_view> previous{};
 		for (auto const& reader : build_readers) {
-			auto const build = build_from(reader);
+			auto const build = build_from(reader, id.type());
 			if (!build || (previous && build->props <= *previous)) return {};
 			builder.add_nfo(*build);
 			previous = build->props;

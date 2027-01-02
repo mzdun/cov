@@ -69,23 +69,23 @@ namespace cov::io::text {
 		}
 	}  // namespace
 
-	std::optional<git::oid> parse_oid(std::string_view text) {
-		if (text.size() != GIT_OID_SHA1_HEXSIZE || !std::all_of(text.begin(), text.end(), is_hex)) return std::nullopt;
-		auto const result = git::oid::from(text);
+	std::optional<git::oid> parse_oid(std::string_view text, git_oid_t type) {
+		if (text.size() != git::hex_size(type) || !std::all_of(text.begin(), text.end(), is_hex)) return std::nullopt;
+		auto const result = git::oid::from(text, type);
 		if (result.is_zero()) return std::nullopt;
 		return result;
 	}
 
-	git::oid parse_optional_oid(std::optional<std::string_view> const& text, bool& valid) {
+	git::oid parse_optional_oid(std::optional<std::string_view> const& text, git_oid_t type, bool& valid) {
 		if (!text) return {};
-		auto const result = parse_oid(*text);
+		auto const result = parse_oid(*text, type);
 		if (!result) valid = false;
 		return result.value_or(git::oid{});
 	}
 
-	std::optional<git::oid> parse_hits(std::string_view text) {
+	std::optional<git::oid> parse_hits(std::string_view text, git_oid_t type) {
 		if (!text.starts_with(hits_prefix)) return std::nullopt;
-		return parse_oid(text.substr(hits_prefix.size()));
+		return parse_oid(text.substr(hits_prefix.size()), type);
 	}
 
 	std::string hits_to_string(git::oid_view hits) { return std::string{hits_prefix} + hits.str(); }

@@ -3,9 +3,10 @@
 
 #include <fmt/format.h>
 #include <git2/oid.h>
+#include <algorithm>
 #include <cov/db.hh>
 #include <cov/git2/error.hh>
-#include <cov/hash/sha1.hh>
+#include <cov/git2/oid_hash.hh>
 #include <cov/io/build.hh>
 #include <cov/io/commit_info.hh>
 #include <cov/io/coverage.hh>
@@ -21,6 +22,7 @@
 #include <cov/io/v1/function_coverage.hh>
 #include <cov/io/v1/line_coverage.hh>
 #include <cov/io/v1/report.hh>
+#include <cov/report.hh>
 #include <cov/zstream.hh>
 #include <cstdio>
 #include <optional>
@@ -45,7 +47,9 @@ namespace cov {
 		}
 
 		struct digest_stream final : write_stream {
-			hash::sha1 digest{};
+			git::oid_hash digest;
+
+			explicit digest_stream(git_oid_t type) : digest{type} {}
 
 			// required by the interface, but there is nothing to open
 			bool opened() const noexcept override { return true; }  // GCOV_EXCL_LINE
@@ -54,11 +58,37 @@ namespace cov {
 				return data.size();
 			}
 		};
+
+		// The readers reject an object linking to an id of any other type, so
+		// it must not be written in the first place. A missing id is not
+		// checked here.
+		bool links_have_type(ref_ptr<object> const& obj, git_oid_t type) {
+			auto const matches = [type](auto const*... ids) { return ((!ids || ids->type() == type) && ...); };
+
+			if (auto const report = as_a<cov::report>(obj)) {
+				auto const builds = report->entries();
+				return matches(report->parent_id(), report->git_id()) &&
+				       std::all_of(builds.begin(), builds.end(), [&](auto const& build) {
+					       return matches(&build->build_id(), build->files_id(), build->hits());
+				       });
+			}
+			if (auto const build = as_a<cov::build>(obj))
+				return matches(build->git_id(), build->files_id(), build->hits());
+			if (auto const info = as_a<cov::commit_info>(obj)) return matches(&info->commit_id());
+			if (auto const list = as_a<cov::files>(obj)) {
+				auto const entries = list->entries();
+				return std::all_of(entries.begin(), entries.end(),
+				                   [&](auto const& entry) { return matches(entry->coverage_id()); });
+			}
+			if (auto const file = as_a<cov::file_coverage>(obj))
+				return matches(file->contents_id(), file->lines_id(), file->functions_id(), file->branches_id());
+			return true;
+		}
 	}  // namespace
 
 	class loose_backend : public counted_impl<backend> {
 	public:
-		loose_backend(std::filesystem::path const&);
+		loose_backend(std::filesystem::path const&, git_oid_t type);
 		ref_ptr<object> lookup_object(git::oid_view id) const override;
 		ref_ptr<object> lookup_object(git::oid_view id, size_t character_count) const override;
 		bool write(git::oid& id, ref_ptr<object> const& obj) override;
@@ -72,10 +102,11 @@ namespace cov {
 		std::optional<git::oid> expand(git::oid_view id, size_t character_count) const;
 
 		std::filesystem::path root_{};
+		git_oid_t type_;
 		io::db_object io_{};
 	};
 
-	loose_backend::loose_backend(std::filesystem::path const& root) : root_{root} {
+	loose_backend::loose_backend(std::filesystem::path const& root, git_oid_t type) : root_{root}, type_{type} {
 		io_.add_handler<io::handlers::report>("report"sv);
 		io_.add_handler<io::handlers::build>("build"sv);
 		io_.add_handler<io::handlers::commit_info>("git"sv);
@@ -104,12 +135,12 @@ namespace cov {
 	}
 
 	std::optional<git::oid> loose_backend::expand(git::oid_view id, size_t character_count) const {
-		if (character_count >= GIT_OID_SHA1_HEXSIZE) return id.oid();
+		if (character_count >= id.hex_size()) return id.oid();
 
 		if (character_count < GIT_OID_MINPREFIXLEN) return std::nullopt;
 		static_assert(GIT_OID_MINPREFIXLEN > 2);
 
-		char buffer[GIT_OID_SHA1_HEXSIZE];
+		char buffer[GIT_OID_MAX_HEXSIZE];
 		if (git_oid_fmt(buffer, id.ref)) return std::nullopt;
 		auto view = std::string_view{buffer, character_count};
 		auto dir = view.substr(0, 2);
@@ -124,7 +155,7 @@ namespace cov {
 			auto filename = get_path(entry.path().filename());
 			if (!filename.starts_with(match)) continue;
 			if (result) return std::nullopt;
-			result = git::oid::from(fmt::format("{}{}", dir, filename));
+			result = git::oid::from(fmt::format("{}{}", dir, filename), id.type());
 		}
 		return result;
 	}
@@ -160,7 +191,9 @@ namespace cov {
 	}
 
 	bool loose_backend::write(git::oid& id, ref_ptr<object> const& obj) {
-		io::safe_z_stream output{root_, "object"sv};
+		if (!links_have_type(obj, type_)) return false;
+
+		io::safe_z_stream output{root_, "object"sv, type_};
 		if (!output.opened()) return false;
 
 		if (!io_.store(obj, output)) {
@@ -173,13 +206,15 @@ namespace cov {
 	}
 
 	bool loose_backend::calc_id(git::oid& id, ref_ptr<object> const& obj) const {
-		digest_stream output{};
+		if (!links_have_type(obj, type_)) return false;
+
+		digest_stream output{type_};
 		if (!io_.store(obj, output)) return false;
-		auto const digest = output.digest.finalize();
-		return !git_oid_from_raw(&id.id, reinterpret_cast<unsigned char const*>(digest.data), GIT_OID_SHA1);
+		id = output.digest.finalize();
+		return true;
 	}
 
-	ref_ptr<backend> backend::loose_backend(std::filesystem::path const& root) {
-		return make_ref<cov::loose_backend>(root);
+	ref_ptr<backend> backend::loose_backend(std::filesystem::path const& root, git_oid_t type) {
+		return make_ref<cov::loose_backend>(root, type);
 	}
 }  // namespace cov
