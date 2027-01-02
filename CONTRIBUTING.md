@@ -38,7 +38,7 @@ The required tools and all the build steps are described in [Working with code](
 # before you change anything, and again every time the released version changes:
 # report the coverage of the unmodified code and tag it as the baseline
 ./flow report --dbg
-./build/downloads/bin/cov tag v0.32.0
+./build/downloads/bin/cov tag v0.33.0
 
 # after your changes: build, run the tests, show the coverage since the baseline
 ./flow report --dbg

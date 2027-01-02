@@ -2,7 +2,7 @@ cmake_minimum_required (VERSION 4.2)
 project(
   cov
   DESCRIPTION "Code coverage presented locally"
-  VERSION 0.32.0
+  VERSION 0.33.0
   LANGUAGES C CXX
 )
 

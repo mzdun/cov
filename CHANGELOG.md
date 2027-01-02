@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.33.0](https://github.com/mzdun/cov/compare/v0.32.0...v0.33.0) (2027-01-02)
+
+### New Features
+
+- support Git repositories using SHA-256 ([0381ca9](https://github.com/mzdun/cov/commit/0381ca9725dda4a4603089a70934e447e31fe426)), closes [#109](https://github.com/mzdun/cov/issues/109)
+
+### Documentation
+
+- plan linking Git to a Cov repository outside of it ([a6b747f](https://github.com/mzdun/cov/commit/a6b747f84d6644c548e4d5f448823ee1e4fb2dd5))
+
 ## [0.32.0](https://github.com/mzdun/cov/compare/v0.31.2...v0.32.0) (2027-01-02)
 
 ### New Features
