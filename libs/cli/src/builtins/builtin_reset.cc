@@ -11,6 +11,7 @@
 #include <cov/app/report_command.hh>
 #include <cov/app/rt_path.hh>
 #include <cov/app/show_range.hh>
+#include <cov/error.hh>
 #include <cov/git2/repository.hh>
 #include <cov/repository.hh>
 #include <cov/revparse.hh>
@@ -43,6 +44,7 @@ namespace cov::app::builtin::reset {
 		if (ec) p.error(ec, p.tr());
 
 		auto const head = repo.current_head();
+		if (head.is_loop()) p.error(cov::make_error_code(cov::errc::reference_loop), p.tr());
 		if (repo.update_current_head(new_tip, head)) {
 			auto const msg =
 			    head.branch.empty()

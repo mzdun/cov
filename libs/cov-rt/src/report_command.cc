@@ -137,6 +137,9 @@ namespace cov::app::builtin::report {
 			std::exit(0);
 		}
 
+		// Do not run the filter, if there is nowhere to put the results
+		current_head(result.repo);
+
 		if (!result.report.load_from_text(report_contents(result.repo.git(), rest))) {
 			if (filter_) {
 				simple_error(tr_, parser_.program(),
@@ -205,6 +208,13 @@ namespace cov::app::builtin::report {
 		                                  }));
 	}
 
+	current_head_type parser::current_head(cov::repository const& repo) const {
+		auto result = repo.current_head();
+		// No update of such HEAD would ever succeed
+		if (result.is_loop()) error(cov::make_error_code(cov::errc::reference_loop), tr_);
+		return result;
+	}
+
 	new_head parser::update_current_branch(cov::repository& repo,
 	                                       git::oid_view git_id,
 	                                       std::chrono::sys_seconds add_time_utc,
@@ -213,7 +223,7 @@ namespace cov::app::builtin::report {
 
 		while (true) {
 			std::error_code ec{};
-			auto const HEAD = repo.current_head();
+			auto const HEAD = current_head(repo);
 			git::oid parent_id{};
 			if (HEAD.tip) parent_id = *HEAD.tip;
 			if (amend_) {
@@ -278,7 +288,7 @@ namespace cov::app::builtin::report {
 
 		while (true) {
 			std::error_code ec{};
-			auto const HEAD = repo.current_head();
+			auto const HEAD = current_head(repo);
 			auto const current = HEAD.tip ? repo.lookup<cov::report>(*HEAD.tip, ec) : ref_ptr<cov::report>{};
 			if (!current) data_error(replng::ERROR_NO_CURRENT_REPORT);
 
@@ -321,7 +331,7 @@ namespace cov::app::builtin::report {
 
 		while (true) {
 			std::error_code ec{};
-			auto const HEAD = repo.current_head();
+			auto const HEAD = current_head(repo);
 			auto const current = HEAD.tip ? repo.lookup<cov::report>(*HEAD.tip, ec) : ref_ptr<cov::report>{};
 
 			auto const by_id = !report_.empty();

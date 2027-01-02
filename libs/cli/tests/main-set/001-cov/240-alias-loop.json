@@ -1,0 +1,15 @@
+{
+    "args": "start",
+    "expected": [
+        22,
+        "",
+        "alias 'start' never ends: start -> one -> two -> one"
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "cov config alias.start one",
+        "cov config alias.one 'two -2'",
+        "cov config alias.two 'one -1'"
+    ]
+}

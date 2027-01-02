@@ -1,0 +1,13 @@
+{
+    "args": "log -n1",
+    "expected": [
+        22,
+        "",
+        "alias 'log' never ends: log -> log"
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "cov config alias.log 'log --oneline'"
+    ]
+}

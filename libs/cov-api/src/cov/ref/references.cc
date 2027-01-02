@@ -2,6 +2,7 @@
 // This code is licensed under MIT license (see LICENSE for details)
 
 #include <fmt/format.h>
+#include <cov/error.hh>
 #include <cov/io/file.hh>
 #include <cov/io/safe_stream.hh>
 #include <cstdio>
@@ -194,6 +195,10 @@ namespace cov {
 			if (!force && lookup(full_name)) return error(git::errc::exists, ec);
 
 			auto peeled = ref->peel_target();
+			if (peeled->reference_type() == reference_type::loop) {
+				ec = cov::make_error_code(cov::errc::reference_loop);
+				return {};
+			}
 			if (!peeled->direct_target()) return error(git::errc::unbornbranch, ec);
 
 			auto result = create(full_name, *peeled->direct_target());

@@ -65,6 +65,7 @@ namespace cov::app {
 
 			std::string_view prefix{};
 			bool index{};
+			bool detached{};
 			std::string_view current{};
 			std::string (*colorize)(color, void* app) = {};
 
@@ -80,7 +81,7 @@ namespace cov::app {
 			matches.reserve(names.size());
 			std::transform(names.begin(), names.end(), std::back_inserter(matches), make_u8path);
 
-			if (index && current.empty() && matching(matches, "HEAD"sv)) {
+			if (detached && matching(matches, "HEAD"sv)) {
 				print_selected("(detached HEAD)"sv);
 			}
 
@@ -213,6 +214,7 @@ namespace cov::app {
 
 		lister{.prefix = heads,  // GCOV_EXCL_LINE
 		       .index = true,
+		       .detached = HEAD.branch.empty() && !HEAD.is_loop(),
 		       .current = HEAD.branch,
 		       .colorize = colorize}
 		    .list_refs(repo, names);

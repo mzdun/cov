@@ -4,8 +4,10 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 #include <cov/branch.hh>
+#include <cov/error.hh>
 #include <cov/tag.hh>
 #include <cstdio>
+#include <string>
 #include <utility>
 #include <vector>
 #include "path-utils.hh"
@@ -90,6 +92,86 @@ namespace cov::testing {
 
 		auto peeled = null_ref->peel_target();
 		ASSERT_EQ(peeled, null_ref);
+	}
+
+	struct loop_test {
+		std::string_view dirname;
+		// {name, target}; the first one is looked up
+		std::vector<std::pair<std::string_view, std::string_view>> refs;
+		reference_type expected;
+	};
+
+	static void peel(loop_test const& test) {
+		auto const root = std::string{test.dirname};
+		auto const main = root + "/refs/heads/main";
+		std::vector<path_info> steps{
+		    {root, path_kind::remove_all},
+		    {root, path_kind::create_directories},
+		    {main, path_kind::touch, ID_},
+		};
+		std::vector<std::string> names{}, contents{};
+		names.reserve(test.refs.size());
+		contents.reserve(test.refs.size());
+		for (auto const& [name, target] : test.refs) {
+			names.push_back(root + "/refs/heads/" + std::string{name});
+			contents.push_back("ref: refs/heads/" + std::string{target} + "\n");
+			steps.push_back({names.back(), path_kind::touch, contents.back()});
+		}
+
+		std::error_code ec{};
+		path_info::op(steps, ec);
+		ASSERT_FALSE(ec) << "   Error: " << ec.message() << " (" << ec.category().name() << ')';
+
+		auto refs = cov::references::make_refs(setup::test_dir() / root);
+		ASSERT_TRUE(refs);
+
+		auto const start = refs->lookup("refs/heads/" + std::string{test.refs.front().first});
+		ASSERT_TRUE(start);
+		auto const peeled = start->peel_target();
+		ASSERT_TRUE(peeled);
+		ASSERT_EQ(test.expected, peeled->reference_type());
+		ASSERT_EQ(test.expected == reference_type::direct, peeled->direct_target() != nullptr);
+		ASSERT_TRUE(peeled->symbolic_target().empty());
+		ASSERT_EQ(peeled, peeled->peel_target());
+
+		auto const branch = cov::branch::lookup(test.refs.front().first, *refs);
+		ASSERT_TRUE(branch);
+		ASSERT_EQ(test.expected == reference_type::direct, branch->id() != nullptr);
+
+		refs->copy_ref(start, "copy"sv, true, false, ec);
+		if (test.expected == reference_type::loop) {
+			ASSERT_EQ(errc::reference_loop, ec);
+			ASSERT_FALSE(refs->lookup("refs/heads/copy"sv));
+		} else {
+			ASSERT_FALSE(ec);
+		}
+	}
+
+	TEST(branch, peel_self_reference) { peel({"branch-peel-self"sv, {{"start"sv, "start"sv}}, reference_type::loop}); }
+
+	TEST(branch, peel_loop_further_on) {
+		peel({"branch-peel-loop"sv,
+		      {{"start"sv, "loop/one"sv},
+		       {"loop/one"sv, "loop/two"sv},
+		       {"loop/two"sv, "loop/three"sv},
+		       {"loop/three"sv, "loop/four"sv},
+		       {"loop/four"sv, "loop/five"sv},
+		       {"loop/five"sv, "loop/six"sv},
+		       {"loop/six"sv, "loop/back-to-one"sv},
+		       {"loop/back-to-one"sv, "loop/one"sv}},
+		      reference_type::loop});
+	}
+
+	TEST(branch, peel_long_chain) {
+		peel({"branch-peel-chain"sv,
+		      {{"start"sv, "one"sv},
+		       {"one"sv, "two"sv},
+		       {"two"sv, "three"sv},
+		       {"three"sv, "four"sv},
+		       {"four"sv, "five"sv},
+		       {"five"sv, "six"sv},
+		       {"six"sv, "main"sv}},
+		      reference_type::direct});
 	}
 
 	TEST(branch, create) {

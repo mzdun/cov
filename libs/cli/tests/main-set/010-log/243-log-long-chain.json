@@ -1,0 +1,21 @@
+{
+    "args": "log --oneline -n1 start",
+    "expected": [
+        0,
+        "c83299a14    0%  Commit D 5bd6d7374@main\n",
+        ""
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "mkdirs .git/.covdata/refs/heads/loop",
+        "touch .git/.covdata/refs/heads/start 'ref: refs/heads/loop/one\n'",
+        "touch .git/.covdata/refs/heads/loop/one 'ref: refs/heads/loop/two\n'",
+        "touch .git/.covdata/refs/heads/loop/two 'ref: refs/heads/loop/three\n'",
+        "touch .git/.covdata/refs/heads/loop/three 'ref: refs/heads/loop/four\n'",
+        "touch .git/.covdata/refs/heads/loop/four 'ref: refs/heads/loop/five\n'",
+        "touch .git/.covdata/refs/heads/loop/five 'ref: refs/heads/loop/six\n'",
+        "touch .git/.covdata/refs/heads/loop/six 'ref: refs/heads/loop/back-to-one\n'",
+        "touch .git/.covdata/refs/heads/loop/back-to-one 'ref: refs/heads/main\n'"
+    ]
+}

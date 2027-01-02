@@ -7,6 +7,7 @@
 #include <cov/app/checkout.hh>
 #include <cov/app/path.hh>
 #include <cov/app/rt_path.hh>
+#include <cov/error.hh>
 #include <cov/format.hh>
 #include <cov/repository.hh>
 #include <cov/revparse.hh>
@@ -122,6 +123,8 @@ namespace cov::app::checkout {
 		std::error_code checkout_ref(parser const& p, repository const& repo, std::string_view name) {
 			auto const ref = repo.refs()->dwim(name);
 			if (ref && ref->references_branch()) {
+				if (ref->peel_target()->reference_type() == reference_type::loop)
+					return cov::make_error_code(cov::errc::reference_loop);
 				return set_head(p, repo, ref->name());
 			}
 

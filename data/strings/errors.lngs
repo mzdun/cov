@@ -22,6 +22,8 @@
     SHOW_NOT_BRANCH="reference does not point to a branch";
     [help("Error message for an object, which is not the same in every build of the report"), id(-1)]
     SHOW_AMBIGUOUS_BUILD="builds of this report have different objects; use the id of one of the builds instead";
+    [help("Error message for a symbolic reference, which leads back to itself"), id(-1)]
+    SHOW_REFERENCE_LOOP="references lead back to themselves and never reach a report";
     [help("Error message for invalid pattern"), id(-1)]
     SHOW_INVALID_PATTERN="invalid pattern '{}'";
     [help("Error message for deleting current branch"), id(-1)]

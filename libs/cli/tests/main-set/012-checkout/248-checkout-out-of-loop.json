@@ -1,0 +1,11 @@
+{
+    "args": "checkout main",
+    "post": ["branch --show-current"],
+    "expected": [0, "main\n", ""],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "touch .git/.covdata/refs/heads/start 'ref: refs/heads/start\n'",
+        "touch .git/.covdata/HEAD 'ref: refs/heads/start\n'"
+    ]
+}
