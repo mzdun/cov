@@ -1,0 +1,22 @@
+{
+    "args": "export --json README/report.json",
+    "expected": [
+        2,
+        "",
+        "cov-export: "
+    ],
+    "prepare": [
+        "unpack $DATA/repo.git.tar $TMP",
+        "cd '$TMP'",
+        "git clone repo.git",
+        "cd '$TMP/repo'",
+        "git config --local user.name 'Johnny Appleseed'",
+        "git config --local user.email 'johnny@appleseed.com'",
+        "cov init",
+        "cov report $DATA/build-coverage-show-functions-1.json -f create-report",
+        "touch README ''"
+    ],
+    "check": {
+        "stderr": "begin"
+    }
+}

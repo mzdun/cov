@@ -123,5 +123,11 @@ cov show HEAD:src/package/entry.cc
 ```
 
 ```plain
-cov export --html
+cov export --html <dir>
 ```
+
+```plain
+cov export --json <file>
+```
+
+With `--json`, each build of the report goes to a separate file, in the same format `cov report` reads. The `<file>` has the list of them, with their properties and digests. For `out/report.json`, the builds are in `out/report-001.json`, `out/report-002.json` and so on. Files left from a previous export, which had more builds, are not removed.

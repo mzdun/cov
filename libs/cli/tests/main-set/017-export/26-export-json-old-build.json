@@ -1,0 +1,16 @@
+{
+    "args": "export --json report.json $BUILD_ID",
+    "expected": [
+        2,
+        "",
+        [
+            "usage: cov-export cov export [-h] [<report>] [-p <property>=<value> ...] (--json <file> | --html <dir>)",
+            "cov-export: error: --json needs either a report or a build, which knows its commit\n"
+        ]
+    ],
+    "prepare": [
+        "unpack $DATA/revparse.tar $TMP",
+        "cd $TMP/revparse",
+        "store BUILD_ID cov log -n1 --format=%{B[%H1%]}"
+    ]
+}

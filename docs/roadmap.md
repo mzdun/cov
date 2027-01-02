@@ -69,9 +69,9 @@
     - [x] show propset in `log` (_0.19.0_, mzdun/cov#46)
     - [x] fully alias co-existing function in report stats (_0.21.0_, mzdun/cov#55)
     - [x] `$COV_FILTER_PATH` (_0.21.1_, mzdun/cov#47)
-  - [ ] `cov export` from report, build and files (mzdun/cov#58)
+  - [x] `cov export` from report, build and files (mzdun/cov#58)
     - [x] schema (_0.26.1_)
-    - [ ] `--json`
+    - [x] `--json`
     - [x] `--html` (_0.26.0_)
     - [x] `--prop`: select only some builds, like in `cov show`
   - [x] `cov report` (mzdun/cov#59)
@@ -139,7 +139,6 @@
 
 ## Next steps
 
-1. mzdun/cov#58 `cov export (--json | --html)`
 1. mzdun/cov#61 `branch_coverage`/`"bran"`
 1. mzdun/cov#60 support for a pager
 1. mzdun/cov#63 freeze strings
