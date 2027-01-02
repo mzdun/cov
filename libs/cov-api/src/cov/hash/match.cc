@@ -4,6 +4,8 @@
 #include <cov/hash/match.hh>
 #include <cov/hash/md5.hh>
 #include <cov/hash/sha1.hh>
+#include <cov/hash/sha256.hh>
+#include <string>
 #include <utility>
 
 using namespace std::literals;
@@ -81,6 +83,7 @@ namespace hash {
 	algorithm algorithm_from(std::string_view name) noexcept {
 		if (name == "md5"sv) return algorithm::md5;
 		if (name == "sha"sv || name == "sha1"sv) return algorithm::sha1;
+		if (name == "sha256"sv) return algorithm::sha256;
 		return algorithm::unknown;
 	}
 
@@ -99,6 +102,8 @@ namespace hash {
 				return match_<md5>(hex, data);
 			case algorithm::sha1:
 				return match_<sha1>(hex, data);
+			case algorithm::sha256:
+				return match_<sha256>(hex, data);
 			default:
 				break;
 		}
@@ -109,5 +114,19 @@ namespace hash {
 		auto const [alg, hex] = parse_digest(digest);
 		if (alg == algorithm::unknown) return matching::none;
 		return match(alg, hex, data);
+	}
+
+	std::string digest_of(algorithm type, git::bytes data) {
+		switch (type) {
+			case algorithm::md5:
+				return "md5:" + md5::once(data).str();
+			case algorithm::sha1:
+				return "sha1:" + sha1::once(data).str();
+			case algorithm::sha256:
+				return "sha256:" + sha256::once(data).str();
+			default:
+				break;
+		}
+		return {};
 	}
 }  // namespace hash

@@ -7,6 +7,7 @@
 #include <cov/git2/commit.hh>
 #include <cov/git2/repository.hh>
 #include <cov/git2/tree.hh>
+#include <cov/hash/match.hh>
 #include <cov/io/types.hh>
 #include <cov/report.hh>
 #include <filesystem>
@@ -18,7 +19,7 @@
 #include <vector>
 
 namespace cov::app::report {
-	enum class digest { unknown, md5, sha1 };
+	using digest = ::hash::algorithm;
 
 	struct file_info {
 		using coverage_info = std::tuple<std::vector<io::v1::coverage>, io::v1::coverage_stats>;

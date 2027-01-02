@@ -61,6 +61,8 @@ namespace cov::app::report {
 					return out << "app::report::digest::md5"sv;
 				case digest::sha1:
 					return out << "app::report::digest::sha1"sv;
+				case digest::sha256:
+					return out << "app::report::digest::sha256"sv;
 			}
 			return out << "app::report::digest{"sv << static_cast<int>(value.type) << '}';
 		}

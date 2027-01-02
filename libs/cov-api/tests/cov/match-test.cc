@@ -21,6 +21,7 @@ namespace hash {
 			CASE(unknown);
 			CASE(md5);
 			CASE(sha1);
+			CASE(sha256);
 		}
 #undef CASE
 		return os << "algorithm{"sv << std::to_underlying(alg) << '}';
@@ -88,8 +89,9 @@ namespace hash::testing {
 	    make_digest("md5:0123456789abcdef"sv, algorithm::md5, "0123456789abcdef"sv),
 	    make_digest("sha:0123456789abcdef"sv, algorithm::sha1, "0123456789abcdef"sv),
 	    make_digest("sha1:0123456789abcdef"sv, algorithm::sha1, "0123456789abcdef"sv),
+	    make_digest("sha256:0123456789abcdef"sv, algorithm::sha256, "0123456789abcdef"sv),
 	    // canary for future expansions
-	    make_digest("sha256:0123456789abcdef"sv, algorithm::unknown, "0123456789abcdef"sv),
+	    make_digest("sha512:0123456789abcdef"sv, algorithm::unknown, "0123456789abcdef"sv),
 	    make_digest("no-such:0123456789abcdef"sv, algorithm::unknown, "0123456789abcdef"sv),
 	    make_digest(":0123456789abcdef"sv, algorithm::unknown, "0123456789abcdef"sv),
 	    make_digest("md5,0123456789abcdef"sv, algorithm::unknown, "md5,0123456789abcdef"sv),
@@ -99,13 +101,24 @@ namespace hash::testing {
 	static constexpr auto multiline_linux_md5 = "md5:d967459726a9efe87fbaf589c7218a59"sv;
 	static constexpr auto multiline_linux_sha1 = "sha1:8681039c1677414d9b7bf89177432686f4cb3e25"sv;
 	static constexpr auto multiline_linux_sha = "sha:8681039c1677414d9b7bf89177432686f4cb3e25"sv;
+	static constexpr auto multiline_linux_sha256 =
+	    "sha256:9abafa0639f1e151c04ef75dfaeb2572c71ab55f5967435508d7cad70d7662d5"sv;
 	static constexpr auto multiline_dos = "first line\r\nsecond line\r\nthird line\r\n"sv;
 	static constexpr auto multiline_dos_md5 = "md5:5fb0817dd3d5802b05a7a2d7142b354e"sv;
 	static constexpr auto multiline_dos_sha1 = "sha1:90930406ee36a4cf7fb066385b79caa102022208"sv;
 	static constexpr auto multiline_dos_sha = "sha:90930406ee36a4cf7fb066385b79caa102022208"sv;
+	static constexpr auto multiline_dos_sha256 =
+	    "sha256:56b14fbccf8b720464187c1beea5f4a37e41c3d87cad95dcbe4183092477885e"sv;
 	static constexpr auto multiline_unmatched = "First line\nSecond line\nThird line\n"sv;
-	static constexpr auto multiline_digest_unknown = "sha256:00000000000000000000000000000000000000"sv;
+	static constexpr auto multiline_digest_unknown = "sha512:00000000000000000000000000000000000000"sv;
 	static constexpr auto multiline_digest_missing = "00000000000000000000000000000000000000"sv;
+
+	TEST(digest_of, known) {
+		for (auto const digest : {multiline_linux_md5, multiline_linux_sha1, multiline_linux_sha256}) {
+			EXPECT_EQ(digest, digest_of(parse_digest(digest).first, git::bytes{multiline_linux}));
+		}
+		EXPECT_EQ(""sv, digest_of(algorithm::unknown, git::bytes{multiline_linux}));
+	}
 
 #define make_match(ENDINGS, DIGEST, EXPECTED)                                                                     \
 	match_testcase {                                                                                              \
@@ -123,6 +136,7 @@ namespace hash::testing {
 	    make_digest_match(md5),
 	    make_digest_match(sha1),
 	    make_digest_match(sha),
+	    make_digest_match(sha256),
 	    make_match(linux, digest_unknown, none),
 	    make_match(linux, digest_missing, none),
 	};
