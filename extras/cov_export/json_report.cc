@@ -5,6 +5,7 @@
 #include <fmt/format.h>
 #include <cerrno>
 #include <cov/error.hh>
+#include <cov/git2/blob.hh>
 #include <cov/hash/match.hh>
 #include <cov/io/file.hh>
 #include <cov/report.hh>
@@ -76,8 +77,20 @@ namespace cov::app::report_export {
 			return {std::move(result)};
 		}
 
+		// The contents as stored and not as checked out, which is what
+		// entry.get_contents() returns. Otherwise, the digest would depend on
+		// the core.autocrlf
+		std::string contents_digest(cov::files::entry const& entry, cov::repository const& repo, std::error_code& ec) {
+			auto const coverage = entry.coverage(repo, ec);
+			if (ec) return {};
+			auto const* id = coverage->contents_id();
+			auto const contents = repo.lookup<cov::blob>(id ? *id : git::oid{}, ec);
+			if (ec) return {};
+			return digest_of(repo, contents->peek().raw());
+		}
+
 		json::node from_file(cov::files::entry const& entry, cov::repository const& repo, std::error_code& ec) {
-			auto const contents = entry.get_contents(repo, ec);
+			auto const digest = contents_digest(entry, repo, ec);
 			if (ec) return {};
 			auto const lines = entry.load_lines(repo, ec);
 			if (ec) return {};
@@ -86,7 +99,7 @@ namespace cov::app::report_export {
 
 			json::map result{
 			    {u8"name"s, to_u8s(entry.path())},
-			    {u8"digest"s, to_u8s(digest_of(repo, {contents.data(), contents.size()}))},
+			    {u8"digest"s, to_u8s(digest)},
 			    {u8"line_coverage"s, lines ? from_lines(*lines) : json::node{json::map{}}},
 			};
 			if (functions && !functions->entries().empty()) result.set(u8"functions"s, from_functions(*functions));
