@@ -23,12 +23,13 @@ namespace git::testing {
 		ASSERT_TRUE(obj);
 		ASSERT_EQ(setup::hash::commit, obj.strid());
 
-		bool is_empty = false;
+		// used later, so the allocation is not optimized away
+		auto actual = "not empty"s;
 		{
 			emulate_oom_as_threshold here{OOM_STR_THRESHOLD};
-			is_empty = obj.strid().empty();
+			actual = obj.strid();
 		}
-		ASSERT_TRUE(is_empty);
+		ASSERT_EQ(""sv, actual);
 	}
 
 	TEST(oom, tree_lookup) {
@@ -48,12 +49,13 @@ namespace git::testing {
 		ASSERT_TRUE(readme_id);
 		ASSERT_EQ(setup::hash::README, readme_id.strid());
 
-		bool is_empty = false;
+		// used later, so the allocation is not optimized away
+		auto actual = "not empty"s;
 		{
 			emulate_oom_as_threshold here{OOM_STR_THRESHOLD};
-			is_empty = readme_id.strid().empty();
+			actual = readme_id.strid();
 		}
-		ASSERT_TRUE(is_empty);
+		ASSERT_EQ(""sv, actual);
 	}
 
 	TEST(oom, config_string) {
