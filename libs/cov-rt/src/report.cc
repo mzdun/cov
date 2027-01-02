@@ -26,24 +26,6 @@ namespace cov::app::report {
 			return {reinterpret_cast<char const*>(str.data()), str.size()};
 		}
 
-		struct digest_info {
-			std::string_view id;
-			digest result;
-		};
-
-		digest lookup_digest(std::string_view algorithm) {
-			static constexpr digest_info algorithms[] = {
-			    {"md5"sv, digest::md5},
-			    {"sha"sv, digest::sha1},
-			    {"sha1"sv, digest::sha1},
-			};
-			// too short for binary search
-			for (auto const& [id, result] : algorithms) {
-				if (id == algorithm) return result;
-			}
-			return digest::unknown;
-		}
-
 		bool line_from(std::u8string_view key, unsigned& out) {
 			auto const view = from_json(key);
 			auto const first = view.data();
@@ -82,18 +64,6 @@ namespace cov::app::report {
 		}
 
 		using ::hash::matching;
-
-		matching match(digest type, std::string_view hash, git::bytes data) {
-			switch (type) {
-				case digest::md5:
-					return ::hash::match(::hash::algorithm::md5, hash, data);
-				case digest::sha1:
-					return ::hash::match(::hash::algorithm::sha1, hash, data);
-				default:
-					break;
-			}
-			return matching::none;
-		}
 
 		size_t lines_in(git::bytes data) {
 			static constexpr auto LN = std::byte{'\n'};
@@ -198,7 +168,7 @@ namespace cov::app::report {
 
 			auto digest_view = from_json(*json_file_digest);
 			auto const pos = digest_view.find(':');
-			auto const algorithm = lookup_digest(digest_view.substr(0, pos));
+			auto const algorithm = ::hash::algorithm_from(digest_view.substr(0, pos));
 			if (pos == std::string_view::npos || algorithm == digest::unknown) {
 				fmt::print(stderr, "cov report: /file[{}]/digest ({}): '{}'\n", file_index, from_json(*json_file_name),
 				           digest_view);
@@ -297,7 +267,7 @@ namespace cov::app::report {
 
 		if (entry && !ec) {
 			auto const bytes = entry.raw();
-			auto const result = match(file.algorithm, file.digest, bytes);
+			auto const result = ::hash::match(file.algorithm, file.digest, bytes);
 			if (result != matching::none) {
 				return {.flags = result == matching::exactly ? text::in_repo : text::in_repo | text::different_newline,
 				        .existing = entry.oid().oid(),
@@ -317,7 +287,7 @@ namespace cov::app::report {
 		if (!opened) return {};
 
 		auto stg = opened.read();
-		auto const result = match(file.algorithm, file.digest, {stg.data(), stg.size()});
+		auto const result = ::hash::match(file.algorithm, file.digest, {stg.data(), stg.size()});
 
 		flags = result == matching::none      ? flags | text::in_fs | text::mismatched
 		        : result == matching::exactly ? text::in_fs

@@ -3,6 +3,7 @@
 
 #pragma once
 #include <cov/git2/bytes.hh>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -11,6 +12,7 @@ namespace hash {
 		unknown,
 		md5,
 		sha1,
+		sha256,
 	};
 
 	enum class matching {
@@ -19,7 +21,7 @@ namespace hash {
 		with_different_newlines,
 	};
 
-	// "md5", "sha" or "sha1"; anything else is algorithm::unknown
+	// "md5", "sha", "sha1" or "sha256"; anything else is algorithm::unknown
 	algorithm algorithm_from(std::string_view name) noexcept;
 
 	std::pair<algorithm, std::string_view> parse_digest(std::string_view digest) noexcept;
@@ -31,4 +33,7 @@ namespace hash {
 	// Same as above, with digest in "<algorithm>:<hex>" form, as used by the
 	// coverage reports
 	matching match(std::string_view digest, git::bytes data);
+
+	// In the "<algorithm>:<hex>" form; empty for algorithm::unknown
+	std::string digest_of(algorithm type, git::bytes data);
 }  // namespace hash
