@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [COMMITS.md](COMMITS.md) for commit guidelines.
 
+## [0.32.0](https://github.com/mzdun/cov/compare/v0.31.2...v0.32.0) (2027-01-02)
+
+### New Features
+
+- add and remove builds of the current report ([0b4065e](https://github.com/mzdun/cov/commit/0b4065e704d3ce5715828fb1533d9cd9d0550268)), references [#59](https://github.com/mzdun/cov/issues/59)
+- add cov cat-file ([2bd1138](https://github.com/mzdun/cov/commit/2bd11386a270c2951d99221ece94fb70ba9f4e14))
+- follow paths and references in cov cat-file ([82710a3](https://github.com/mzdun/cov/commit/82710a31f9ff1f84286129177c77efb5e9344792))
+- **api**: select hashes in formats by position or by meaning ([051e861](https://github.com/mzdun/cov/commit/051e8617c107b9a7086a9192c5ee718d8007e61c))
+- **api**: recognize the header of the new objects ([c93fa63](https://github.com/mzdun/cov/commit/c93fa63b6d8c5c7168b8dad8455627f624d59617))
+- **api**: write lines and functions in the new format ([48d4115](https://github.com/mzdun/cov/commit/48d41156c45b2798630635a8b653b463b50dc536))
+- **api**: write files and coverage in the new format ([5a17761](https://github.com/mzdun/cov/commit/5a17761f29a7044a411f816012a449d357c89e7f))
+- **api**: write reports and builds in the new format ([7c0aedd](https://github.com/mzdun/cov/commit/7c0aeddb2573c773fa0665bd3c1d019807d27f50))
+- **api**: show the commits in UTF-8 ([b8fc379](https://github.com/mzdun/cov/commit/b8fc379c5b20e53622273fe427c101b7c95f3973))
+- **collect**: find the real branch and commit on CI ([6ae0e52](https://github.com/mzdun/cov/commit/6ae0e5204ccea817a71ecdce31e0291f8a7c1b36))
+- **export**: select builds by their properties ([5f528a0](https://github.com/mzdun/cov/commit/5f528a0d5d4cf93effca7d53c12c3c05347ff28d))
+- **report**: remove a build by its id ([696f5cb](https://github.com/mzdun/cov/commit/696f5cb5f3000802ae4ff62be6114a6ade67e09f)), references [#59](https://github.com/mzdun/cov/issues/59)
+- **show**: describe reports and files with their stored objects ([1b6f5d8](https://github.com/mzdun/cov/commit/1b6f5d8dec9ef97ca690e97a435b68ba07cda11a))
+- **show**: show how the lines of a file changed between reports ([dfcc41d](https://github.com/mzdun/cov/commit/dfcc41d7123bf705d12ab823bbc5560ba9146c62))
+- **show**: show the entire file for <report>:<path> ([2185eea](https://github.com/mzdun/cov/commit/2185eeae6ab4ce992ed08e62c2a5935be56b59c4))
+- **show**: select builds by their properties ([9fc9732](https://github.com/mzdun/cov/commit/9fc97325ef84bfbd5df9a8b5097a5733647d394b))
+
+### Bug Fixes
+
+- **api**: do not write past the end of a short id ([cfaec13](https://github.com/mzdun/cov/commit/cfaec134677540100dc2c0003d15c6884a1be617))
+- **api**: open the git repository before creating .covdata ([71a0b56](https://github.com/mzdun/cov/commit/71a0b5648a9850081c90dc51414f8e5de5a472ce))
+- **api**: do not hang on an object cut short ([7c202c6](https://github.com/mzdun/cov/commit/7c202c6881331b1ef6d1a944a1469c9d32d3b62c))
+- **api**: reject reference names starting with a slash ([b05b2ca](https://github.com/mzdun/cov/commit/b05b2cad5bda577b9950d77941df603fea6f2d95))
+- **api**: calculate the percentages of very large numbers ([5faa554](https://github.com/mzdun/cov/commit/5faa554edc5e2fa6d73a2fb2a5703298d927a9c0))
+- **api**: do not divide by zero comparing the ratings ([a5c7dbf](https://github.com/mzdun/cov/commit/a5c7dbf28bfdca8b16f70fbf5fe8ea2f7a494041))
+- **build**: do not pack the component of libgit2 ([0b2ef0e](https://github.com/mzdun/cov/commit/0b2ef0e78216a28f5daa829b1a37126f986c5967))
+- **report**: count the last line covered past the end of the file ([8e3496c](https://github.com/mzdun/cov/commit/8e3496c96cab8180b9ad08938fe31433123d9c22))
+
+### Documentation
+
+- describe the new format of the objects ([63979ee](https://github.com/mzdun/cov/commit/63979eeeabf6825f0726698cd65aba722bba5447))
+- replace the description of the objects ([e714add](https://github.com/mzdun/cov/commit/e714adda7a248a08d630d96af4307d722e3d45a9))
+- explain what --add --amend compares with ([2ab3470](https://github.com/mzdun/cov/commit/2ab3470b4d8b6bc8ffe2077abf9c83a69d3950d5))
+- tick the finished work on cov report in the roadmap ([746b0e1](https://github.com/mzdun/cov/commit/746b0e17e5d7a255f77dc78b0a8ada7c6e96c9de))
+- drop selecting builds from the next steps ([711ec7a](https://github.com/mzdun/cov/commit/711ec7ab684744197273ed2c91c360af3dadf739))
+- tick reports with many builds in the roadmap ([3b1477c](https://github.com/mzdun/cov/commit/3b1477c6dc4b591b8fe57a2c8c8b218ade653b8e))
+- fix the tables for the linter ([79eebd2](https://github.com/mzdun/cov/commit/79eebd285421c989885a3ebb12b908162a729c12))
+
 ## [0.31.2](https://github.com/mzdun/cov/compare/v0.31.1...v0.31.2) (2026-12-29)
 
 ### Bug Fixes
