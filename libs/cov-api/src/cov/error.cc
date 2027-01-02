@@ -30,6 +30,8 @@ namespace cov {
 						return "Builds have different contents of the same file";
 					case ambiguous_build:
 						return "Builds of the report have different objects";
+					case already_linked:
+						return "Git repository already has a Cov repository";
 				}
 				return "cov::errc{" + std::to_string(value) + "}";
 			}

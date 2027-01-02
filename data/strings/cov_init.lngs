@@ -32,4 +32,10 @@
     REINITIALIZED="Reinitialized empty Cov repository in {0}";
     [help("Message pointing to dependent git repository"), id(-1)]
     USING_GIT="Using Git repository in {0}";
+    [help("Error message for a Git repository with either a Cov repository or a link to one"), id(-1)]
+    ALREADY_LINKED="{0} already exists; use --force to replace it";
+    [help("Warning for a directory given together with --git-dir, but placed inside the same Git repository"), id(-1)]
+    DIRECTORY_IGNORED="{0} is inside the Git repository; using {1} instead";
+    [help("Message for the link from Git to a new Cov repository outside of it"), id(-1)]
+    LINKED="Linked from {0}";
 }

@@ -7,11 +7,12 @@
 namespace cov::testing {
 	using namespace ::std::literals;
 
-#define ON_ERRC(X)       \
-	X(error)             \
-	X(current_branch)    \
-	X(wrong_object_type) \
-	X(uninitialized_worktree) X(not_a_worktree) X(not_a_branch) X(different_contents) X(ambiguous_build)
+#define ON_ERRC(X)            \
+	X(error)                  \
+	X(current_branch)         \
+	X(wrong_object_type)      \
+	X(uninitialized_worktree) \
+	X(not_a_worktree) X(not_a_branch) X(different_contents) X(ambiguous_build) X(already_linked)
 
 	// clang-format off
 	// ON_ERRC() takes no trailing semicolon, which clang-format cannot settle on

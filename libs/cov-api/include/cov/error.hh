@@ -15,6 +15,7 @@ namespace cov {
 		not_a_branch = -6,
 		different_contents = -7,
 		ambiguous_build = -8,
+		already_linked = -9,
 	};
 
 	std::error_category const& category();

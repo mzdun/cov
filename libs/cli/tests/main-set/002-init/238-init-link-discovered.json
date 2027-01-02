@@ -1,0 +1,19 @@
+{
+    "args": "config --list --local",
+    "expected": [
+        0,
+        [
+            "core.gitdir=../project/.git",
+            "from.linked=value\n"
+        ],
+        ""
+    ],
+    "prepare": [
+        "mkdirs '$TMP/project/subdir'",
+        "cd '$TMP/project'",
+        "git init",
+        "cov init --git-dir . ../covdata",
+        "cov config --add from.linked value",
+        "cd '$TMP/project/subdir'"
+    ]
+}

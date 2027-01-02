@@ -126,7 +126,9 @@ namespace cov::app::builtin::init {
 		result.directory = result.git_dir / ".covdata"sv;
 
 		if (had_both) {
-			auto canonical = weakly_canonical(make_u8path(*directory_), ec);
+			auto const inside_git = weakly_canonical(result.directory, ec);
+			// a relative path to nothing would stay relative
+			auto canonical = weakly_canonical(absolute(make_u8path(*directory_)), ec);
 			// GCOV_EXCL_START
 			if (ec) {
 				[[unlikely]];
@@ -138,6 +140,12 @@ namespace cov::app::builtin::init {
 
 			if (!starts_with(canonical / ""sv, root_dir / ""sv)) {
 				result.directory = std::move(canonical);
+				if (!worktree_branch_) result.flags |= cov::init_options::link;
+			} else if (canonical != inside_git) {
+				fmt::print(stderr, "{}\n",
+				           tr_.format(args::lng::WARNING_MSG, parser_.program(),
+				                      tr_.format(cov_init::lng::DIRECTORY_IGNORED, get_u8path(canonical),
+				                                 get_u8path(inside_git))));
 			}
 		}
 
@@ -158,11 +166,22 @@ namespace cov::app::builtin::init {
 			fputs("\n ", stdout);
 			p.tr().print(cov_init::lng::USING_GIT, get_u8path(weakly_canonical(make_u8path(repo.git_dir()))));
 			fputc('\n', stdout);
+			if (flags & cov::init_options::link) {
+				fputc(' ', stdout);
+				p.tr().print(cov_init::lng::LINKED, get_u8path(weakly_canonical(git_dir / ".covdata"sv)));
+				fputc('\n', stdout);
+			}
 			return 0;
 		}
 
 		if (ec == std::errc::file_exists) {
 			p.tr().print(cov_init::lng::EXISTS, get_u8path(directory));
+			std::fputc('\n', stdout);
+			return 1;
+		}
+
+		if (ec == cov::errc::already_linked) {
+			p.tr().print(cov_init::lng::ALREADY_LINKED, get_u8path(weakly_canonical(git_dir / ".covdata"sv)));
 			std::fputc('\n', stdout);
 			return 1;
 		}

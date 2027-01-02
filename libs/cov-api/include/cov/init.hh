@@ -10,6 +10,8 @@ namespace cov {
 		enum {
 			reinit = 1,
 			worktree = 2,
+			// leave a link to the new repository inside the Git one
+			link = 4,
 		};
 		int flags{};
 		std::string branch_name{};

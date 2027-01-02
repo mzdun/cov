@@ -18,6 +18,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 2.4.2\n"
 
+#. Error message for a Git repository with either a Cov repository or a link to one
+msgctxt "ALREADY_LINKED"
+msgid "{0} already exists; use --force to replace it"
+msgstr "{0} already exists; use --force to replace it"
+
 #. Description for the init's last argument
 msgctxt "ARG_DIRECTORY"
 msgid ""
@@ -59,6 +64,11 @@ msgctxt "CANNOT_REMOVE"
 msgid "Cannot remove Cov repository in {0}"
 msgstr "Cannot remove Cov repository in {0}"
 
+#. Warning for a directory given together with --git-dir, but placed inside the same Git repository
+msgctxt "DIRECTORY_IGNORED"
+msgid "{0} is inside the Git repository; using {1} instead"
+msgstr "{0} is inside the Git repository; using {1} instead"
+
 #. Name of the init's last argument; note this one does not have angle brackets
 msgctxt "DIR_META"
 msgid "directory"
@@ -73,6 +83,11 @@ msgstr "Cov repository already exists in {0}"
 msgctxt "INITIALIZED"
 msgid "Initialized empty Cov repository in {0}"
 msgstr "Initialized empty Cov repository in {0}"
+
+#. Message for the link from Git to a new Cov repository outside of it
+msgctxt "LINKED"
+msgid "Linked from {0}"
+msgstr "Linked from {0}"
 
 #. Error message for wrong initial directory
 msgctxt "NOT_GIT"

@@ -3,10 +3,13 @@
 
 #include <gtest/gtest.h>
 #include <algorithm>
+#include <cov/discover.hh>
+#include <cov/error.hh>
 #include <cov/git2/config.hh>
 #include <cov/git2/global.hh>
 #include <cov/init.hh>
 #include <cov/io/file.hh>
+#include <cstdio>
 #include <string>
 #include <vector>
 #include "path-utils.hh"
@@ -201,4 +204,87 @@ namespace cov::testing {
 	};
 
 	INSTANTIATE_TEST_SUITE_P(tests, init, ::testing::ValuesIn(tests));
+
+	class init_link : public ::testing::Test {
+	protected:
+		void SetUp() override {
+			std::error_code ec{};
+			path_info::op({remove_all("init_link"sv), create_directories("init_link/project/.git"sv)}, ec);
+			ASSERT_FALSE(ec) << ec.message();
+		}
+
+		std::error_code run(path const& cov_dir, int flags) {
+			std::error_code ec{};
+			init_repository(cov_dir, git_dir_, ec, {.flags = flags});
+			return ec;
+		}
+
+		std::string link_text() const {
+			auto const in = io::fopen(link_);
+			return in ? in.read_line() : std::string{};
+		}
+
+		path discovered() const {
+			std::error_code ec{};
+			return discover_repository(git_dir_, ec);
+		}
+
+		git::init memory_{};
+		path root_{weakly_canonical(setup::test_dir() / "init_link"sv)};
+		path git_dir_{root_ / "project/.git"sv};
+		path link_{git_dir_ / ".covdata"sv};
+	};
+
+	TEST_F(init_link, outside) {
+		ASSERT_FALSE(run(root_ / "first"sv, init_options::link));
+		EXPECT_EQ("covdata: ../../first"sv, link_text());
+		EXPECT_EQ(root_ / "first"sv, discovered());
+	}
+
+	TEST_F(init_link, existing_link) {
+		ASSERT_FALSE(run(root_ / "first"sv, init_options::link));
+
+		EXPECT_EQ(errc::already_linked, run(root_ / "second"sv, init_options::link));
+		EXPECT_FALSE(exists(root_ / "second"sv));
+		EXPECT_EQ(root_ / "first"sv, discovered());
+
+		// neither of them is removed
+		ASSERT_FALSE(run(root_ / "second"sv, init_options::link | init_options::reinit));
+		EXPECT_EQ(root_ / "second"sv, discovered());
+		EXPECT_TRUE(exists(root_ / "first/HEAD"sv));
+	}
+
+	TEST_F(init_link, existing_repository) {
+		ASSERT_FALSE(run(link_, 0));
+		EXPECT_EQ(errc::already_linked, run(root_ / "first"sv, init_options::link));
+		EXPECT_EQ(link_, discovered());
+
+		ASSERT_FALSE(run(root_ / "first"sv, init_options::link | init_options::reinit));
+		EXPECT_TRUE(is_regular_file(link_));
+		EXPECT_EQ(root_ / "first"sv, discovered());
+	}
+
+	TEST_F(init_link, link_to_nothing) {
+		ASSERT_FALSE(run(root_ / "first"sv, init_options::link));
+		remove_all(root_ / "first"sv);
+		EXPECT_EQ(errc::already_linked, run(root_ / "second"sv, init_options::link));
+		EXPECT_EQ("covdata: ../../first"sv, link_text());
+	}
+
+	TEST_F(init_link, repository_in_place_of_link) {
+		ASSERT_FALSE(run(root_ / "first"sv, init_options::link));
+
+		EXPECT_EQ(std::errc::file_exists, run(link_, 0));
+		EXPECT_EQ(root_ / "first"sv, discovered());
+
+		ASSERT_FALSE(run(link_, init_options::reinit));
+		EXPECT_EQ(link_, discovered());
+		EXPECT_TRUE(exists(root_ / "first/HEAD"sv));
+	}
+
+	TEST_F(init_link, existing_target) {
+		ASSERT_FALSE(run(root_ / "first"sv, 0));
+		EXPECT_EQ(std::errc::file_exists, run(root_ / "first"sv, init_options::link));
+		EXPECT_FALSE(exists(link_));
+	}
 }  // namespace cov::testing
